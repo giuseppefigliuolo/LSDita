@@ -1,16 +1,10 @@
 import { motion } from 'framer-motion'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import Card from '../components/ui/Card'
+import TrainingCalendar from '../components/progress/TrainingCalendar'
 import { formatSeconds } from '../utils/dateUtils'
+import { feelingOf } from '../utils/feelings'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
-
-const feelings: Record<number, string> = {
-  1: '😵',
-  2: '😓',
-  3: '💪',
-  4: '🔥',
-  5: '🚀',
-}
 
 export default function ProgressPage() {
   const { completedWorkouts, notes, getCompletedCount, getStreak } = useWorkoutStore()
@@ -37,6 +31,10 @@ export default function ProgressPage() {
         <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
         <StatBlock label="Tempo totale" value={formatSeconds(totalDuration)} color="text-teal-ink" />
         <StatBlock label="Esercizi" value={String(totalExercises)} color="text-violet" />
+      </div>
+
+      <div className="mb-8">
+        <TrainingCalendar />
       </div>
 
       {sortedWorkouts.length > 0 && (
@@ -76,7 +74,7 @@ export default function ProgressPage() {
                       )}
                     </div>
                     {note?.feeling && (
-                      <span className="text-xl">{feelings[note.feeling]}</span>
+                      <span className="text-xl">{feelingOf(note.feeling)?.emoji}</span>
                     )}
                   </div>
                 </Card>
