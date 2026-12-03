@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import {
-  FONT_GRADES,
-  displayGrade,
-  gradeForStyle,
-  gradeIndex,
-  gradeTone,
-  latestSendScale,
-  maxGrade,
-  newMaxAfterSave,
-  toFontGrade,
-} from './climbGrades'
+import { frenchGrade, gradeIndex, gradeTone, maxGrade, newMaxAfterSave } from './climbGrades'
 
 let n = 0
 function climb(grade: string, style: ClimbStyle, ascentType: AscentType = 'redpoint'): Climb {
@@ -32,102 +22,107 @@ describe('maxGrade', () => {
     const climbs = [
       climb('6b', 'sport', 'redpoint'),
       climb('7a', 'sport', 'project'),
-      climb('7A', 'boulder', 'project'),
+      climb('7a', 'boulder', 'project'),
     ]
-    expect(maxGrade(climbs, 'route')).toBe('6b')
-    expect(maxGrade(climbs, 'boulder')).toBeNull()
+    expect(maxGrade(climbs)).toBe('6b')
+    expect(maxGrade([climb('6a', 'boulder', 'project')])).toBeNull()
   })
 
   it('counts onsight, flash and redpoint', () => {
-    expect(maxGrade([climb('6a', 'sport', 'onsight')], 'route')).toBe('6a')
-    expect(maxGrade([climb('6a+', 'trad', 'flash')], 'route')).toBe('6a+')
-    expect(maxGrade([climb('6A', 'boulder', 'redpoint')], 'boulder')).toBe('6A')
+    expect(maxGrade([climb('6a', 'sport', 'onsight')])).toBe('6a')
+    expect(maxGrade([climb('6a+', 'trad', 'flash')])).toBe('6a+')
+    expect(maxGrade([climb('6b', 'boulder', 'redpoint')])).toBe('6b')
   })
 
-  it('keeps routes and boulders apart', () => {
+  it('puts routes and boulders on one scale', () => {
     const climbs = [
       climb('6b', 'sport'),
       climb('6c', 'multipitch'),
       climb('6a+', 'gym'),
-      climb('7A', 'boulder'),
-      climb('6B+', 'boulder'),
+      climb('7a', 'boulder'),
+      climb('6b+', 'boulder'),
     ]
-    expect(maxGrade(climbs, 'route')).toBe('6c')
-    expect(maxGrade(climbs, 'boulder')).toBe('7A')
+    expect(maxGrade(climbs)).toBe('7a')
+    expect(maxGrade(climbs.slice(0, 3))).toBe('6c')
   })
 
   it('is null with no climbs', () => {
-    expect(maxGrade([], 'route')).toBeNull()
+    expect(maxGrade([])).toBeNull()
   })
 
-  it('reads legacy lowercase boulder grades as Font', () => {
-    const climbs = [climb('6b', 'boulder'), climb('6A+', 'boulder'), climb('7a', 'sport')]
-    expect(maxGrade(climbs, 'boulder')).toBe('6B')
-    expect(maxGrade(climbs, 'route')).toBe('7a')
+  it('reads Font boulder grades from v1.9.0–v1.9.2 on the French scale', () => {
+    const climbs = [climb('6B+', 'boulder'), climb('6b', 'sport'), climb('5+', 'boulder')]
+    expect(maxGrade(climbs)).toBe('6b+')
+    expect(maxGrade([climb('7A', 'boulder'), climb('7a', 'sport')])).toBe('7a')
   })
 })
 
-describe('Font grades', () => {
-  it('orders from 4 to 9A', () => {
-    const order = ['4', '5', '5+', '6A', '6A+', '6B', '6B+', '6C', '6C+', '7A', '7A+', '8C+', '9A']
-    const idx = order.map((g) => gradeIndex(g, 'boulder'))
-    expect(idx.every((i) => i >= 0)).toBe(true)
-    expect([...idx].sort((a, b) => a - b)).toEqual(idx)
-    expect(FONT_GRADES[FONT_GRADES.length - 1]).toBe('9A')
+describe('frenchGrade', () => {
+  it('lowercases Font letters', () => {
+    expect(frenchGrade('6B+')).toBe('6b+')
+    expect(frenchGrade('7A')).toBe('7a')
+    expect(frenchGrade('8C+')).toBe('8c+')
+    expect(frenchGrade('9A')).toBe('9a')
   })
 
-  it('maps legacy French boulder grades', () => {
-    expect(toFontGrade('6b')).toBe('6B')
-    expect(toFontGrade('7c+')).toBe('7C+')
-    expect(toFontGrade('5c+')).toBe('5+')
-    expect(toFontGrade('5a')).toBe('5')
-    expect(toFontGrade('4+')).toBe('4')
-    expect(gradeIndex('6b', 'boulder')).toBe(gradeIndex('6B', 'boulder'))
+  it('reads Font grades without a letter as the easiest of their number', () => {
+    expect(frenchGrade('5')).toBe('5a')
+    expect(frenchGrade('5+')).toBe('5a+')
+    expect(frenchGrade('4')).toBe('4')
   })
 
-  it('does not touch route grades', () => {
-    expect(displayGrade('6b', 'sport')).toBe('6b')
-    expect(displayGrade('6b', 'boulder')).toBe('6B')
-    expect(gradeIndex('6B', 'sport')).toBe(-1)
+  it('keeps French grades as they are', () => {
+    for (const g of ['4', '4+', '5a', '5c+', '6b', '7a+', '9c']) {
+      expect(frenchGrade(g)).toBe(g)
+    }
   })
 
-  it('does not crash on a missing grade', () => {
+  it('orders converted grades with the French ones', () => {
+    expect(gradeIndex('6B+')).toBe(gradeIndex('6b+'))
+    expect(gradeIndex('5')).toBeGreaterThan(gradeIndex('4+'))
+    expect(gradeIndex('5+')).toBeLessThan(gradeIndex('5b'))
+  })
+
+  it('does not crash on a missing or unknown grade', () => {
     const broken = { ...climb('6a', 'boulder'), grade: undefined as unknown as string }
-    expect(() => maxGrade([broken], 'boulder')).not.toThrow()
-    expect(gradeTone(broken.grade, 'boulder')).toEqual(gradeTone('???', 'boulder'))
+    expect(() => maxGrade([broken])).not.toThrow()
+    expect(maxGrade([broken, climb('V5', 'boulder')])).toBeNull()
+    expect(gradeIndex('V5')).toBe(-1)
   })
 })
 
 describe('gradeTone', () => {
-  it('colours both scales by the same bands', () => {
-    expect(gradeTone('6b', 'sport')).toEqual(gradeTone('6B', 'boulder'))
-    expect(gradeTone('5c', 'sport')).toEqual(gradeTone('5+', 'boulder'))
-    expect(gradeTone('8a', 'sport')).toEqual(gradeTone('8A', 'boulder'))
-    expect(gradeTone('6b', 'boulder')).toEqual(gradeTone('6B', 'boulder'))
+  it('colours Font grades like their French reading', () => {
+    expect(gradeTone('6B')).toEqual(gradeTone('6b'))
+    expect(gradeTone('5+')).toEqual(gradeTone('5a+'))
+    expect(gradeTone('8A')).toEqual(gradeTone('8a'))
   })
 
   it('falls back for unknown grades', () => {
-    expect(gradeTone('V5', 'boulder')).toEqual(gradeTone('9z', 'sport'))
-  })
-})
-
-describe('gradeForStyle', () => {
-  it('converts between scales when the style changes', () => {
-    expect(gradeForStyle('6b', 'boulder')).toBe('6B')
-    expect(gradeForStyle('6B+', 'sport')).toBe('6b+')
-    expect(gradeForStyle('5+', 'sport')).toBe('6a')
-    expect(gradeForStyle('9c', 'boulder')).toBe('6A')
+    expect(gradeTone('V5')).toEqual(gradeTone('9z'))
+    expect(gradeTone('V5')).not.toEqual(gradeTone('6a'))
   })
 })
 
 describe('newMaxAfterSave', () => {
-  const base = () => [climb('6b', 'sport'), climb('6c', 'sport', 'onsight'), climb('6B', 'boulder')]
+  const base = () => [climb('6b', 'sport'), climb('6c', 'sport', 'onsight'), climb('6b', 'boulder')]
 
   it('celebrates a new send harder than the max', () => {
     expect(newMaxAfterSave(base(), climb('6c+', 'sport', 'flash'))).toEqual({
-      scale: 'route',
       grade: '6c+',
       previous: '6c',
+    })
+  })
+
+  it('celebrates a boulder and a route against the same max', () => {
+    expect(newMaxAfterSave(base(), climb('7a', 'boulder', 'flash'))).toEqual({
+      grade: '7a',
+      previous: '6c',
+    })
+    expect(newMaxAfterSave(base(), climb('6c', 'boulder', 'flash'))).toBeNull()
+    expect(newMaxAfterSave([climb('7a', 'boulder')], climb('7a+', 'sport', 'flash'))).toEqual({
+      grade: '7a+',
+      previous: '7a',
     })
   })
 
@@ -135,7 +130,6 @@ describe('newMaxAfterSave', () => {
     const project = climb('7a', 'sport', 'project')
     const before = [...base(), project]
     expect(newMaxAfterSave(before, { ...project, ascentType: 'redpoint', attempts: 6 })).toEqual({
-      scale: 'route',
       grade: '7a',
       previous: '6c',
     })
@@ -143,45 +137,31 @@ describe('newMaxAfterSave', () => {
 
   it('does not celebrate projects or easier sends', () => {
     expect(newMaxAfterSave(base(), climb('7a', 'sport', 'project'))).toBeNull()
-    expect(newMaxAfterSave(base(), climb('6a', 'sport', 'flash'))).toBeNull()
+    expect(newMaxAfterSave(base(), climb('6a', 'boulder', 'flash'))).toBeNull()
   })
 
   it('does not celebrate matching the max', () => {
     expect(newMaxAfterSave(base(), climb('6c', 'multipitch', 'redpoint'))).toBeNull()
-    expect(newMaxAfterSave(base(), climb('6b', 'boulder', 'flash'))).toBeNull()
   })
 
-  it('does not celebrate the first send on a scale', () => {
+  it('does not celebrate the first send', () => {
     expect(newMaxAfterSave([], climb('7a', 'sport', 'onsight'))).toBeNull()
-    const onlyProject = climb('6A', 'boulder', 'project')
-    expect(newMaxAfterSave([onlyProject], climb('7A', 'boulder', 'flash'))).toBeNull()
+    const onlyProject = climb('6a', 'boulder', 'project')
+    expect(newMaxAfterSave([onlyProject], climb('7a', 'boulder', 'flash'))).toBeNull()
     expect(newMaxAfterSave([onlyProject], { ...onlyProject, ascentType: 'redpoint' })).toBeNull()
   })
 
-  it('keeps routes and boulders apart', () => {
-    // 6C beats the boulder max (6B) even though "6c" equals the route max
-    expect(newMaxAfterSave(base(), climb('6C', 'boulder', 'flash'))).toEqual({
-      scale: 'boulder',
-      grade: '6C',
-      previous: '6B',
+  it('reads Font boulder grades on the French scale', () => {
+    const legacy = [climb('6B', 'boulder'), climb('6a', 'sport')]
+    expect(newMaxAfterSave(legacy, climb('6b', 'sport', 'flash'))).toBeNull()
+    expect(newMaxAfterSave(legacy, climb('6b+', 'boulder', 'flash'))).toEqual({
+      grade: '6b+',
+      previous: '6b',
     })
-    // A hard boulder does not count against routes, and the other way round
-    expect(newMaxAfterSave(base(), climb('6B+', 'boulder', 'flash'))?.scale).toBe('boulder')
-    expect(newMaxAfterSave([climb('7A', 'boulder')], climb('7b', 'sport', 'flash'))).toBeNull()
-  })
-
-  it('reads legacy lowercase boulder grades as Font', () => {
-    const legacy = [climb('6b', 'boulder'), climb('7a', 'sport')]
-    expect(newMaxAfterSave(legacy, climb('6B', 'boulder', 'flash'))).toBeNull()
-    expect(newMaxAfterSave(legacy, climb('6B+', 'boulder', 'flash'))).toEqual({
-      scale: 'boulder',
-      grade: '6B+',
-      previous: '6B',
-    })
-    const legacyProject = climb('6c', 'boulder', 'project')
+    const legacyProject = climb('7A', 'boulder', 'project')
     expect(
       newMaxAfterSave([...legacy, legacyProject], { ...legacyProject, ascentType: 'redpoint' }),
-    ).toEqual({ scale: 'boulder', grade: '6C', previous: '6B' })
+    ).toEqual({ grade: '7a', previous: '6b' })
   })
 
   it('does not celebrate editing a climb that was already a send', () => {
@@ -189,26 +169,5 @@ describe('newMaxAfterSave', () => {
     const before = [climb('6b', 'sport'), sent]
     expect(newMaxAfterSave(before, { ...sent, grade: '7a' })).toBeNull()
     expect(newMaxAfterSave(before, { ...sent, ascentType: 'flash' })).toBeNull()
-  })
-})
-
-describe('latestSendScale', () => {
-  it('follows the most recent send, ignoring projects', () => {
-    const route = { ...climb('6b', 'sport'), date: '2026-11-20' }
-    const boulder = { ...climb('6B', 'boulder'), date: '2026-11-25' }
-    const project = { ...climb('7a', 'sport', 'project'), date: '2026-11-30' }
-    expect(latestSendScale([route, boulder, project])).toBe('boulder')
-    expect(latestSendScale([boulder, { ...route, date: '2026-11-26' }])).toBe('route')
-  })
-
-  it('breaks ties on the same day by the last logged', () => {
-    const a = { ...climb('6b', 'sport'), date: '2026-11-20' }
-    const b = { ...climb('6B', 'boulder'), date: '2026-11-20' }
-    expect(latestSendScale([a, b])).toBe('boulder')
-    expect(latestSendScale([b, a])).toBe('route')
-  })
-
-  it('is null with no sends', () => {
-    expect(latestSendScale([climb('7a', 'sport', 'project')])).toBeNull()
   })
 })

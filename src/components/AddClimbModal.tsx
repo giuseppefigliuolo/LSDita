@@ -16,11 +16,9 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import { toLocalISODate } from '../utils/dateUtils'
 import {
   ASCENT_OPTIONS,
+  FRENCH_GRADES,
   STYLE_OPTIONS,
-  displayGrade,
-  gradeForStyle,
-  gradeOptions,
-  gradeScale,
+  frenchGrade,
   newMaxAfterSave,
 } from '../utils/climbGrades'
 import type { Celebration } from './NewMaxCelebration'
@@ -28,7 +26,7 @@ import type { Celebration } from './NewMaxCelebration'
 interface Props {
   initial?: Climb
   onClose: () => void
-  /** Called once the sheet has closed, when the save beat the max on the climb's scale */
+  /** Called once the sheet has closed, when the save beat the max */
   onNewMax?: (celebration: Celebration) => void
 }
 
@@ -40,10 +38,8 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
 
   const today = toLocalISODate()
   const [name, setName] = useState(initial?.name ?? '')
+  const [grade, setGrade] = useState<string>(initial ? frenchGrade(initial.grade) : '6a')
   const [style, setStyle] = useState<ClimbStyle>(initial?.style ?? 'sport')
-  const [grade, setGrade] = useState<string>(
-    initial ? displayGrade(initial.grade, initial.style) : '6a',
-  )
   const [ascentType, setAscentType] = useState<AscentType>(
     initial?.ascentType ?? 'flash',
   )
@@ -54,8 +50,9 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
   const [notes, setNotes] = useState(initial?.notes ?? '')
 
   // An off-scale grade from old data stays selectable instead of being replaced
-  const scaleGrades = gradeOptions(style)
-  const grades = scaleGrades.includes(grade) ? scaleGrades : [grade, ...scaleGrades]
+  const grades: readonly string[] = (FRENCH_GRADES as readonly string[]).includes(grade)
+    ? FRENCH_GRADES
+    : [grade, ...FRENCH_GRADES]
 
   const canSave = name.trim() !== '' && location.trim() !== ''
   const needsAttempts = ascentType === 'redpoint' || ascentType === 'project'
@@ -128,13 +125,7 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                 <SelectInput
                   tone="secondary"
                   value={style}
-                  onChange={(v) => {
-                    const next = v as ClimbStyle
-                    if (gradeScale(next) !== gradeScale(style)) {
-                      setGrade((g) => gradeForStyle(g, next))
-                    }
-                    setStyle(next)
-                  }}
+                  onChange={(v) => setStyle(v as ClimbStyle)}
                   options={STYLE_OPTIONS}
                 />
               </FieldBlock>

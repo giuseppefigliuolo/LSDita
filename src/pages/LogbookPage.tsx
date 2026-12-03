@@ -1,24 +1,18 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import type { AscentType, Climb, ClimbStyle } from '../types'
 import { INK, RADIUS, SHADOW, SURFACE_ELEVATED } from '../styles/tokens'
-import { TONES } from '../styles/tones'
 import {
   ASCENT_TONES,
   STYLE_LABELS,
-  SCALE_NAME,
-  SCALE_TAG,
   STYLE_OPTIONS,
-  displayGrade,
   formatAscent,
-  gradeScale,
+  frenchGrade,
   gradeTone,
-  latestSendScale,
   maxGrade,
-  type GradeScale,
 } from '../utils/climbGrades'
 
 type StyleFilter = 'all' | ClimbStyle
@@ -36,8 +30,6 @@ export default function LogbookPage() {
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<Climb | null>(null)
   const [celebration, setCelebration] = useState<Celebration | null>(null)
-  // Scale picked by tapping the MAX cell under "Tutto"; null follows the latest send
-  const [maxPick, setMaxPick] = useState<GradeScale | null>(null)
 
   const sorted = useMemo(
     () => [...climbs].sort((a, b) => b.date.localeCompare(a.date)),
@@ -63,10 +55,7 @@ export default function LogbookPage() {
         d.getFullYear() === now.getFullYear()
       )
     }).length
-    const best: Record<GradeScale, string | null> = {
-      route: maxGrade(climbs, 'route'),
-      boulder: maxGrade(climbs, 'boulder'),
-    }
+    const best = maxGrade(climbs) ?? '—'
     const flashCount = climbs.filter((c) => c.ascentType === 'flash').length
     const avg =
       climbs.length === 0
@@ -76,33 +65,12 @@ export default function LogbookPage() {
       monthLabel: MONTH_NAMES[now.getMonth()].toUpperCase(),
       monthCount,
       best,
-      latestScale: latestSendScale(climbs),
       flashCount,
       avg: avg.toFixed(1),
     }
   }, [climbs])
 
   const groups = useMemo(() => groupByDate(filtered), [filtered])
-
-  // MAX follows the style filter; under "Tutto" it can switch when both scales have sends
-  const bothScales = stats.best.route !== null && stats.best.boulder !== null
-  const maxScale: GradeScale | null =
-    styleFilter !== 'all'
-      ? gradeScale(styleFilter)
-      : bothScales
-        ? (maxPick ?? stats.latestScale ?? 'route')
-        : stats.best.route !== null
-          ? 'route'
-          : stats.best.boulder !== null
-            ? 'boulder'
-            : null
-
-  const maxSwitchable = styleFilter === 'all' && bothScales
-
-  const handleNewMax = (c: Celebration) => {
-    setMaxPick(c.scale)
-    setCelebration(c)
-  }
 
   return (
     <motion.div
@@ -140,12 +108,7 @@ export default function LogbookPage() {
 
       <div
         data-testid="logbook-stats"
-        // Same height in every state: with the VIE | BLOC switch the row is full and
-        // top-aligned; without it the MAX cell splits the switch's space above and
-        // below, and the other cells centre to match
-        className={`grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] p-3 mb-4 ${
-          maxSwitchable ? 'items-start' : 'items-center'
-        }`}
+        className="grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] p-3 mb-4"
         style={{
           backgroundColor: SURFACE_ELEVATED,
           borderRadius: RADIUS.card,
@@ -153,11 +116,7 @@ export default function LogbookPage() {
         }}
       >
         <StatCell value={String(stats.monthCount)} label={stats.monthLabel} color="#D4541A" />
-        <MaxCell
-          scale={maxScale}
-          value={maxScale ? (stats.best[maxScale] ?? '—') : '—'}
-          onPick={maxSwitchable ? setMaxPick : undefined}
-        />
+        <StatCell value={stats.best} label="MAX" color="#7B3A9E" testId="logbook-max" />
         <StatCell value={String(stats.flashCount)} label="FLASH" color="#17A8A8" />
         <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color="#E8B820" />
       </div>
@@ -239,13 +198,13 @@ export default function LogbookPage() {
       </div>
 
       {showAdd && (
-        <AddClimbModal onClose={() => setShowAdd(false)} onNewMax={handleNewMax} />
+        <AddClimbModal onClose={() => setShowAdd(false)} onNewMax={setCelebration} />
       )}
       {editing && (
         <AddClimbModal
           initial={editing}
           onClose={() => setEditing(null)}
-          onNewMax={handleNewMax}
+          onNewMax={setCelebration}
         />
       )}
       <AnimatePresence>
@@ -262,7 +221,7 @@ export default function LogbookPage() {
 }
 
 function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
-  const g = gradeTone(climb.grade, climb.style)
+  const g = gradeTone(climb.grade)
   const a = ASCENT_TONES[climb.ascentType]
   return (
     <button
@@ -278,7 +237,7 @@ function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
         className="flex items-center justify-center w-16 font-timer font-bold text-lg border-r-[2px] border-[#3A1248]"
         style={{ backgroundColor: g.bg, color: g.text }}
       >
-        {displayGrade(climb.grade, climb.style)}
+        {frenchGrade(climb.grade)}
       </div>
       <div className="flex-1 min-w-0 p-3">
         <p className="text-sm font-bold text-text truncate">{climb.name}</p>
@@ -332,13 +291,15 @@ function StatCell({
   value,
   label,
   color,
+  testId,
 }: {
   value: string
   label: string
   color: string
+  testId?: string
 }) {
   return (
-    <div className="flex flex-col items-center">
+    <div data-testid={testId} className="flex flex-col items-center">
       <p
         className="text-2xl font-bold font-timer"
         style={{ color }}
@@ -348,101 +309,6 @@ function StatCell({
       <p className="text-[10px] uppercase tracking-wider text-text-muted mt-0.5">
         {label}
       </p>
-    </div>
-  )
-}
-
-const MAX_COLOR = TONES.violet.ring
-
-/**
- * Hardest send on one scale, same size as the other stats. With `onPick`
- * (filter "Tutto", sends on both scales) a VIE | BLOC switch sits under the
- * grade; its row is reserved in every state so the card never changes height.
- */
-function MaxCell({
-  scale,
-  value,
-  onPick,
-}: {
-  scale: GradeScale | null
-  value: string
-  onPick?: (scale: GradeScale) => void
-}) {
-  const reduceMotion = useReducedMotion()
-  const shift = reduceMotion ? 0 : 6
-  const switchable = !!onPick && !!scale
-  const label = switchable || !scale ? 'MAX' : `MAX ${SCALE_TAG[scale]}`
-
-  return (
-    <div data-testid="logbook-max" className="flex flex-col items-center text-center">
-      {/* Half of the switch's row (mt-1.5 + h-5 = 26px) above, half below */}
-      {!switchable && <span aria-hidden="true" className="h-[13px]" />}
-      <span className="relative block h-8 w-full overflow-hidden">
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
-            key={`${scale}-${value}`}
-            className="absolute inset-0 text-2xl font-bold font-timer"
-            style={{ color: MAX_COLOR }}
-            initial={{ opacity: 0, y: shift }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -shift }}
-            transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-      <span className="block text-[10px] uppercase tracking-wider text-text-muted mt-0.5 whitespace-nowrap">
-        {label}
-      </span>
-      {switchable ? (
-        <ScaleSwitch scale={scale} onPick={onPick} />
-      ) : (
-        <span aria-hidden="true" className="h-[13px]" />
-      )}
-    </div>
-  )
-}
-
-/** Segmented VIE | BLOC pill; each half is a 44px-tall tap target around a 20px pill */
-function ScaleSwitch({
-  scale,
-  onPick,
-}: {
-  scale: GradeScale
-  onPick: (scale: GradeScale) => void
-}) {
-  return (
-    <div
-      role="group"
-      aria-label="Grado massimo per"
-      className="mt-1.5 flex h-5 border-[1.5px] border-ink"
-      style={{ borderRadius: RADIUS.pill, boxShadow: SHADOW.xxs }}
-    >
-      {(['route', 'boulder'] as const).map((s, i) => {
-        const active = s === scale
-        return (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={active}
-            aria-label={`Massimo ${SCALE_NAME[s]}`}
-            onClick={() => onPick(s)}
-            className={`relative px-2 text-[9px] font-bold tracking-wider leading-none cursor-pointer select-none transition-colors duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violet ${
-              i === 0 ? 'border-r-[1.5px] border-ink' : ''
-            }`}
-            style={{
-              backgroundColor: active ? MAX_COLOR : 'transparent',
-              color: active ? SURFACE_ELEVATED : MAX_COLOR,
-              borderRadius:
-                i === 0 ? '999px 0 0 999px' : '0 999px 999px 0',
-              WebkitTapHighlightColor: 'transparent',
-            }}
-          >
-            {SCALE_TAG[s]}
-          </button>
-        )
-      })}
     </div>
   )
 }

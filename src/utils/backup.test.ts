@@ -112,8 +112,8 @@ describe('older backups', () => {
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
   })
 
-  it('keep boulders logged with French grades as they are', () => {
-    const boulder: Climb = { ...climb, id: 'c2', grade: '6b', style: 'boulder' }
+  it('keep boulders logged with Font grades as they are', () => {
+    const boulder: Climb = { ...climb, id: 'c2', grade: '6B+', style: 'boulder' }
     const backup = JSON.parse(buildBackup())
     backup.logbook.climbs.push(boulder)
     wipe()
@@ -122,8 +122,7 @@ describe('older backups', () => {
 
     const climbs = useLogbookStore.getState().climbs
     expect(climbs).toEqual([climb, boulder])
-    expect(maxGrade(climbs, 'boulder')).toBe('6B')
-    expect(maxGrade(climbs, 'route')).toBe('6b')
+    expect(maxGrade(climbs)).toBe('6b+')
   })
 })
 
