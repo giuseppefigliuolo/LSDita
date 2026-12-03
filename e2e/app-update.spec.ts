@@ -66,14 +66,11 @@ async function runUpdateScenario(page: Page, deploy: () => void) {
     .toBe(false)
 }
 
-test('a reload in the middle of a workout resumes from the last checkpoint', async ({ page }) => {
-  test.setTimeout(60_000)
-  await page.clock.install({ time: new Date('2026-11-24T10:00:00+01:00') })
+/** Starts the session from its page and runs the first exercise to its end */
+async function runFirstExercise(page: Page) {
   await page.goto(SESSION)
   await page.getByRole('button', { name: /Inizia allenamento|Avvia esercizi/ }).click()
   await expect(page.getByText(/Esercizio 1 di/)).toBeVisible()
-
-  // Run the first exercise to its end
   for (let step = 0; step < 200; step++) {
     if (await page.getByText(/Esercizio 2 di/).count()) break
     if (await page.getByRole('button', { name: /^Inizia$/ }).count()) {
@@ -88,6 +85,15 @@ test('a reload in the middle of a workout resumes from the last checkpoint', asy
     await page.clock.runFor(500)
   }
   await expect(page.getByText(/Esercizio 2 di/)).toBeVisible()
+}
+
+const savedSnapshot = (page: Page) =>
+  page.evaluate(() => localStorage.getItem('LSDita-session-progress'))
+
+test('a reload in the middle of a workout resumes from the last checkpoint', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.clock.install({ time: new Date('2026-11-24T10:00:00+01:00') })
+  await runFirstExercise(page)
 
   // e.g. iOS reloading the PWA, or an update applied anyway
   await page.reload()
@@ -97,4 +103,25 @@ test('a reload in the middle of a workout resumes from the last checkpoint', asy
   // Leaving keeps the checkpoint for the "Riprendi" button
   await page.getByRole('button', { name: 'Chiudi' }).first().click()
   await expect(page.getByRole('button', { name: /Riprendi · 2\// })).toBeVisible()
+})
+
+test("a reload in a fresh run's first set never resumes an older interrupted run", async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.clock.install({ time: new Date('2026-11-24T10:00:00+01:00') })
+  // An older run of the same session, interrupted at exercise 2
+  await runFirstExercise(page)
+  const olderRun = await savedSnapshot(page)
+  expect(olderRun).toContain('"exerciseIndex":1')
+
+  // A fresh run of the same session, still in its first set
+  await page.goto('#/')
+  await page.clock.runFor(60_000)
+  await page.goto(`${SESSION}/active`)
+  await expect(page.getByText(/Esercizio 1 di/)).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByTestId('workout-screen')).toBeVisible()
+  await expect(page.getByText(/Esercizio 1 di/)).toBeVisible()
+  // The older run's checkpoint (and its workout record) was left alone
+  expect(await savedSnapshot(page)).toBe(olderRun)
 })

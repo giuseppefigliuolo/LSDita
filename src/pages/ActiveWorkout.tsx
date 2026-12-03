@@ -30,14 +30,17 @@ export default function ActiveWorkout() {
   const day = getWorkoutForDay(program, week, dayOfWeek ?? '')
   const sessionKey = dayOverrideKey(selectedProgram, week, dayOfWeek ?? '')
 
-  const wantsResume = !!(location.state as { resume?: boolean } | null)?.resume
+  // "Riprendi" asks for `{ resume: true }`; after a reload the entry also names
+  // the run that was on screen (see the effect below).
+  const navState = location.state as { resume?: boolean; startedAt?: number } | null
 
-  // Picked once on mount: the WorkoutDay "Riprendi" button asks for it.
+  // Picked once on mount.
   const [resumed] = useState(() => {
-    return wantsResume && day
+    return navState?.resume && day
       ? resumableSession(
           sessions[sessionKey],
           day.exercises.map((e) => e.id),
+          navState.startedAt,
         )
       : null
   })
@@ -58,11 +61,14 @@ export default function ActiveWorkout() {
 
   // If this screen is ever reloaded (iOS reloading the PWA, a crash, an update
   // applied anyway), pick the session up from its last checkpoint instead of
-  // starting it over: mark this history entry the way "Riprendi" does. A run
-  // with no checkpoint yet still starts from the top.
+  // starting it over: mark this history entry as a resume of this very run.
+  // Its startedAt keeps the reload from picking up an older interrupted run of
+  // the same session while this one has no checkpoint yet.
   useEffect(() => {
-    if (wantsResume) return
-    navigate(location.pathname, { replace: true, state: { resume: true } })
+    navigate(location.pathname, {
+      replace: true,
+      state: { resume: true, startedAt: run.startedAt },
+    })
     // Once, on entering the session
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
