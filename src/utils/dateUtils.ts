@@ -84,3 +84,10 @@ export function getWeekNumber(startDate: string, maxWeeks: number = 4, now: Date
   const diffDays = calendarDaysBetween(parseLocalDate(startDate), now)
   return Math.min(Math.floor(diffDays / 7) + 1, maxWeeks)
 }
+
+const WEEKDAYS_IT = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
+
+/** "martedì 1 dicembre 2026" */
+export function formatWeekdayDateIT(date: Date): string {
+  return `${WEEKDAYS_IT[date.getDay()]} ${date.getDate()} ${MONTHS_IT[date.getMonth()].toLowerCase()} ${date.getFullYear()}`
+}

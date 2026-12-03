@@ -17,6 +17,7 @@ import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../util
 import { fireConfettiFromEvent } from '../utils/confetti'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
+import { SESSION_PASTEL } from '../styles/sessionColors'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -421,20 +422,6 @@ export default function Dashboard() {
 }
 
 const SECTION_TITLE = 'mb-3 font-poster text-[22px] leading-tight text-plum'
-
-// Pastel per session type — same hue families as the previous DayDot mapping
-const SESSION_PASTEL: Record<string, string> = {
-  finger_strength: 'bg-pastel-peach',
-  test: 'bg-pastel-peach',
-  lead: 'bg-pastel-mint',
-  power_endurance: 'bg-pastel-mint',
-  climbing_gym: 'bg-pastel-sage',
-  general_strength: 'bg-pastel-sage',
-  boulder: 'bg-pastel-butter',
-  pull_strength: 'bg-pastel-butter',
-  mobility: 'bg-pastel-lavender',
-  antagonists: 'bg-pastel-lavender'
-}
 
 function StatCard({
   label,

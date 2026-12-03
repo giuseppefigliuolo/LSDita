@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   calendarDaysBetween,
   formatSeconds,
+  formatWeekdayDateIT,
   getTodayString,
   getWeekNumber,
   parseLocalDate,
@@ -98,5 +99,12 @@ describe('formatSeconds', () => {
     [125, '2:05'],
   ])('%i → %s', (secs, label) => {
     expect(formatSeconds(secs)).toBe(label)
+  })
+})
+
+describe('formatWeekdayDateIT', () => {
+  it('names the weekday and month in Italian', () => {
+    expect(formatWeekdayDateIT(new Date(2026, 11, 1))).toBe('martedì 1 dicembre 2026')
+    expect(formatWeekdayDateIT(new Date(2027, 0, 3))).toBe('domenica 3 gennaio 2027')
   })
 })

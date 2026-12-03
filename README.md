@@ -31,7 +31,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Session editing** | Change any session's exercises, sets and times; saved as an override you can revert |
 | **Free Timer** | Standalone repeaters timer (reps × work / rest) |
 | **Logbook** | Routes and boulders with grade, style, ascent type, attempts, rating |
-| **Progress** | Streak, completion calendar, history with feeling ratings (1–5) |
+| **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history with feeling ratings (1–5) |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
 | **Offline Ready** | Installable PWA with service worker — train without a signal |
 | **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program |

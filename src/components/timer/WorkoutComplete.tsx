@@ -7,8 +7,7 @@ import Sunburst from '../ui/Sunburst'
 import { ConfettiBurst } from '../ui/Confetti'
 import { formatSeconds } from '../../utils/dateUtils'
 import { COLOR } from '../../styles/tokens'
-
-type Feeling = 1 | 2 | 3 | 4 | 5
+import { FEELINGS, type Feeling } from '../../utils/feelings'
 
 interface WorkoutCompleteProps {
   dayTitle: string
@@ -21,13 +20,7 @@ interface WorkoutCompleteProps {
   onClose: () => void
 }
 
-const feelings = [
-  { value: 1 as const, emoji: '😵', label: 'Distrutto' },
-  { value: 2 as const, emoji: '😓', label: 'Duro' },
-  { value: 3 as const, emoji: '💪', label: 'Bene' },
-  { value: 4 as const, emoji: '🔥', label: 'Forte' },
-  { value: 5 as const, emoji: '🚀', label: 'Top' },
-]
+const feelings = FEELINGS
 
 /** Mustard check stamp, same ink-stamp pop as the Home "Fatto" stamp. */
 function CheckStamp() {
