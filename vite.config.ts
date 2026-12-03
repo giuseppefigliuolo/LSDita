@@ -16,6 +16,9 @@ export default defineConfig({
       // The new service worker waits instead of taking over at once: AppUpdater
       // activates it when no session is running (see src/utils/updateGate.ts)
       registerType: 'prompt',
+      // AppUpdater registers sw.js itself and follows the registration directly
+      // (src/utils/swUpdates.ts), without workbox-window's update events
+      injectRegister: false,
       includeAssets: ['favicon.png', 'favicon.ico', 'icons/*.png', 'sounds/*.mp3'],
       manifest: {
         name: 'LSDita - Climbing Training',
