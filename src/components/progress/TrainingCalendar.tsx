@@ -150,6 +150,8 @@ export default function TrainingCalendar() {
     present: g.types.filter((t) => monthTypes.has(t)),
   })).filter((g) => g.present.length > 0)
   const hasPartial = cal.summary.partial > 0
+  // The Interrotta swatch is hatched in the colour of this month's first interrupted session
+  const firstPartial = cal.cells.flatMap((c) => c?.workouts ?? []).find((w) => w.partial)
   const quiet = cal.cells.every((c) => !c || (c.workouts.length === 0 && c.climbs.length === 0))
 
   function go(delta: number) {
@@ -265,6 +267,33 @@ export default function TrainingCalendar() {
           </AnimatePresence>
         </div>
 
+        <ul
+          data-testid="calendar-legend"
+          className="mx-1 mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 border-t-2 border-dashed border-sand px-1 pt-2.5 text-xs text-plum"
+          aria-label="Legenda"
+        >
+          {legendGroups.map((g) => (
+            <li key={g.className} className="flex items-center gap-1.5">
+              <LegendSwatch style={{ backgroundColor: g.color, border: `2px solid ${COLOR.plum}` }} />
+              {g.present.map(getDayTypeLabel).join(' · ')}
+            </li>
+          ))}
+          {(hasPartial || legendGroups.length === 0) && (
+            <li className="flex items-center gap-1.5">
+              <LegendSwatch style={{ background: hatch(firstPartial ? sessionPastel(firstPartial.dayType) : COLOR.sand), border: `2px dashed ${COLOR.plum}` }} />
+              Interrotta
+            </li>
+          )}
+          <li className="flex items-center gap-1.5">
+            <GradeChip grade="6c" />
+            Scalata · grado max
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="w-4 text-center font-mono text-[11px] text-plum-muted">7</span>
+            Riposo
+          </li>
+        </ul>
+
         <div className="flex h-12 items-center justify-center">
           {isCurrentMonth ? (
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-plum-muted">
@@ -286,29 +315,6 @@ export default function TrainingCalendar() {
           )}
         </div>
       </div>
-
-      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 px-1 text-xs text-plum" aria-label="Legenda">
-        {legendGroups.map((g) => (
-          <li key={g.className} className="flex items-center gap-1.5">
-            <LegendSwatch style={{ backgroundColor: g.color, border: `2px solid ${COLOR.plum}` }} />
-            {g.present.map(getDayTypeLabel).join(' · ')}
-          </li>
-        ))}
-        {(hasPartial || legendGroups.length === 0) && (
-          <li className="flex items-center gap-1.5">
-            <LegendSwatch style={{ background: hatch(COLOR.pastelPeach), border: `2px dashed ${COLOR.plum}` }} />
-            Interrotta
-          </li>
-        )}
-        <li className="flex items-center gap-1.5">
-          <GradeChip grade="6c" />
-          Scalata · grado max
-        </li>
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="w-4 text-center font-mono text-[11px] text-plum-muted">7</span>
-          Riposo
-        </li>
-      </ul>
 
       <AnimatePresence>
         {openDay && (

@@ -57,6 +57,15 @@ test('the calendar opens on this month, moves between months and opens a day', a
   await expect(busy).not.toContainText('7a')
   await expect(calendar.getByTestId('cal-day-2026-12-07')).toHaveAccessibleName(/1 interrotto/)
 
+  // The legend sits in the card, under the grid: only this month's colours
+  const legend = calendar.getByTestId('calendar-legend')
+  await expect(legend).toContainText('Forza Dita')
+  await expect(legend).toContainText('Trazione + Core')
+  await expect(legend).toContainText('Interrotta')
+  await expect(legend).not.toContainText('Lead')
+  const gridBottom = (await calendar.getByTestId('calendar-grid').boundingBox())!
+  expect((await legend.boundingBox())!.y).toBeGreaterThan(gridBottom.y + gridBottom.height - 1)
+
   // Every day is a real tap target
   const box = (await busy.boundingBox())!
   expect(box.width).toBeGreaterThanOrEqual(44)
