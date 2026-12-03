@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from './ui/Button'
 import BottomSheet from './ui/BottomSheet'
 import {
@@ -21,17 +21,22 @@ import {
   gradeForStyle,
   gradeOptions,
   gradeScale,
+  newMaxAfterSave,
 } from '../utils/climbGrades'
+import type { Celebration } from './NewMaxCelebration'
 
 interface Props {
   initial?: Climb
   onClose: () => void
+  /** Called once the sheet has closed, when the save beat the max on the climb's scale */
+  onNewMax?: (celebration: Celebration) => void
 }
 
-export default function AddClimbModal({ initial, onClose }: Props) {
+export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
   const addClimb = useLogbookStore((s) => s.addClimb)
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const deleteClimb = useLogbookStore((s) => s.deleteClimb)
+  const celebration = useRef<Celebration | null>(null)
 
   const today = toLocalISODate()
   const [name, setName] = useState(initial?.name ?? '')
@@ -69,6 +74,8 @@ export default function AddClimbModal({ initial, onClose }: Props) {
       rating,
       notes: notes.trim() === '' ? undefined : notes.trim(),
     }
+    const newMax = newMaxAfterSave(useLogbookStore.getState().climbs, payload)
+    if (newMax) celebration.current = { ...newMax, climb: payload }
     if (initial) updateClimb(initial.id, payload)
     else addClimb(payload)
     dismiss()
@@ -81,7 +88,12 @@ export default function AddClimbModal({ initial, onClose }: Props) {
   }
 
   return (
-    <BottomSheet onClose={onClose}>
+    <BottomSheet
+      onClose={() => {
+        onClose()
+        if (celebration.current) onNewMax?.(celebration.current)
+      }}
+    >
       {(dismiss) => (
           <div className="px-5 pb-8">
             <h2
