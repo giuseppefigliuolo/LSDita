@@ -97,6 +97,8 @@ export default function LogbookPage() {
             ? 'boulder'
             : null
 
+  const maxSwitchable = styleFilter === 'all' && bothScales
+
   const handleNewMax = (c: Celebration) => {
     setMaxPick(c.scale)
     setCelebration(c)
@@ -137,7 +139,13 @@ export default function LogbookPage() {
       </div>
 
       <div
-        className="grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] p-3 mb-4"
+        data-testid="logbook-stats"
+        // Same height in every state: with the VIE | BLOC switch the row is full and
+        // top-aligned; without it the MAX cell splits the switch's space above and
+        // below, and the other cells centre to match
+        className={`grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] p-3 mb-4 ${
+          maxSwitchable ? 'items-start' : 'items-center'
+        }`}
         style={{
           backgroundColor: SURFACE_ELEVATED,
           borderRadius: RADIUS.card,
@@ -148,11 +156,7 @@ export default function LogbookPage() {
         <MaxCell
           scale={maxScale}
           value={maxScale ? (stats.best[maxScale] ?? '—') : '—'}
-          onToggle={
-            styleFilter === 'all' && bothScales && maxScale
-              ? () => setMaxPick(maxScale === 'route' ? 'boulder' : 'route')
-              : undefined
-          }
+          onPick={maxSwitchable ? setMaxPick : undefined}
         />
         <StatCell value={String(stats.flashCount)} label="FLASH" color="#17A8A8" />
         <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color="#E8B820" />
@@ -351,24 +355,28 @@ function StatCell({
 const MAX_COLOR = TONES.violet.ring
 
 /**
- * Hardest send on one scale, same size as the other stats. With `onToggle`
- * (both scales have sends, filter "Tutto") the whole cell switches scale.
+ * Hardest send on one scale, same size as the other stats. With `onPick`
+ * (filter "Tutto", sends on both scales) a VIE | BLOC switch sits under the
+ * grade; its row is reserved in every state so the card never changes height.
  */
 function MaxCell({
   scale,
   value,
-  onToggle,
+  onPick,
 }: {
   scale: GradeScale | null
   value: string
-  onToggle?: () => void
+  onPick?: (scale: GradeScale) => void
 }) {
   const reduceMotion = useReducedMotion()
-  const label = scale ? `MAX ${SCALE_TAG[scale]}` : 'MAX'
   const shift = reduceMotion ? 0 : 6
+  const switchable = !!onPick && !!scale
+  const label = switchable || !scale ? 'MAX' : `MAX ${SCALE_TAG[scale]}`
 
-  const content = (
-    <>
+  return (
+    <div data-testid="logbook-max" className="flex flex-col items-center text-center">
+      {/* Half of the switch's row (mt-1.5 + h-5 = 26px) above, half below */}
+      {!switchable && <span aria-hidden="true" className="h-[13px]" />}
       <span className="relative block h-8 w-full overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
@@ -387,33 +395,55 @@ function MaxCell({
       <span className="block text-[10px] uppercase tracking-wider text-text-muted mt-0.5 whitespace-nowrap">
         {label}
       </span>
-    </>
+      {switchable ? (
+        <ScaleSwitch scale={scale} onPick={onPick} />
+      ) : (
+        <span aria-hidden="true" className="h-[13px]" />
+      )}
+    </div>
   )
+}
 
-  if (!onToggle || !scale) {
-    return <div className="flex flex-col items-center text-center">{content}</div>
-  }
-
-  const other: GradeScale = scale === 'route' ? 'boulder' : 'route'
+/** Segmented VIE | BLOC pill; each half is a 44px-tall tap target around a 20px pill */
+function ScaleSwitch({
+  scale,
+  onPick,
+}: {
+  scale: GradeScale
+  onPick: (scale: GradeScale) => void
+}) {
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={`Grado massimo ${SCALE_NAME[scale]}: ${value}. Tocca per i ${SCALE_NAME[other]}`}
-      className="relative -my-2 py-2 min-h-11 flex flex-col items-center text-center cursor-pointer select-none rounded-2xl transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
-      style={{ WebkitTapHighlightColor: 'transparent' }}
+    <div
+      role="group"
+      aria-label="Grado massimo per"
+      className="mt-1.5 flex h-5 border-[1.5px] border-ink"
+      style={{ borderRadius: RADIUS.pill, boxShadow: SHADOW.xxs }}
     >
-      {content}
-      <span aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-1">
-        {(['route', 'boulder'] as const).map((s) => (
-          <span
+      {(['route', 'boulder'] as const).map((s, i) => {
+        const active = s === scale
+        return (
+          <button
             key={s}
-            className="size-[6px] rounded-full border-[1.5px] border-ink transition-colors duration-150 motion-reduce:transition-none"
-            style={{ backgroundColor: s === scale ? MAX_COLOR : 'transparent' }}
-          />
-        ))}
-      </span>
-    </button>
+            type="button"
+            aria-pressed={active}
+            aria-label={`Massimo ${SCALE_NAME[s]}`}
+            onClick={() => onPick(s)}
+            className={`relative px-2 text-[9px] font-bold tracking-wider leading-none cursor-pointer select-none transition-colors duration-150 motion-reduce:transition-none before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violet ${
+              i === 0 ? 'border-r-[1.5px] border-ink' : ''
+            }`}
+            style={{
+              backgroundColor: active ? MAX_COLOR : 'transparent',
+              color: active ? SURFACE_ELEVATED : MAX_COLOR,
+              borderRadius:
+                i === 0 ? '999px 0 0 999px' : '0 999px 999px 0',
+              WebkitTapHighlightColor: 'transparent',
+            }}
+          >
+            {SCALE_TAG[s]}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 

@@ -20,23 +20,38 @@ async function openLogbook(page: Page) {
 /** Sheet fields are <label> blocks wrapping their control */
 const field = (page: Page, label: string) => page.locator('label', { hasText: label })
 
-const maxToggle = (page: Page) => page.getByRole('button', { name: /^Grado massimo/ })
+const maxCell = (page: Page) => page.getByTestId('logbook-max')
+const pick = (page: Page, scale: 'vie' | 'blocchi') =>
+  page.getByRole('button', { name: `Massimo ${scale}`, exact: true })
 
 test('MAX shows one grade, follows the style filter and switches scale under "Tutto"', async ({ page }) => {
   await openLogbook(page)
+  const statsHeight = async () => (await page.getByTestId('logbook-stats').boundingBox())!.height
+  const tuttoHeight = await statsHeight()
 
-  await expect(maxToggle(page)).toHaveAccessibleName(/blocchi: 6B\./)
-  await maxToggle(page).click()
-  await expect(maxToggle(page)).toHaveAccessibleName(/vie: 6c\./)
-  await expect(maxToggle(page)).toContainText('MAX VIE')
+  // Starts on the scale of the latest send, both options written out
+  await expect(pick(page, 'blocchi')).toHaveAttribute('aria-pressed', 'true')
+  await expect(pick(page, 'vie')).toHaveAttribute('aria-pressed', 'false')
+  await expect(maxCell(page)).toContainText('6B')
+  await pick(page, 'vie').click()
+  await expect(pick(page, 'vie')).toHaveAttribute('aria-pressed', 'true')
+  await expect(maxCell(page)).toContainText('6c')
+  await pick(page, 'vie').click()
+  await expect(maxCell(page)).toContainText('6c')
+  await pick(page, 'blocchi').click()
+  await expect(maxCell(page)).toContainText('6B')
 
   await page.getByRole('button', { name: 'Sport', exact: true }).click()
-  await expect(maxToggle(page)).toHaveCount(0)
-  await expect(page.getByText('MAX VIE')).toBeVisible()
+  await expect(pick(page, 'vie')).toHaveCount(0)
+  await expect(maxCell(page)).toContainText('MAX VIE')
+  await expect(maxCell(page)).toContainText('6c')
+  // The switch's row stays reserved: switching filter doesn't move the page
+  expect(await statsHeight()).toBe(tuttoHeight)
 
   await page.getByRole('button', { name: 'Boulder', exact: true }).click()
-  await expect(page.getByText('MAX BLOC')).toBeVisible()
-  await expect(page.getByText('6B', { exact: true }).first()).toBeVisible()
+  await expect(maxCell(page)).toContainText('MAX BLOC')
+  await expect(maxCell(page)).toContainText('6B')
+  expect(await statsHeight()).toBe(tuttoHeight)
 })
 
 test('a send harder than the max celebrates, then MAX shows it', async ({ page }) => {
@@ -51,10 +66,15 @@ test('a send harder than the max celebrates, then MAX shows it', async ({ page }
   await expect(overlay).toBeVisible()
   await expect(overlay).toContainText('NUOVO MAX')
   await expect(overlay).toContainText('7a')
-  await expect(overlay).toContainText('prima 6c')
+  await expect(overlay.getByTestId('new-max-progression')).toHaveText('6c7a')
+  // The voice line goes through the silent fixture instead of the speakers
+  await expect
+    .poll(() => page.evaluate(() => window.__spokenTexts))
+    .toContain('Allez! Nuovo massimo, 7a')
   await overlay.click()
   await expect(overlay).toHaveCount(0)
-  await expect(maxToggle(page)).toHaveAccessibleName(/vie: 7a\./)
+  await expect(pick(page, 'vie')).toHaveAttribute('aria-pressed', 'true')
+  await expect(maxCell(page)).toContainText('7a')
 
   // Matching the max is not a new max
   await page.getByRole('button', { name: '+ Aggiungi' }).click()
