@@ -7,6 +7,7 @@ import type { Exercise, ProgramId, TrainingDay } from '../../types'
 import type { Tone } from '../../styles/tones'
 import { dayOverrideKey, useSettingsStore } from '../../store/useSettingsStore'
 import { getOriginalDay } from '../../utils/getProgram'
+import { useHoldUpdates } from '../../store/useUpdateHoldStore'
 
 const CARD_TONES: Tone[] = ['primary', 'secondary', 'accent', 'violet', 'green', 'coral']
 
@@ -26,6 +27,8 @@ function cloneDay(day: TrainingDay): TrainingDay {
 
 /** Edits a session of the program; saved as an override on top of the original */
 export default function EditDayModal({ day, weekNumber, programId, onClose }: Props) {
+  // Unsaved edits would be lost if an app update reloaded the page
+  useHoldUpdates()
   const [edited, setEdited] = useState<TrainingDay>(() => cloneDay(day))
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const setDayOverride = useSettingsStore((s) => s.setDayOverride)

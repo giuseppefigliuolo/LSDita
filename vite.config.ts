@@ -13,7 +13,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The new service worker waits instead of taking over at once: AppUpdater
+      // activates it when no session is running (see src/utils/updateGate.ts)
+      registerType: 'prompt',
       includeAssets: ['favicon.png', 'favicon.ico', 'icons/*.png', 'sounds/*.mp3'],
       manifest: {
         name: 'LSDita - Climbing Training',
@@ -48,7 +50,6 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
         clientsClaim: true,
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,mp3,woff2}'],

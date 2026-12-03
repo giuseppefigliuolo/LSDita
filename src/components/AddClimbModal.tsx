@@ -22,6 +22,7 @@ import {
   newMaxAfterSave,
 } from '../utils/climbGrades'
 import type { Celebration } from './NewMaxCelebration'
+import { useHoldUpdates } from '../store/useUpdateHoldStore'
 
 interface Props {
   initial?: Climb
@@ -31,6 +32,8 @@ interface Props {
 }
 
 export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
+  // A half-filled climb would be lost if an app update reloaded the page
+  useHoldUpdates()
   const addClimb = useLogbookStore((s) => s.addClimb)
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const deleteClimb = useLogbookStore((s) => s.deleteClimb)

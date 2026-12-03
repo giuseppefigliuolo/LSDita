@@ -10,7 +10,7 @@ import LogbookPage from './pages/LogbookPage'
 import SettingsPage from './pages/SettingsPage'
 import WarmupPage from './pages/WarmupPage'
 import TestsPage from './pages/TestsPage'
-import ReloadPrompt from './components/ui/ReloadPrompt'
+import AppUpdater from './components/ui/AppUpdater'
 import { ConfettiLayer } from './components/ui/Confetti'
 
 export default function App() {
@@ -31,7 +31,7 @@ export default function App() {
           <Route path="/tests" element={<TestsPage />} />
         </Routes>
       </AnimatePresence>
-      <ReloadPrompt />
+      <AppUpdater />
       <ConfettiLayer />
     </>
   )
