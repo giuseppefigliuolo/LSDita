@@ -24,15 +24,15 @@ const VIEW = 260
 const phaseColors: Record<string, {
   fill: string; bg: string; rays: string; textOnFill: string
 }> = {
-  countdown:         { fill: COLOR.mustard, bg: tint(COLOR.mustard, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
-  hanging:           { fill: COLOR.posterRed, bg: tint(COLOR.posterRed), rays: COLOR.mustard,  textOnFill: COLOR.paper },
-  resting:           { fill: COLOR.teal, bg: tint(COLOR.teal), rays: COLOR.green,  textOnFill: COLOR.plum },
-  set_rest:          { fill: COLOR.violet, bg: tint(COLOR.violet), rays: COLOR.posterRed,  textOnFill: COLOR.paper },
-  exercise_complete: { fill: COLOR.green, bg: tint(COLOR.green), rays: COLOR.greenInk,  textOnFill: COLOR.paper },
-  workout_complete:  { fill: COLOR.green, bg: tint(COLOR.green, 12), rays: COLOR.teal,  textOnFill: COLOR.paper },
+  countdown:         { fill: COLOR.mustard, bg: tint(COLOR.pastelButter, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
+  hanging:           { fill: COLOR.posterRed, bg: tint(COLOR.pastelPeach, 60), rays: COLOR.mustard,  textOnFill: COLOR.paper },
+  resting:           { fill: COLOR.teal, bg: tint(COLOR.pastelMint, 60), rays: COLOR.green,  textOnFill: COLOR.plum },
+  set_rest:          { fill: COLOR.violet, bg: tint(COLOR.pastelLavender, 60), rays: COLOR.posterRed,  textOnFill: COLOR.paper },
+  exercise_complete: { fill: COLOR.green, bg: tint(COLOR.pastelSage, 60), rays: COLOR.greenInk,  textOnFill: COLOR.paper },
+  workout_complete:  { fill: COLOR.green, bg: tint(COLOR.pastelSage, 12), rays: COLOR.teal,  textOnFill: COLOR.paper },
   preview:           { fill: COLOR.plumMuted, bg: COLOR.cream, rays: COLOR.mustard,  textOnFill: COLOR.plum },
   idle:              { fill: COLOR.plumMuted, bg: COLOR.cream, rays: COLOR.mustard,  textOnFill: COLOR.plum },
-  paused:            { fill: COLOR.mustard, bg: tint(COLOR.mustard, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
+  paused:            { fill: COLOR.mustard, bg: tint(COLOR.pastelButter, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
 }
 
 
@@ -79,13 +79,13 @@ export default function CircularTimer({ timeRemaining, totalTime, phase, label }
       >
         <defs>
           <linearGradient id={`grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={tint(COLOR.green, 70)} />
+            <stop offset="0%" stopColor={tint(COLOR.pastelSage, 70)} />
             <stop offset="50%" stopColor={COLOR.green} />
             <stop offset="100%" stopColor={COLOR.greenInk} />
           </linearGradient>
           <linearGradient id={`gradBg-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={tint(COLOR.green, 8)} />
-            <stop offset="100%" stopColor={tint(COLOR.green, 30)} />
+            <stop offset="0%" stopColor={tint(COLOR.pastelSage, 8)} />
+            <stop offset="100%" stopColor={tint(COLOR.pastelSage, 30)} />
           </linearGradient>
           <clipPath id={`fill-${uid}`}>
             <motion.rect

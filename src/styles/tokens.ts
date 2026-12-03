@@ -47,6 +47,19 @@ export type ColorToken = keyof typeof COLOR
 export const tint = (color: string, percent = 15) =>
   `color-mix(in srgb, ${color} ${percent}%, ${COLOR.paper})`
 
+/**
+ * Poster lettering, like the LSDITA logo: a hard plum outline plus an offset
+ * drop. Keeps gold or paper text readable on any fill, since the glyph is read
+ * against its own outline (paper or mustard on plum ≥7.8:1).
+ */
+export const posterOutline = (width = 1, drop = 2, color: string = COLOR.plum) => {
+  const ring = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
+  return [
+    ...ring.map(([x, y]) => `${x * width}px ${y * width}px 0 ${color}`),
+    `${drop}px ${drop}px 0 ${color}`,
+  ].join(', ')
+}
+
 /** A token made see-through (what `${hex}55` used to do) */
 export const alpha = (color: string, percent: number) =>
   `color-mix(in srgb, ${color} ${percent}%, transparent)`

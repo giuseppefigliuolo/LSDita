@@ -189,7 +189,7 @@ export default function ExerciseNotesModal({
                                 aria-label="Elimina"
                                 className="w-7 h-7 flex items-center justify-center border-[1.5px] border-plum active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all"
                                 style={{
-                                  backgroundColor: tint(COLOR.danger, 10),
+                                  backgroundColor: tint(COLOR.pastelPeach, 35),
                                   borderRadius: RADIUS.btnSm,
                                   boxShadow: SHADOW.xxs,
                                 }}
@@ -264,7 +264,7 @@ export default function ExerciseNotesModal({
                                 onClick={() => confirmDelete(note.id)}
                                 className="px-3 h-8 text-xs font-semibold border-[2px] border-plum active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all"
                                 style={{
-                                  backgroundColor: tint(COLOR.danger, 10),
+                                  backgroundColor: tint(COLOR.pastelPeach, 35),
                                   color: COLOR.danger,
                                   borderRadius: RADIUS.btnSm,
                                   boxShadow: SHADOW.xs,

@@ -48,7 +48,7 @@ export default function FeedbackBanner({
           className="p-4 border-[3px] flex items-start gap-3"
           style={{
             borderColor: feedback.kind === 'success' ? COLOR.plum : ERROR,
-            backgroundColor: feedback.kind === 'success' ? TONES.secondary.soft : tint(COLOR.danger, 10),
+            backgroundColor: feedback.kind === 'success' ? TONES.secondary.soft : tint(COLOR.pastelPeach, 35),
             borderRadius: RADIUS.blob,
             boxShadow:
               feedback.kind === 'success'

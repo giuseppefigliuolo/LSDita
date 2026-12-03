@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseDescription from '../ui/ExerciseDescription'
 import type { Exercise } from '../../types'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 import ProtocolCard from './ProtocolCard'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
 
@@ -190,7 +190,8 @@ function MetaPill({
       style={{
         borderRadius: RADIUS.pill,
         backgroundColor: isAccent ? COLOR.posterRed : COLOR.paper,
-        color: isAccent ? COLOR.paper : COLOR.plum
+        color: isAccent ? COLOR.paper : COLOR.plum,
+        textShadow: isAccent ? posterOutline(1, 1) : undefined
       }}
     >
       {children}

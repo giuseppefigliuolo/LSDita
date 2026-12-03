@@ -15,7 +15,7 @@ import {
 import { formatKg, getLatestResult } from '../utils/benchmarks'
 import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
-import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 
 const stagger = {
@@ -447,7 +447,7 @@ function StatCard({
 }) {
   const colorClasses: Record<string, string> = {
     primary: 'text-poster-red',
-    accent: 'text-mustard-ink',
+    accent: 'text-mustard',
     secondary: 'text-teal-ink',
     violet: 'text-violet'
   }
@@ -455,6 +455,8 @@ function StatCard({
     <div className="px-2 text-center not-first:border-l-2 not-first:border-dashed not-first:border-sand">
       <p
         className={`font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
+        // Gold alone is 1.8:1 on paper: the plum outline makes it read, like the logo
+        style={color === 'accent' ? { textShadow: posterOutline(1, 2) } : undefined}
       >
         {value}
       </p>

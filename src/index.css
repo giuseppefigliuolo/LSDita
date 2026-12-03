@@ -42,11 +42,12 @@
   --color-green:            #5A9A1E;
   --color-danger:           #AF2B28;   /* errors, destructive actions (≥5:1 on cream) */
 
-  /* Text shades of the accents, for small text on cream/paper and on their
-     own soft tints (each ≥4.5:1 on cream). Derived, not new colours. */
-  --color-poster-red-ink:   color-mix(in srgb, var(--color-poster-red) 65%, var(--color-plum));
-  --color-mustard-ink:      color-mix(in srgb, var(--color-mustard) 45%, var(--color-plum));
-  --color-teal-ink:         color-mix(in srgb, var(--color-teal) 60%, var(--color-plum));
+  /* Text shades of the accents, for small text on cream/paper and on the
+     pastel soft fills (each ≥4.5:1 on both). Derived, not new colours.
+     Large gold numbers stay mustard with a plum outline instead (posterOutline). */
+  --color-poster-red-ink:   color-mix(in srgb, var(--color-poster-red) 55%, var(--color-plum));
+  --color-mustard-ink:      color-mix(in srgb, var(--color-mustard) 40%, var(--color-plum));
+  --color-teal-ink:         color-mix(in srgb, var(--color-teal) 55%, var(--color-plum));
   --color-green-ink:        color-mix(in srgb, var(--color-green) 65%, var(--color-plum));
 
   /* Fonts */

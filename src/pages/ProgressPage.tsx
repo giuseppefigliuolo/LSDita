@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import Card from '../components/ui/Card'
 import { formatSeconds } from '../utils/dateUtils'
-import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 
 const feelings: Record<number, string> = {
   1: '😵',
@@ -33,8 +33,8 @@ export default function ProgressPage() {
       <p className="text-brown text-sm mb-6">Il tuo percorso di allenamento</p>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <StatBlock label="Allenamenti" value={String(getCompletedCount())} color="text-poster-red-ink" />
-        <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard-ink" />
+        <StatBlock label="Allenamenti" value={String(getCompletedCount())} color="text-poster-red" />
+        <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
         <StatBlock label="Tempo totale" value={formatSeconds(totalDuration)} color="text-teal-ink" />
         <StatBlock label="Esercizi" value={String(totalExercises)} color="text-violet" />
       </div>
@@ -101,10 +101,26 @@ export default function ProgressPage() {
   )
 }
 
-function StatBlock({ label, value, color }: { label: string; value: string; color: string }) {
+function StatBlock({
+  label,
+  value,
+  color,
+  outlined = false,
+}: {
+  label: string
+  value: string
+  color: string
+  /** Poster outline for a light colour (gold) that can't reach 3:1 on paper by itself */
+  outlined?: boolean
+}) {
   return (
     <div className="bg-paper border-[2.5px] border-plum p-4" style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }}>
-      <p className={`text-xl font-bold font-timer ${color}`}>{value}</p>
+      <p
+        className={`text-xl font-bold font-timer ${color}`}
+        style={outlined ? { textShadow: posterOutline(1, 2) } : undefined}
+      >
+        {value}
+      </p>
       <p className="text-[11px] uppercase tracking-wider text-plum-muted mt-1">{label}</p>
     </div>
   )

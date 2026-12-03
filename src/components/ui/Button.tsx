@@ -13,20 +13,21 @@ interface ButtonProps {
   'aria-label'?: string
 }
 
-// Contrast ratios verified: all ≥ 4.5:1 for normal text
+// Text contrast: plum, and danger on its fill, are ≥4.5:1. Paper on poster-red
+// is 3.4:1, so primary only comes large: lg is 19px bold (WCAG large text, ≥3:1).
 const variants = {
   primary:   { bg: COLOR.posterRed, text: COLOR.paper,  shadow: `4px 4px 0px ${COLOR.plum}` },
   secondary: { bg: COLOR.teal, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
   accent:    { bg: COLOR.mustard, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
   ghost:     { bg: COLOR.cream, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
-  danger:    { bg: tint(COLOR.danger, 10), text: COLOR.danger,  shadow: `4px 4px 0px ${COLOR.danger}` },
+  danger:    { bg: tint(COLOR.pastelPeach, 35), text: COLOR.danger,  shadow: `4px 4px 0px ${COLOR.danger}` },
 }
 
 // Organic wavy border-radius — different per size for more personality
 const sizes = {
   sm: { padding: 'px-3 py-1.5 text-sm', radius: RADIUS.btnSm },
   md: { padding: 'px-5 py-2.5 text-base', radius: RADIUS.btnMd },
-  lg: { padding: 'px-6 py-3.5 text-lg', radius: RADIUS.btnLg },
+  lg: { padding: 'px-6 py-3.5 text-[19px]', radius: RADIUS.btnLg },
 }
 
 export default function Button({

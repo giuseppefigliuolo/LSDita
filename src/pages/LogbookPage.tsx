@@ -4,7 +4,7 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import {
   ASCENT_TONES,
   STYLE_LABELS,
@@ -98,6 +98,8 @@ export default function LogbookPage() {
           style={{
             backgroundColor: COLOR.posterRed,
             color: COLOR.paper,
+            // Small label: paper on poster-red is 3.4:1, the plum outline carries it
+            textShadow: posterOutline(1, 1.5),
             borderRadius: RADIUS.btnMd,
             boxShadow: `4px 4px 0px ${COLOR.plum}, inset 0 2px 0 rgba(255,255,255,0.4)`,
           }}
@@ -118,7 +120,7 @@ export default function LogbookPage() {
         <StatCell value={String(stats.monthCount)} label={stats.monthLabel} color={COLOR.posterRed} />
         <StatCell value={stats.best} label="MAX" color={COLOR.violet} testId="logbook-max" />
         <StatCell value={String(stats.flashCount)} label="FLASH" color={COLOR.tealInk} />
-        <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color={COLOR.mustardInk} />
+        <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color={COLOR.mustard} outlined />
       </div>
 
       <div className="flex gap-2 mb-3 overflow-x-auto no-scrollbar">
@@ -235,7 +237,7 @@ function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
     >
       <div
         className="flex items-center justify-center w-16 font-timer font-bold text-lg border-r-[2px] border-plum"
-        style={{ backgroundColor: g.bg, color: g.text }}
+        style={{ backgroundColor: g.bg, color: g.text, textShadow: posterOutline(1, 2) }}
       >
         {frenchGrade(climb.grade)}
       </div>
@@ -292,17 +294,20 @@ function StatCell({
   label,
   color,
   testId,
+  outlined = false,
 }: {
   value: string
   label: string
   color: string
   testId?: string
+  /** Poster outline for a light colour (gold) that can't reach 3:1 on paper by itself */
+  outlined?: boolean
 }) {
   return (
     <div data-testid={testId} className="flex flex-col items-center">
       <p
         className="text-2xl font-bold font-timer"
-        style={{ color }}
+        style={{ color, textShadow: outlined ? posterOutline(1, 2) : undefined }}
       >
         {value}
       </p>

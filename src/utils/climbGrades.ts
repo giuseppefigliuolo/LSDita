@@ -81,11 +81,16 @@ export interface GradeTone {
 
 const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.plum }
 
-/** Colour bands, easiest first; each names its hardest grade */
+/**
+ * Colour bands, easiest first; each names its hardest grade. A warm ramp
+ * green → mustard → orange → poster-red → violet → plum, every band saturated
+ * with paper text. Render the grade with posterOutline() (src/styles/tokens.ts):
+ * paper on mustard or orange alone is under 3:1, against the plum outline it is 13.9:1.
+ */
 const TONE_BANDS: { upTo: string; tone: GradeTone }[] = [
   { upTo: '5c+', tone: { bg: COLOR.green, text: COLOR.paper } },
-  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.plum } },
-  { upTo: '6b+', tone: { bg: COLOR.pastelCoral, text: COLOR.plum } },
+  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.paper } },
+  { upTo: '6b+', tone: { bg: `color-mix(in srgb, ${COLOR.mustard}, ${COLOR.posterRed})`, text: COLOR.paper } },
   { upTo: '6c+', tone: { bg: COLOR.posterRed, text: COLOR.paper } },
   { upTo: '7b+', tone: { bg: COLOR.violet, text: COLOR.paper } },
 ]

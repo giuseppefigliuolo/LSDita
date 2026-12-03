@@ -72,7 +72,9 @@ One palette, the **Poster palette**, defined once in the `@theme` block of `src/
 | `mustard` | `#E9B425` | Gold highlights, active nav, stars |
 | `pastel-*` | peach · mint · sage · butter · lavender · coral | Exercise colours, tiles, soft fills |
 | `teal` · `violet` · `green` · `danger` | `#17A8A8` · `#7B3A9E` · `#5A9A1E` · `#AF2B28` | Meaning (steps, ascents, grades, errors) |
-| `*-ink` | derived with `color-mix` | Small text in an accent colour (≥4.5:1 on cream) |
+| `*-ink` | derived with `color-mix` | Small text in an accent colour (≥4.5:1 on cream and the pastel fills) |
+
+Gold numbers, grade chips and small labels on poster-red keep their colour and get `posterOutline()` (from `tokens.ts`): a hard plum outline with an offset drop, like the LSDITA logo.
 
 Fonts: **Righteous** (display) · **Nunito** (body) · **Space Mono** (timer)
 

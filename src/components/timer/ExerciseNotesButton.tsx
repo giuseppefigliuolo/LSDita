@@ -1,6 +1,6 @@
 import { useWorkoutStore } from '../../store/useWorkoutStore'
 import IconButton from '../ui/IconButton'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 
 interface ExerciseNotesButtonProps {
   exerciseId: string
@@ -37,6 +37,7 @@ export default function ExerciseNotesButton({ exerciseId, onClick, size = 'sm' }
             borderColor: COLOR.plum,
             backgroundColor: COLOR.posterRed,
             color: COLOR.paper,
+            textShadow: posterOutline(1, 1),
             borderRadius: RADIUS.pill,
             boxShadow: SHADOW.xxs,
           }}
