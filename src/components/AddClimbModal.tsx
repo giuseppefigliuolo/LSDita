@@ -16,8 +16,11 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import { toLocalISODate } from '../utils/dateUtils'
 import {
   ASCENT_OPTIONS,
-  FRENCH_GRADES,
   STYLE_OPTIONS,
+  displayGrade,
+  gradeForStyle,
+  gradeOptions,
+  gradeScale,
 } from '../utils/climbGrades'
 
 interface Props {
@@ -32,8 +35,10 @@ export default function AddClimbModal({ initial, onClose }: Props) {
 
   const today = toLocalISODate()
   const [name, setName] = useState(initial?.name ?? '')
-  const [grade, setGrade] = useState<string>(initial?.grade ?? '6a')
   const [style, setStyle] = useState<ClimbStyle>(initial?.style ?? 'sport')
+  const [grade, setGrade] = useState<string>(
+    initial ? displayGrade(initial.grade, initial.style) : '6a',
+  )
   const [ascentType, setAscentType] = useState<AscentType>(
     initial?.ascentType ?? 'flash',
   )
@@ -42,6 +47,10 @@ export default function AddClimbModal({ initial, onClose }: Props) {
   const [date, setDate] = useState(initial?.date ?? today)
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5>(initial?.rating ?? 4)
   const [notes, setNotes] = useState(initial?.notes ?? '')
+
+  // An off-scale grade from old data stays selectable instead of being replaced
+  const scaleGrades = gradeOptions(style)
+  const grades = scaleGrades.includes(grade) ? scaleGrades : [grade, ...scaleGrades]
 
   const canSave = name.trim() !== '' && location.trim() !== ''
   const needsAttempts = ascentType === 'redpoint' || ascentType === 'project'
@@ -100,14 +109,20 @@ export default function AddClimbModal({ initial, onClose }: Props) {
                   tone="accent"
                   value={grade}
                   onChange={(v) => setGrade(v)}
-                  options={FRENCH_GRADES.map((g) => ({ value: g, label: g }))}
+                  options={grades.map((g) => ({ value: g, label: g }))}
                 />
               </FieldBlock>
               <FieldBlock label="Stile" tone="secondary">
                 <SelectInput
                   tone="secondary"
                   value={style}
-                  onChange={(v) => setStyle(v as ClimbStyle)}
+                  onChange={(v) => {
+                    const next = v as ClimbStyle
+                    if (gradeScale(next) !== gradeScale(style)) {
+                      setGrade((g) => gradeForStyle(g, next))
+                    }
+                    setStyle(next)
+                  }}
                   options={STYLE_OPTIONS}
                 />
               </FieldBlock>

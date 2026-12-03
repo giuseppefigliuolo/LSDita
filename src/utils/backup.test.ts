@@ -6,6 +6,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import homeProgram from '../data/training-program.json'
 import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
 import { buildBackup, restoreBackup } from './backup'
+import { maxGrade } from './climbGrades'
 
 const workout: CompletedWorkout = {
   id: 'w1',
@@ -109,6 +110,20 @@ describe('older backups', () => {
     expect(useBenchmarkStore.getState().bodyweightKg).toBe(67)
     expect(useLogbookStore.getState().climbs).toEqual([climb])
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
+  })
+
+  it('keep boulders logged with French grades as they are', () => {
+    const boulder: Climb = { ...climb, id: 'c2', grade: '6b', style: 'boulder' }
+    const backup = JSON.parse(buildBackup())
+    backup.logbook.climbs.push(boulder)
+    wipe()
+
+    restoreBackup(JSON.stringify(backup))
+
+    const climbs = useLogbookStore.getState().climbs
+    expect(climbs).toEqual([climb, boulder])
+    expect(maxGrade(climbs, 'boulder')).toBe('6B')
+    expect(maxGrade(climbs, 'route')).toBe('6b')
   })
 })
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
@@ -8,6 +8,7 @@ import {
   ASCENT_TONES,
   STYLE_LABELS,
   STYLE_OPTIONS,
+  displayGrade,
   formatAscent,
   gradeTone,
   maxGrade,
@@ -52,7 +53,8 @@ export default function LogbookPage() {
         d.getFullYear() === now.getFullYear()
       )
     }).length
-    const best = maxGrade(climbs) ?? '—'
+    const bestRoute = maxGrade(climbs, 'route') ?? '—'
+    const bestBoulder = maxGrade(climbs, 'boulder') ?? '—'
     const flashCount = climbs.filter((c) => c.ascentType === 'flash').length
     const avg =
       climbs.length === 0
@@ -61,7 +63,8 @@ export default function LogbookPage() {
     return {
       monthLabel: MONTH_NAMES[now.getMonth()].toUpperCase(),
       monthCount,
-      best,
+      bestRoute,
+      bestBoulder,
       flashCount,
       avg: avg.toFixed(1),
     }
@@ -112,7 +115,7 @@ export default function LogbookPage() {
         }}
       >
         <StatCell value={String(stats.monthCount)} label={stats.monthLabel} color="#D4541A" />
-        <StatCell value={stats.best} label="MAX" color="#7B3A9E" />
+        <MaxCell route={stats.bestRoute} boulder={stats.bestBoulder} color="#7B3A9E" />
         <StatCell value={String(stats.flashCount)} label="FLASH" color="#17A8A8" />
         <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color="#E8B820" />
       </div>
@@ -202,7 +205,7 @@ export default function LogbookPage() {
 }
 
 function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
-  const g = gradeTone(climb.grade)
+  const g = gradeTone(climb.grade, climb.style)
   const a = ASCENT_TONES[climb.ascentType]
   return (
     <button
@@ -218,7 +221,7 @@ function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
         className="flex items-center justify-center w-16 font-timer font-bold text-lg border-r-[2px] border-[#3A1248]"
         style={{ backgroundColor: g.bg, color: g.text }}
       >
-        {climb.grade}
+        {displayGrade(climb.grade, climb.style)}
       </div>
       <div className="flex-1 min-w-0 p-3">
         <p className="text-sm font-bold text-text truncate">{climb.name}</p>
@@ -287,6 +290,44 @@ function StatCell({
       </p>
       <p className="text-[10px] uppercase tracking-wider text-text-muted mt-0.5">
         {label}
+      </p>
+    </div>
+  )
+}
+
+/** Hardest sends, routes and boulders on their own scales */
+function MaxCell({
+  route,
+  boulder,
+  color,
+}: {
+  route: string
+  boulder: string
+  color: string
+}) {
+  const rows = [
+    { tag: 'VIE', value: route },
+    { tag: 'BLOC', value: boulder },
+  ]
+  return (
+    <div className="flex flex-col items-center">
+      <div className="grid grid-cols-[auto_auto] items-baseline gap-x-1 h-8 content-center">
+        {rows.map((r) => (
+          <Fragment key={r.tag}>
+            <span className="text-[8px] font-bold tracking-wider text-text-muted text-right">
+              {r.tag}
+            </span>
+            <span
+              className="text-base leading-4 font-bold font-timer"
+              style={{ color }}
+            >
+              {r.value}
+            </span>
+          </Fragment>
+        ))}
+      </div>
+      <p className="text-[10px] uppercase tracking-wider text-text-muted mt-0.5">
+        MAX
       </p>
     </div>
   )

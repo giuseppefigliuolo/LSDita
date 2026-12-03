@@ -8,19 +8,70 @@ export const FRENCH_GRADES = [
   '9a', '9a+', '9b', '9b+', '9c',
 ] as const
 
-export function gradeIndex(grade: string): number {
-  return FRENCH_GRADES.indexOf(grade as (typeof FRENCH_GRADES)[number])
+export const FONT_GRADES = [
+  '4', '5', '5+',
+  '6A', '6A+', '6B', '6B+', '6C', '6C+',
+  '7A', '7A+', '7B', '7B+', '7C', '7C+',
+  '8A', '8A+', '8B', '8B+', '8C', '8C+',
+  '9A',
+] as const
+
+export type GradeScale = 'route' | 'boulder'
+
+/** Boulders use the Fontainebleau scale, every other style the French one */
+export function gradeScale(style: ClimbStyle): GradeScale {
+  return style === 'boulder' ? 'boulder' : 'route'
 }
 
-export function maxGrade(climbs: Climb[]): string | null {
-  if (climbs.length === 0) return null
+export function gradeOptions(style: ClimbStyle): readonly string[] {
+  return gradeScale(style) === 'boulder' ? FONT_GRADES : FRENCH_GRADES
+}
+
+/**
+ * Reads any boulder grade as Font. Boulders logged before Font existed in the
+ * app carry lowercase French grades ("6b" → "6B", "5c+" → "5+", "4+" → "4").
+ */
+export function toFontGrade(grade: string): string {
+  // Restored backups are only loosely checked, so don't trust the type here
+  const g = String(grade ?? '').trim().toUpperCase()
+  const legacy = /^([45])[ABC]?(\+?)$/.exec(g)
+  if (legacy) return legacy[1] === '4' ? '4' : `5${legacy[2]}`
+  return g
+}
+
+/** Grade as shown for a climb of the given style */
+export function displayGrade(grade: string, style: ClimbStyle): string {
+  return gradeScale(style) === 'boulder' ? toFontGrade(grade) : grade
+}
+
+/** Position of the grade on its style's scale, -1 when unknown */
+export function gradeIndex(grade: string, style: ClimbStyle = 'sport'): number {
+  return gradeOptions(style).indexOf(displayGrade(grade, style))
+}
+
+/** Grade to keep in the form when the style changes scale */
+export function gradeForStyle(grade: string, style: ClimbStyle): string {
+  if (gradeIndex(grade, style) >= 0) return displayGrade(grade, style)
+  if (gradeScale(style) === 'route') {
+    const lower = grade.toLowerCase()
+    if (gradeIndex(lower, style) >= 0) return lower
+    return '6a'
+  }
+  return '6A'
+}
+
+const SENT: ReadonlySet<AscentType> = new Set(['onsight', 'flash', 'redpoint'])
+
+/** Hardest sent grade (projects excluded) on one scale, as displayed */
+export function maxGrade(climbs: Climb[], scale: GradeScale): string | null {
   let best = -1
   let bestGrade: string | null = null
   for (const c of climbs) {
-    const i = gradeIndex(c.grade)
+    if (!SENT.has(c.ascentType) || gradeScale(c.style) !== scale) continue
+    const i = gradeIndex(c.grade, c.style)
     if (i > best) {
       best = i
-      bestGrade = c.grade
+      bestGrade = displayGrade(c.grade, c.style)
     }
   }
   return bestGrade
@@ -31,15 +82,26 @@ export interface GradeTone {
   text: string
 }
 
-export function gradeTone(grade: string): GradeTone {
-  const i = gradeIndex(grade)
-  if (i < 0) return { bg: '#EDE0B2', text: '#3A1248' }
-  if (i <= 7) return { bg: '#5A9A1E', text: '#FFFBF0' }
-  if (i <= 9) return { bg: '#E8B820', text: '#2D0E4A' }
-  if (i <= 11) return { bg: '#D4541A', text: '#FFFBF0' }
-  if (i <= 13) return { bg: '#E84830', text: '#FFFBF0' }
-  if (i <= 17) return { bg: '#7B3A9E', text: '#FFFBF0' }
-  return { bg: '#3A1248', text: '#FFFBF0' }
+const UNKNOWN_TONE: GradeTone = { bg: '#EDE0B2', text: '#3A1248' }
+
+/** Colour bands, easiest first; each names its hardest grade on both scales */
+const TONE_BANDS: { route: string; boulder: string; tone: GradeTone }[] = [
+  { route: '5c+', boulder: '5+', tone: { bg: '#5A9A1E', text: '#FFFBF0' } },
+  { route: '6a+', boulder: '6A+', tone: { bg: '#E8B820', text: '#2D0E4A' } },
+  { route: '6b+', boulder: '6B+', tone: { bg: '#D4541A', text: '#FFFBF0' } },
+  { route: '6c+', boulder: '6C+', tone: { bg: '#E84830', text: '#FFFBF0' } },
+  { route: '7b+', boulder: '7B+', tone: { bg: '#7B3A9E', text: '#FFFBF0' } },
+]
+const TOP_TONE: GradeTone = { bg: '#3A1248', text: '#FFFBF0' }
+
+export function gradeTone(grade: string, style: ClimbStyle = 'sport'): GradeTone {
+  const i = gradeIndex(grade, style)
+  if (i < 0) return UNKNOWN_TONE
+  const scale = gradeScale(style)
+  for (const band of TONE_BANDS) {
+    if (i <= gradeIndex(band[scale], style)) return band.tone
+  }
+  return TOP_TONE
 }
 
 export const STYLE_LABELS: Record<ClimbStyle, string> = {
