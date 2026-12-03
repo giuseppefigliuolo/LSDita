@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 const climbs = [
   { id: 'r1', date: '2026-11-20', name: 'Spigolo', grade: '6c', style: 'sport', ascentType: 'redpoint', attempts: 3, location: 'Ferentillo', rating: 4 },
