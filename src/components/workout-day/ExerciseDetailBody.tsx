@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseDescription from '../ui/ExerciseDescription'
 import type { Exercise } from '../../types'
-import { INK, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import ProtocolCard from './ProtocolCard'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
 
@@ -10,9 +10,9 @@ const difficultyConfig: Record<
   NonNullable<Exercise['difficulty']>,
   { label: string; bg: string; fg: string }
 > = {
-  facile: { label: 'Facile', bg: '#5A9A1E', fg: '#FFFBF0' },
-  medio: { label: 'Medio', bg: '#E8B820', fg: INK },
-  hard: { label: 'Hard', bg: '#D4541A', fg: '#FFFBF0' }
+  facile: { label: 'Facile', bg: COLOR.green, fg: COLOR.paper },
+  medio: { label: 'Medio', bg: COLOR.mustard, fg: COLOR.plum },
+  hard: { label: 'Hard', bg: COLOR.posterRed, fg: COLOR.paper }
 }
 
 /** Content of the exercise sheet: protocol, rests, difficulty, description and notes */
@@ -35,12 +35,12 @@ export default function ExerciseDetailBody({
       {/* Top row: illustration + meta + close */}
       <div className="flex items-start gap-4 mb-5">
         <div
-          className="shrink-0 flex items-center justify-center border-[2.5px] border-[#3A1248]"
+          className="shrink-0 flex items-center justify-center border-[2.5px] border-plum"
           style={{
             width: 84,
             height: 84,
             borderRadius: RADIUS.blob,
-            backgroundColor: '#FFF8E8',
+            backgroundColor: COLOR.paper,
             boxShadow: SHADOW.sm
           }}
         >
@@ -49,12 +49,12 @@ export default function ExerciseDetailBody({
         <div className="flex-1 min-w-0 pr-10">
           <p
             className="text-[10px] font-bold uppercase tracking-[0.2em] mb-1"
-            style={{ color: '#D4541A' }}
+            style={{ color: COLOR.posterRedInk }}
           >
             {sessionTitle}
           </p>
           <h2
-            className="font-bold text-text leading-tight mb-2.5"
+            className="font-bold text-plum leading-tight mb-2.5"
             style={{
               fontSize: 24,
               fontFamily: 'var(--font-display)',
@@ -84,7 +84,7 @@ export default function ExerciseDetailBody({
               height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#FFFBF0"
+              stroke={COLOR.paper}
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -93,7 +93,7 @@ export default function ExerciseDetailBody({
               <path d="M12 9v4l2.5 2.5M9 2h6M12 5V2" />
             </svg>
           }
-          iconBg="#7B3A9E"
+          iconBg={COLOR.violet}
           value={`${exercise.restBetweenSets}s`}
           label="Recupero tra serie"
         />
@@ -123,19 +123,19 @@ export default function ExerciseDetailBody({
       </div>
 
       {/* Description */}
-      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-text-muted mb-2">
+      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted mb-2">
         Descrizione
       </p>
       <div
-        className="mb-5 px-4 py-3.5 border-[2.5px] border-[#3A1248]"
+        className="mb-5 px-4 py-3.5 border-[2.5px] border-plum"
         style={{
           borderRadius: RADIUS.card,
-          backgroundColor: '#FFF8E8',
+          backgroundColor: COLOR.paper,
           boxShadow: SHADOW.sm
         }}
       >
         <p
-          className="text-text"
+          className="text-plum"
           style={{ fontSize: 14, lineHeight: 1.55 }}
         >
           <ExerciseDescription text={exercise.description} />
@@ -145,9 +145,9 @@ export default function ExerciseDetailBody({
       {/* Note pill */}
       {exercise.notes && (
         <div
-          className="inline-flex items-center gap-2 max-w-full px-3.5 py-2 text-xs font-medium text-text"
+          className="inline-flex items-center gap-2 max-w-full px-3.5 py-2 text-xs font-medium text-plum"
           style={{
-            border: `1.5px dashed ${INK}`,
+            border: `1.5px dashed ${COLOR.plum}`,
             borderRadius: RADIUS.pill,
             backgroundColor: 'transparent'
           }}
@@ -157,7 +157,7 @@ export default function ExerciseDetailBody({
             height="14"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#E8B820"
+            stroke={COLOR.mustard}
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -186,11 +186,11 @@ function MetaPill({
   const isAccent = variant === 'accent'
   return (
     <span
-      className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 border-[1.5px] border-[#3A1248]"
+      className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 border-[1.5px] border-plum"
       style={{
         borderRadius: RADIUS.pill,
-        backgroundColor: isAccent ? '#D4541A' : '#FFF8E8',
-        color: isAccent ? '#FFFBF0' : INK
+        backgroundColor: isAccent ? COLOR.posterRed : COLOR.paper,
+        color: isAccent ? COLOR.paper : COLOR.plum
       }}
     >
       {children}
@@ -211,15 +211,15 @@ function SideCard({
 }) {
   return (
     <div
-      className="flex items-center gap-3 px-3 py-3 border-[2.5px] border-[#3A1248]"
+      className="flex items-center gap-3 px-3 py-3 border-[2.5px] border-plum"
       style={{
         borderRadius: RADIUS.card,
-        backgroundColor: '#FFF8E8',
+        backgroundColor: COLOR.paper,
         boxShadow: SHADOW.sm
       }}
     >
       <div
-        className="shrink-0 w-10 h-10 flex items-center justify-center border-[2px] border-[#3A1248]"
+        className="shrink-0 w-10 h-10 flex items-center justify-center border-[2px] border-plum"
         style={{
           backgroundColor: iconBg,
           borderRadius: RADIUS.btnSm,
@@ -229,10 +229,10 @@ function SideCard({
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-base font-bold font-timer text-text leading-tight">
+        <p className="text-base font-bold font-timer text-plum leading-tight">
           {value}
         </p>
-        <p className="text-[11px] text-text-muted leading-tight mt-0.5">
+        <p className="text-[11px] text-plum-muted leading-tight mt-0.5">
           {label}
         </p>
       </div>

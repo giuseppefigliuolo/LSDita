@@ -59,14 +59,20 @@ Canvas confetti (in-house)  →  celebration 🎉
 
 The app uses a **"Psychedelic Yosemite"** aesthetic — vintage 70s poster energy with organic shapes, hand-drawn borders, and a warm palette inspired by Yosemite granite and California sunsets.
 
+One palette, the **Poster palette**, defined once in the `@theme` block of `src/index.css`. Use the Tailwind utilities (`bg-paper`, `border-plum`, `text-brown`…) in class names, and `COLOR` from `src/styles/tokens.ts` (CSS variables) where a colour must be a string. A unit test fails if a hex colour appears in `src/**/*.ts(x)`.
+
 | Token | Value | Use |
 |---|---|---|
-| Primary | `#D4541A` | Burnt orange — main actions |
-| Secondary | `#17A8A8` | Teal — accents |
-| Accent | `#E8B820` | Gold — highlights |
-| Violet | `#7B3A9E` | Cosmic purple |
-| Background | `#F4E8C4` | Parchment cream |
-| Text | `#2D0E4A` | Deep plum |
+| `plum` | `#3B1746` | Ink — main text, borders, hard shadows |
+| `brown` | `#7A5A3A` | Secondary text on cream/paper |
+| `plum-muted` | `#6B4A5E` | Tertiary text, inactive icons |
+| `cream` | `#F4E7C5` | Page background, sheets |
+| `paper` | `#FDF5E4` | Cards, elevated surfaces, light text on dark fills |
+| `poster-red` | `#E2572B` | Main actions, work phase |
+| `mustard` | `#E9B425` | Gold highlights, active nav, stars |
+| `pastel-*` | peach · mint · sage · butter · lavender · coral | Exercise colours, tiles, soft fills |
+| `teal` · `violet` · `green` · `danger` | `#17A8A8` · `#7B3A9E` · `#5A9A1E` · `#AF2B28` | Meaning (steps, ascents, grades, errors) |
+| `*-ink` | derived with `color-mix` | Small text in an accent colour (≥4.5:1 on cream) |
 
 Fonts: **Righteous** (display) · **Nunito** (body) · **Space Mono** (timer)
 

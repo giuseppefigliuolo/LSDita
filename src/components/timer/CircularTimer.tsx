@@ -1,6 +1,7 @@
 import { useEffect, useId } from 'react'
 import { motion, useMotionValue, animate, AnimatePresence } from 'framer-motion'
 import type { WorkoutPhase } from '../../types'
+import { COLOR, tint } from '../../styles/tokens'
 
 interface BlobTimerProps {
   timeRemaining: number
@@ -23,18 +24,17 @@ const VIEW = 260
 const phaseColors: Record<string, {
   fill: string; bg: string; rays: string; textOnFill: string
 }> = {
-  countdown:         { fill: '#E8B820', bg: '#FDF7E3', rays: '#D4541A',  textOnFill: '#2D0E4A' },
-  hanging:           { fill: '#D4541A', bg: '#FDEEE4', rays: '#E8B820',  textOnFill: '#FFFBF0' },
-  resting:           { fill: '#17A8A8', bg: '#E2F6F6', rays: '#5A9A1E',  textOnFill: '#2D0E4A' },
-  set_rest:          { fill: '#7B3A9E', bg: '#F2EAF8', rays: '#E84830',  textOnFill: '#FFFBF0' },
-  exercise_complete: { fill: '#2FA85C', bg: '#E3F5E8', rays: '#0E7A3A',  textOnFill: '#FFFFFF' },
-  workout_complete:  { fill: '#5A9A1E', bg: '#EBF5E3', rays: '#17A8A8',  textOnFill: '#FFFBF0' },
-  preview:           { fill: '#9C7B5C', bg: '#F4E8C4', rays: '#E8B820',  textOnFill: '#2D0E4A' },
-  idle:              { fill: '#9C7B5C', bg: '#F4E8C4', rays: '#E8B820',  textOnFill: '#2D0E4A' },
-  paused:            { fill: '#E8B820', bg: '#FDF7E3', rays: '#D4541A',  textOnFill: '#2D0E4A' },
+  countdown:         { fill: COLOR.mustard, bg: tint(COLOR.mustard, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
+  hanging:           { fill: COLOR.posterRed, bg: tint(COLOR.posterRed), rays: COLOR.mustard,  textOnFill: COLOR.paper },
+  resting:           { fill: COLOR.teal, bg: tint(COLOR.teal), rays: COLOR.green,  textOnFill: COLOR.plum },
+  set_rest:          { fill: COLOR.violet, bg: tint(COLOR.violet), rays: COLOR.posterRed,  textOnFill: COLOR.paper },
+  exercise_complete: { fill: COLOR.green, bg: tint(COLOR.green), rays: COLOR.greenInk,  textOnFill: COLOR.paper },
+  workout_complete:  { fill: COLOR.green, bg: tint(COLOR.green, 12), rays: COLOR.teal,  textOnFill: COLOR.paper },
+  preview:           { fill: COLOR.plumMuted, bg: COLOR.cream, rays: COLOR.mustard,  textOnFill: COLOR.plum },
+  idle:              { fill: COLOR.plumMuted, bg: COLOR.cream, rays: COLOR.mustard,  textOnFill: COLOR.plum },
+  paused:            { fill: COLOR.mustard, bg: tint(COLOR.mustard, 8), rays: COLOR.posterRed,  textOnFill: COLOR.plum },
 }
 
-const INK = '#3A1248'
 
 // Number of sunburst rays
 const RAY_COUNT = 20
@@ -66,8 +66,8 @@ export default function CircularTimer({ timeRemaining, totalTime, phase, label }
   // Per-element text color: each switches when the rising fill passes its vertical center
   const labelCenterY = 88
   const numberCenterY = 140
-  const labelColor = labelCenterY > fillY ? colors.textOnFill : INK
-  const numberColor = numberCenterY > fillY ? colors.textOnFill : INK
+  const labelColor = labelCenterY > fillY ? colors.textOnFill : COLOR.plum
+  const numberColor = numberCenterY > fillY ? colors.textOnFill : COLOR.plum
 
   return (
     <div className="relative flex items-center justify-center" style={{ width: VIEW, height: VIEW }}>
@@ -79,13 +79,13 @@ export default function CircularTimer({ timeRemaining, totalTime, phase, label }
       >
         <defs>
           <linearGradient id={`grad-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4FD37A" />
-            <stop offset="50%" stopColor="#2FA85C" />
-            <stop offset="100%" stopColor="#0E7A3A" />
+            <stop offset="0%" stopColor={tint(COLOR.green, 70)} />
+            <stop offset="50%" stopColor={COLOR.green} />
+            <stop offset="100%" stopColor={COLOR.greenInk} />
           </linearGradient>
           <linearGradient id={`gradBg-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#EAFBEF" />
-            <stop offset="100%" stopColor="#C9EED4" />
+            <stop offset="0%" stopColor={tint(COLOR.green, 8)} />
+            <stop offset="100%" stopColor={tint(COLOR.green, 30)} />
           </linearGradient>
           <clipPath id={`fill-${uid}`}>
             <motion.rect
@@ -142,7 +142,7 @@ export default function CircularTimer({ timeRemaining, totalTime, phase, label }
         <motion.path
           d={blobPath}
           fill="none"
-          stroke={INK}
+          stroke={COLOR.plum}
           strokeWidth={5}
         />
 

@@ -71,7 +71,7 @@ export default function WorkoutDay() {
   if (!day) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p className="text-text-secondary">Workout non trovato</p>
+        <p className="text-brown">Workout non trovato</p>
       </div>
     )
   }

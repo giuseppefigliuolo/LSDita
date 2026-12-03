@@ -11,6 +11,7 @@ import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
+import { COLOR } from '../../styles/tokens'
 
 export interface ActiveTimer {
   /** rest: recovery between reps/sets; prep: lead-in countdown; work: the timed effort */
@@ -23,9 +24,9 @@ export interface ActiveTimer {
 
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
-  rest: { label: 'Recupero', color: '#9fd8d0', text: '#3b1746' },
-  prep: { label: 'Preparati', color: '#f0901e', text: '#3b1746' },
-  work: { label: 'Esecuzione', color: '#e2572b', text: '#fdf5e4' },
+  rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
+  prep: { label: 'Preparati', color: COLOR.pastelCoral, text: COLOR.plum },
+  work: { label: 'Esecuzione', color: COLOR.posterRed, text: COLOR.paper },
 } as const
 
 interface ActiveExerciseScreenProps {
@@ -157,8 +158,8 @@ export default function ActiveExerciseScreen({
                   className="font-poster text-[96px] leading-[0.9] tabular-nums"
                   style={{
                     color: timerLook.color,
-                    WebkitTextStroke: '3px #3b1746',
-                    textShadow: '5px 5px 0 #3b1746',
+                    WebkitTextStroke: `3px ${COLOR.plum}`,
+                    textShadow: `5px 5px 0 ${COLOR.plum}`,
                   }}
                 >
                   {seconds}
@@ -170,7 +171,7 @@ export default function ActiveExerciseScreen({
             ) : value == null ? (
               <span
                 aria-hidden="true"
-                className="flex size-36 items-center justify-center rounded-full border-2 border-plum bg-poster-red text-paper shadow-[6px_6px_0_#3b1746]"
+                className="flex size-36 items-center justify-center rounded-full border-2 border-plum bg-poster-red text-paper shadow-[6px_6px_0_var(--color-plum)]"
               >
                 <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -182,8 +183,8 @@ export default function ActiveExerciseScreen({
                   digits <= 2 ? 'text-[210px]' : digits === 3 ? 'text-[150px]' : 'text-[120px]'
                 }`}
                 style={{
-                  WebkitTextStroke: '3px #3b1746',
-                  textShadow: '6px 6px 0 #3b1746',
+                  WebkitTextStroke: `3px ${COLOR.plum}`,
+                  textShadow: `6px 6px 0 ${COLOR.plum}`,
                 }}
               >
                 {value}

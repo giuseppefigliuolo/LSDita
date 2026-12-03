@@ -64,14 +64,14 @@ export default function CalendarPage() {
       transition={{ duration: 0.25 }}
     >
       <h1 className="text-3xl mb-1" style={{ fontFamily: 'var(--font-display)' }}>Calendario</h1>
-      <p className="text-text-secondary text-sm mb-6">
+      <p className="text-brown text-sm mb-6">
         {getMonthNameIT(month)} {year}
       </p>
 
-      <div className="bg-surface border-[3px] border-[#3A1248] p-4" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}>
+      <div className="bg-paper border-[3px] border-plum p-4" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}>
         <div className="grid grid-cols-7 gap-1 mb-2">
           {WEEKDAY_LABELS.map((label) => (
-            <div key={label} className="text-center text-[11px] font-semibold uppercase tracking-wider text-text-muted py-1">
+            <div key={label} className="text-center text-[11px] font-semibold uppercase tracking-wider text-plum-muted py-1">
               {label}
             </div>
           ))}
@@ -87,11 +87,11 @@ export default function CalendarPage() {
               : null
 
             const colorMap: Record<string, string> = {
-              primary: 'bg-primary',
-              secondary: 'bg-secondary',
-              accent: 'bg-accent',
+              primary: 'bg-poster-red',
+              secondary: 'bg-teal',
+              accent: 'bg-mustard',
               violet: 'bg-violet',
-              success: 'bg-success',
+              success: 'bg-green',
             }
 
             return (
@@ -103,18 +103,18 @@ export default function CalendarPage() {
                   }
                 }}
                 className={`relative flex flex-col items-center justify-center h-10 rounded-lg transition-colors
-                  ${info.isToday ? 'bg-primary/15 ring-1 ring-primary/30' : 'hover:bg-surface-elevated'}
+                  ${info.isToday ? 'bg-poster-red/15 ring-1 ring-poster-red/30' : 'hover:bg-paper'}
                   ${info.isCompleted ? 'opacity-100' : 'opacity-70'}
                 `}
               >
-                <span className={`text-xs font-medium ${info.isToday ? 'text-primary font-bold' : 'text-text'}`}>
+                <span className={`text-xs font-medium ${info.isToday ? 'text-poster-red-ink font-bold' : 'text-plum'}`}>
                   {day.dayNum}
                 </span>
                 {dotColor && (
                   <div className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
                     info.isCompleted
-                      ? 'bg-success'
-                      : colorMap[dotColor] ?? 'bg-text-muted'
+                      ? 'bg-green'
+                      : colorMap[dotColor] ?? 'bg-plum-muted'
                   }`} />
                 )}
               </button>
@@ -124,14 +124,14 @@ export default function CalendarPage() {
       </div>
 
       <div className="mt-6">
-        <h2 className="text-xs font-semibold uppercase tracking-widest text-text-muted mb-3">Legenda</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-plum-muted mb-3">Legenda</h2>
         <div className="flex flex-wrap gap-3">
-          <LegendItem color="bg-primary" label="Forza Dita" />
-          <LegendItem color="bg-accent" label="Trazione" />
-          <LegendItem color="bg-secondary" label="Power Endurance" />
-          <LegendItem color="bg-success" label="Forza Generale" />
+          <LegendItem color="bg-poster-red" label="Forza Dita" />
+          <LegendItem color="bg-mustard" label="Trazione" />
+          <LegendItem color="bg-teal" label="Power Endurance" />
+          <LegendItem color="bg-green" label="Forza Generale" />
           <LegendItem color="bg-violet" label="Mobilità" />
-          <LegendItem color="bg-success" label="Completato" />
+          <LegendItem color="bg-green" label="Completato" />
         </div>
       </div>
     </motion.div>
@@ -142,7 +142,7 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-1.5">
       <div className={`w-2.5 h-2.5 rounded-full ${color}`} />
-      <span className="text-xs text-text-secondary">{label}</span>
+      <span className="text-xs text-brown">{label}</span>
     </div>
   )
 }

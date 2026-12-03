@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { INK, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, tint, RADIUS, SHADOW } from '../../styles/tokens'
 
 interface ButtonProps {
   children: ReactNode
@@ -15,11 +15,11 @@ interface ButtonProps {
 
 // Contrast ratios verified: all ≥ 4.5:1 for normal text
 const variants = {
-  primary:   { bg: '#D4541A', text: '#FFFBF0',  shadow: `4px 4px 0px ${INK}` },
-  secondary: { bg: '#17A8A8', text: '#2D0E4A',  shadow: `4px 4px 0px ${INK}` },
-  accent:    { bg: '#E8B820', text: '#2D0E4A',  shadow: `4px 4px 0px ${INK}` },
-  ghost:     { bg: '#F4E8C4', text: '#2D0E4A',  shadow: `4px 4px 0px ${INK}` },
-  danger:    { bg: '#FDECEA', text: '#CC3020',  shadow: `4px 4px 0px #CC3020` },
+  primary:   { bg: COLOR.posterRed, text: COLOR.paper,  shadow: `4px 4px 0px ${COLOR.plum}` },
+  secondary: { bg: COLOR.teal, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
+  accent:    { bg: COLOR.mustard, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
+  ghost:     { bg: COLOR.cream, text: COLOR.plum,  shadow: `4px 4px 0px ${COLOR.plum}` },
+  danger:    { bg: tint(COLOR.danger, 10), text: COLOR.danger,  shadow: `4px 4px 0px ${COLOR.danger}` },
 }
 
 // Organic wavy border-radius — different per size for more personality
@@ -48,7 +48,7 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       aria-label={rest['aria-label']}
-      className={`inline-flex items-center justify-center gap-2 font-bold border-[3px] border-[#3A1248] transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet
+      className={`inline-flex items-center justify-center gap-2 font-bold border-[3px] border-plum transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet
         ${s.padding}
         ${fullWidth ? 'w-full' : ''}
         ${disabled ? 'opacity-40 pointer-events-none' : ''}

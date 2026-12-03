@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import { COLOR } from '../../styles/tokens'
 
 interface HourglassTimerProps {
   /** Seconds left; fractional values make the sand fall continuously */
@@ -13,7 +14,6 @@ interface HourglassTimerProps {
   className?: string
 }
 
-const INK = '#3b1746'
 const GLASS = 'M30 22 C30 90 82 112 84 140 C82 168 30 190 30 258 L150 258 C150 190 98 168 96 140 C98 112 150 90 150 22 Z'
 const TOP_BULB = 'M30 22 C30 90 82 112 84 140 L96 140 C98 112 150 90 150 22 Z'
 const BOTTOM_BULB = 'M84 140 C82 168 30 190 30 258 L150 258 C150 190 98 168 96 140 Z'
@@ -43,7 +43,7 @@ export default function HourglassTimer({ remaining, total, color, running, class
       height={280}
       aria-hidden="true"
       className={className}
-      style={{ overflow: 'visible', filter: `drop-shadow(5px 5px 0 ${INK})` }}
+      style={{ overflow: 'visible', filter: `drop-shadow(5px 5px 0 ${COLOR.plum})` }}
     >
       <defs>
         <clipPath id={`hg-top-${uid}`}>
@@ -54,12 +54,12 @@ export default function HourglassTimer({ remaining, total, color, running, class
         </clipPath>
       </defs>
 
-      <g fill="#e9b425" stroke={INK} strokeWidth={3} strokeLinejoin="round">
+      <g fill={COLOR.mustard} stroke={COLOR.plum} strokeWidth={3} strokeLinejoin="round">
         <rect x={8} y={16} width={12} height={248} />
         <rect x={160} y={16} width={12} height={248} />
       </g>
 
-      <path d={GLASS} fill="#fdf5e4" />
+      <path d={GLASS} fill={COLOR.paper} />
 
       <g clipPath={`url(#hg-top-${uid})`}>
         <rect
@@ -92,10 +92,10 @@ export default function HourglassTimer({ remaining, total, color, running, class
         />
       )}
 
-      <path d={GLASS} fill="none" stroke={INK} strokeWidth={3} />
-      <path d="M44 40 C46 76 62 96 74 110" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+      <path d={GLASS} fill="none" stroke={COLOR.plum} strokeWidth={3} />
+      <path d="M44 40 C46 76 62 96 74 110" fill="none" stroke={COLOR.paper} strokeWidth={5} strokeLinecap="round" opacity={0.7} />
 
-      <g fill="#e9b425" stroke={INK} strokeWidth={3}>
+      <g fill={COLOR.mustard} stroke={COLOR.plum} strokeWidth={3}>
         <rect x={0} y={4} width={180} height={20} rx={6} />
         <rect x={0} y={256} width={180} height={20} rx={6} />
       </g>

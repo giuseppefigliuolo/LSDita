@@ -3,7 +3,7 @@ import { RADIUS, SHADOW } from '../../styles/tokens'
 import { TONES, type Tone } from '../../styles/tones'
 
 const inputBase =
-  'w-full border-[2px] border-[#3A1248] px-3 py-2 text-sm text-text outline-none focus:outline-none'
+  'w-full border-[2px] border-plum px-3 py-2 text-sm text-plum outline-none focus:outline-none'
 
 function inputStyle(tone: Tone) {
   return {

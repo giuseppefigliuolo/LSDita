@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 
 interface BadgeProps {
   children: ReactNode
@@ -9,12 +9,12 @@ interface BadgeProps {
 
 // All text contrast ratios verified ≥ 4.5:1
 const variants: Record<string, { bg: string; text: string }> = {
-  primary: { bg: '#D4541A', text: '#FFFBF0' },
-  secondary: { bg: '#17A8A8', text: '#2D0E4A' },
-  accent: { bg: '#E8B820', text: '#2D0E4A' },
-  violet: { bg: '#7B3A9E', text: '#FFFBF0' },
-  success: { bg: '#5A9A1E', text: '#FFFBF0' },
-  danger: { bg: '#CC3020', text: '#FFFBF0' }
+  primary: { bg: COLOR.posterRed, text: COLOR.paper },
+  secondary: { bg: COLOR.teal, text: COLOR.plum },
+  accent: { bg: COLOR.mustard, text: COLOR.plum },
+  violet: { bg: COLOR.violet, text: COLOR.paper },
+  success: { bg: COLOR.green, text: COLOR.paper },
+  danger: { bg: COLOR.danger, text: COLOR.paper }
 }
 
 export default function Badge({
@@ -25,7 +25,7 @@ export default function Badge({
   const v = variants[variant] ?? variants.primary
   return (
     <span
-      className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-bold uppercase tracking-wider border-2 border-[#3A1248] ${className}`}
+      className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-bold uppercase tracking-wider border-2 border-plum ${className}`}
       style={{
         backgroundColor: v.bg,
         color: v.text,

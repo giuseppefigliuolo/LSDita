@@ -1,12 +1,55 @@
-/** Shared design tokens — psychedelic Yosemite theme */
+/**
+ * Shared design tokens — psychedelic Yosemite theme, Poster palette.
+ *
+ * Colours live in one place: the `@theme` block of src/index.css. In class
+ * names use the Tailwind utilities (`bg-paper`, `border-plum`, `text-brown`…);
+ * where a colour has to be a string (inline styles, SVG attributes, props),
+ * use COLOR, which points at the same CSS variables.
+ */
 
-// ── Core ink color (deep plum — borders, shadows, outlines) ──
-export const INK = '#3A1248'
+const cssVar = <T extends string>(name: T) => `var(--color-${name})` as const
 
-// ── Background colors ──
-export const BG = '#F4E8C4'
-export const SURFACE = '#EDE0B2'
-export const SURFACE_ELEVATED = '#FFF8E8'
+export const COLOR = {
+  plum: cssVar('plum'),
+  plumSoft: cssVar('plum-soft'),
+  plumMuted: cssVar('plum-muted'),
+  cream: cssVar('cream'),
+  paper: cssVar('paper'),
+  brown: cssVar('brown'),
+  sand: cssVar('sand'),
+  sun: cssVar('sun'),
+  mustard: cssVar('mustard'),
+  posterRed: cssVar('poster-red'),
+  pastelPeach: cssVar('pastel-peach'),
+  pastelMint: cssVar('pastel-mint'),
+  pastelSage: cssVar('pastel-sage'),
+  pastelButter: cssVar('pastel-butter'),
+  pastelLavender: cssVar('pastel-lavender'),
+  pastelCoral: cssVar('pastel-coral'),
+  rayPeach: cssVar('ray-peach'),
+  rayMint: cssVar('ray-mint'),
+  raySage: cssVar('ray-sage'),
+  rayButter: cssVar('ray-butter'),
+  rayLavender: cssVar('ray-lavender'),
+  teal: cssVar('teal'),
+  violet: cssVar('violet'),
+  green: cssVar('green'),
+  danger: cssVar('danger'),
+  posterRedInk: cssVar('poster-red-ink'),
+  mustardInk: cssVar('mustard-ink'),
+  tealInk: cssVar('teal-ink'),
+  greenInk: cssVar('green-ink'),
+} as const
+
+export type ColorToken = keyof typeof COLOR
+
+/** A light wash of a token over paper, for soft fills (chips, form fields, notes) */
+export const tint = (color: string, percent = 15) =>
+  `color-mix(in srgb, ${color} ${percent}%, ${COLOR.paper})`
+
+/** A token made see-through (what `${hex}55` used to do) */
+export const alpha = (color: string, percent: number) =>
+  `color-mix(in srgb, ${color} ${percent}%, transparent)`
 
 // ── Organic border-radius presets ──
 // Each has a slightly different radius per corner for a hand-drawn wavy feel
@@ -40,24 +83,18 @@ export const RADIUS = {
 } as const
 
 // ── Box-shadow presets ──
-// All use INK for the offset + an inset white highlight
+// All use the plum ink for the offset + an inset white highlight
 export const SHADOW = {
   /** Large — cards, modals, nav */
-  lg: `5px 5px 0px ${INK}, inset 0 2px 0 rgba(255,255,255,0.55)`,
+  lg: `5px 5px 0px ${COLOR.plum}, inset 0 2px 0 rgba(255,255,255,0.55)`,
   /** Medium — buttons, stat cards */
-  md: `4px 4px 0px ${INK}, inset 0 2px 0 rgba(255,255,255,0.5)`,
+  md: `4px 4px 0px ${COLOR.plum}, inset 0 2px 0 rgba(255,255,255,0.5)`,
   /** Small — badges, small elements */
-  sm: `3px 3px 0px ${INK}, inset 0 1px 0 rgba(255,255,255,0.4)`,
+  sm: `3px 3px 0px ${COLOR.plum}, inset 0 1px 0 rgba(255,255,255,0.4)`,
   /** Extra small — back button, drag handles */
-  xs: `2px 2px 0px ${INK}, inset 0 1px 0 rgba(255,255,255,0.5)`,
+  xs: `2px 2px 0px ${COLOR.plum}, inset 0 1px 0 rgba(255,255,255,0.5)`,
   /** Tiny — drag handle bar */
-  xxs: `1px 1px 0px ${INK}`,
+  xxs: `1px 1px 0px ${COLOR.plum}`,
   /** Pressed state (no offset) */
-  pressed: `0px 0px 0px ${INK}, inset 0 1px 0 rgba(255,255,255,0.2)`,
+  pressed: `0px 0px 0px ${COLOR.plum}, inset 0 1px 0 rgba(255,255,255,0.2)`,
 } as const
-
-// ── Border shorthand helpers (for inline className) ──
-export const BORDER_3 = `border-[3px] border-[${INK}]`
-export const BORDER_2_5 = `border-[2.5px] border-[${INK}]`
-export const BORDER_2 = `border-[2px] border-[${INK}]`
-export const BORDER_1_5 = `border-[1.5px] border-[${INK}]`

@@ -1,56 +1,53 @@
 @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Shrikhand&family=Nunito:wght@400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
 
-@theme {
-  /* ─── PSYCHEDELIC YOSEMITE — Full Groovy Light Mode ─── */
+/* `static`: emit every token, even those only read from JS through COLOR (src/styles/tokens.ts) */
+@theme static {
+  /* ─── PSYCHEDELIC YOSEMITE — Poster palette ───
+     One palette for the whole app. Components read these tokens through
+     Tailwind utilities (bg-paper, border-plum, …) or, in inline styles and
+     SVG attributes, through COLOR in src/styles/tokens.ts. */
 
-  /* Parchment backgrounds — vintage poster paper */
-  --color-bg:               #F4E8C4;
-  --color-surface:          #EDE0B2;
-  --color-surface-elevated: #FFF8E8;
-  --color-border:           #3A1248;   /* deep plum — all outlines */
-
-  /* Deep plum ink (borders, shadows, text) */
-  --color-ink:              #3A1248;
-
-  /* ── Psychedelic Palette ── */
-  --color-primary:          #D4541A;   /* Yosemite burnt orange */
-  --color-primary-soft:     #D4541A22;
-  --color-secondary:        #17A8A8;   /* psychedelic teal */
-  --color-secondary-soft:   #17A8A822;
-  --color-accent:           #E8B820;   /* sunflower gold */
-  --color-accent-soft:      #E8B82022;
-  --color-violet:           #7B3A9E;   /* cosmic deep purple */
-  --color-violet-soft:      #7B3A9E22;
-  --color-green:            #5A9A1E;   /* avocado peace green */
-  --color-green-soft:       #5A9A1E22;
-  --color-coral:            #E84830;   /* wildflower coral-red */
-
-  --color-success:          #5A9A1E;
-  --color-danger:           #CC3020;
-
-  /* Typography — deep plum on cream = 11.8:1 contrast ratio ✓ */
-  --color-text:             #2D0E4A;
-  --color-text-secondary:   #5C3A20;
-  --color-text-muted:       #9C7B5C;
-
-  /* ── Poster palette (Home) ── */
-  --color-plum:             #3B1746;   /* poster ink — text, borders, shadows */
+  /* Ink and paper */
+  --color-plum:             #3B1746;   /* poster ink — main text, borders, shadows */
   --color-plum-soft:        #4B2A52;   /* secondary text on pastels */
-  --color-cream:            #F4E7C5;
-  --color-paper:            #FDF5E4;
+  --color-plum-muted:       #6B4A5E;   /* tertiary text, inactive icons (≥6:1 on cream) */
+  --color-cream:            #F4E7C5;   /* page background */
+  --color-paper:            #FDF5E4;   /* cards, sheets, elevated surfaces; light text on dark fills */
   --color-brown:            #7A5A3A;   /* secondary text on cream/paper (≥5:1) */
-  --color-sand:             #E0CFA6;   /* dashed dividers */
-  --color-sun:              #F2D98A;   /* sunburst rays */
-  --color-mustard:          #E9B425;
-  --color-plum-muted:       #6B4A5E;   /* tertiary text on cream/paper */
-  --color-poster-red:       #E2572B;   /* CTA + big exercise number */
+  --color-sand:             #E0CFA6;   /* dashed dividers, sunken wells */
+  --color-sun:              #F2D98A;   /* sunburst rays on cream */
+
+  /* Poster accents */
+  --color-mustard:          #E9B425;   /* gold accent: active nav, stars, highlights */
+  --color-poster-red:       #E2572B;   /* CTA, work phase, big exercise number */
+
+  /* Pastels (exercise colours, tiles, pills) and their sunburst ray shades */
   --color-pastel-peach:     #F2B8A0;
   --color-pastel-mint:      #9FD8D0;
   --color-pastel-sage:      #CFE0A8;
   --color-pastel-butter:    #F5D77A;
   --color-pastel-lavender:  #D9C2E0;
   --color-pastel-coral:     #E98A5C;
+  --color-ray-peach:        #EEA58A;
+  --color-ray-mint:         #86C9C0;
+  --color-ray-sage:         #BCD28F;
+  --color-ray-butter:       #EFC95C;
+  --color-ray-lavender:     #C7A6CF;
+
+  /* Colours that carry a meaning the poster set has no match for
+     (step markers, ascent styles, grade bands, success/error) */
+  --color-teal:             #17A8A8;
+  --color-violet:           #7B3A9E;
+  --color-green:            #5A9A1E;
+  --color-danger:           #AF2B28;   /* errors, destructive actions (≥5:1 on cream) */
+
+  /* Text shades of the accents, for small text on cream/paper and on their
+     own soft tints (each ≥4.5:1 on cream). Derived, not new colours. */
+  --color-poster-red-ink:   color-mix(in srgb, var(--color-poster-red) 65%, var(--color-plum));
+  --color-mustard-ink:      color-mix(in srgb, var(--color-mustard) 45%, var(--color-plum));
+  --color-teal-ink:         color-mix(in srgb, var(--color-teal) 60%, var(--color-plum));
+  --color-green-ink:        color-mix(in srgb, var(--color-green) 65%, var(--color-plum));
 
   /* Fonts */
   --font-sans:    "Nunito", system-ui, -apple-system, sans-serif;
@@ -71,8 +68,8 @@
 }
 
 html {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--color-cream);
+  color: var(--color-plum);
   font-family: var(--font-sans);
   overscroll-behavior: none;
 }
@@ -80,9 +77,9 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--color-bg);
+  background-color: var(--color-cream);
   /* psychedelic tile: layered daisies + peace dots */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3C!-- Big sunflower top-left --%3E%3Cg transform='translate(38,40)'%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E8B820' opacity='0.32' transform='rotate(315)'/%3E%3Ccircle cx='0' cy='0' r='9' fill='%23D4541A' opacity='0.42'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23E8B820' opacity='0.5'/%3E%3C/g%3E%3C!-- Small violet flower bottom-right --%3E%3Cg transform='translate(118,115)'%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(60)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(120)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(240)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(300)'/%3E%3Ccircle cx='0' cy='0' r='7' fill='%2317A8A8' opacity='0.38'/%3E%3C/g%3E%3C!-- Peace symbol center-right --%3E%3Cg transform='translate(130,42)' opacity='0.2'%3E%3Ccircle cx='0' cy='0' r='12' fill='none' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='0' y1='-12' x2='0' y2='12' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='-10.4' y1='6' x2='0' y2='0' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='10.4' y1='6' x2='0' y2='0' stroke='%235A9A1E' stroke-width='2.5'/%3E%3C/g%3E%3C!-- Tiny orange dots --%3E%3Ccircle cx='90' cy='25' r='3.5' fill='%23D4541A' opacity='0.22'/%3E%3Ccircle cx='18' cy='130' r='3' fill='%2317A8A8' opacity='0.2'/%3E%3Ccircle cx='148' cy='78' r='2.5' fill='%23E8B820' opacity='0.25'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3C!-- Big sunflower top-left --%3E%3Cg transform='translate(38,40)'%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(45)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(90)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(135)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(225)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(270)'/%3E%3Cellipse cx='0' cy='-20' rx='7' ry='14' fill='%23E9B425' opacity='0.32' transform='rotate(315)'/%3E%3Ccircle cx='0' cy='0' r='9' fill='%23E2572B' opacity='0.42'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23E9B425' opacity='0.5'/%3E%3C/g%3E%3C!-- Small violet flower bottom-right --%3E%3Cg transform='translate(118,115)'%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(0)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(60)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(120)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(240)'/%3E%3Cellipse cx='0' cy='-16' rx='5' ry='11' fill='%237B3A9E' opacity='0.28' transform='rotate(300)'/%3E%3Ccircle cx='0' cy='0' r='7' fill='%2317A8A8' opacity='0.38'/%3E%3C/g%3E%3C!-- Peace symbol center-right --%3E%3Cg transform='translate(130,42)' opacity='0.2'%3E%3Ccircle cx='0' cy='0' r='12' fill='none' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='0' y1='-12' x2='0' y2='12' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='-10.4' y1='6' x2='0' y2='0' stroke='%235A9A1E' stroke-width='2.5'/%3E%3Cline x1='10.4' y1='6' x2='0' y2='0' stroke='%235A9A1E' stroke-width='2.5'/%3E%3C/g%3E%3C!-- Tiny orange dots --%3E%3Ccircle cx='90' cy='25' r='3.5' fill='%23E2572B' opacity='0.22'/%3E%3Ccircle cx='18' cy='130' r='3' fill='%2317A8A8' opacity='0.2'/%3E%3Ccircle cx='148' cy='78' r='2.5' fill='%23E9B425' opacity='0.25'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -119,7 +116,7 @@ body::before {
   left: 0;
   right: 0;
   height: env(safe-area-inset-top, 0px);
-  background-color: var(--color-bg);
+  background-color: var(--color-cream);
   z-index: 45;
   pointer-events: none;
 }
@@ -130,12 +127,6 @@ body::before {
 }
 
 /* ─── Utilities ─── */
-
-@utility glass {
-  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
 
 /* Organic wavy shape — signature psychedelic component shape */
 @utility organic {
@@ -148,31 +139,6 @@ body::before {
 
 @utility organic-pill {
   border-radius: 2.5rem 1.75rem 2.5rem 1.75rem / 1.75rem 2.5rem 1.75rem 2.5rem;
-}
-
-/* Psychedelic plum shadow */
-@utility psych-shadow {
-  box-shadow: 4px 4px 0px var(--color-ink), inset 0 2px 0 rgba(255,255,255,0.45);
-}
-
-@utility psych-shadow-sm {
-  box-shadow: 3px 3px 0px var(--color-ink), inset 0 1px 0 rgba(255,255,255,0.4);
-}
-
-/* Yosemite sunset gradient */
-@utility text-gradient-primary {
-  background: linear-gradient(135deg, #D4541A, #E8B820);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Psychedelic teal-violet gradient */
-@utility text-gradient-secondary {
-  background: linear-gradient(135deg, #17A8A8, #7B3A9E);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 @utility safe-bottom {
@@ -238,7 +204,7 @@ body::before {
 @utility poster-hatch {
   background: repeating-linear-gradient(
     -45deg,
-    rgb(59 23 70 / 0.17) 0 6px,
+    color-mix(in srgb, var(--color-plum) 17%, transparent) 0 6px,
     transparent 6px 14px
   );
 }

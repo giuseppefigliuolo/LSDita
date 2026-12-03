@@ -6,17 +6,18 @@ import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
 import FeedbackBanner, { type Feedback } from './FeedbackBanner'
+import { COLOR } from '../../styles/tokens'
 
 function BackupStatus({ lastBackupAt }: { lastBackupAt: string | null }) {
   if (!lastBackupAt) {
     return (
-      <p className="text-xs mt-0.5" style={{ color: '#CC3020' }}>
+      <p className="text-xs mt-0.5" style={{ color: COLOR.danger }}>
         Nessun backup effettuato
       </p>
     )
   }
   const days = daysSince(lastBackupAt)
-  const color = days < 7 ? '#2E7D32' : days < 30 ? '#B8860B' : '#CC3020'
+  const color = days < 7 ? COLOR.greenInk : days < 30 ? COLOR.mustardInk : COLOR.danger
   const label = days === 0 ? 'oggi' : days === 1 ? '1 giorno fa' : `${days} giorni fa`
   return (
     <p className="text-xs mt-0.5" style={{ color }}>
@@ -86,8 +87,8 @@ export default function DataSection() {
       <Card>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-text">Esporta Progressi</p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-sm font-medium text-plum">Esporta Progressi</p>
+            <p className="text-xs text-brown">
               Allenamenti, note, test, logbook e sessioni modificate
             </p>
             <BackupStatus lastBackupAt={lastBackupAt} />
@@ -100,8 +101,8 @@ export default function DataSection() {
       <Card>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-text">Importa Progressi</p>
-            <p className="text-xs text-text-secondary">Ripristina da backup JSON</p>
+            <p className="text-sm font-medium text-plum">Importa Progressi</p>
+            <p className="text-xs text-brown">Ripristina da backup JSON</p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>
             Importa

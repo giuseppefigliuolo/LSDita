@@ -15,8 +15,8 @@ export default function WeekPicker({
     <Card>
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-sm font-medium text-text">Settimana attiva</p>
-          <p className="text-xs text-text-secondary">
+          <p className="text-sm font-medium text-plum">Settimana attiva</p>
+          <p className="text-xs text-brown">
             {currentWeek == null
               ? 'Automatica in base alla data di inizio'
               : 'Manuale — sovrascrive il calcolo automatico'}
@@ -37,8 +37,8 @@ export default function WeekPicker({
               onClick={() => onChange(week)}
               className={`h-10 rounded-lg border-2 text-sm font-bold font-timer transition-colors ${
                 isActive
-                  ? 'border-primary bg-primary/10 text-primary'
-                  : 'border-border bg-surface text-text hover:border-primary/40'
+                  ? 'border-poster-red bg-poster-red/10 text-poster-red-ink'
+                  : 'border-plum bg-cream text-plum hover:border-poster-red/40'
               }`}
             >
               {week}

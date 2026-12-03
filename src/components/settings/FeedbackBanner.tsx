@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { INK, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, tint, RADIUS, SHADOW } from '../../styles/tokens'
+import { TONES } from '../../styles/tones'
 
-const ERROR = '#CC3020'
+const ERROR = COLOR.danger
 
 export interface Feedback {
   kind: 'success' | 'error'
@@ -12,7 +13,7 @@ export interface Feedback {
 
 function CheckIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="20 6 9 17 4 12" />
     </svg>
   )
@@ -46,8 +47,8 @@ export default function FeedbackBanner({
           transition={{ type: 'spring', stiffness: 400, damping: 28 }}
           className="p-4 border-[3px] flex items-start gap-3"
           style={{
-            borderColor: feedback.kind === 'success' ? INK : ERROR,
-            backgroundColor: feedback.kind === 'success' ? '#E2F6F6' : '#FDECEA',
+            borderColor: feedback.kind === 'success' ? COLOR.plum : ERROR,
+            backgroundColor: feedback.kind === 'success' ? TONES.secondary.soft : tint(COLOR.danger, 10),
             borderRadius: RADIUS.blob,
             boxShadow:
               feedback.kind === 'success'
@@ -59,8 +60,8 @@ export default function FeedbackBanner({
           <div
             className="w-8 h-8 shrink-0 flex items-center justify-center border-[2.5px]"
             style={{
-              borderColor: feedback.kind === 'success' ? INK : ERROR,
-              backgroundColor: feedback.kind === 'success' ? '#FFF8E8' : '#FFFBF0',
+              borderColor: feedback.kind === 'success' ? COLOR.plum : ERROR,
+              backgroundColor: feedback.kind === 'success' ? COLOR.paper : COLOR.paper,
               borderRadius: RADIUS.blob,
               boxShadow: SHADOW.xxs
             }}
@@ -70,7 +71,7 @@ export default function FeedbackBanner({
           </div>
           <div
             className="flex-1 min-w-0"
-            style={{ color: feedback.kind === 'success' ? INK : ERROR }}
+            style={{ color: feedback.kind === 'success' ? COLOR.plum : ERROR }}
           >
             <p className="text-sm font-bold">{feedback.title}</p>
             <p className="text-xs mt-0.5 break-words">{feedback.message}</p>
@@ -79,7 +80,7 @@ export default function FeedbackBanner({
             onClick={onDismiss}
             aria-label="Chiudi"
             className="shrink-0 w-6 h-6 flex items-center justify-center"
-            style={{ color: INK }}
+            style={{ color: COLOR.plum }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />

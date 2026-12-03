@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { onConfetti } from '../../utils/confetti'
+import { COLOR } from '../../styles/tokens'
 
-const COLORS = ['#e2572b', '#9fd8d0', '#f5d77a', '#d9c2e0', '#cfe0a8', '#e98a5c', '#fdf5e4']
+const COLORS = [COLOR.posterRed, COLOR.pastelMint, COLOR.pastelButter, COLOR.pastelLavender, COLOR.pastelSage, COLOR.pastelCoral, COLOR.paper]
 
 /** Longest piece animation (max jitter + max duration), used to unmount a finished burst */
 const BURST_MS = 3400
