@@ -9,8 +9,6 @@ import { useVibration } from '../hooks/useVibration'
 import { fireConfetti } from '../utils/confetti'
 import {
   ASCENT_TONES,
-  SCALE_NAME,
-  SCALE_TAG,
   formatAscent,
   gradeTone,
   type NewMax,
@@ -33,7 +31,7 @@ function spokenGrade(grade: string): string {
 
 /**
  * "Allez! Nuovo MAX": full-screen moment after a save that beats the hardest
- * send on its scale. Tap anywhere (or Esc) to close; it also closes by itself.
+ * send. Tap anywhere (or Esc) to close; it also closes by itself.
  * Under reduced motion it is a static card: no spin, no confetti, no pop.
  */
 export default function NewMaxCelebration({
@@ -43,8 +41,8 @@ export default function NewMaxCelebration({
   celebration: Celebration
   onClose: () => void
 }) {
-  const { grade, previous, scale, climb } = celebration
-  const tone = gradeTone(grade, climb.style)
+  const { grade, previous, climb } = celebration
+  const tone = gradeTone(grade)
   const ascent = ASCENT_TONES[climb.ascentType]
   const ascentLabel = formatAscent(climb.ascentType, climb.attempts)
   const reduceMotion = useReducedMotion()
@@ -67,7 +65,7 @@ export default function NewMaxCelebration({
     const announce = setTimeout(
       () =>
         setAnnouncement(
-          `Allez! Nuovo massimo ${SCALE_NAME[scale]}: ${grade}. ${climb.name}, ${ascentLabel}. Prima era ${previous}.`,
+          `Allez! Nuovo massimo: ${grade}. ${climb.name}, ${ascentLabel}. Prima era ${previous}.`,
         ),
       100,
     )
@@ -108,7 +106,7 @@ export default function NewMaxCelebration({
       ref={rootRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Nuovo massimo ${SCALE_NAME[scale]}`}
+      aria-label="Nuovo massimo"
       tabIndex={-1}
       onClick={() => onCloseRef.current()}
       data-testid="new-max-celebration"
@@ -154,7 +152,7 @@ export default function NewMaxCelebration({
           }
         >
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">
-            Max {SCALE_TAG[scale]}
+            MAX
           </span>
           <span className="mt-1 font-timer text-[64px] leading-none">{grade}</span>
         </motion.div>
