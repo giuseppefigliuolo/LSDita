@@ -23,6 +23,8 @@ const maxToggle = (page: Page) => page.getByRole('button', { name: /^Grado massi
 
 test('MAX shows one grade, follows the style filter and switches scale under "Tutto"', async ({ page }) => {
   await openLogbook(page)
+  const statsHeight = async () => (await page.getByTestId('logbook-stats').boundingBox())!.height
+  const tuttoHeight = await statsHeight()
 
   await expect(maxToggle(page)).toHaveAccessibleName(/blocchi: 6B\./)
   await maxToggle(page).click()
@@ -32,6 +34,8 @@ test('MAX shows one grade, follows the style filter and switches scale under "Tu
   await page.getByRole('button', { name: 'Sport', exact: true }).click()
   await expect(maxToggle(page)).toHaveCount(0)
   await expect(page.getByText('MAX VIE')).toBeVisible()
+  // The dots' row stays reserved: switching filter doesn't move the page
+  expect(await statsHeight()).toBe(tuttoHeight)
 
   await page.getByRole('button', { name: 'Boulder', exact: true }).click()
   await expect(page.getByText('MAX BLOC')).toBeVisible()
@@ -50,7 +54,7 @@ test('a send harder than the max celebrates, then MAX shows it', async ({ page }
   await expect(overlay).toBeVisible()
   await expect(overlay).toContainText('NUOVO MAX')
   await expect(overlay).toContainText('7a')
-  await expect(overlay).toContainText('prima 6c')
+  await expect(overlay.getByTestId('new-max-progression')).toHaveText('6c7a')
   await overlay.click()
   await expect(overlay).toHaveCount(0)
   await expect(maxToggle(page)).toHaveAccessibleName(/vie: 7a\./)
