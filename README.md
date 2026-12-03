@@ -89,6 +89,8 @@ npm run test:watch
 
 Tests live next to the code (`src/**/*.test.ts`) and cover the pure logic: dates, streak, benchmark loads, program validation (including every bundled program), backup/restore. They run in the `Europe/Rome` timezone so date bugs around local midnight show up.
 
+Browser tests (Playwright, `e2e/*.spec.ts`) run against the production build in the system Chrome: `npm run test:e2e`, or `npx playwright test` after a build. The run is silent: Chrome starts with `--mute-audio` (Web Audio beeps), and `e2e/fixtures.ts` replaces `speechSynthesis.speak`/`cancel` with no-ops, because on macOS speech goes through the system engine that `--mute-audio` doesn't reach. What would have been said is kept in `window.__spokenTexts`. Specs import `test`/`expect` from `./fixtures`, not `@playwright/test`; any other script that drives the app in a browser (screenshots etc.) should add the same init script.
+
 Every commit runs lint, tests and build (Husky pre-commit); CI runs the same before deploying.
 
 ---
