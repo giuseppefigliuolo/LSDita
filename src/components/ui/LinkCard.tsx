@@ -25,7 +25,8 @@ export default function LinkCard({
           )}
           <p className="text-sm font-bold text-plum">{title}</p>
           {subtitle && (
-            <p className="text-xs text-brown mt-0.5">{subtitle}</p>
+            // Brown is 4.4:1 on the peach fill: pastel cards use plum-soft (as on Home)
+            <p className={`text-xs mt-0.5 ${variant === 'default' ? 'text-brown' : 'text-plum-soft'}`}>{subtitle}</p>
           )}
         </div>
         <svg
