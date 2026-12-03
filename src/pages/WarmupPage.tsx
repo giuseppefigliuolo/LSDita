@@ -14,7 +14,8 @@ import {
   resolveLoad,
   roundToHalf
 } from '../utils/benchmarks'
-import { INK, RADIUS, SHADOW } from '../styles/tokens'
+import { alpha, COLOR, RADIUS, SHADOW } from '../styles/tokens'
+import { TONES } from '../styles/tones'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -35,9 +36,9 @@ export default function WarmupPage() {
 
   if (!warmup) {
     return (
-      <div className="bg-bg min-h-dvh">
+      <div className="bg-cream min-h-dvh">
         <PageHeader title="Riscaldamento" backButton />
-        <p className="text-text-secondary text-center mt-12">
+        <p className="text-brown text-center mt-12">
           Il programma attivo non ha un riscaldamento standard
         </p>
       </div>
@@ -54,7 +55,7 @@ export default function WarmupPage() {
   const showRamp = Boolean(warmup.rampPercents && config && weekLoads.length > 0)
 
   return (
-    <div className="bg-bg min-h-dvh">
+    <div className="bg-cream min-h-dvh">
       <PageHeader title="Riscaldamento" subtitle={warmup.title} backButton />
 
       <motion.div
@@ -63,7 +64,7 @@ export default function WarmupPage() {
         initial="hidden"
         animate="show"
       >
-        <motion.p variants={fadeUp} className="text-sm text-text-secondary leading-relaxed px-1">
+        <motion.p variants={fadeUp} className="text-sm text-brown leading-relaxed px-1">
           {warmup.description}
         </motion.p>
 
@@ -76,14 +77,14 @@ export default function WarmupPage() {
         {showRamp && config && warmup.rampPercents && (
           <motion.div
             variants={fadeUp}
-            className="border-[2.5px] border-[#3A1248] overflow-hidden"
-            style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm, backgroundColor: '#FBF0CC' }}
+            className="border-[2.5px] border-plum overflow-hidden"
+            style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm, backgroundColor: TONES.accent.soft }}
           >
             <div className="px-4 pt-3 pb-2">
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-text-muted">
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">
                 Rampa dita · settimana {weekNumber}
               </p>
-              <p className="text-xs text-text-secondary mt-0.5">
+              <p className="text-xs text-brown mt-0.5">
                 Calcolata sul carico della trave di questa settimana
               </p>
             </div>
@@ -94,12 +95,12 @@ export default function WarmupPage() {
                 return (
                   <div
                     key={`${load.test}-${load.percent}`}
-                    className="px-3 py-2.5 border-[2px] border-[#3A1248]"
-                    style={{ borderRadius: RADIUS.btnMd, backgroundColor: '#FFF8E8' }}
+                    className="px-3 py-2.5 border-[2px] border-plum"
+                    style={{ borderRadius: RADIUS.btnMd, backgroundColor: COLOR.paper }}
                   >
-                    <p className="text-sm font-bold text-text">
+                    <p className="text-sm font-bold text-plum">
                       {day.testLabel}
-                      <span className="font-normal text-text-muted">
+                      <span className="font-normal text-plum-muted">
                         {day.total != null ? ` · giornata ${formatKg(day.total)} kg` : ''}
                       </span>
                     </p>
@@ -113,13 +114,13 @@ export default function WarmupPage() {
                             <div
                               key={pct}
                               className="text-center py-1.5 border-[1.5px] border-dashed"
-                              style={{ borderColor: `${INK}55`, borderRadius: RADIUS.btnSm }}
+                              style={{ borderColor: alpha(COLOR.plum, 33), borderRadius: RADIUS.btnSm }}
                             >
-                              <p className="text-[10px] font-bold text-text-muted">{pct}%</p>
-                              <p className="text-sm font-bold font-timer text-primary leading-tight">
+                              <p className="text-[10px] font-bold text-plum-muted">{pct}%</p>
+                              <p className="text-sm font-bold font-timer text-poster-red-ink leading-tight">
                                 {formatKg(total)} kg
                               </p>
-                              <p className="text-[10px] text-text">
+                              <p className="text-[10px] text-plum">
                                 {describeOffload(roundToHalf(bodyweight - total))}
                               </p>
                             </div>

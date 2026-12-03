@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Sunburst from './ui/Sunburst'
 import type { Climb } from '../types'
-import { INK, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { useSpeech } from '../hooks/useSpeech'
 import { useVibration } from '../hooks/useVibration'
 import { fireConfetti } from '../utils/confetti'
@@ -146,7 +146,7 @@ export default function NewMaxCelebration({
             backgroundColor: tone.bg,
             color: tone.text,
             borderRadius: RADIUS.stat,
-            boxShadow: `7px 7px 0 ${INK}, inset 0 3px 0 rgba(255,255,255,0.45)`,
+            boxShadow: `7px 7px 0 ${COLOR.plum}, inset 0 3px 0 rgba(255,255,255,0.45)`,
           }}
           initial={reduceMotion ? { opacity: 0, rotate: -3 } : { scale: 0, rotate: -40 }}
           animate={{ opacity: 1, scale: 1, rotate: -3 }}
@@ -154,10 +154,15 @@ export default function NewMaxCelebration({
             reduceMotion ? { duration: 0.15 } : { delay: 0.1, duration: 0.5, ease: [0.3, 1.6, 0.5, 1] }
           }
         >
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">
+          <span
+            className="font-mono text-[11px] font-bold uppercase tracking-[0.2em]"
+            style={{ textShadow: posterOutline(1, 1) }}
+          >
             MAX
           </span>
-          <span className="mt-1 font-timer text-[64px] leading-none">{grade}</span>
+          <span className="mt-1 font-timer text-[64px] leading-none" style={{ textShadow: posterOutline(2, 4) }}>
+            {grade}
+          </span>
         </motion.div>
 
         <motion.div

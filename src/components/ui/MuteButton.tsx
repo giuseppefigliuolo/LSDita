@@ -47,7 +47,7 @@ export default function MuteButton({
   return (
     <button
       onClick={toggleMuted}
-      className={`flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated/80 active:scale-95 transition-transform ${muted ? 'text-accent' : 'text-text-secondary'} ${className}`}
+      className={`flex items-center justify-center w-9 h-9 rounded-full bg-paper/80 active:scale-95 transition-transform ${muted ? 'text-mustard-ink' : 'text-brown'} ${className}`}
       aria-label={label}
       aria-pressed={muted}
       title={label}

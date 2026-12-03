@@ -286,7 +286,7 @@ export default function WorkoutRunner({
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
-              className="text-xs font-bold uppercase tracking-widest text-text-muted bg-surface-elevated/80 border-[1.5px] border-dashed border-text-muted/60 px-3 py-1.5 rounded-full pointer-events-none"
+              className="text-xs font-bold uppercase tracking-widest text-plum-muted bg-paper/80 border-[1.5px] border-dashed border-plum-muted/60 px-3 py-1.5 rounded-full pointer-events-none"
             >
               Tocca per continuare
             </motion.span>

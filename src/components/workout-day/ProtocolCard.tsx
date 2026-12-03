@@ -1,8 +1,8 @@
 import type { Exercise } from '../../types'
-import { INK, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 
-const HANG_COLOR = '#E8B820'
-const REST_COLOR = '#3FB6A8'
+const HANG_COLOR = COLOR.mustard
+const REST_COLOR = COLOR.teal
 
 /** Sets × reps, hang and rest times, plus a to-scale timeline of one set */
 export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
@@ -10,15 +10,15 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
   const showTimeline = !isReps
   return (
     <div
-      className="mb-3 border-[2.5px] border-[#3A1248] overflow-hidden"
+      className="mb-3 border-[2.5px] border-plum overflow-hidden"
       style={{
         borderRadius: RADIUS.card,
-        backgroundColor: '#FFF8E8',
+        backgroundColor: COLOR.paper,
         boxShadow: SHADOW.sm
       }}
     >
       <div className="px-4 pt-3 pb-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-text-muted">
+        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">
           Protocollo
         </p>
       </div>
@@ -26,7 +26,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
         <ProtocolStat
           value={`${exercise.sets}×${exercise.repsPerSet}`}
           label={isReps ? 'Set × Rep' : 'Serie × Rep'}
-          color="#D4541A"
+          color={COLOR.posterRed}
         />
         {!isReps && (
           <>
@@ -34,7 +34,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
             <ProtocolStat
               value={`${exercise.hangTime}s`}
               label="Tenuta"
-              color={HANG_COLOR}
+              color={COLOR.mustardInk}
             />
           </>
         )}
@@ -44,7 +44,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
             <ProtocolStat
               value={`${exercise.restBetweenReps}s`}
               label="Pausa rep"
-              color={REST_COLOR}
+              color={COLOR.tealInk}
             />
           </>
         )}
@@ -56,7 +56,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
             hangTime={exercise.hangTime}
             restBetweenReps={exercise.restBetweenReps}
           />
-          <div className="flex items-center justify-between mt-2 text-[11px] text-text-muted font-timer">
+          <div className="flex items-center justify-between mt-2 text-[11px] text-plum-muted font-timer">
             <span>
               1 serie = {exercise.repsPerSet} ripetizioni ×{' '}
               {exercise.hangTime}s hang
@@ -95,7 +95,7 @@ function ProtocolStat({
       >
         {value}
       </span>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mt-1.5">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-plum-muted mt-1.5">
         {label}
       </span>
     </div>
@@ -108,7 +108,7 @@ function DashedDivider() {
       className="self-stretch my-2"
       style={{
         width: 0,
-        borderLeft: `1.5px dashed ${INK}`,
+        borderLeft: `1.5px dashed ${COLOR.plum}`,
         opacity: 0.4
       }}
     />
@@ -136,7 +136,7 @@ function RepTimeline({
 
   return (
     <div
-      className="flex w-full overflow-hidden border-[2px] border-[#3A1248]"
+      className="flex w-full overflow-hidden border-[2px] border-plum"
       style={{
         height: 22,
         borderRadius: RADIUS.pill,
@@ -150,7 +150,7 @@ function RepTimeline({
             width: `${(s.weight / total) * 100}%`,
             backgroundColor: s.color,
             borderRight:
-              i < segments.length - 1 ? `1.5px solid ${INK}` : 'none'
+              i < segments.length - 1 ? `1.5px solid ${COLOR.plum}` : 'none'
           }}
         />
       ))}

@@ -73,7 +73,7 @@ export default function AppUpdater() {
             exit={{ y: -12, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 26 }}
           >
-            <PosterPill variant="ink" className="shadow-[2px_2px_0_var(--color-accent)]">
+            <PosterPill variant="ink" className="shadow-[2px_2px_0_var(--color-mustard)]">
               ✺ Aggiorno LSDita…
             </PosterPill>
           </motion.div>

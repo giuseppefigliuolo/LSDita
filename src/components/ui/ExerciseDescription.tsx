@@ -35,7 +35,7 @@ export default function ExerciseDescription({
     : undefined
 
   const refRowClass = body
-    ? 'mt-2 block border-t border-border/40 pt-2 text-[0.92em] leading-snug'
+    ? 'mt-2 block border-t border-plum/40 pt-2 text-[0.92em] leading-snug'
     : 'block text-[0.92em] leading-snug'
 
   return (
@@ -51,7 +51,7 @@ export default function ExerciseDescription({
           target="_blank"
           rel="noopener noreferrer"
           onClick={onLinkClick}
-          className="text-primary font-medium underline underline-offset-2 decoration-primary/50 hover:decoration-primary break-all"
+          className="text-poster-red-ink font-medium underline underline-offset-2 decoration-poster-red/50 hover:decoration-poster-red break-all"
         >
           {refUrl}
         </a>

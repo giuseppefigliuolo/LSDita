@@ -27,7 +27,7 @@ export default function SettingsPage() {
       <h1 className="text-3xl mb-1" style={{ fontFamily: 'var(--font-display)' }}>
         Impostazioni
       </h1>
-      <p className="text-text-secondary text-sm mb-6">Personalizza la tua esperienza</p>
+      <p className="text-brown text-sm mb-6">Personalizza la tua esperienza</p>
 
       <div className="space-y-6">
         <SettingsSection title="Programma Attivo">
@@ -84,8 +84,8 @@ export default function SettingsPage() {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-text">Reset Programma</p>
-                <p className="text-xs text-text-secondary">Cancella tutti i progressi</p>
+                <p className="text-sm font-medium text-plum">Reset Programma</p>
+                <p className="text-xs text-brown">Cancella tutti i progressi</p>
               </div>
               <Button
                 variant="danger"
@@ -103,10 +103,10 @@ export default function SettingsPage() {
         </SettingsSection>
 
         <div className="text-center pt-4">
-          <p className="text-xs text-text-muted">
+          <p className="text-xs text-plum-muted">
             LSDita v{import.meta.env.VITE_APP_VERSION} — Fatto con ❤️ per l'arrampicata
           </p>
-          <p className="text-xs text-text-muted mt-2">
+          <p className="text-xs text-plum-muted mt-2">
             Gruppo <b>Picasass</b>
           </p>
         </div>

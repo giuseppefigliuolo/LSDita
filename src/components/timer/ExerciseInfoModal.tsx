@@ -9,6 +9,7 @@ import Sunburst from '../ui/Sunburst'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
+import { COLOR } from '../../styles/tokens'
 
 interface ExerciseInfoModalProps {
   open: boolean
@@ -97,7 +98,7 @@ export default function ExerciseInfoModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-[rgba(59,23,70,0.6)] text-plum"
+          className="fixed inset-0 z-50 bg-plum/60 text-plum"
           onClick={onClose}
         >
           <motion.div
@@ -109,7 +110,7 @@ export default function ExerciseInfoModal({
             animate={{ opacity: 1, y: 0, rotate: -1.5 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, rotate: 0 }}
             transition={{ duration: 0.26, ease: 'easeOut' }}
-            className="absolute inset-x-[22px] top-[calc(96px+env(safe-area-inset-top,0px))] mx-auto flex max-w-md flex-col overflow-hidden rounded-[28px] border-2 border-plum bg-paper shadow-[6px_6px_0_#3b1746]"
+            className="absolute inset-x-[22px] top-[calc(96px+env(safe-area-inset-top,0px))] mx-auto flex max-w-md flex-col overflow-hidden rounded-[28px] border-2 border-plum bg-paper shadow-[6px_6px_0_var(--color-plum)]"
             // Leaves room for the resume row (34px offset + 56px button + gap) below the sheet.
             style={{
               maxHeight:
@@ -131,13 +132,13 @@ export default function ExerciseInfoModal({
                 aria-hidden="true"
                 className="absolute top-2.5 left-4 font-poster text-[44px] leading-none text-poster-red"
                 style={{
-                  WebkitTextStroke: '2px #3b1746',
-                  textShadow: '3px 3px 0 #3b1746'
+                  WebkitTextStroke: `2px ${COLOR.plum}`,
+                  textShadow: `3px 3px 0 ${COLOR.plum}`
                 }}
               >
                 {exerciseIndex + 1}
               </span>
-              <div className="absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-plum bg-paper shadow-[3px_3px_0_#3b1746]">
+              <div className="absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-plum bg-paper shadow-[3px_3px_0_var(--color-plum)]">
                 <ExerciseIllustration name={exercise.illustration} size={52} />
               </div>
               <div ref={closeRef} className="absolute top-3 right-3">
@@ -164,24 +165,24 @@ export default function ExerciseInfoModal({
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <PosterPill size="md" bg="#E98A5C">
+                <PosterPill size="md" bg={COLOR.pastelCoral}>
                   {exercise.sets} serie
                 </PosterPill>
-                <PosterPill size="md" bg="#9FD8D0">
+                <PosterPill size="md" bg={COLOR.pastelMint}>
                   {exercise.repsPerSet} rep
                 </PosterPill>
                 {!isReps && (
-                  <PosterPill size="md" bg="#D9C2E0">
+                  <PosterPill size="md" bg={COLOR.pastelLavender}>
                     {exercise.hangTime}s
                   </PosterPill>
                 )}
                 {hasRepRest && (
-                  <PosterPill size="md" bg="#CFE0A8">
+                  <PosterPill size="md" bg={COLOR.pastelSage}>
                     Rest rep {exercise.restBetweenReps}s
                   </PosterPill>
                 )}
                 {exercise.restBetweenSets > 0 && (
-                  <PosterPill size="md" bg="#CFE0A8">
+                  <PosterPill size="md" bg={COLOR.pastelSage}>
                     {hasRepRest ? 'Rest serie' : 'Rest'} {exercise.restBetweenSets}s
                   </PosterPill>
                 )}

@@ -10,7 +10,7 @@ import {
   TextInput,
 } from './ui/FormFields'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import { RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { toLocalISODate } from '../utils/dateUtils'
@@ -97,12 +97,12 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
       {(dismiss) => (
           <div className="px-5 pb-8">
             <h2
-              className="text-lg font-bold text-text text-center mb-1"
+              className="text-lg font-bold text-plum text-center mb-1"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {initial ? 'Modifica scalata' : 'Aggiungi scalata'}
             </h2>
-            <p className="text-xs text-text-secondary text-center mb-5">
+            <p className="text-xs text-brown text-center mb-5">
               Segna una via nel logbook
             </p>
 
@@ -143,10 +143,10 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                       key={opt.value}
                       type="button"
                       onClick={() => setAscentType(opt.value)}
-                      className="border-[2px] border-[#3A1248] px-2 py-2 text-xs font-bold cursor-pointer"
+                      className="border-[2px] border-plum px-2 py-2 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.violet.ring : TONES.violet.soft,
-                        color: active ? '#FFFBF0' : TONES.violet.label,
+                        color: active ? COLOR.paper : TONES.violet.label,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: active ? SHADOW.pressed : SHADOW.xs,
                       }}
@@ -197,14 +197,14 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                       key={n}
                       type="button"
                       onClick={() => setRating(n as 1 | 2 | 3 | 4 | 5)}
-                      className="w-10 h-10 flex items-center justify-center border-[2px] border-[#3A1248] cursor-pointer"
+                      className="w-10 h-10 flex items-center justify-center border-[2px] border-plum cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.accent.ring : TONES.accent.soft,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: SHADOW.xs,
                       }}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? '#3A1248' : 'none'} stroke="#3A1248" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? COLOR.plum : 'none'} stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                       </svg>
                     </button>

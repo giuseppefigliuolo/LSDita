@@ -28,7 +28,7 @@ export default function SkipConfirmDialog({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-plum/60 px-6"
           onClick={onCancel}
         >
           <motion.div
@@ -36,24 +36,24 @@ export default function SkipConfirmDialog({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="bg-surface-elevated border-[3px] border-[#3A1248] p-5 w-full max-w-xs text-center"
+            className="bg-paper border-[3px] border-plum p-5 w-full max-w-xs text-center"
             style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-text font-semibold mb-1">{title}</p>
-            <p className="text-sm text-text-muted mb-5">{message}</p>
+            <p className="text-plum font-semibold mb-1">{title}</p>
+            <p className="text-sm text-plum-muted mb-5">{message}</p>
             <div className="flex gap-3">
               <button
                 onClick={onCancel}
-                className="flex-1 h-11 bg-surface border-[2.5px] border-[#3A1248] text-sm font-medium text-text active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                className="flex-1 h-11 bg-cream border-[2.5px] border-plum text-sm font-medium text-plum active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
                 style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
               >
                 Annulla
               </button>
               <button
                 onClick={onConfirm}
-                className={`flex-1 h-11 border-[2.5px] border-[#3A1248] text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all ${
-                  tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-[#17A8A8] text-[#2D0E4A] font-bold'
+                className={`flex-1 h-11 border-[2.5px] border-plum text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all ${
+                  tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-teal text-plum font-bold'
                 }`}
                 style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
               >

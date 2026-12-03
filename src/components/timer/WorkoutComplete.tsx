@@ -6,6 +6,7 @@ import MuteButton from '../ui/MuteButton'
 import Sunburst from '../ui/Sunburst'
 import { ConfettiBurst } from '../ui/Confetti'
 import { formatSeconds } from '../../utils/dateUtils'
+import { COLOR } from '../../styles/tokens'
 
 type Feeling = 1 | 2 | 3 | 4 | 5
 
@@ -118,7 +119,7 @@ export default function WorkoutComplete({
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-[22px] px-5 py-6">
           <div className="flex flex-col items-center gap-2.5 text-center">
             <div className="relative">
-              <Sunburst ray="#ecd9a8" base="#f4e7c5" size={560} center={{ left: '50%', top: '50%' }} />
+              <Sunburst ray={COLOR.sun} base={COLOR.cream} size={560} center={{ left: '50%', top: '50%' }} />
               <ConfettiBurst delay={0.4} className="left-1/2 top-1/2 -z-10" />
               <CheckStamp />
             </div>
@@ -129,9 +130,9 @@ export default function WorkoutComplete({
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            <StatTile value={`${exercisesCompleted}/${exercisesTotal}`} label="Esercizi" bg="#f2b8a0" tilt="-rotate-2" />
-            <StatTile value={formatSeconds(duration)} label="Durata" bg="#9fd8d0" tilt="rotate-1" />
-            <StatTile value={skippedExercises.length} label="Saltati" bg="#cfe0a8" tilt="rotate-2" />
+            <StatTile value={`${exercisesCompleted}/${exercisesTotal}`} label="Esercizi" bg={COLOR.pastelPeach} tilt="-rotate-2" />
+            <StatTile value={formatSeconds(duration)} label="Durata" bg={COLOR.pastelMint} tilt="rotate-1" />
+            <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-2" />
           </div>
 
           <div className="flex flex-col gap-3">

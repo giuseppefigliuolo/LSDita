@@ -32,7 +32,7 @@ export default function SetProgressDots({ total, current, activeState }: SetProg
                 isDone
                   ? 'bg-plum text-cream'
                   : isCurrent
-                    ? 'bg-mustard text-plum shadow-[2px_2px_0_#3b1746]'
+                    ? 'bg-mustard text-plum shadow-[2px_2px_0_var(--color-plum)]'
                     : 'bg-paper text-plum'
               }`}
             >

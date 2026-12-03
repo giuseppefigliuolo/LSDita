@@ -1,4 +1,6 @@
 import type { AscentType, Climb, ClimbStyle } from '../types'
+import { COLOR } from '../styles/tokens'
+import { TONES } from '../styles/tones'
 
 export const FRENCH_GRADES = [
   '4', '4+', '5a', '5a+', '5b', '5b+', '5c', '5c+',
@@ -77,17 +79,22 @@ export interface GradeTone {
   text: string
 }
 
-const UNKNOWN_TONE: GradeTone = { bg: '#EDE0B2', text: '#3A1248' }
+const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.plum }
 
-/** Colour bands, easiest first; each names its hardest grade */
+/**
+ * Colour bands, easiest first; each names its hardest grade. A warm ramp
+ * green → mustard → orange → poster-red → violet → plum, every band saturated
+ * with paper text. Render the grade with posterOutline() (src/styles/tokens.ts):
+ * paper on mustard or orange alone is under 3:1, against the plum outline it is 13.9:1.
+ */
 const TONE_BANDS: { upTo: string; tone: GradeTone }[] = [
-  { upTo: '5c+', tone: { bg: '#5A9A1E', text: '#FFFBF0' } },
-  { upTo: '6a+', tone: { bg: '#E8B820', text: '#2D0E4A' } },
-  { upTo: '6b+', tone: { bg: '#D4541A', text: '#FFFBF0' } },
-  { upTo: '6c+', tone: { bg: '#E84830', text: '#FFFBF0' } },
-  { upTo: '7b+', tone: { bg: '#7B3A9E', text: '#FFFBF0' } },
+  { upTo: '5c+', tone: { bg: COLOR.green, text: COLOR.paper } },
+  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.paper } },
+  { upTo: '6b+', tone: { bg: `color-mix(in srgb, ${COLOR.mustard}, ${COLOR.posterRed})`, text: COLOR.paper } },
+  { upTo: '6c+', tone: { bg: COLOR.posterRed, text: COLOR.paper } },
+  { upTo: '7b+', tone: { bg: COLOR.violet, text: COLOR.paper } },
 ]
-const TOP_TONE: GradeTone = { bg: '#3A1248', text: '#FFFBF0' }
+const TOP_TONE: GradeTone = { bg: COLOR.plum, text: COLOR.paper }
 
 export function gradeTone(grade: string): GradeTone {
   const i = gradeIndex(grade)
@@ -135,10 +142,10 @@ export interface AscentTone {
 }
 
 export const ASCENT_TONES: Record<AscentType, AscentTone> = {
-  onsight:  { bg: '#EAF3DB', text: '#3F6E15', border: '#5A9A1E' },
-  flash:    { bg: '#FBF0CC', text: '#8A6D10', border: '#E8B820' },
-  redpoint: { bg: '#FDEEE4', text: '#A63E10', border: '#D4541A' },
-  project:  { bg: '#F2EAF8', text: '#5A2878', border: '#7B3A9E' },
+  onsight:  { bg: TONES.green.soft,   text: TONES.green.label,   border: TONES.green.ring },
+  flash:    { bg: TONES.accent.soft,  text: TONES.accent.label,  border: TONES.accent.ring },
+  redpoint: { bg: TONES.primary.soft, text: TONES.primary.label, border: TONES.primary.ring },
+  project:  { bg: TONES.violet.soft,  text: TONES.violet.label,  border: TONES.violet.ring },
 }
 
 export function formatAscent(type: AscentType, attempts?: number): string {

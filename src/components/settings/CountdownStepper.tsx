@@ -3,7 +3,7 @@ import Card from '../ui/Card'
 const MAX_COUNTDOWN = 10
 
 const stepButtonClass =
-  'w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-sm font-bold text-text disabled:opacity-30'
+  'w-8 h-8 rounded-full bg-cream border border-plum flex items-center justify-center text-sm font-bold text-plum disabled:opacity-30'
 
 export default function CountdownStepper({
   value,
@@ -16,8 +16,8 @@ export default function CountdownStepper({
     <Card>
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-text">Countdown iniziale</p>
-          <p className="text-xs text-text-secondary">
+          <p className="text-sm font-medium text-plum">Countdown iniziale</p>
+          <p className="text-xs text-brown">
             Secondi prima che l'esercizio parta
           </p>
         </div>
@@ -30,7 +30,7 @@ export default function CountdownStepper({
           >
             −
           </button>
-          <span className="w-8 text-center font-bold font-timer text-primary">
+          <span className="w-8 text-center font-bold font-timer text-poster-red-ink">
             {value}
           </span>
           <button

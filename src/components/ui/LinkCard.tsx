@@ -1,4 +1,5 @@
 import Card from './Card'
+import { COLOR } from '../../styles/tokens'
 
 export default function LinkCard({
   eyebrow,
@@ -18,13 +19,14 @@ export default function LinkCard({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-plum-muted">
               {eyebrow}
             </p>
           )}
-          <p className="text-sm font-bold text-text">{title}</p>
+          <p className="text-sm font-bold text-plum">{title}</p>
           {subtitle && (
-            <p className="text-xs text-text-secondary mt-0.5">{subtitle}</p>
+            // Brown is 4.4:1 on the peach fill: pastel cards use plum-soft (as on Home)
+            <p className={`text-xs mt-0.5 ${variant === 'default' ? 'text-brown' : 'text-plum-soft'}`}>{subtitle}</p>
           )}
         </div>
         <svg
@@ -33,7 +35,7 @@ export default function LinkCard({
           height="16"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#8C7355"
+          stroke={COLOR.plumMuted}
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
