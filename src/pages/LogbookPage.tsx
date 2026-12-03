@@ -137,7 +137,8 @@ export default function LogbookPage() {
       </div>
 
       <div
-        className="grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] p-3 mb-4"
+        data-testid="logbook-stats"
+        className="grid grid-cols-4 gap-0 border-[3px] border-[#3A1248] px-3 pt-3 pb-2 mb-4"
         style={{
           backgroundColor: SURFACE_ELEVATED,
           borderRadius: RADIUS.card,
@@ -390,8 +391,30 @@ function MaxCell({
     </>
   )
 
+  const tappable = !!onToggle && !!scale
+  // Always in flow, hidden when the cell can't switch: the card keeps one height in every filter
+  const dots = (
+    <span
+      aria-hidden="true"
+      className={`mt-1 flex h-[6px] gap-1 ${tappable ? '' : 'invisible'}`}
+    >
+      {(['route', 'boulder'] as const).map((s) => (
+        <span
+          key={s}
+          className="size-[6px] rounded-full border-[1.5px] border-ink transition-colors duration-150 motion-reduce:transition-none"
+          style={{ backgroundColor: s === scale ? MAX_COLOR : 'transparent' }}
+        />
+      ))}
+    </span>
+  )
+
   if (!onToggle || !scale) {
-    return <div className="flex flex-col items-center text-center">{content}</div>
+    return (
+      <div className="flex flex-col items-center text-center">
+        {content}
+        {dots}
+      </div>
+    )
   }
 
   const other: GradeScale = scale === 'route' ? 'boulder' : 'route'
@@ -400,19 +423,11 @@ function MaxCell({
       type="button"
       onClick={onToggle}
       aria-label={`Grado massimo ${SCALE_NAME[scale]}: ${value}. Tocca per i ${SCALE_NAME[other]}`}
-      className="relative -my-2 py-2 min-h-11 flex flex-col items-center text-center cursor-pointer select-none rounded-2xl transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      className="min-h-11 flex flex-col items-center text-center cursor-pointer select-none rounded-2xl transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
       style={{ WebkitTapHighlightColor: 'transparent' }}
     >
       {content}
-      <span aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-1">
-        {(['route', 'boulder'] as const).map((s) => (
-          <span
-            key={s}
-            className="size-[6px] rounded-full border-[1.5px] border-ink transition-colors duration-150 motion-reduce:transition-none"
-            style={{ backgroundColor: s === scale ? MAX_COLOR : 'transparent' }}
-          />
-        ))}
-      </span>
+      {dots}
     </button>
   )
 }

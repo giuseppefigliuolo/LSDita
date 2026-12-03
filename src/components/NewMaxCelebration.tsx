@@ -112,7 +112,7 @@ export default function NewMaxCelebration({
       tabIndex={-1}
       onClick={() => onCloseRef.current()}
       data-testid="new-max-celebration"
-      className="fixed inset-0 z-[90] isolate flex cursor-pointer select-none flex-col items-center justify-center overflow-hidden bg-cream px-6 text-plum outline-none"
+      className="fixed inset-0 z-[90] isolate flex cursor-pointer select-none flex-col items-center overflow-hidden bg-cream px-6 pt-[env(safe-area-inset-top,0px)] text-plum outline-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -122,8 +122,10 @@ export default function NewMaxCelebration({
         {announcement}
       </p>
 
+      {/* The group is centred in the space above the close hint; the rays are centred on the group */}
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center">
       <div className="relative flex w-full max-w-[360px] flex-col items-center text-center">
-        <Sunburst ray={ray} base="var(--color-cream)" size={940} center={{ left: '50%', top: 106 }} />
+        <Sunburst ray={ray} base="var(--color-cream)" size={1280} center={{ left: '50%', top: '50%' }} />
 
         <motion.span
           className="relative z-10 -mb-3 rounded-full border-2 border-plum bg-mustard px-3.5 py-1 font-mono text-sm font-bold uppercase tracking-[0.16em] shadow-[3px_3px_0_var(--color-plum)]"
@@ -182,17 +184,25 @@ export default function NewMaxCelebration({
             >
               {ascentLabel}
             </span>
+            {/* Progression from the previous max; the screen reader text says it in words */}
             <span
-              className="border-[2px] border-plum bg-paper px-2.5 py-0.5 font-mono text-[11px] font-bold"
+              aria-hidden="true"
+              data-testid="new-max-progression"
+              className="inline-flex items-center gap-1.5 border-[2px] border-plum bg-paper px-2.5 py-0.5 font-mono text-[11px] font-bold"
               style={{ borderRadius: RADIUS.pill, boxShadow: SHADOW.xxs }}
             >
-              prima {previous}
+              <span className="text-brown">{previous}</span>
+              <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 5h11M8.5 1.5 12 5l-3.5 3.5" />
+              </svg>
+              <span>{grade}</span>
             </span>
           </div>
         </motion.div>
       </div>
+      </div>
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
+      <div className="flex shrink-0 flex-col items-center gap-2 pt-4 pb-[calc(32px+env(safe-area-inset-bottom,0px))]">
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-brown">
           Tocca per chiudere
         </p>
