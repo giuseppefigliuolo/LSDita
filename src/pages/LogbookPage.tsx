@@ -1,17 +1,24 @@
-import { Fragment, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
+import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import type { AscentType, Climb, ClimbStyle } from '../types'
 import { INK, RADIUS, SHADOW, SURFACE_ELEVATED } from '../styles/tokens'
+import { TONES } from '../styles/tones'
 import {
   ASCENT_TONES,
   STYLE_LABELS,
+  SCALE_NAME,
+  SCALE_TAG,
   STYLE_OPTIONS,
   displayGrade,
   formatAscent,
+  gradeScale,
   gradeTone,
+  latestSendScale,
   maxGrade,
+  type GradeScale,
 } from '../utils/climbGrades'
 
 type StyleFilter = 'all' | ClimbStyle
@@ -28,6 +35,9 @@ export default function LogbookPage() {
   const [ascentFilter, setAscentFilter] = useState<AscentFilter>('all')
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<Climb | null>(null)
+  const [celebration, setCelebration] = useState<Celebration | null>(null)
+  // Scale picked by tapping the MAX cell under "Tutto"; null follows the latest send
+  const [maxPick, setMaxPick] = useState<GradeScale | null>(null)
 
   const sorted = useMemo(
     () => [...climbs].sort((a, b) => b.date.localeCompare(a.date)),
@@ -53,8 +63,10 @@ export default function LogbookPage() {
         d.getFullYear() === now.getFullYear()
       )
     }).length
-    const bestRoute = maxGrade(climbs, 'route') ?? '—'
-    const bestBoulder = maxGrade(climbs, 'boulder') ?? '—'
+    const best: Record<GradeScale, string | null> = {
+      route: maxGrade(climbs, 'route'),
+      boulder: maxGrade(climbs, 'boulder'),
+    }
     const flashCount = climbs.filter((c) => c.ascentType === 'flash').length
     const avg =
       climbs.length === 0
@@ -63,14 +75,32 @@ export default function LogbookPage() {
     return {
       monthLabel: MONTH_NAMES[now.getMonth()].toUpperCase(),
       monthCount,
-      bestRoute,
-      bestBoulder,
+      best,
+      latestScale: latestSendScale(climbs),
       flashCount,
       avg: avg.toFixed(1),
     }
   }, [climbs])
 
   const groups = useMemo(() => groupByDate(filtered), [filtered])
+
+  // MAX follows the style filter; under "Tutto" it can switch when both scales have sends
+  const bothScales = stats.best.route !== null && stats.best.boulder !== null
+  const maxScale: GradeScale | null =
+    styleFilter !== 'all'
+      ? gradeScale(styleFilter)
+      : bothScales
+        ? (maxPick ?? stats.latestScale ?? 'route')
+        : stats.best.route !== null
+          ? 'route'
+          : stats.best.boulder !== null
+            ? 'boulder'
+            : null
+
+  const handleNewMax = (c: Celebration) => {
+    setMaxPick(c.scale)
+    setCelebration(c)
+  }
 
   return (
     <motion.div
@@ -115,7 +145,15 @@ export default function LogbookPage() {
         }}
       >
         <StatCell value={String(stats.monthCount)} label={stats.monthLabel} color="#D4541A" />
-        <MaxCell route={stats.bestRoute} boulder={stats.bestBoulder} color="#7B3A9E" />
+        <MaxCell
+          scale={maxScale}
+          value={maxScale ? (stats.best[maxScale] ?? '—') : '—'}
+          onToggle={
+            styleFilter === 'all' && bothScales && maxScale
+              ? () => setMaxPick(maxScale === 'route' ? 'boulder' : 'route')
+              : undefined
+          }
+        />
         <StatCell value={String(stats.flashCount)} label="FLASH" color="#17A8A8" />
         <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color="#E8B820" />
       </div>
@@ -196,10 +234,25 @@ export default function LogbookPage() {
         ))}
       </div>
 
-      {showAdd && <AddClimbModal onClose={() => setShowAdd(false)} />}
-      {editing && (
-        <AddClimbModal initial={editing} onClose={() => setEditing(null)} />
+      {showAdd && (
+        <AddClimbModal onClose={() => setShowAdd(false)} onNewMax={handleNewMax} />
       )}
+      {editing && (
+        <AddClimbModal
+          initial={editing}
+          onClose={() => setEditing(null)}
+          onNewMax={handleNewMax}
+        />
+      )}
+      <AnimatePresence>
+        {celebration && (
+          <NewMaxCelebration
+            key={celebration.climb.id}
+            celebration={celebration}
+            onClose={() => setCelebration(null)}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   )
 }
@@ -295,41 +348,72 @@ function StatCell({
   )
 }
 
-/** Hardest sends, routes and boulders on their own scales */
+const MAX_COLOR = TONES.violet.ring
+
+/**
+ * Hardest send on one scale, same size as the other stats. With `onToggle`
+ * (both scales have sends, filter "Tutto") the whole cell switches scale.
+ */
 function MaxCell({
-  route,
-  boulder,
-  color,
+  scale,
+  value,
+  onToggle,
 }: {
-  route: string
-  boulder: string
-  color: string
+  scale: GradeScale | null
+  value: string
+  onToggle?: () => void
 }) {
-  const rows = [
-    { tag: 'VIE', value: route },
-    { tag: 'BLOC', value: boulder },
-  ]
+  const reduceMotion = useReducedMotion()
+  const label = scale ? `MAX ${SCALE_TAG[scale]}` : 'MAX'
+  const shift = reduceMotion ? 0 : 6
+
+  const content = (
+    <>
+      <span className="relative block h-8 w-full overflow-hidden">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={`${scale}-${value}`}
+            className="absolute inset-0 text-2xl font-bold font-timer"
+            style={{ color: MAX_COLOR }}
+            initial={{ opacity: 0, y: shift }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -shift }}
+            transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+          >
+            {value}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <span className="block text-[10px] uppercase tracking-wider text-text-muted mt-0.5 whitespace-nowrap">
+        {label}
+      </span>
+    </>
+  )
+
+  if (!onToggle || !scale) {
+    return <div className="flex flex-col items-center text-center">{content}</div>
+  }
+
+  const other: GradeScale = scale === 'route' ? 'boulder' : 'route'
   return (
-    <div className="flex flex-col items-center">
-      <div className="grid grid-cols-[auto_auto] items-baseline gap-x-1 h-8 content-center">
-        {rows.map((r) => (
-          <Fragment key={r.tag}>
-            <span className="text-[8px] font-bold tracking-wider text-text-muted text-right">
-              {r.tag}
-            </span>
-            <span
-              className="text-base leading-4 font-bold font-timer"
-              style={{ color }}
-            >
-              {r.value}
-            </span>
-          </Fragment>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`Grado massimo ${SCALE_NAME[scale]}: ${value}. Tocca per i ${SCALE_NAME[other]}`}
+      className="relative -my-2 py-2 min-h-11 flex flex-col items-center text-center cursor-pointer select-none rounded-2xl transition-transform duration-100 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      style={{ WebkitTapHighlightColor: 'transparent' }}
+    >
+      {content}
+      <span aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 flex gap-1">
+        {(['route', 'boulder'] as const).map((s) => (
+          <span
+            key={s}
+            className="size-[6px] rounded-full border-[1.5px] border-ink transition-colors duration-150 motion-reduce:transition-none"
+            style={{ backgroundColor: s === scale ? MAX_COLOR : 'transparent' }}
+          />
         ))}
-      </div>
-      <p className="text-[10px] uppercase tracking-wider text-text-muted mt-0.5">
-        MAX
-      </p>
-    </div>
+      </span>
+    </button>
   )
 }
 

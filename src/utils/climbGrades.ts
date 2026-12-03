@@ -77,6 +77,57 @@ export function maxGrade(climbs: Climb[], scale: GradeScale): string | null {
   return bestGrade
 }
 
+/** Short tag for stat labels ("MAX VIE") */
+export const SCALE_TAG: Record<GradeScale, string> = { route: 'VIE', boulder: 'BLOC' }
+/** Plural noun for sentences ("massimo vie", "per i blocchi") */
+export const SCALE_NAME: Record<GradeScale, string> = { route: 'vie', boulder: 'blocchi' }
+
+/** A style on the given scale, for the helpers that take a style */
+const SCALE_STYLE: Record<GradeScale, ClimbStyle> = { route: 'sport', boulder: 'boulder' }
+
+export interface NewMax {
+  scale: GradeScale
+  /** New hardest send, as displayed */
+  grade: string
+  /** Hardest send before this save */
+  previous: string
+}
+
+/**
+ * Whether saving `saved` (new, or an edit of a climb in `before`) beats the
+ * hardest send on its scale. Only a climb that just became a send counts:
+ * a new send, or a project turned into a send. The first send on a scale has
+ * nothing to beat, and matching the max is not beating it.
+ */
+export function newMaxAfterSave(before: Climb[], saved: Climb): NewMax | null {
+  if (!SENT.has(saved.ascentType)) return null
+  const old = before.find((c) => c.id === saved.id)
+  if (old && SENT.has(old.ascentType)) return null
+
+  const scale = gradeScale(saved.style)
+  const previous = maxGrade(before, scale)
+  if (previous === null) return null
+  const after = old
+    ? before.map((c) => (c.id === saved.id ? saved : c))
+    : [...before, saved]
+  const grade = maxGrade(after, scale)
+  if (grade === null) return null
+
+  const style = SCALE_STYLE[scale]
+  if (gradeIndex(grade, style) <= gradeIndex(previous, style)) return null
+  return { scale, grade, previous }
+}
+
+/** Scale of the most recent send (latest date, then latest logged), null with no sends */
+export function latestSendScale(climbs: Climb[]): GradeScale | null {
+  let latest: Climb | null = null
+  for (const c of climbs) {
+    if (!SENT.has(c.ascentType)) continue
+    if (!latest || c.date >= latest.date) latest = c
+  }
+  return latest ? gradeScale(latest.style) : null
+}
+
 export interface GradeTone {
   bg: string
   text: string
