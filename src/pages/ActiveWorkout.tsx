@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import WorkoutRunner, {
@@ -30,9 +30,10 @@ export default function ActiveWorkout() {
   const day = getWorkoutForDay(program, week, dayOfWeek ?? '')
   const sessionKey = dayOverrideKey(selectedProgram, week, dayOfWeek ?? '')
 
+  const wantsResume = !!(location.state as { resume?: boolean } | null)?.resume
+
   // Picked once on mount: the WorkoutDay "Riprendi" button asks for it.
   const [resumed] = useState(() => {
-    const wantsResume = (location.state as { resume?: boolean } | null)?.resume
     return wantsResume && day
       ? resumableSession(
           sessions[sessionKey],
@@ -54,6 +55,17 @@ export default function ActiveWorkout() {
       dateStr: toLocalISODate(startedAt),
     }
   })
+
+  // If this screen is ever reloaded (iOS reloading the PWA, a crash, an update
+  // applied anyway), pick the session up from its last checkpoint instead of
+  // starting it over: mark this history entry the way "Riprendi" does. A run
+  // with no checkpoint yet still starts from the top.
+  useEffect(() => {
+    if (wantsResume) return
+    navigate(location.pathname, { replace: true, state: { resume: true } })
+    // Once, on entering the session
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (!day) {
     return (

@@ -13,6 +13,7 @@ import {
   gradeTone,
   type NewMax,
 } from '../utils/climbGrades'
+import { useHoldUpdates } from '../store/useUpdateHoldStore'
 
 export interface Celebration extends NewMax {
   /** The climb as saved */
@@ -42,6 +43,8 @@ export default function NewMaxCelebration({
   onClose: () => void
 }) {
   const { grade, previous, climb } = celebration
+  // Let the moment play out before an app update reloads the page
+  useHoldUpdates()
   const tone = gradeTone(grade)
   const ascent = ASCENT_TONES[climb.ascentType]
   const ascentLabel = formatAscent(climb.ascentType, climb.attempts)
