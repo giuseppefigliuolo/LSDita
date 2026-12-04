@@ -7,7 +7,7 @@ import { useVibration } from '../../hooks/useVibration'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
-import { getGoCue, getRepRestCue } from '../../utils/sides'
+import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
 import { describeNextExercise } from '../../utils/voiceCues'
 
 /** Seconds one tap on "+30″" adds to a rest */
@@ -276,7 +276,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
         enterActivePhase(goCue)
       } else {
         setPhase('hanging')
-        speak(phase === 'set_rest' ? `Serie ${currentSet + 1}. ${goCue}` : goCue)
+        speak(phase === 'set_rest' ? getSetStartCue(exercise, currentSet + 1) : goCue)
         beepStart()
         vibrateShort()
       }
@@ -365,7 +365,8 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       setOverrides((prev) => ({ ...prev, [exerciseIndex]: params }))
       setPendingAutoStartSeconds(null)
       wakeLockRequest()
-      enterActivePhase(getGoCue(exercise ?? {}, currentSet, 1))
+      // The cue counts the sets just chosen in the preview, not the planned ones
+      enterActivePhase(getGoCue({ ...exercise, ...params }, currentSet, 1))
     },
     [exercise, exerciseIndex, currentSet, wakeLockRequest, enterActivePhase],
   )
