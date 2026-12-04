@@ -317,6 +317,8 @@ export default function WorkoutRunner({
         exercise={exercise}
         exerciseIndex={exerciseIndex}
         onClose={closeInfo}
+        onOpenNotes={openNotes}
+        covered={showNotes}
       />
 
       <ExerciseNotesModal

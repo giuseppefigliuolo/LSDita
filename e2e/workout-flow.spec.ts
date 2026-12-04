@@ -156,20 +156,22 @@ test('exercise notes can be added, edited and deleted from preview and persist',
   await page.goto('#/workout/2/monday/active')
 
   await page.getByLabel('Aggiungi nota').click()
-  await expect(page.getByText('Nessuna nota per questo esercizio.')).toBeVisible()
+  // The latest note also shows on the preview's slip: look inside the sheet
+  const sheet = page.getByRole('dialog', { name: 'Note: Trave con pausa' })
+  await expect(sheet.getByText('Nessuna nota per questo esercizio.')).toBeVisible()
 
   await page.getByPlaceholder(/Fatto con manubrio/).fill('Prima nota')
   await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
-  await expect(page.getByText('Prima nota')).toBeVisible()
+  await expect(sheet.getByText('Prima nota')).toBeVisible()
 
   await page.getByLabel('Modifica', { exact: true }).click()
   await page.locator('textarea').first().fill('Nota modificata')
   await page.getByRole('button', { name: 'Salva' }).click()
-  await expect(page.getByText('Nota modificata')).toBeVisible()
+  await expect(sheet.getByText('Nota modificata')).toBeVisible()
 
   await page.getByRole('button', { name: 'Elimina' }).click()
   await page.getByRole('button', { name: 'Elimina' }).last().click()
-  await expect(page.getByText('Nessuna nota per questo esercizio.')).toBeVisible()
+  await expect(sheet.getByText('Nessuna nota per questo esercizio.')).toBeVisible()
 
   await page.getByPlaceholder(/Fatto con manubrio/).fill('Nota finale')
   await page.getByRole('button', { name: 'Aggiungi', exact: true }).click()
