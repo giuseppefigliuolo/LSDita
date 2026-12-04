@@ -6,6 +6,7 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
+import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
 import type { TrainingDay } from '../types'
 import {
   getActiveWeekNumber,
@@ -73,32 +74,15 @@ export default function Dashboard() {
   const weeklyDays = weekDays.filter((d) => !d.anytime)
   const anytimeDays = weekDays.filter((d) => d.anytime)
 
-  function getWeekRuns(day: TrainingDay) {
-    return completedWorkouts.filter(
-      (w) =>
-        w.weekNumber === weekNumber &&
-        w.id.startsWith(`${weekNumber}-${day.dayOfWeek}-`)
-    )
-  }
-
-  function getDayStatus(day: TrainingDay): DayStatus {
-    const today = getTodayString()
-    const dayRuns = getWeekRuns(day).filter(
-      (w) => !day.daily || w.date === today
-    )
-    return dayRuns.some((w) => !w.partial)
-      ? 'done'
-      : dayRuns.length > 0
-        ? 'partial'
-        : 'todo'
-  }
+  const statusOf = (day: TrainingDay): DayStatus =>
+    getDayStatus(completedWorkouts, weekNumber, day, getTodayString())
 
   function openDay(day: TrainingDay) {
     navigate(`/workout/${weekNumber}/${day.dayOfWeek}`)
   }
 
   function renderSessionTile(day: TrainingDay, index: number) {
-    const status = getDayStatus(day)
+    const status = statusOf(day)
     const done = status === 'done'
     return (
       <button
@@ -168,10 +152,14 @@ export default function Dashboard() {
         ? lastWord[0]
         : lastWord
       : String.fromCharCode(65 + index)
-    const status = getDayStatus(day)
+    const status = statusOf(day)
     const done = status === 'done'
     const daysThisWeek = day.daily
-      ? new Set(getWeekRuns(day).filter((w) => !w.partial).map((w) => w.date))
+      ? new Set(
+          getDayRuns(completedWorkouts, weekNumber, day)
+            .filter((w) => !w.partial)
+            .map((w) => w.date)
+        )
           .size
       : 0
     return (
@@ -486,7 +474,6 @@ function PosterLinkCard({
   )
 }
 
-type DayStatus = 'done' | 'partial' | 'todo'
 
 /** "Fatto" stamp: pops in like an ink stamp, overhanging its slot upwards. */
 function DoneStamp({
