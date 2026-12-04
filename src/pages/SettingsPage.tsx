@@ -8,6 +8,7 @@ import Button from '../components/ui/Button'
 import SettingsSection from '../components/settings/SettingsSection'
 import ProgramSection from '../components/settings/ProgramSection'
 import ToggleRow from '../components/settings/ToggleRow'
+import VoiceLine from '../components/settings/VoiceLine'
 import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
 import VolumeSlider from '../components/settings/VolumeSlider'
@@ -61,7 +62,9 @@ export default function SettingsPage() {
               description="Annunci vocali in italiano"
               enabled={settings.voiceEnabled}
               onToggle={settings.toggleVoice}
-            />
+            >
+              <VoiceLine />
+            </ToggleRow>
             <ToggleRow
               label="Vibrazione"
               description="Feedback tattile alle transizioni"
