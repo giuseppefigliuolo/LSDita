@@ -78,18 +78,21 @@
       {
         "id": "w0",
         "label": "Settimana 0",
+        "shortLabel": "Sett. 0",
         "dates": "6–11 ott",
         "weekNumber": 1
       },
       {
         "id": "deload1",
         "label": "Scarico 1",
+        "shortLabel": "Scarico",
         "dates": "2–8 nov",
         "weekNumber": 5
       },
       {
         "id": "final",
         "label": "Ultima settimana",
+        "shortLabel": "Finale",
         "dates": "14–20 dic",
         "weekNumber": 11
       }

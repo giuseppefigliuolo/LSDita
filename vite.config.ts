@@ -1,8 +1,22 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json'
+import { CHANGELOG } from './src/data/changelog'
+
+/**
+ * Publishes the changelog next to index.html, so the version still running
+ * can read the new one's headline in the "Nuova versione pronta" banner. Not
+ * precached (globPatterns has no json) and fetched with cache: 'no-store'.
+ */
+const changelogJson = (): Plugin => ({
+  name: 'lsdita-changelog-json',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'changelog.json', source: JSON.stringify(CHANGELOG) })
+  },
+})
 
 export default defineConfig({
   base: '/LSDita/',
@@ -12,8 +26,14 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    changelogJson(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The new service worker waits instead of taking over at once: AppUpdater
+      // activates it when no session is running (see src/utils/updateGate.ts)
+      registerType: 'prompt',
+      // AppUpdater registers sw.js itself and follows the registration directly
+      // (src/utils/swUpdates.ts), without workbox-window's update events
+      injectRegister: false,
       includeAssets: ['favicon.png', 'favicon.ico', 'icons/*.png', 'sounds/*.mp3'],
       manifest: {
         name: 'LSDita - Climbing Training',
@@ -48,7 +68,6 @@ export default defineConfig({
       },
       workbox: {
         cleanupOutdatedCaches: true,
-        skipWaiting: true,
         clientsClaim: true,
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,ico,png,svg,mp3,woff2}'],

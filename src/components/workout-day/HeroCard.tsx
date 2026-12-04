@@ -2,6 +2,7 @@ import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
 import ExerciseDescription from '../ui/ExerciseDescription'
 import type { DayIntensity } from '../../types'
+import { COLOR, tint } from '../../styles/tokens'
 
 const intensityLabels: Record<DayIntensity, string> = {
   alta: 'Dita: alta',
@@ -10,9 +11,9 @@ const intensityLabels: Record<DayIntensity, string> = {
 }
 
 const SUN_STYLE = {
-  background: 'radial-gradient(circle at 36% 34%, #f9e6a8 0 20%, #f5d77a 21%)',
+  background: `radial-gradient(circle at 36% 34%, ${tint(COLOR.pastelButter, 50)} 0 20%, ${COLOR.pastelButter} 21%)`,
   boxShadow:
-    '3px 3px 0 #3b1746, 0 0 0 12px rgba(253,245,228,0.3), 0 0 0 24px rgba(253,245,228,0.14)'
+    `3px 3px 0 ${COLOR.plum}, 0 0 0 12px color-mix(in srgb, ${COLOR.paper} 30%, transparent), 0 0 0 24px color-mix(in srgb, ${COLOR.paper} 14%, transparent)`
 }
 
 /** Poster-style session header: type, title, chips and description */
@@ -33,11 +34,11 @@ export default function HeroCard({
   intensity?: DayIntensity
 }) {
   return (
-    <div className="overflow-hidden rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_#3b1746]">
+    <div className="overflow-hidden rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]">
       <div className="relative isolate flex flex-col gap-3 overflow-hidden border-b-2 border-plum bg-pastel-lavender px-5 pt-[22px] pb-5">
         <Sunburst
-          ray="#C7A6CF"
-          base="#D9C2E0"
+          ray={COLOR.rayLavender}
+          base={COLOR.pastelLavender}
           size={420}
           center={{ right: 60, top: 60 }}
         />

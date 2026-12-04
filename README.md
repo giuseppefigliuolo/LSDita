@@ -31,7 +31,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Session editing** | Change any session's exercises, sets and times; saved as an override you can revert |
 | **Free Timer** | Standalone repeaters timer (reps × work / rest) |
 | **Logbook** | Routes and boulders with grade, style, ascent type, attempts, rating |
-| **Progress** | Streak, completion calendar, history with feeling ratings (1–5) |
+| **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history with feeling ratings (1–5) |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
 | **Offline Ready** | Installable PWA with service worker — train without a signal |
 | **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program |
@@ -59,14 +59,22 @@ Canvas confetti (in-house)  →  celebration 🎉
 
 The app uses a **"Psychedelic Yosemite"** aesthetic — vintage 70s poster energy with organic shapes, hand-drawn borders, and a warm palette inspired by Yosemite granite and California sunsets.
 
+One palette, the **Poster palette**, defined once in the `@theme` block of `src/index.css`. Use the Tailwind utilities (`bg-paper`, `border-plum`, `text-brown`…) in class names, and `COLOR` from `src/styles/tokens.ts` (CSS variables) where a colour must be a string. A unit test fails if a hex colour appears in `src/**/*.ts(x)`.
+
 | Token | Value | Use |
 |---|---|---|
-| Primary | `#D4541A` | Burnt orange — main actions |
-| Secondary | `#17A8A8` | Teal — accents |
-| Accent | `#E8B820` | Gold — highlights |
-| Violet | `#7B3A9E` | Cosmic purple |
-| Background | `#F4E8C4` | Parchment cream |
-| Text | `#2D0E4A` | Deep plum |
+| `plum` | `#3B1746` | Ink — main text, borders, hard shadows |
+| `brown` | `#7A5A3A` | Secondary text on cream/paper |
+| `plum-muted` | `#6B4A5E` | Tertiary text, inactive icons |
+| `cream` | `#F4E7C5` | Page background, sheets |
+| `paper` | `#FDF5E4` | Cards, elevated surfaces, light text on dark fills |
+| `poster-red` | `#E2572B` | Main actions, work phase |
+| `mustard` | `#E9B425` | Gold highlights, active nav, stars |
+| `pastel-*` | peach · mint · sage · butter · lavender · coral | Exercise colours, tiles, soft fills |
+| `teal` · `violet` · `green` · `danger` | `#17A8A8` · `#7B3A9E` · `#5A9A1E` · `#AF2B28` | Meaning (steps, ascents, grades, errors) |
+| `*-ink` | derived with `color-mix` | Small text in an accent colour (≥4.5:1 on cream and the pastel fills) |
+
+Gold numbers, grade chips and small labels on poster-red keep their colour and get `posterOutline()` (from `tokens.ts`): a hard plum outline with an offset drop, like the LSDITA logo.
 
 Fonts: **Righteous** (display) · **Nunito** (body) · **Space Mono** (timer)
 
@@ -89,6 +97,8 @@ npm run test:watch
 
 Tests live next to the code (`src/**/*.test.ts`) and cover the pure logic: dates, streak, benchmark loads, program validation (including every bundled program), backup/restore. They run in the `Europe/Rome` timezone so date bugs around local midnight show up.
 
+Browser tests (Playwright, `e2e/*.spec.ts`) run against the production build in the system Chrome: `npm run test:e2e`, or `npx playwright test` after a build. The run is silent: Chrome starts with `--mute-audio` (Web Audio beeps), and `e2e/fixtures.ts` replaces `speechSynthesis.speak`/`cancel` with no-ops, because on macOS speech goes through the system engine that `--mute-audio` doesn't reach. What would have been said is kept in `window.__spokenTexts`. Specs import `test`/`expect` from `./fixtures`, not `@playwright/test`; any other script that drives the app in a browser (screenshots etc.) should add the same init script.
+
 Every commit runs lint, tests and build (Husky pre-commit); CI runs the same before deploying.
 
 ---
@@ -97,7 +107,7 @@ Every commit runs lint, tests and build (Husky pre-commit); CI runs the same bef
 
 ```
 src/
-  data/          training programs (JSON)
+  data/          training programs (JSON), changelog.ts (the "Novità" notes)
   pages/         one component per route
   components/    UI; feature folders: settings/, workout-day/, edit-day/, timer/
   store/         Zustand stores, persisted to localStorage
@@ -112,6 +122,12 @@ src/
 Push to `main` triggers automatic deploy to GitHub Pages via GitHub Actions.
 
 The app is served at `/LSDita/` — configured in `vite.config.ts`.
+
+### New version: add its "Novità"
+
+Every version bump (`npm version x.y.z --no-git-tag-version`) adds an entry at the top of `src/data/changelog.ts`: a title and 1–4 short points in Italian, written for a climber (what you see or can do now, no technical words). A unit test fails when `package.json`'s version has no entry.
+
+After an update the app shows the entries between the last version the user saw (`LSDita-seen-version` in localStorage) and the new one, in the "Novità" sheet, on the first screen outside a session (same rule as the update itself, `src/utils/updateGate.ts`). A first install shows nothing. Impostazioni → Versione opens the whole list. The build also publishes `changelog.json` (not precached by the service worker), so the "Nuova versione pronta" banner of the version still running can show the new one's title.
 
 ---
 

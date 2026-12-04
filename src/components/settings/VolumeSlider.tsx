@@ -1,6 +1,7 @@
 import Card from '../ui/Card'
+import { COLOR } from '../../styles/tokens'
 
-const ICON_COLOR = '#8C7355'
+const ICON_COLOR = COLOR.plumMuted
 
 function SpeakerIcon({ loud }: { loud?: boolean }) {
   return (
@@ -40,7 +41,7 @@ export default function VolumeSlider({
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label="Volume"
-          className="flex-1 accent-primary h-1"
+          className="flex-1 accent-poster-red h-1"
         />
         <SpeakerIcon loud />
       </div>

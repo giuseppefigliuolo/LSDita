@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import WorkoutRunner, {
@@ -12,7 +12,9 @@ import {
   useSessionProgressStore,
 } from '../store/useSessionProgressStore'
 import { getProgram } from '../utils/getProgram'
-import type { CompletedWorkout, WorkoutNote } from '../types'
+import type { CompletedWorkout } from '../types'
+import type { Feeling } from '../utils/feelings'
+import { finishWorkoutRecords } from '../utils/workoutRecords'
 import { getWorkoutForDay } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
@@ -30,13 +32,17 @@ export default function ActiveWorkout() {
   const day = getWorkoutForDay(program, week, dayOfWeek ?? '')
   const sessionKey = dayOverrideKey(selectedProgram, week, dayOfWeek ?? '')
 
-  // Picked once on mount: the WorkoutDay "Riprendi" button asks for it.
+  // "Riprendi" asks for `{ resume: true }`; after a reload the entry also names
+  // the run that was on screen (see the effect below).
+  const navState = location.state as { resume?: boolean; startedAt?: number } | null
+
+  // Picked once on mount.
   const [resumed] = useState(() => {
-    const wantsResume = (location.state as { resume?: boolean } | null)?.resume
-    return wantsResume && day
+    return navState?.resume && day
       ? resumableSession(
           sessions[sessionKey],
           day.exercises.map((e) => e.id),
+          navState.startedAt,
         )
       : null
   })
@@ -55,20 +61,34 @@ export default function ActiveWorkout() {
     }
   })
 
+  // If this screen is ever reloaded (iOS reloading the PWA, a crash, an update
+  // applied anyway), pick the session up from its last checkpoint instead of
+  // starting it over: mark this history entry as a resume of this very run.
+  // Its startedAt keeps the reload from picking up an older interrupted run of
+  // the same session while this one has no checkpoint yet.
+  useEffect(() => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { resume: true, startedAt: run.startedAt },
+    })
+    // Once, on entering the session
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   if (!day) {
     return (
-      <div className="flex items-center justify-center min-h-dvh bg-bg">
-        <p className="text-text-secondary">Workout non trovato</p>
+      <div className="flex items-center justify-center min-h-dvh bg-cream">
+        <p className="text-brown">Workout non trovato</p>
       </div>
     )
   }
 
-  function saveProgress(data: WorkoutProgress, finished: boolean) {
+  function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
     const { dateStr } = run
     const workoutId = `${week}-${dayOfWeek}-${dateStr}-${run.startedAt}`
 
-    const completed: CompletedWorkout = {
+    return {
       id: workoutId,
       date: dateStr,
       weekNumber: week,
@@ -81,8 +101,10 @@ export default function ActiveWorkout() {
       skippedExercises: data.skippedExercises,
       partial: !finished,
     }
-    upsertWorkout(completed)
-    return { workoutId, dateStr }
+  }
+
+  function saveProgress(data: WorkoutProgress, finished: boolean) {
+    upsertWorkout(buildRecord(data, finished))
   }
 
   function saveCheckpoint(checkpoint: WorkoutCheckpoint) {
@@ -99,22 +121,11 @@ export default function ActiveWorkout() {
     })
   }
 
-  function handleComplete(
-    data: WorkoutProgress & { note: string; feeling: 1 | 2 | 3 | 4 | 5 },
-  ) {
-    const { workoutId, dateStr } = saveProgress(data, true)
-
-    if (data.note.trim()) {
-      const noteObj: WorkoutNote = {
-        id: `note-${workoutId}`,
-        workoutId,
-        date: dateStr,
-        text: data.note,
-        feeling: data.feeling,
-      }
-      addNote(noteObj)
-    }
-
+  function handleComplete(data: WorkoutProgress & { note: string; feeling: Feeling }) {
+    // The feeling goes with the session, note or not
+    const { workout, note } = finishWorkoutRecords(buildRecord(data, true), data.note, data.feeling)
+    upsertWorkout(workout)
+    if (note) addNote(note)
     navigate('/')
   }
 
@@ -129,7 +140,7 @@ export default function ActiveWorkout() {
     // which lifts the action bar and shows the page background under it.
     <motion.div
       data-testid="workout-screen"
-      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] overflow-hidden overscroll-none bg-bg flex flex-col"
+      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] overflow-hidden overscroll-none bg-cream flex flex-col"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -142,14 +153,14 @@ export default function ActiveWorkout() {
           <header className="flex items-center justify-between px-4 h-12">
             <button
               onClick={handleExit}
-              className="flex items-center justify-center w-9 h-9 rounded-full bg-surface-elevated/80 text-text-secondary active:scale-95 transition-transform"
+              className="flex items-center justify-center w-9 h-9 rounded-full bg-paper/80 text-brown active:scale-95 transition-transform"
               aria-label="Chiudi"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
               </svg>
             </button>
-            <p className="text-xs text-text-muted font-medium uppercase tracking-wider">
+            <p className="text-xs text-plum-muted font-medium uppercase tracking-wider">
               Settimana {week}
             </p>
             <MuteButton />

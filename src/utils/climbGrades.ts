@@ -1,4 +1,6 @@
 import type { AscentType, Climb, ClimbStyle } from '../types'
+import { COLOR } from '../styles/tokens'
+import { TONES } from '../styles/tones'
 
 export const FRENCH_GRADES = [
   '4', '4+', '5a', '5a+', '5b', '5b+', '5c', '5c+',
@@ -8,22 +10,68 @@ export const FRENCH_GRADES = [
   '9a', '9a+', '9b', '9b+', '9c',
 ] as const
 
-export function gradeIndex(grade: string): number {
-  return FRENCH_GRADES.indexOf(grade as (typeof FRENCH_GRADES)[number])
+/**
+ * A grade on the French scale. Boulders logged between v1.9.0 and v1.9.2
+ * carry Font grades: the letter is lowercased ("6B+" → "6b+") and the Font
+ * grades below 6A, which have no letter, read as the easiest of their number
+ * ("5" → "5a", "5+" → "5a+"). Stored data is never rewritten.
+ */
+export function frenchGrade(grade: string): string {
+  // Restored backups are only loosely checked, so don't trust the type here
+  const g = String(grade ?? '').trim()
+  const font = /^([5-9])(\+?)$/.exec(g)
+  if (font) return `${font[1]}a${font[2]}`
+  return /^[4-9][ABC]\+?$/.test(g) ? g.toLowerCase() : g
 }
 
+/** Position of the grade on the French scale, -1 when unknown */
+export function gradeIndex(grade: string): number {
+  return FRENCH_GRADES.indexOf(frenchGrade(grade) as (typeof FRENCH_GRADES)[number])
+}
+
+const SENT: ReadonlySet<AscentType> = new Set(['onsight', 'flash', 'redpoint'])
+
+/** Hardest sent grade (projects excluded), routes and boulders together */
 export function maxGrade(climbs: Climb[]): string | null {
-  if (climbs.length === 0) return null
   let best = -1
   let bestGrade: string | null = null
   for (const c of climbs) {
+    if (!SENT.has(c.ascentType)) continue
     const i = gradeIndex(c.grade)
     if (i > best) {
       best = i
-      bestGrade = c.grade
+      bestGrade = FRENCH_GRADES[i]
     }
   }
   return bestGrade
+}
+
+export interface NewMax {
+  /** New hardest send */
+  grade: string
+  /** Hardest send before this save */
+  previous: string
+}
+
+/**
+ * Whether saving `saved` (new, or an edit of a climb in `before`) beats the
+ * hardest send. Only a climb that just became a send counts: a new send, or a
+ * project turned into a send. The first send has nothing to beat, and
+ * matching the max is not beating it.
+ */
+export function newMaxAfterSave(before: Climb[], saved: Climb): NewMax | null {
+  if (!SENT.has(saved.ascentType)) return null
+  const old = before.find((c) => c.id === saved.id)
+  if (old && SENT.has(old.ascentType)) return null
+
+  const previous = maxGrade(before)
+  if (previous === null) return null
+  const after = old
+    ? before.map((c) => (c.id === saved.id ? saved : c))
+    : [...before, saved]
+  const grade = maxGrade(after)
+  if (grade === null || gradeIndex(grade) <= gradeIndex(previous)) return null
+  return { grade, previous }
 }
 
 export interface GradeTone {
@@ -31,15 +79,30 @@ export interface GradeTone {
   text: string
 }
 
+const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.plum }
+
+/**
+ * Colour bands, easiest first; each names its hardest grade. A warm ramp
+ * green → mustard → orange → poster-red → violet → plum, every band saturated
+ * with paper text. Render the grade with posterOutline() (src/styles/tokens.ts):
+ * paper on mustard or orange alone is under 3:1, against the plum outline it is 13.9:1.
+ */
+const TONE_BANDS: { upTo: string; tone: GradeTone }[] = [
+  { upTo: '5c+', tone: { bg: COLOR.green, text: COLOR.paper } },
+  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.paper } },
+  { upTo: '6b+', tone: { bg: `color-mix(in srgb, ${COLOR.mustard}, ${COLOR.posterRed})`, text: COLOR.paper } },
+  { upTo: '6c+', tone: { bg: COLOR.posterRed, text: COLOR.paper } },
+  { upTo: '7b+', tone: { bg: COLOR.violet, text: COLOR.paper } },
+]
+const TOP_TONE: GradeTone = { bg: COLOR.plum, text: COLOR.paper }
+
 export function gradeTone(grade: string): GradeTone {
   const i = gradeIndex(grade)
-  if (i < 0) return { bg: '#EDE0B2', text: '#3A1248' }
-  if (i <= 7) return { bg: '#5A9A1E', text: '#FFFBF0' }
-  if (i <= 9) return { bg: '#E8B820', text: '#2D0E4A' }
-  if (i <= 11) return { bg: '#D4541A', text: '#FFFBF0' }
-  if (i <= 13) return { bg: '#E84830', text: '#FFFBF0' }
-  if (i <= 17) return { bg: '#7B3A9E', text: '#FFFBF0' }
-  return { bg: '#3A1248', text: '#FFFBF0' }
+  if (i < 0) return UNKNOWN_TONE
+  for (const band of TONE_BANDS) {
+    if (i <= gradeIndex(band.upTo)) return band.tone
+  }
+  return TOP_TONE
 }
 
 export const STYLE_LABELS: Record<ClimbStyle, string> = {
@@ -79,10 +142,10 @@ export interface AscentTone {
 }
 
 export const ASCENT_TONES: Record<AscentType, AscentTone> = {
-  onsight:  { bg: '#EAF3DB', text: '#3F6E15', border: '#5A9A1E' },
-  flash:    { bg: '#FBF0CC', text: '#8A6D10', border: '#E8B820' },
-  redpoint: { bg: '#FDEEE4', text: '#A63E10', border: '#D4541A' },
-  project:  { bg: '#F2EAF8', text: '#5A2878', border: '#7B3A9E' },
+  onsight:  { bg: TONES.green.soft,   text: TONES.green.label,   border: TONES.green.ring },
+  flash:    { bg: TONES.accent.soft,  text: TONES.accent.label,  border: TONES.accent.ring },
+  redpoint: { bg: TONES.primary.soft, text: TONES.primary.label, border: TONES.primary.ring },
+  project:  { bg: TONES.violet.soft,  text: TONES.violet.label,  border: TONES.violet.ring },
 }
 
 export function formatAscent(type: AscentType, attempts?: number): string {

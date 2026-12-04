@@ -3,8 +3,9 @@ import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import type { Climb, TrainingDay, TrainingProgram } from '../types'
+import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
 import { validateDay, validateProgram } from './validateProgram'
+import { isFeeling } from './feelings'
 
 /** 2: adds logbook, edited sessions and the custom program */
 const BACKUP_VERSION = 2
@@ -32,10 +33,31 @@ function sanitizeResults(raw: unknown): BenchmarkResults {
   return out
 }
 
+/**
+ * Sessions as they are, minus a `feeling` that isn't one of the five (sessions
+ * from before v1.11 have none: their feeling lives on the note).
+ */
+function sanitizeWorkouts(raw: unknown[]): CompletedWorkout[] {
+  return raw.map((w) => {
+    if (!isObject(w) || !('feeling' in w) || isFeeling(w.feeling)) return w as unknown as CompletedWorkout
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { feeling, ...rest } = w
+    return rest as unknown as CompletedWorkout
+  })
+}
+
 function sanitizeClimbs(raw: unknown[]): Climb[] {
-  return raw.filter(
-    (c): c is Climb => isObject(c) && typeof c.id === 'string' && typeof c.date === 'string',
-  )
+  return raw
+    .filter(
+      (c): c is Climb => isObject(c) && typeof c.id === 'string' && typeof c.date === 'string',
+    )
+    .map((c) => {
+      // Followed in "Progetti in corso" only when set to true on purpose
+      if (!('pinned' in c) || typeof c.pinned === 'boolean') return c
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { pinned, ...rest } = c
+      return rest
+    })
 }
 
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {
@@ -89,7 +111,7 @@ export function restoreBackup(json: string): RestoreResult {
 
   useWorkoutStore.setState({
     programStartDate: typeof data.programStartDate === 'string' ? data.programStartDate : null,
-    completedWorkouts: data.completedWorkouts,
+    completedWorkouts: sanitizeWorkouts(data.completedWorkouts),
     notes: Array.isArray(data.notes) ? data.notes : [],
     exerciseNotes: Array.isArray(data.exerciseNotes) ? data.exerciseNotes : [],
   })

@@ -14,6 +14,8 @@ export default defineConfig({
     // System Chrome: nothing to download locally, preinstalled on GitHub runners
     browserName: 'chromium',
     channel: 'chrome',
+    // Silences the Web Audio beeps; speech is stubbed in e2e/fixtures.ts (see README)
+    launchOptions: { args: ['--mute-audio'] },
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     timezoneId: 'Europe/Rome',

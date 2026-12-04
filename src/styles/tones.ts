@@ -1,11 +1,34 @@
-/** Pastel color families for form fields and cards: soft fill, readable label, strong ring */
+import { COLOR, tint } from './tokens'
+import type { LoadTagKind } from '../utils/loadTag'
+
+/**
+ * Colour families for form fields and cards: soft fill (a poster pastel, 60%
+ * over paper so it stays bright), readable label (≥4.5:1 on the fill) and strong ring.
+ */
 export type Tone = 'primary' | 'secondary' | 'accent' | 'violet' | 'green' | 'coral'
 
 export const TONES: Record<Tone, { soft: string; label: string; ring: string }> = {
-  primary:   { soft: '#FDEEE4', label: '#A63E10', ring: '#D4541A' },
-  secondary: { soft: '#E2F6F6', label: '#0E7E7E', ring: '#17A8A8' },
-  accent:    { soft: '#FBF0CC', label: '#8A6D10', ring: '#E8B820' },
-  violet:    { soft: '#F2EAF8', label: '#5A2878', ring: '#7B3A9E' },
-  green:     { soft: '#EAF3DB', label: '#3F6E15', ring: '#5A9A1E' },
-  coral:     { soft: '#FCE4DF', label: '#A8341E', ring: '#E84830' },
+  primary:   { soft: tint(COLOR.pastelPeach, 60),    label: COLOR.posterRedInk, ring: COLOR.posterRed },
+  secondary: { soft: tint(COLOR.pastelMint, 60),     label: COLOR.tealInk,      ring: COLOR.teal },
+  accent:    { soft: tint(COLOR.pastelButter, 60),   label: COLOR.mustardInk,   ring: COLOR.mustard },
+  violet:    { soft: tint(COLOR.pastelLavender, 60), label: COLOR.violet,       ring: COLOR.violet },
+  green:     { soft: tint(COLOR.pastelSage, 60),     label: COLOR.greenInk,     ring: COLOR.green },
+  coral:     { soft: tint(COLOR.pastelCoral, 20),    label: COLOR.posterRedInk, ring: COLOR.pastelCoral },
+}
+
+/**
+ * Load tag colours. The fill is a light wash, so the tag stands off every
+ * exercise pastel behind it; the label and the kilos carry the meaning:
+ * taking weight off is cool (teal), adding ballast is warm (red), bodyweight
+ * sits between (mustard), a missing CR is a warning, a free-text weight neutral.
+ */
+export const LOAD_TAG_TONES: Record<
+  LoadTagKind,
+  { fill: string; label: string; labelText: string; value: string }
+> = {
+  offload:    { fill: tint(COLOR.pastelMint, 35),     label: COLOR.tealInk,      labelText: COLOR.paper, value: COLOR.tealInk },
+  ballast:    { fill: tint(COLOR.pastelPeach, 35),    label: COLOR.posterRedInk, labelText: COLOR.paper, value: COLOR.posterRedInk },
+  bodyweight: { fill: tint(COLOR.pastelButter, 35),   label: COLOR.mustardInk,   labelText: COLOR.paper, value: COLOR.mustardInk },
+  missing:    { fill: COLOR.paper,                    label: COLOR.danger,       labelText: COLOR.paper, value: COLOR.plum },
+  free:       { fill: tint(COLOR.pastelLavender, 35), label: COLOR.violet,       labelText: COLOR.paper, value: COLOR.plum },
 }

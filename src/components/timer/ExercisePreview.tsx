@@ -17,9 +17,11 @@ import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
+import LoadTag from '../ui/LoadTag'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
-import { RADIUS, SHADOW } from '../../styles/tokens'
+import { getLoadTag } from '../../utils/loadTag'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 
 function formatCountdown(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds))
@@ -124,7 +126,7 @@ export default function ExercisePreview({
   const refLabel = refUrl ? refUrl.replace(/^https?:\/\//i, '') : null
 
   const equipmentLabel = getEquipmentLabel(exercise.equipment)
-  const hasWeight = exercise.weight && exercise.weight !== 'corpo libero'
+  const loadTag = getLoadTag(exercise)
   const color = getExerciseColor(exerciseIndex)
 
   return (
@@ -167,8 +169,8 @@ export default function ExercisePreview({
                     exerciseIndex + 1 >= 10 ? 'text-[96px]' : 'text-[120px]'
                   }`}
                   style={{
-                    WebkitTextStroke: '2.5px #3b1746',
-                    textShadow: '5px 5px 0 #3b1746',
+                    WebkitTextStroke: `2.5px ${COLOR.plum}`,
+                    textShadow: `5px 5px 0 ${COLOR.plum}`,
                   }}
                 >
                   <Sunburst
@@ -183,22 +185,20 @@ export default function ExercisePreview({
                   di {totalExercises}
                 </span>
               </div>
-              <div className="flex size-24 shrink-0 items-center justify-center rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_#3b1746]">
+              <div className="flex size-24 shrink-0 items-center justify-center rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]">
                 <ExerciseIllustration name={exercise.illustration} size={72} />
               </div>
             </div>
 
             <div className="relative flex flex-col items-start gap-2">
-              <PosterPill variant="ink">
-                {equipmentLabel}
-                {hasWeight && <> · {exercise.weight}</>}
-              </PosterPill>
+              <PosterPill variant="ink">{equipmentLabel}</PosterPill>
               <h2
                 className="font-poster text-[30px] leading-[1.1] [text-wrap:pretty]"
                 style={{ overflowWrap: 'anywhere' }}
               >
                 {exercise.name}
               </h2>
+              {loadTag && <LoadTag tag={loadTag} size="lg" />}
             </div>
           </header>
 
@@ -208,7 +208,7 @@ export default function ExercisePreview({
               <StatTile
                 value={sets}
                 label="Serie"
-                bg="#E98A5C"
+                bg={COLOR.pastelCoral}
                 rotate="-rotate-2"
                 active={editing === 'sets'}
                 onClick={() => toggleEditing('sets')}
@@ -216,7 +216,7 @@ export default function ExercisePreview({
               <StatTile
                 value={reps}
                 label="Rep"
-                bg="#9FD8D0"
+                bg={COLOR.pastelMint}
                 rotate="rotate-2"
                 active={editing === 'reps'}
                 onClick={() => toggleEditing('reps')}
@@ -226,7 +226,7 @@ export default function ExercisePreview({
                   value={time}
                   suffix="s"
                   label="Tempo"
-                  bg="#F5D77A"
+                  bg={COLOR.pastelButter}
                   className="col-span-2"
                   active={editing === 'time'}
                   onClick={() => toggleEditing('time')}
@@ -338,7 +338,7 @@ export default function ExercisePreview({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-plum/60 px-6"
             onClick={() => setShowSkipConfirm(false)}
           >
             <motion.div
@@ -346,25 +346,25 @@ export default function ExercisePreview({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              className="bg-surface-elevated border-[3px] border-[#3A1248] p-5 w-full max-w-xs text-center"
+              className="bg-paper border-[3px] border-plum p-5 w-full max-w-xs text-center"
               style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-text font-semibold mb-1">Saltare esercizio?</p>
-              <p className="text-sm text-text-muted mb-5">
+              <p className="text-plum font-semibold mb-1">Saltare esercizio?</p>
+              <p className="text-sm text-plum-muted mb-5">
                 L&apos;esercizio verrà segnato come saltato.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowSkipConfirm(false)}
-                  className="flex-1 h-11 bg-surface border-[2.5px] border-[#3A1248] text-sm font-medium text-text active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                  className="flex-1 h-11 bg-cream border-[2.5px] border-plum text-sm font-medium text-plum active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
                 >
                   Annulla
                 </button>
                 <button
                   onClick={onSkip}
-                  className="flex-1 h-11 bg-danger/15 border-[2.5px] border-[#3A1248] text-sm font-medium text-danger active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                  className="flex-1 h-11 bg-danger/15 border-[2.5px] border-plum text-sm font-medium text-danger active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
                 >
                   Salta
@@ -394,7 +394,7 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
       onClick={onClick}
       aria-pressed={active}
       aria-label={`${label}: ${value}${suffix ?? ''}. Tocca per modificare`}
-      className={`flex min-h-11 cursor-pointer items-baseline gap-2 rounded-[20px] border-2 border-plum px-4 py-3 text-left text-plum shadow-[4px_4px_0_#3b1746] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
+      className={`flex min-h-11 cursor-pointer items-baseline gap-2 rounded-[20px] border-2 border-plum px-4 py-3 text-left text-plum shadow-[4px_4px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
         active ? 'outline-3 outline-offset-2 outline-plum' : ''
       } ${className}`}
       style={{ backgroundColor: bg }}
@@ -410,7 +410,7 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
 function UpcomingCard({ exercise, number }: { exercise: Exercise; number: number }) {
   return (
     <li
-      className="flex min-h-[140px] w-[150px] flex-none flex-col justify-between rounded-[20px] border-2 border-plum p-3 text-plum shadow-[3px_3px_0_#3b1746]"
+      className="flex min-h-[140px] w-[150px] flex-none flex-col justify-between rounded-[20px] border-2 border-plum p-3 text-plum shadow-[3px_3px_0_var(--color-plum)]"
       style={{ backgroundColor: getExerciseColor(number - 1).bg }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -430,8 +430,8 @@ function NumberEditor({ value, onChange, min, max, color }: {
   color: 'primary' | 'secondary'
 }) {
   const colorClasses = {
-    primary: { bg: 'bg-primary', text: 'text-primary', soft: 'bg-primary-soft' },
-    secondary: { bg: 'bg-secondary', text: 'text-secondary', soft: 'bg-secondary-soft' },
+    primary: { bg: 'bg-poster-red', text: 'text-poster-red-ink', soft: 'bg-poster-red/15' },
+    secondary: { bg: 'bg-teal', text: 'text-teal-ink', soft: 'bg-teal/15' },
   }
   const c = colorClasses[color]
 
@@ -533,15 +533,15 @@ function TimeTickerEditor({ value, onChange, min, max }: {
     >
       <div className="flex flex-col items-center py-3">
         <div className="flex items-baseline gap-1 mb-3">
-          <span className="text-3xl font-bold font-timer text-accent">{value}</span>
-          <span className="text-sm text-text-muted font-timer">s</span>
+          <span className="text-3xl font-bold font-timer text-mustard-ink">{value}</span>
+          <span className="text-sm text-plum-muted font-timer">s</span>
         </div>
 
         <div className="relative w-full">
-          <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] rounded-full bg-accent z-20 opacity-70" />
+          <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] rounded-full bg-mustard z-20 opacity-70" />
 
-          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-bg to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-bg to-transparent z-10 pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-cream to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-cream to-transparent z-10 pointer-events-none" />
 
           <div
             ref={scrollRef}
@@ -574,7 +574,7 @@ function TimeTickerEditor({ value, onChange, min, max }: {
                   >
                     {isMajor && (
                       <span
-                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? 'text-accent/80' : 'text-text-muted/60'}`}
+                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? 'text-mustard-ink/80' : 'text-plum-muted/60'}`}
                       >
                         {tickValue}
                       </span>
@@ -585,10 +585,10 @@ function TimeTickerEditor({ value, onChange, min, max }: {
                         width: 4,
                         height: isMajor ? 28 : isMid ? 20 : 14,
                         backgroundColor: isActive
-                          ? 'var(--color-accent)'
-                          : 'var(--color-surface-elevated)',
+                          ? 'var(--color-mustard)'
+                          : 'var(--color-paper)',
                         boxShadow: isActive
-                          ? '0 0 6px color-mix(in srgb, var(--color-accent) 30%, transparent)'
+                          ? '0 0 6px color-mix(in srgb, var(--color-mustard) 30%, transparent)'
                           : 'none',
                       }}
                     />
@@ -604,7 +604,7 @@ function TimeTickerEditor({ value, onChange, min, max }: {
             whileTap={{ scale: 0.85 }}
             onClick={() => nudge(-1)}
             disabled={value <= min}
-            className="w-9 h-9 rounded-full bg-accent-soft text-accent flex items-center justify-center text-sm font-bold disabled:opacity-30"
+            className="w-9 h-9 rounded-full bg-mustard/15 text-mustard-ink flex items-center justify-center text-sm font-bold disabled:opacity-30"
           >
             −
           </motion.button>
@@ -612,7 +612,7 @@ function TimeTickerEditor({ value, onChange, min, max }: {
             whileTap={{ scale: 0.85 }}
             onClick={() => nudge(1)}
             disabled={value >= max}
-            className="w-9 h-9 rounded-full bg-accent-soft text-accent flex items-center justify-center text-sm font-bold disabled:opacity-30"
+            className="w-9 h-9 rounded-full bg-mustard/15 text-mustard-ink flex items-center justify-center text-sm font-bold disabled:opacity-30"
           >
             +
           </motion.button>

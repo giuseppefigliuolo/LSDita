@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { TONES } from '../../styles/tones'
 
 interface CardProps {
   children: ReactNode
@@ -11,10 +12,10 @@ interface CardProps {
 
 // Each variant has a warm tinted background that reads clearly on parchment
 const variantStyles: Record<string, string> = {
-  default: '#FFF8E8',
-  primary: '#FDEEE4',
-  secondary: '#E2F6F6',
-  violet: '#F2EAF8'
+  default: COLOR.paper,
+  primary: TONES.primary.soft,
+  secondary: TONES.secondary.soft,
+  violet: TONES.violet.soft
 }
 
 export default function Card({
@@ -29,7 +30,7 @@ export default function Card({
   return (
     <Component
       onClick={onClick}
-      className={`border-[3px] border-[#3A1248] p-4 text-left w-full
+      className={`border-[3px] border-plum p-4 text-left w-full
         ${onClick ? 'cursor-pointer' : ''}
         ${className}`}
       style={{

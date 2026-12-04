@@ -1,10 +1,21 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { SURFACE_ELEVATED, RADIUS, SHADOW, INK } from '../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import MuteButton from '../components/ui/MuteButton'
-
-type TimerPhase = 'idle' | 'countdown' | 'work' | 'rest' | 'done'
+import { useTimer } from '../hooks/useTimer'
+import { useAudio } from '../hooks/useAudio'
+import { useWakeLock } from '../hooks/useWakeLock'
+import {
+  displaySeconds,
+  firstStep,
+  formatClock,
+  freeTimerTotal,
+  isWorkTick,
+  nextStep,
+  type FreeTimerPhase,
+  type FreeTimerStep,
+} from '../utils/freeTimer'
 
 export default function TimerPage() {
   const [reps, setReps] = useState(8)
@@ -12,120 +23,75 @@ export default function TimerPage() {
   const [restTime, setRestTime] = useState(3)
   const [editing, setEditing] = useState<'reps' | 'work' | 'rest' | null>(null)
 
-  const [phase, setPhase] = useState<TimerPhase>('idle')
+  const [phase, setPhase] = useState<FreeTimerPhase>('idle')
   const [currentRep, setCurrentRep] = useState(0)
-  const [timeRemaining, setTimeRemaining] = useState(0)
 
-  const { soundEnabled: soundSetting, muted, volume, countdownDuration } = useSettingsStore()
-  const soundEnabled = soundSetting && !muted
-  const audioCtxRef = useRef<AudioContext | null>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined)
+  const countdownDuration = useSettingsStore((s) => s.countdownDuration)
+  // Same beeps as the workout: they follow the sound toggle, Muto and the volume
+  const { beepStart, beepEnd, beepCountdown, beepComplete } = useAudio()
+  // Keeps the screen on while the timer runs; released on stop, at the end and on leaving
+  const { request: keepScreenOn, release: releaseScreen } = useWakeLock()
 
-  const totalSeconds = reps * workTime + (reps - 1) * restTime
+  const config = { reps, workTime, restTime }
+  const totalSeconds = freeTimerTotal(config)
 
-  function formatTime(seconds: number): string {
-    const m = Math.floor(seconds / 60)
-    const s = seconds % 60
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-  }
-
-  const playBeep = useCallback((freq: number = 800, duration: number = 150) => {
-    if (!soundEnabled) return
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioContext()
-      }
-      const ctx = audioCtxRef.current
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.frequency.value = freq
-      gain.gain.value = volume * 0.3
-      osc.start()
-      osc.stop(ctx.currentTime + duration / 1000)
-    } catch {
-      // silent fail
-    }
-  }, [soundEnabled, volume])
-
-  const stopTimer = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-      intervalRef.current = undefined
-    }
-  }, [])
-
-  // Latest phase-end handler, read by the interval so it never sees stale state.
-  const onPhaseEndRef = useRef<(p: TimerPhase) => void>(() => {})
-
-  const startPhase = useCallback((p: TimerPhase, duration: number) => {
-    stopTimer()
-    setPhase(p)
-    setTimeRemaining(duration)
-
-    let remaining = duration
-    intervalRef.current = setInterval(() => {
-      remaining -= 1
-      setTimeRemaining(Math.max(0, remaining))
-      if (remaining <= 0) {
-        stopTimer()
-        onPhaseEndRef.current(p)
-      }
-    }, 1000)
-  }, [stopTimer])
-
-  // Phase transition logic
+  // Read by the timer's completion callback, so it never sees stale state
+  const stateRef = useRef({ phase, currentRep, config })
   useEffect(() => {
-    onPhaseEndRef.current = (ended: TimerPhase) => {
-      if (ended === 'countdown') {
-        playBeep(1000, 300)
-        setCurrentRep(1)
-        startPhase('work', workTime)
-      } else if (ended === 'work') {
-        playBeep(600, 200)
-        if (currentRep >= reps) {
-          setPhase('done')
-          playBeep(1000, 500)
-        } else {
-          startPhase('rest', restTime)
-        }
-      } else if (ended === 'rest') {
-        playBeep(800, 150)
-        setCurrentRep(prev => prev + 1)
-        startPhase('work', workTime)
-      }
-    }
+    stateRef.current = { phase, currentRep, config: { reps, workTime, restTime } }
   })
 
-  // Beep on last 3 seconds of work
-  useEffect(() => {
-    if (phase === 'work' && timeRemaining > 0 && timeRemaining <= 3) {
-      playBeep(900, 100)
+  // The shared timer's start, filled in once useTimer below has run
+  const startPhaseRef = useRef<(seconds: number) => void>(() => {})
+
+  function runStep(step: FreeTimerStep) {
+    // Kept in step with the ref at once: a phase can end before the next render
+    stateRef.current = { ...stateRef.current, phase: step.phase, currentRep: step.rep }
+    setPhase(step.phase)
+    setCurrentRep(step.rep)
+    if (step.phase === 'done') {
+      void releaseScreen()
+      return
     }
-  }, [phase, timeRemaining, playBeep])
+    startPhaseRef.current(step.duration)
+  }
+
+  // useTimer always calls the latest version of this, after each render
+  const onPhaseEnd = () => {
+    const { phase: ended, currentRep: rep, config: cfg } = stateRef.current
+    const next = nextStep(ended, rep, cfg)
+    if (next.phase === 'done') beepComplete()
+    else if (next.phase === 'rest') beepEnd()
+    else beepStart()
+    runStep(next)
+  }
+
+  const timer = useTimer(onPhaseEnd)
+  useEffect(() => {
+    startPhaseRef.current = timer.start
+  }, [timer.start])
+
+  const timeRemaining = displaySeconds(timer.timeRemaining)
+
+  // Short beep on the last 3 seconds of work
+  const lastSecondRef = useRef(timeRemaining)
+  useEffect(() => {
+    if (isWorkTick(phase, lastSecondRef.current, timeRemaining)) beepCountdown()
+    lastSecondRef.current = timeRemaining
+  }, [phase, timeRemaining, beepCountdown])
 
   function handleStart() {
     setEditing(null)
-    if (countdownDuration > 0) {
-      setCurrentRep(0)
-      startPhase('countdown', countdownDuration)
-    } else {
-      setCurrentRep(1)
-      startPhase('work', workTime)
-    }
+    void keepScreenOn()
+    runStep(firstStep(config, countdownDuration))
   }
 
   function handleStop() {
-    stopTimer()
+    timer.stop()
+    void releaseScreen()
     setPhase('idle')
     setCurrentRep(0)
-    setTimeRemaining(0)
   }
-
-  useEffect(() => {
-    return () => stopTimer()
-  }, [stopTimer])
 
   const isRunning = phase !== 'idle' && phase !== 'done'
 
@@ -138,11 +104,11 @@ export default function TimerPage() {
   }[phase]
 
   const phaseColor = {
-    idle: 'text-text',
-    countdown: 'text-accent',
-    work: 'text-primary',
-    rest: 'text-secondary',
-    done: 'text-primary',
+    idle: 'text-plum',
+    countdown: 'text-mustard-ink',
+    work: 'text-poster-red-ink',
+    rest: 'text-teal-ink',
+    done: 'text-poster-red-ink',
   }[phase]
 
   return (
@@ -161,7 +127,7 @@ export default function TimerPage() {
         </h1>
         <MuteButton />
       </div>
-      <p className="text-text-secondary text-sm mb-6">
+      <p className="text-brown text-sm mb-6">
         Timer personalizzato per repeaters
       </p>
 
@@ -169,22 +135,22 @@ export default function TimerPage() {
       <div
         className="flex flex-col items-center py-8 mb-6 border-[3px]"
         style={{
-          borderColor: INK,
-          backgroundColor: SURFACE_ELEVATED,
+          borderColor: COLOR.plum,
+          backgroundColor: COLOR.paper,
           borderRadius: RADIUS.card,
           boxShadow: SHADOW.lg,
         }}
       >
         {phase === 'idle' ? (
           <>
-            <p className="text-xs uppercase tracking-widest text-text-muted mb-2">
+            <p className="text-xs uppercase tracking-widest text-plum-muted mb-2">
               Durata totale
             </p>
             <p
-              className="text-6xl font-bold font-timer text-text"
+              className="text-6xl font-bold font-timer text-plum"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
-              {formatTime(totalSeconds)}
+              {formatClock(totalSeconds)}
             </p>
           </>
         ) : (
@@ -210,7 +176,7 @@ export default function TimerPage() {
               </motion.div>
             )}
             {phase !== 'done' && (
-              <p className="text-sm text-text-muted mt-2">
+              <p className="text-sm text-plum-muted mt-2">
                 Rep {currentRep} / {reps}
               </p>
             )}
@@ -224,21 +190,22 @@ export default function TimerPage() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={phase === 'done' ? handleStop : handleStart}
+            aria-label={phase === 'done' ? 'Ricomincia' : 'Avvia'}
             className="w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
-              borderColor: INK,
-              backgroundColor: phase === 'done' ? '#E8B820' : '#22C55E',
+              borderColor: COLOR.plum,
+              backgroundColor: phase === 'done' ? COLOR.mustard : COLOR.green,
               borderRadius: RADIUS.controlLg,
               boxShadow: SHADOW.md,
             }}
           >
             {phase === 'done' ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="1 4 1 10 7 10" />
                 <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
               </svg>
             ) : (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill={INK}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill={COLOR.plum}>
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             )}
@@ -247,15 +214,16 @@ export default function TimerPage() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleStop}
+            aria-label="Ferma"
             className="w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
-              borderColor: INK,
-              backgroundColor: '#EF4444',
+              borderColor: COLOR.plum,
+              backgroundColor: COLOR.danger,
               borderRadius: RADIUS.controlLg,
               boxShadow: SHADOW.md,
             }}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill={INK}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill={COLOR.plum}>
               <rect x="4" y="4" width="16" height="16" rx="2" />
             </svg>
           </motion.button>
@@ -267,8 +235,8 @@ export default function TimerPage() {
         <ParamBox
           value={reps}
           label="Rep"
-          color="text-primary"
-          ringColor="ring-primary/40"
+          color="text-poster-red-ink"
+          ringColor="ring-poster-red/40"
           active={editing === 'reps'}
           onClick={() => setEditing(editing === 'reps' ? null : 'reps')}
         />
@@ -276,8 +244,8 @@ export default function TimerPage() {
           value={workTime}
           suffix="s"
           label="Lavoro"
-          color="text-secondary"
-          ringColor="ring-secondary/40"
+          color="text-teal-ink"
+          ringColor="ring-teal/40"
           active={editing === 'work'}
           onClick={() => setEditing(editing === 'work' ? null : 'work')}
         />
@@ -285,8 +253,8 @@ export default function TimerPage() {
           value={restTime}
           suffix="s"
           label="Riposo"
-          color="text-accent"
-          ringColor="ring-accent/40"
+          color="text-mustard-ink"
+          ringColor="ring-mustard/40"
           active={editing === 'rest'}
           onClick={() => setEditing(editing === 'rest' ? null : 'rest')}
         />
@@ -307,7 +275,7 @@ export default function TimerPage() {
       {/* Presets */}
       {phase === 'idle' && !editing && (
         <div className="mt-6 max-w-xs mx-auto">
-          <p className="text-xs uppercase tracking-widest text-text-muted mb-3 text-center">
+          <p className="text-xs uppercase tracking-widest text-plum-muted mb-3 text-center">
             Preset
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -334,7 +302,7 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
   return (
     <motion.button
       onClick={onClick}
-      className={`bg-surface border-[2px] border-[#3A1248] p-3 text-center transition-all ${active ? `ring-2 ${ringColor} bg-surface-elevated` : 'hover:bg-surface-elevated'
+      className={`bg-paper border-[2px] border-plum p-3 text-center transition-all ${active ? `ring-2 ${ringColor} bg-paper` : 'hover:bg-paper'
         }`}
       style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
       whileTap={{ scale: 0.95 }}
@@ -342,7 +310,7 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
       <p className={`text-lg font-bold font-timer ${color}`}>
         {value}{suffix}
       </p>
-      <p className="text-[11px] uppercase tracking-wider text-text-muted">{label}</p>
+      <p className="text-[11px] uppercase tracking-wider text-plum-muted">{label}</p>
     </motion.button>
   )
 }
@@ -355,9 +323,9 @@ function NumberEditor({ value, onChange, min, max, color }: {
   color: 'primary' | 'secondary' | 'accent'
 }) {
   const colorClasses = {
-    primary: { text: 'text-primary', soft: 'bg-primary-soft' },
-    secondary: { text: 'text-secondary', soft: 'bg-secondary-soft' },
-    accent: { text: 'text-accent', soft: 'bg-accent-soft' },
+    primary: { text: 'text-poster-red-ink', soft: 'bg-poster-red/15' },
+    secondary: { text: 'text-teal-ink', soft: 'bg-teal/15' },
+    accent: { text: 'text-mustard-ink', soft: 'bg-mustard/15' },
   }
   const c = colorClasses[color]
 
@@ -407,8 +375,8 @@ function TimeTickerEditor({ value, onChange, min, max, color }: {
   const TICK_W = 10
 
   const colorVars = {
-    secondary: { css: 'var(--color-secondary)', text: 'text-secondary', soft: 'bg-secondary-soft' },
-    accent: { css: 'var(--color-accent)', text: 'text-accent', soft: 'bg-accent-soft' },
+    secondary: { css: 'var(--color-teal)', text: 'text-teal-ink', soft: 'bg-teal/15' },
+    accent: { css: 'var(--color-mustard)', text: 'text-mustard-ink', soft: 'bg-mustard/15' },
   }
   const c = colorVars[color]
 
@@ -467,7 +435,7 @@ function TimeTickerEditor({ value, onChange, min, max, color }: {
       <div className="flex flex-col items-center py-3">
         <div className="flex items-baseline gap-1 mb-3">
           <span className={`text-3xl font-bold font-timer ${c.text}`}>{value}</span>
-          <span className="text-sm text-text-muted font-timer">s</span>
+          <span className="text-sm text-plum-muted font-timer">s</span>
         </div>
 
         <div className="relative w-full">
@@ -476,8 +444,8 @@ function TimeTickerEditor({ value, onChange, min, max, color }: {
             style={{ backgroundColor: c.css }}
           />
 
-          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-bg to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-bg to-transparent z-10 pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-cream to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-cream to-transparent z-10 pointer-events-none" />
 
           <div
             ref={scrollRef}
@@ -510,7 +478,7 @@ function TimeTickerEditor({ value, onChange, min, max, color }: {
                   >
                     {isMajor && (
                       <span
-                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? `${c.text} opacity-80` : 'text-text-muted/60'}`}
+                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? `${c.text} opacity-80` : 'text-plum-muted/60'}`}
                       >
                         {tickValue}
                       </span>
@@ -522,7 +490,7 @@ function TimeTickerEditor({ value, onChange, min, max, color }: {
                         height: isMajor ? 28 : isMid ? 20 : 14,
                         backgroundColor: isActive
                           ? c.css
-                          : 'var(--color-surface-elevated)',
+                          : 'var(--color-paper)',
                         boxShadow: isActive
                           ? `0 0 6px color-mix(in srgb, ${c.css} 30%, transparent)`
                           : 'none',
@@ -563,11 +531,11 @@ function PresetButton({ label, sub, onClick }: { label: string; sub: string; onC
     <motion.button
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
-      className="bg-surface-elevated border-[2.5px] border-[#3A1248] p-3 text-center hover:ring-2 ring-primary/20 transition-all"
+      className="bg-paper border-[2.5px] border-plum p-3 text-center hover:ring-2 ring-poster-red/20 transition-all"
       style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
     >
-      <p className="text-sm font-semibold text-text">{label}</p>
-      <p className="text-[11px] text-text-muted">{sub}</p>
+      <p className="text-sm font-semibold text-plum">{label}</p>
+      <p className="text-[11px] text-plum-muted">{sub}</p>
     </motion.button>
   )
 }

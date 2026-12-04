@@ -9,6 +9,9 @@ import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue } from '../../utils/sides'
 
+/** Seconds one tap on "+30″" adds to a rest */
+export const REST_EXTENSION_SECONDS = 30
+
 export type ExerciseOverride = {
   sets: number
   repsPerSet: number
@@ -365,7 +368,20 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     }
   }, [exercise, exercises, exerciseIndex, wakeLockRelease])
 
-  const { stop: timerStop, pause: timerPause, resume: timerResume } = timer
+  const { stop: timerStop, pause: timerPause, resume: timerResume, addTime: timerAddTime } = timer
+
+  /**
+   * Lengthens the rest under way (between reps or sets, paused or not) by
+   * 30 seconds. The end of the rest stays a normal end: the last-seconds
+   * beeps and the "Vai!" fire when the longer rest runs out.
+   */
+  const extendRest = useCallback(() => {
+    if (effectivePhase !== 'resting' && effectivePhase !== 'set_rest') return
+    timerAddTime(REST_EXTENSION_SECONDS)
+    // The countdown beeps start over for the new last three seconds
+    lastCountdownRef.current = 0
+    speak('Più trenta secondi')
+  }, [effectivePhase, timerAddTime, speak])
 
   const skipTimer = useCallback(() => {
     skippedTimerRef.current = true
@@ -483,6 +499,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     skipExercise,
     finishExerciseEarly,
     skipTimer,
+    extendRest,
     pauseTimer,
     resumeTimer,
     repsSetDone,

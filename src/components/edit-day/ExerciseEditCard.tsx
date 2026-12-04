@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import type { Equipment, Exercise, ExerciseType, GripType } from '../../types'
-import { INK, SURFACE_ELEVATED, RADIUS, SHADOW } from '../../styles/tokens'
+import { alpha, COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import { TONES, type Tone } from '../../styles/tones'
 import { equipmentLabels, gripLabels } from '../../utils/exerciseLabels'
 import { FieldBlock, NumberInput, SelectInput, TextArea, TextInput } from '../ui/FormFields'
@@ -48,7 +48,7 @@ export default function ExerciseEditCard({
 
   return (
     <div
-      className="border-[3px] border-[#3A1248] overflow-hidden"
+      className="border-[3px] border-plum overflow-hidden"
       style={{
         backgroundColor: t.soft,
         borderRadius: RADIUS.card,
@@ -57,8 +57,8 @@ export default function ExerciseEditCard({
     >
       <div className="flex items-stretch">
         <div
-          className="flex flex-col justify-center gap-1 p-2 border-r-[2px] border-[#3A1248]"
-          style={{ backgroundColor: t.ring + '33' }}
+          className="flex flex-col justify-center gap-1 p-2 border-r-[2px] border-plum"
+          style={{ backgroundColor: alpha(t.ring, 20) }}
         >
           <ArrowButton disabled={index === 0} onClick={onMoveUp} direction="up" />
           <ArrowButton
@@ -72,10 +72,10 @@ export default function ExerciseEditCard({
           className="flex-1 flex items-center gap-3 p-3 text-left cursor-pointer"
         >
           <div
-            className="shrink-0 flex items-center justify-center w-8 h-8 text-sm font-bold font-timer border-[2px] border-[#3A1248]"
+            className="shrink-0 flex items-center justify-center w-8 h-8 text-sm font-bold font-timer border-[2px] border-plum"
             style={{
               backgroundColor: t.ring,
-              color: '#FFFBF0',
+              color: COLOR.paper,
               borderRadius: RADIUS.pill,
               boxShadow: SHADOW.xs,
             }}
@@ -83,7 +83,7 @@ export default function ExerciseEditCard({
             {index + 1}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-text truncate">{exercise.name}</p>
+            <p className="text-sm font-bold text-plum truncate">{exercise.name}</p>
             <p className="text-[11px] truncate" style={{ color: t.label }}>
               {exercise.sets} set · {exercise.hangTime}s
             </p>
@@ -93,7 +93,7 @@ export default function ExerciseEditCard({
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={INK}
+            stroke={COLOR.plum}
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -106,8 +106,8 @@ export default function ExerciseEditCard({
 
       {expanded && (
         <div
-          className="border-t-[2px] border-[#3A1248] p-4 space-y-3"
-          style={{ backgroundColor: SURFACE_ELEVATED }}
+          className="border-t-[2px] border-plum p-4 space-y-3"
+          style={{ backgroundColor: COLOR.paper }}
         >
           <FieldBlock label="Nome" tone="primary">
             <TextInput
@@ -238,16 +238,16 @@ function ArrowButton({
     <motion.button
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center justify-center w-8 h-8 border-[2px] border-[#3A1248] cursor-pointer"
+      className="flex items-center justify-center w-8 h-8 border-[2px] border-plum cursor-pointer"
       style={{
-        backgroundColor: SURFACE_ELEVATED,
+        backgroundColor: COLOR.paper,
         borderRadius: RADIUS.btnSm,
         boxShadow: disabled ? 'none' : SHADOW.xs,
         opacity: disabled ? 0.3 : 1,
       }}
       whileTap={disabled ? {} : { x: 1, y: 1, boxShadow: SHADOW.pressed }}
     >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         {direction === 'up' ? (
           <polyline points="18 15 12 9 6 15" />
         ) : (

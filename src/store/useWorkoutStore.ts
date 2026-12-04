@@ -17,11 +17,6 @@ interface WorkoutStore {
   updateExerciseNote: (id: string, text: string) => void
   deleteExerciseNote: (id: string) => void
   getExerciseNotes: (exerciseId: string) => ExerciseNote[]
-  isWorkoutCompleted: (
-    weekNumber: number,
-    dayOfWeek: string,
-    date: string
-  ) => boolean
   getCompletedCount: () => number
   getStreak: () => number
   resetAll: () => void
@@ -80,15 +75,6 @@ export const useWorkoutStore = create<WorkoutStore>()(
         get()
           .exerciseNotes.filter((n) => n.exerciseId === exerciseId)
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-
-      isWorkoutCompleted: (weekNumber, dayOfWeek, date) => {
-        return get().completedWorkouts.some(
-          (w) =>
-            w.weekNumber === weekNumber &&
-            w.date === date &&
-            w.dayType === (dayOfWeek as CompletedWorkout['dayType'])
-        )
-      },
 
       getCompletedCount: () =>
         get().completedWorkouts.filter((w) => !w.partial).length,

@@ -7,6 +7,7 @@ import type { Exercise, ProgramId, TrainingDay } from '../../types'
 import type { Tone } from '../../styles/tones'
 import { dayOverrideKey, useSettingsStore } from '../../store/useSettingsStore'
 import { getOriginalDay } from '../../utils/getProgram'
+import { useHoldUpdates } from '../../store/useUpdateHoldStore'
 
 const CARD_TONES: Tone[] = ['primary', 'secondary', 'accent', 'violet', 'green', 'coral']
 
@@ -26,6 +27,8 @@ function cloneDay(day: TrainingDay): TrainingDay {
 
 /** Edits a session of the program; saved as an override on top of the original */
 export default function EditDayModal({ day, weekNumber, programId, onClose }: Props) {
+  // Unsaved edits would be lost if an app update reloaded the page
+  useHoldUpdates()
   const [edited, setEdited] = useState<TrainingDay>(() => cloneDay(day))
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const setDayOverride = useSettingsStore((s) => s.setDayOverride)
@@ -68,12 +71,12 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
       {(dismiss) => (
         <div className="px-5 pb-8">
           <h2
-            className="text-lg font-bold text-text text-center mb-1"
+            className="text-lg font-bold text-plum text-center mb-1"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Modifica giornata
           </h2>
-          <p className="text-xs text-text-secondary text-center mb-5">
+          <p className="text-xs text-brown text-center mb-5">
             Settimana {weekNumber} — {day.dayOfWeek}
           </p>
 
@@ -93,7 +96,7 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
             />
           </FieldBlock>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-2 mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-plum-muted mb-2 mt-5">
             Esercizi ({edited.exercises.length})
           </p>
 

@@ -49,12 +49,17 @@ export const useSessionProgressStore = create<SessionProgressStore>()(
   )
 )
 
-/** Returns the snapshot only if it still matches the day's exercises. */
+/**
+ * Returns the snapshot only if it still matches the day's exercises and, when
+ * `startedAt` is given, belongs to that run.
+ */
 export function resumableSession(
   snapshot: SessionSnapshot | undefined,
-  exerciseIds: string[]
+  exerciseIds: string[],
+  startedAt?: number
 ): SessionSnapshot | null {
   if (!snapshot) return null
+  if (startedAt !== undefined && snapshot.startedAt !== startedAt) return null
   const matches =
     snapshot.exerciseIds.length === exerciseIds.length &&
     snapshot.exerciseIds.every((id, i) => id === exerciseIds[i]) &&

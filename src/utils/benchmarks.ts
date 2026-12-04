@@ -1,8 +1,10 @@
 import type {
   BenchmarkConfig,
   BenchmarkPhase,
+  BenchmarkTest,
   Exercise,
   ExerciseLoad,
+  ResolvedLoad,
   TrainingProgram,
 } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
@@ -50,14 +52,63 @@ export function getLatestResult(
   return null
 }
 
-export interface ResolvedLoad {
-  testLabel: string
-  percent: number
-  reference: number | null
-  total: number | null
-  /** bodyweight − total: positive = weight to take off, negative = weight to add */
-  offload: number | null
+export type Trend = 'better' | 'worse' | 'same'
+
+export interface TestProgress {
+  /** Every phase in order, with what was entered there ('' when empty) */
+  steps: { phase: BenchmarkPhase; value: string }[]
+  /**
+   * Change between the two latest phases with a number, in the test's unit;
+   * null for free-text tests or with fewer than two numbers
+   */
+  delta: { from: BenchmarkPhase; to: BenchmarkPhase; diff: number; trend: Trend } | null
 }
+
+/**
+ * A test across the phases (Settimana 0 → Scarico → Ultima settimana) and
+ * whether its latest result beats the one before. Higher is better unless the
+ * test says `lowerIsBetter`.
+ */
+export function getTestProgress(
+  config: BenchmarkConfig,
+  results: BenchmarkResults,
+  programId: string,
+  test: BenchmarkTest,
+): TestProgress {
+  const steps = config.phases.map((phase) => ({
+    phase,
+    value: getResult(config, results, programId, phase.id, test.id).trim(),
+  }))
+  if (!test.unit) return { steps, delta: null }
+
+  const numbers = steps.flatMap(({ phase, value }) => {
+    const n = parseNumber(value)
+    return n == null ? [] : [{ phase, n }]
+  })
+  if (numbers.length < 2) return { steps, delta: null }
+
+  const [before, latest] = numbers.slice(-2)
+  // Rounded like the values are shown, so 72,5 → 72,5 reads as equal, not as a float crumb
+  const diff = Math.round((latest.n - before.n) * 10) / 10
+  const gained = test.lowerIsBetter ? -diff : diff
+  return {
+    steps,
+    delta: {
+      from: before.phase,
+      to: latest.phase,
+      diff,
+      trend: gained > 0 ? 'better' : gained < 0 ? 'worse' : 'same',
+    },
+  }
+}
+
+/** Signed change in Italian format with a real minus: "+5", "−2,5", "0" */
+export function formatDelta(diff: number): string {
+  if (diff === 0) return '0'
+  return `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))}`
+}
+
+export type { ResolvedLoad }
 
 export function resolveLoad(
   load: ExerciseLoad,
@@ -95,7 +146,11 @@ export function getBodyweight(config: BenchmarkConfig, stored: number | null): n
   return stored ?? config.bodyweightKg
 }
 
-/** Fills `weight` of exercises that declare a `load`, using the current benchmark results */
+/**
+ * Fills `weight` (text) and `resolvedLoad` (numbers) of exercises that declare
+ * a `load`, using the current benchmark results. Exercises without a load lose
+ * any stale `resolvedLoad` (an edited day saved before its load was replaced).
+ */
 export function resolveProgramLoads(
   programId: string,
   program: TrainingProgram,
@@ -106,22 +161,23 @@ export function resolveProgramLoads(
   if (!config) return program
   const bodyweight = getBodyweight(config, storedBodyweight)
 
-  const resolveExercise = (ex: Exercise): Exercise =>
-    ex.load
-      ? {
-          ...ex,
-          weight: formatResolvedLoad(
-            resolveLoad(ex.load, config, results, programId, bodyweight),
-          ),
-        }
-      : ex
+  const resolveExercise = (ex: Exercise): Exercise => {
+    if (!ex.load) {
+      if (!('resolvedLoad' in ex)) return ex
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { resolvedLoad, ...rest } = ex
+      return rest
+    }
+    const resolvedLoad = resolveLoad(ex.load, config, results, programId, bodyweight)
+    return { ...ex, weight: formatResolvedLoad(resolvedLoad), resolvedLoad }
+  }
 
   return {
     ...program,
     weeks: program.weeks.map((week) => ({
       ...week,
       days: week.days.map((day) =>
-        day.exercises.some((ex) => ex.load)
+        day.exercises.some((ex) => ex.load || 'resolvedLoad' in ex)
           ? { ...day, exercises: day.exercises.map(resolveExercise) }
           : day,
       ),

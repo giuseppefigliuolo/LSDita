@@ -6,6 +6,8 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import homeProgram from '../data/training-program.json'
 import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
 import { buildBackup, restoreBackup } from './backup'
+import { maxGrade } from './climbGrades'
+import { getWorkoutFeeling } from './feelings'
 
 const workout: CompletedWorkout = {
   id: 'w1',
@@ -99,6 +101,46 @@ describe('restoreBackup refuses files that are not backups', () => {
   })
 })
 
+describe('the session feeling', () => {
+  it('survives a round trip, with and without a note', () => {
+    useWorkoutStore.setState({
+      completedWorkouts: [{ ...workout, feeling: 4 }, { ...workout, id: 'w2', feeling: 1 }],
+      notes: [{ id: 'n1', workoutId: 'w1', date: '2026-11-24', text: 'ok', feeling: 4 }],
+    })
+    const backup = buildBackup()
+    expect(JSON.parse(backup).completedWorkouts.map((w: CompletedWorkout) => w.feeling)).toEqual([4, 1])
+    wipe()
+
+    restoreBackup(backup)
+
+    const [withNote, withoutNote] = useWorkoutStore.getState().completedWorkouts
+    expect(withNote.feeling).toBe(4)
+    expect(withoutNote.feeling).toBe(1)
+  })
+
+  it('stays on the note in backups from before it moved to the session', () => {
+    // seed(): a session without feeling, its note with feeling 4
+    const old = buildBackup()
+    wipe()
+
+    restoreBackup(old)
+
+    const { completedWorkouts, notes } = useWorkoutStore.getState()
+    expect(completedWorkouts[0]).not.toHaveProperty('feeling')
+    expect(getWorkoutFeeling(completedWorkouts[0], notes[0])).toBe(4)
+  })
+
+  it('drops a feeling that is not one of the five', () => {
+    const backup = JSON.parse(buildBackup())
+    backup.completedWorkouts[0].feeling = 9
+    wipe()
+
+    restoreBackup(JSON.stringify(backup))
+
+    expect(useWorkoutStore.getState().completedWorkouts).toEqual([workout])
+  })
+})
+
 describe('older backups', () => {
   it('keep the sections they do not contain', () => {
     const v1 = JSON.stringify({ programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: [] })
@@ -110,19 +152,45 @@ describe('older backups', () => {
     expect(useLogbookStore.getState().climbs).toEqual([climb])
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
   })
+
+  it('keep boulders logged with Font grades as they are', () => {
+    const boulder: Climb = { ...climb, id: 'c2', grade: '6B+', style: 'boulder' }
+    const backup = JSON.parse(buildBackup())
+    backup.logbook.climbs.push(boulder)
+    wipe()
+
+    restoreBackup(JSON.stringify(backup))
+
+    const climbs = useLogbookStore.getState().climbs
+    expect(climbs).toEqual([climb, boulder])
+    expect(maxGrade(climbs)).toBe('6b+')
+  })
+  it('keep the projects followed in "Progetti in corso", and old climbs without the flag', () => {
+    const project: Climb = { ...climb, id: 'c3', ascentType: 'project', attempts: 5, pinned: true }
+    useLogbookStore.setState({ climbs: [climb, project] })
+    const backup = buildBackup()
+    wipe()
+
+    restoreBackup(backup)
+
+    const climbs = useLogbookStore.getState().climbs
+    expect(climbs).toEqual([climb, project])
+    expect(climbs[0]).not.toHaveProperty('pinned')
+  })
 })
 
 describe('sanitizing', () => {
   it('drops malformed climbs, edited sessions and test values', () => {
     const backup = JSON.parse(buildBackup())
-    backup.logbook.climbs.push({ name: 'no id' }, 'junk')
+    backup.logbook.climbs.push({ name: 'no id' }, 'junk', { ...climb, id: 'c9', pinned: 'yes' })
     backup.program.dayOverrides['home:1:tuesday'] = { dayOfWeek: 'tuesday' }
     backup.benchmarks.results.lead_autumn_2026.mid.max = 90
     wipe()
 
     restoreBackup(JSON.stringify(backup))
 
-    expect(useLogbookStore.getState().climbs).toEqual([climb])
+    // A pin that is not true/false is dropped, the climb stays
+    expect(useLogbookStore.getState().climbs).toEqual([climb, { ...climb, id: 'c9' }])
     expect(Object.keys(useSettingsStore.getState().dayOverrides)).toEqual(['home:1:monday'])
     expect(useBenchmarkStore.getState().results).toEqual({ lead_autumn_2026: { mid: { cr: '84' } } })
   })

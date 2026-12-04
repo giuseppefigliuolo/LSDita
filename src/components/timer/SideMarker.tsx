@@ -2,12 +2,12 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
 import PosterPill from '../ui/PosterPill'
+import { COLOR } from '../../styles/tokens'
 
-const INK = '#3B1746'
 // 80×95, three quarters on short screens where the hourglass shrinks too
 const ICON_SIZE = 'h-[95px] w-20 [@media(max-height:740px)]:h-[71px] [@media(max-height:740px)]:w-[60px]'
-const GLOVE = '#FDF5E4'
-const CUFF = '#E2572B'
+const GLOVE = COLOR.paper
+const CUFF = COLOR.posterRed
 
 /* Right hand seen from the back (thumb towards the body); the left one is its mirror */
 const HAND_PARTS = (
@@ -25,21 +25,21 @@ function HandIcon() {
   return (
     <svg viewBox="0 0 64 76" overflow="visible" aria-hidden="true" className={ICON_SIZE}>
       {/* Offset print shadow, then a thick ink pass under the fill: one outline around the whole glove */}
-      <g fill={INK} stroke={INK} strokeWidth="5" strokeLinejoin="round" transform="translate(3 3)">
+      <g fill={COLOR.plum} stroke={COLOR.plum} strokeWidth="5" strokeLinejoin="round" transform="translate(3 3)">
         {HAND_PARTS}
         <rect x="21.5" y="55" width="25" height="13" rx="4" />
       </g>
-      <g fill={INK} stroke={INK} strokeWidth="5" strokeLinejoin="round">
+      <g fill={COLOR.plum} stroke={COLOR.plum} strokeWidth="5" strokeLinejoin="round">
         {HAND_PARTS}
       </g>
       <g fill={GLOVE}>{HAND_PARTS}</g>
-      <g stroke={INK} strokeWidth="2.2" strokeLinecap="round" fill="none">
+      <g stroke={COLOR.plum} strokeWidth="2.2" strokeLinecap="round" fill="none">
         <path d="M26 16V32" />
         <path d="M34.5 14V32" />
         <path d="M42.8 20V33" />
       </g>
-      <rect x="21.5" y="55" width="25" height="13" rx="4" fill={CUFF} stroke={INK} strokeWidth="2.5" />
-      <path d="M24 61.5H44" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeDasharray="0.1 4" />
+      <rect x="21.5" y="55" width="25" height="13" rx="4" fill={CUFF} stroke={COLOR.plum} strokeWidth="2.5" />
+      <path d="M24 61.5H44" stroke={COLOR.plum} strokeWidth="2" strokeLinecap="round" strokeDasharray="0.1 4" />
     </svg>
   )
 }
@@ -51,9 +51,9 @@ const SOLE =
 function FootIcon() {
   return (
     <svg viewBox="0 0 64 76" overflow="visible" aria-hidden="true" className={ICON_SIZE}>
-      <path d={SOLE} fill={INK} stroke={INK} strokeWidth="2.5" transform="translate(3 3)" />
-      <path d={SOLE} fill={GLOVE} stroke={INK} strokeWidth="2.5" />
-      <g fill={INK}>
+      <path d={SOLE} fill={COLOR.plum} stroke={COLOR.plum} strokeWidth="2.5" transform="translate(3 3)" />
+      <path d={SOLE} fill={GLOVE} stroke={COLOR.plum} strokeWidth="2.5" />
+      <g fill={COLOR.plum}>
         <ellipse cx="25.5" cy="16" rx="5.4" ry="6.4" />
         <ellipse cx="35.5" cy="11.5" rx="3.4" ry="4" />
         <ellipse cx="43.3" cy="13" rx="3" ry="3.5" />
@@ -72,10 +72,10 @@ const SPOKEN: Record<Limb, Record<Side, string>> = {
 /**
  * Glove (or footprint) pinned to the left or right edge of the runner: which
  * side works now, or during a rest which side comes next. Slides in from its
- * own edge whenever the side changes. `lift` raises it by half its value, to
+ * own edge whenever the side changes. `lift` (px, or any CSS length) raises it by half its value, to
  * line it up with the hourglass or the big number instead of the whole block.
  */
-export default function SideMarker({ side, limb, lift = 0 }: { side: Side | null; limb: Limb; lift?: number }) {
+export default function SideMarker({ side, limb, lift = 0 }: { side: Side | null; limb: Limb; lift?: number | string }) {
   const reduceMotion = useReducedMotion()
   const away = side === 'left' ? -36 : 36
 

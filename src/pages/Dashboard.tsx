@@ -6,6 +6,7 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
+import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
 import type { TrainingDay } from '../types'
 import {
   getActiveWeekNumber,
@@ -15,7 +16,9 @@ import {
 import { formatKg, getLatestResult } from '../utils/benchmarks'
 import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
-import { INK, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
+import { TONES } from '../styles/tones'
+import { SESSION_PASTEL } from '../styles/sessionColors'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -71,32 +74,15 @@ export default function Dashboard() {
   const weeklyDays = weekDays.filter((d) => !d.anytime)
   const anytimeDays = weekDays.filter((d) => d.anytime)
 
-  function getWeekRuns(day: TrainingDay) {
-    return completedWorkouts.filter(
-      (w) =>
-        w.weekNumber === weekNumber &&
-        w.id.startsWith(`${weekNumber}-${day.dayOfWeek}-`)
-    )
-  }
-
-  function getDayStatus(day: TrainingDay): DayStatus {
-    const today = getTodayString()
-    const dayRuns = getWeekRuns(day).filter(
-      (w) => !day.daily || w.date === today
-    )
-    return dayRuns.some((w) => !w.partial)
-      ? 'done'
-      : dayRuns.length > 0
-        ? 'partial'
-        : 'todo'
-  }
+  const statusOf = (day: TrainingDay): DayStatus =>
+    getDayStatus(completedWorkouts, weekNumber, day, getTodayString())
 
   function openDay(day: TrainingDay) {
     navigate(`/workout/${weekNumber}/${day.dayOfWeek}`)
   }
 
   function renderSessionTile(day: TrainingDay, index: number) {
-    const status = getDayStatus(day)
+    const status = statusOf(day)
     const done = status === 'done'
     return (
       <button
@@ -166,10 +152,14 @@ export default function Dashboard() {
         ? lastWord[0]
         : lastWord
       : String.fromCharCode(65 + index)
-    const status = getDayStatus(day)
+    const status = statusOf(day)
     const done = status === 'done'
     const daysThisWeek = day.daily
-      ? new Set(getWeekRuns(day).filter((w) => !w.partial).map((w) => w.date))
+      ? new Set(
+          getDayRuns(completedWorkouts, weekNumber, day)
+            .filter((w) => !w.partial)
+            .map((w) => w.date)
+        )
           .size
       : 0
     return (
@@ -282,8 +272,8 @@ export default function Dashboard() {
           onClick={() => navigate('/settings')}
           className="w-full mb-4 p-3 border-[3px] flex items-center gap-3 text-left"
           style={{
-            borderColor: INK,
-            backgroundColor: '#FFF8E8',
+            borderColor: COLOR.plum,
+            backgroundColor: COLOR.paper,
             borderRadius: RADIUS.blob,
             boxShadow: SHADOW.sm
           }}
@@ -291,8 +281,8 @@ export default function Dashboard() {
           <div
             className="w-9 h-9 shrink-0 flex items-center justify-center border-[2.5px]"
             style={{
-              borderColor: INK,
-              backgroundColor: '#E2F6F6',
+              borderColor: COLOR.plum,
+              backgroundColor: TONES.secondary.soft,
               borderRadius: RADIUS.blob,
               boxShadow: SHADOW.xxs
             }}
@@ -303,7 +293,7 @@ export default function Dashboard() {
               height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke={INK}
+              stroke={COLOR.plum}
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -314,10 +304,10 @@ export default function Dashboard() {
             </svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold" style={{ color: INK }}>
+            <p className="text-sm font-bold" style={{ color: COLOR.plum }}>
               Fai un backup dei progressi
             </p>
-            <p className="text-xs" style={{ color: INK, opacity: 0.75 }}>
+            <p className="text-xs" style={{ color: COLOR.plum, opacity: 0.75 }}>
               {backupDaysAgo === null
                 ? 'Nessun backup effettuato finora'
                 : `Ultimo backup: ${backupDaysAgo} giorni fa`}
@@ -328,7 +318,7 @@ export default function Dashboard() {
             height="16"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={INK}
+            stroke={COLOR.plum}
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -340,12 +330,12 @@ export default function Dashboard() {
 
       {!programStartDate && !program.startDate && (
         <motion.div variants={fadeUp} className="mb-6">
-          <Card variant="primary" className="border-primary/30 bg-primary/5">
+          <Card variant="primary" className="border-poster-red/30 bg-poster-red/5">
             <div className="text-center py-2">
-              <p className="text-lg font-bold text-text mb-1">
+              <p className="text-lg font-bold text-plum mb-1">
                 Pronto per iniziare?
               </p>
-              <p className="text-sm text-text-secondary mb-4">{program.name}</p>
+              <p className="text-sm text-brown mb-4">{program.name}</p>
               <Button
                 variant="primary"
                 size="lg"
@@ -421,20 +411,6 @@ export default function Dashboard() {
 
 const SECTION_TITLE = 'mb-3 font-poster text-[22px] leading-tight text-plum'
 
-// Pastel per session type — same hue families as the previous DayDot mapping
-const SESSION_PASTEL: Record<string, string> = {
-  finger_strength: 'bg-pastel-peach',
-  test: 'bg-pastel-peach',
-  lead: 'bg-pastel-mint',
-  power_endurance: 'bg-pastel-mint',
-  climbing_gym: 'bg-pastel-sage',
-  general_strength: 'bg-pastel-sage',
-  boulder: 'bg-pastel-butter',
-  pull_strength: 'bg-pastel-butter',
-  mobility: 'bg-pastel-lavender',
-  antagonists: 'bg-pastel-lavender'
-}
-
 function StatCard({
   label,
   value,
@@ -445,15 +421,17 @@ function StatCard({
   color: string
 }) {
   const colorClasses: Record<string, string> = {
-    primary: 'text-primary',
-    accent: 'text-accent',
-    secondary: 'text-secondary',
+    primary: 'text-poster-red',
+    accent: 'text-mustard',
+    secondary: 'text-teal-ink',
     violet: 'text-violet'
   }
   return (
     <div className="px-2 text-center not-first:border-l-2 not-first:border-dashed not-first:border-sand">
       <p
         className={`font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
+        // Gold alone is 1.8:1 on paper: the plum outline makes it read, like the logo
+        style={color === 'accent' ? { textShadow: posterOutline(1, 2) } : undefined}
       >
         {value}
       </p>
@@ -496,7 +474,6 @@ function PosterLinkCard({
   )
 }
 
-type DayStatus = 'done' | 'partial' | 'todo'
 
 /** "Fatto" stamp: pops in like an ink stamp, overhanging its slot upwards. */
 function DoneStamp({
@@ -561,8 +538,8 @@ function StatusBadge({ status }: { status: DayStatus }) {
       ) : (
         // Half-filled circle: session started but interrupted before the end.
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9" stroke="#D4541A" strokeWidth="3" />
-          <path d="M12 3a9 9 0 0 1 0 18z" fill="#D4541A" />
+          <circle cx="12" cy="12" r="9" stroke={COLOR.posterRed} strokeWidth="3" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill={COLOR.posterRed} />
         </svg>
       )}
     </span>

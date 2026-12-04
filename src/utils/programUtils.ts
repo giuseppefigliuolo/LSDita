@@ -65,8 +65,8 @@ export function getDayTypeColor(type: string): string {
     case 'boulder': return 'accent'
     case 'antagonists': return 'violet'
     case 'test': return 'primary'
-    case 'rest': return 'text-secondary'
-    default: return 'text-secondary'
+    case 'rest': return 'muted'
+    default: return 'muted'
   }
 }
 

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import Button from './ui/Button'
 import BottomSheet from './ui/BottomSheet'
 import {
@@ -10,7 +11,7 @@ import {
   TextInput,
 } from './ui/FormFields'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import { RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { toLocalISODate } from '../utils/dateUtils'
@@ -18,21 +19,30 @@ import {
   ASCENT_OPTIONS,
   FRENCH_GRADES,
   STYLE_OPTIONS,
+  frenchGrade,
+  newMaxAfterSave,
 } from '../utils/climbGrades'
+import type { Celebration } from './NewMaxCelebration'
+import { useHoldUpdates } from '../store/useUpdateHoldStore'
 
 interface Props {
   initial?: Climb
   onClose: () => void
+  /** Called once the sheet has closed, when the save beat the max */
+  onNewMax?: (celebration: Celebration) => void
 }
 
-export default function AddClimbModal({ initial, onClose }: Props) {
+export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
+  // A half-filled climb would be lost if an app update reloaded the page
+  useHoldUpdates()
   const addClimb = useLogbookStore((s) => s.addClimb)
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const deleteClimb = useLogbookStore((s) => s.deleteClimb)
+  const celebration = useRef<Celebration | null>(null)
 
   const today = toLocalISODate()
   const [name, setName] = useState(initial?.name ?? '')
-  const [grade, setGrade] = useState<string>(initial?.grade ?? '6a')
+  const [grade, setGrade] = useState<string>(initial ? frenchGrade(initial.grade) : '6a')
   const [style, setStyle] = useState<ClimbStyle>(initial?.style ?? 'sport')
   const [ascentType, setAscentType] = useState<AscentType>(
     initial?.ascentType ?? 'flash',
@@ -42,6 +52,12 @@ export default function AddClimbModal({ initial, onClose }: Props) {
   const [date, setDate] = useState(initial?.date ?? today)
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5>(initial?.rating ?? 4)
   const [notes, setNotes] = useState(initial?.notes ?? '')
+  const [pinned, setPinned] = useState(initial?.pinned === true)
+
+  // An off-scale grade from old data stays selectable instead of being replaced
+  const grades: readonly string[] = (FRENCH_GRADES as readonly string[]).includes(grade)
+    ? FRENCH_GRADES
+    : [grade, ...FRENCH_GRADES]
 
   const canSave = name.trim() !== '' && location.trim() !== ''
   const needsAttempts = ascentType === 'redpoint' || ascentType === 'project'
@@ -59,7 +75,11 @@ export default function AddClimbModal({ initial, onClose }: Props) {
       location: location.trim(),
       rating,
       notes: notes.trim() === '' ? undefined : notes.trim(),
+      // Only a project can be followed; turning it into a send drops the pin
+      pinned: ascentType === 'project' && pinned ? true : undefined,
     }
+    const newMax = newMaxAfterSave(useLogbookStore.getState().climbs, payload)
+    if (newMax) celebration.current = { ...newMax, climb: payload }
     if (initial) updateClimb(initial.id, payload)
     else addClimb(payload)
     dismiss()
@@ -72,16 +92,21 @@ export default function AddClimbModal({ initial, onClose }: Props) {
   }
 
   return (
-    <BottomSheet onClose={onClose}>
+    <BottomSheet
+      onClose={() => {
+        onClose()
+        if (celebration.current) onNewMax?.(celebration.current)
+      }}
+    >
       {(dismiss) => (
           <div className="px-5 pb-8">
             <h2
-              className="text-lg font-bold text-text text-center mb-1"
+              className="text-lg font-bold text-plum text-center mb-1"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {initial ? 'Modifica scalata' : 'Aggiungi scalata'}
             </h2>
-            <p className="text-xs text-text-secondary text-center mb-5">
+            <p className="text-xs text-brown text-center mb-5">
               Segna una via nel logbook
             </p>
 
@@ -100,7 +125,7 @@ export default function AddClimbModal({ initial, onClose }: Props) {
                   tone="accent"
                   value={grade}
                   onChange={(v) => setGrade(v)}
-                  options={FRENCH_GRADES.map((g) => ({ value: g, label: g }))}
+                  options={grades.map((g) => ({ value: g, label: g }))}
                 />
               </FieldBlock>
               <FieldBlock label="Stile" tone="secondary">
@@ -122,10 +147,10 @@ export default function AddClimbModal({ initial, onClose }: Props) {
                       key={opt.value}
                       type="button"
                       onClick={() => setAscentType(opt.value)}
-                      className="border-[2px] border-[#3A1248] px-2 py-2 text-xs font-bold cursor-pointer"
+                      className="border-[2px] border-plum px-2 py-2 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.violet.ring : TONES.violet.soft,
-                        color: active ? '#FFFBF0' : TONES.violet.label,
+                        color: active ? COLOR.paper : TONES.violet.label,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: active ? SHADOW.pressed : SHADOW.xs,
                       }}
@@ -148,6 +173,10 @@ export default function AddClimbModal({ initial, onClose }: Props) {
                   }
                 />
               </FieldBlock>
+            )}
+
+            {ascentType === 'project' && (
+              <PinToggle enabled={pinned} onToggle={() => setPinned((p) => !p)} />
             )}
 
             <FieldBlock label="Luogo" tone="green">
@@ -176,14 +205,14 @@ export default function AddClimbModal({ initial, onClose }: Props) {
                       key={n}
                       type="button"
                       onClick={() => setRating(n as 1 | 2 | 3 | 4 | 5)}
-                      className="w-10 h-10 flex items-center justify-center border-[2px] border-[#3A1248] cursor-pointer"
+                      className="w-10 h-10 flex items-center justify-center border-[2px] border-plum cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.accent.ring : TONES.accent.soft,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: SHADOW.xs,
                       }}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? '#3A1248' : 'none'} stroke="#3A1248" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? COLOR.plum : 'none'} stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                       </svg>
                     </button>
@@ -222,5 +251,43 @@ export default function AddClimbModal({ initial, onClose }: Props) {
           </div>
       )}
     </BottomSheet>
+  )
+}
+
+/** Opt-in: the project shows up in "Progetti in corso" at the top of the logbook */
+function PinToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      onClick={onToggle}
+      className="w-full flex items-center gap-3 mb-3 border-[2px] border-plum px-3 py-2.5 text-left cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      style={{
+        backgroundColor: TONES.primary.soft,
+        borderRadius: RADIUS.btnSm,
+        boxShadow: SHADOW.xs,
+      }}
+    >
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-bold text-plum">Segui in Progetti in corso</span>
+        <span className="block text-xs text-brown">
+          In cima al logbook, con +1 tentativo e Chiusa!
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className={`relative shrink-0 w-11 h-6 rounded-full border-[2px] border-plum ${
+          enabled ? 'bg-poster-red' : 'bg-plum-muted'
+        }`}
+      >
+        <motion.span
+          className="absolute top-[1px] w-[18px] h-[18px] rounded-full bg-paper border-[1.5px] border-plum"
+          initial={false}
+          animate={{ left: enabled ? 20 : 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        />
+      </span>
+    </button>
   )
 }

@@ -7,10 +7,13 @@ import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
+import LoadTag from '../ui/LoadTag'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
   /** rest: recovery between reps/sets; prep: lead-in countdown; work: the timed effort */
@@ -19,13 +22,15 @@ export interface ActiveTimer {
   remaining: number
   total: number
   running: boolean
+  /** Rests only: adds 30 seconds, offered as a "+30″" button beside the seconds */
+  onExtend?: () => void
 }
 
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
-  rest: { label: 'Recupero', color: '#9fd8d0', text: '#3b1746' },
-  prep: { label: 'Preparati', color: '#f0901e', text: '#3b1746' },
-  work: { label: 'Esecuzione', color: '#e2572b', text: '#fdf5e4' },
+  rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
+  prep: { label: 'Preparati', color: COLOR.pastelCoral, text: COLOR.plum },
+  work: { label: 'Esecuzione', color: COLOR.posterRed, text: COLOR.paper },
 } as const
 
 interface ActiveExerciseScreenProps {
@@ -48,6 +53,13 @@ interface ActiveExerciseScreenProps {
   value?: number | null
   label?: string
   caption?: ReactNode
+  /**
+   * The weight to hang with. With a timer it gets its own slot under the
+   * hourglass: full while you set the pulley (countdown, rests), one line
+   * during the effort. Without a timer it is one line under the reps number,
+   * in place of the caption.
+   */
+  loadTag?: LoadTagModel | null
   /** Optional control under the centre content, above the action bar */
   footer?: ReactNode
   /** Contents of the bottom action bar */
@@ -72,6 +84,7 @@ export default function ActiveExerciseScreen({
   value = null,
   label,
   caption,
+  loadTag = null,
   footer,
   actions,
   actionsHidden = false,
@@ -83,6 +96,9 @@ export default function ActiveExerciseScreen({
   const digits = value == null ? 0 : String(value).length + (side && value != null && value >= 10 ? 1 : 0)
   const timerLook = timer ? TIMER_LOOK[timer.kind] : null
   const seconds = timer ? Math.ceil(timer.remaining) : 0
+  // The load slot under the hourglass: its height never changes between phases,
+  // so the hourglass, the seconds and the side marker stay put
+  const timerLoadTag = timer ? loadTag : null
 
   return (
     <div
@@ -121,7 +137,12 @@ export default function ActiveExerciseScreen({
         </button>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col items-center justify-center ${
+          // Seconds, pill, caption and their gaps, plus the load slot (see below)
+          timerLoadTag ? '[--marker-lift:274px] short:[--marker-lift:191px]' : ''
+        }`}
+      >
         <Sunburst
           ray={color.ray}
           base={color.bg}
@@ -135,7 +156,10 @@ export default function ActiveExerciseScreen({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3.5 py-6"
+            className={`flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3.5 py-6 ${
+              // On short screens the load slot takes the room of tighter gaps, not of the hourglass
+              timerLoadTag ? 'short:gap-2 short:py-3' : ''
+            }`}
           >
             {timer && timerLook ? (
               <>
@@ -150,19 +174,28 @@ export default function ActiveExerciseScreen({
                     className="absolute inset-0 m-auto h-full w-auto"
                   />
                 </div>
-                <span
-                  role="timer"
-                  aria-live="off"
-                  aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
-                  className="font-poster text-[96px] leading-[0.9] tabular-nums"
-                  style={{
-                    color: timerLook.color,
-                    WebkitTextStroke: '3px #3b1746',
-                    textShadow: '5px 5px 0 #3b1746',
-                  }}
+                {/* The "+30″" sits on the row's right edge, out of the flow, so nothing moves when it comes and goes */}
+                <div
+                  className={`relative flex h-[86px] w-full items-center justify-center ${timerLoadTag ? 'short:h-[65px]' : ''}`}
                 >
-                  {seconds}
-                </span>
+                  <span
+                    role="timer"
+                    aria-live="off"
+                    aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
+                    className={`block font-poster leading-[0.9] tabular-nums ${
+                      // Three digits leave room for the "+30″" on the right; the row keeps its height
+                      timer.onExtend && timer.total >= 100 ? 'text-[80px]' : 'text-[96px]'
+                    } ${timerLoadTag ? 'short:text-[72px]' : ''}`}
+                    style={{
+                      color: timerLook.color,
+                      WebkitTextStroke: `3px ${COLOR.plum}`,
+                      textShadow: `5px 5px 0 ${COLOR.plum}`,
+                    }}
+                  >
+                    {seconds}
+                  </span>
+                  {timer.onExtend && <ExtendRestButton onClick={timer.onExtend} />}
+                </div>
                 <PosterPill variant="status" size="md" bg={timerLook.color} color={timerLook.text}>
                   {timerLook.label}
                 </PosterPill>
@@ -170,7 +203,7 @@ export default function ActiveExerciseScreen({
             ) : value == null ? (
               <span
                 aria-hidden="true"
-                className="flex size-36 items-center justify-center rounded-full border-2 border-plum bg-poster-red text-paper shadow-[6px_6px_0_#3b1746]"
+                className="flex size-36 items-center justify-center rounded-full border-2 border-plum bg-poster-red text-paper shadow-[6px_6px_0_var(--color-plum)]"
               >
                 <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -182,8 +215,8 @@ export default function ActiveExerciseScreen({
                   digits <= 2 ? 'text-[210px]' : digits === 3 ? 'text-[150px]' : 'text-[120px]'
                 }`}
                 style={{
-                  WebkitTextStroke: '3px #3b1746',
-                  textShadow: '6px 6px 0 #3b1746',
+                  WebkitTextStroke: `3px ${COLOR.plum}`,
+                  textShadow: `6px 6px 0 ${COLOR.plum}`,
                 }}
               >
                 {value}
@@ -200,10 +233,38 @@ export default function ActiveExerciseScreen({
                 {caption}
               </p>
             )}
+            {!timer && loadTag && <LoadTag tag={loadTag} size="sm" />}
           </motion.div>
         </AnimatePresence>
-        {/* What sits under the hourglass (number, pill, caption) or under the reps number (pill, caption) */}
-        <SideMarker side={side} limb={limb} lift={timer ? 174 : 74} />
+        {timerLoadTag && (
+          // Same height in every phase: 88px for the full tag (44px in one row on short screens) plus room above the bar
+          <div className="relative flex h-[100px] w-full shrink-0 items-center justify-center px-5 pb-3 short:h-[56px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={timer?.kind === 'work' ? 'sm' : 'md'}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.16 }}
+                className="flex max-w-full justify-center"
+              >
+                <LoadTag tag={timerLoadTag} size={timer?.kind === 'work' ? 'sm' : 'md'} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
+        {/* What sits under the hourglass (number, pill, caption, load slot) or under the reps number (pill, caption) */}
+        <SideMarker
+          side={side}
+          limb={limb}
+          lift={
+            !timer
+              ? loadTag ? 92 : 74
+              : timerLoadTag
+                ? 'var(--marker-lift)'
+                : 174
+          }
+        />
         <AnimatePresence>
           {footer && (
             <motion.div
@@ -228,6 +289,29 @@ export default function ActiveExerciseScreen({
         {actions}
       </div>
     </div>
+  )
+}
+
+/**
+ * "+30″" sticker on the right of the rest seconds: one tap, thirty more
+ * seconds of rest. 56px tall (48px on short screens), the same blob, border
+ * and press as the bar buttons.
+ */
+function ExtendRestButton({ onClick }: { onClick: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label="Aggiungi 30 secondi di recupero"
+      className="absolute top-1/2 right-4 flex h-14 -translate-y-1/2 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-paper px-2.5 font-poster text-lg leading-none text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet short:h-12"
+      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
+      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+    >
+      +30″
+    </motion.button>
   )
 }
 

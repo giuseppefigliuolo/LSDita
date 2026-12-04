@@ -2,6 +2,7 @@ import type { Exercise } from '../../types'
 import ExerciseNotesButton from './ExerciseNotesButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
 import { getLimb, getSideAt } from '../../utils/sides'
+import { getLoadTag } from '../../utils/loadTag'
 
 interface RepsExerciseViewProps {
   exercise: Exercise
@@ -29,8 +30,6 @@ export default function RepsExerciseView({
   onClose,
   actionsHidden,
 }: RepsExerciseViewProps) {
-  const hasWeight = exercise.weight && exercise.weight !== 'corpo libero'
-
   return (
     <ActiveExerciseScreen
       exercise={exercise}
@@ -45,7 +44,7 @@ export default function RepsExerciseView({
       contentKey={`${exerciseIndex}-reps-${currentSet}`}
       value={exercise.repsPerSet}
       label="Ripetizioni"
-      caption={hasWeight ? exercise.weight : undefined}
+      loadTag={getLoadTag(exercise)}
       actions={
         <>
           <SkipExerciseButton onClick={onSkipExercise} />
