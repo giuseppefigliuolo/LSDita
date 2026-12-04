@@ -20,6 +20,8 @@ interface TimedExerciseViewProps {
   onPause: () => void
   onResume: () => void
   onSkipTimer: () => void
+  /** Adds 30 seconds to the rest under way */
+  onExtendRest: () => void
   onSkipExercise: () => void
   /** Ends the exercise as completed; offered only when `exercise.canFinishEarly` */
   onFinishExercise: () => void
@@ -47,6 +49,7 @@ export default function TimedExerciseView({
   onPause,
   onResume,
   onSkipTimer,
+  onExtendRest,
   onSkipExercise,
   onFinishExercise,
   onOpenInfo,
@@ -55,6 +58,7 @@ export default function TimedExerciseView({
   actionsHidden,
 }: TimedExerciseViewProps) {
   const activePhase = phase === 'paused' ? (wasPausedPhase ?? 'hanging') : phase
+  const isRest = activePhase === 'resting' || activePhase === 'set_rest'
   const hasReps = exercise.repsPerSet > 1
 
   // Offered between sets once at least one is done, never mid-hang
@@ -104,15 +108,11 @@ export default function TimedExerciseView({
         phase === 'exercise_complete'
           ? undefined
           : {
-              kind:
-                activePhase === 'resting' || activePhase === 'set_rest'
-                  ? 'rest'
-                  : activePhase === 'countdown'
-                    ? 'prep'
-                    : 'work',
+              kind: isRest ? 'rest' : activePhase === 'countdown' ? 'prep' : 'work',
               remaining: timeRemaining,
               total: timerDuration,
               running: phase !== 'paused',
+              onExtend: isRest ? onExtendRest : undefined,
             }
       }
       value={null}

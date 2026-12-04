@@ -72,6 +72,7 @@ export default function WorkoutRunner({
     skipExercise,
     finishExerciseEarly,
     skipTimer,
+    extendRest,
     pauseTimer,
     resumeTimer,
     repsSetDone,
@@ -260,6 +261,7 @@ export default function WorkoutRunner({
           onPause={pauseTimer}
           onResume={resumeTimer}
           onSkipTimer={skipTimer}
+          onExtendRest={extendRest}
           onSkipExercise={() => setShowSkipConfirm(true)}
           onFinishExercise={() => setShowFinishConfirm(true)}
           onOpenInfo={openInfo}
