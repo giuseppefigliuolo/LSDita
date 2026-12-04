@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.17.0',
+    date: '2026-12-04',
+    title: 'Trenta secondi in più tra un esercizio e l\'altro, e i tuoi dati al sicuro',
+    items: [
+      'Tra un esercizio e l\'altro, accanto a "Inizia tra", c\'è il "+30″": ogni tocco ti dà trenta secondi in più per sistemare la trave o bere un sorso, e la voce te lo conferma.',
+      'La barra in basso si legge tutta: "Impostazioni" non è più tagliata, anche sui telefoni piccoli.',
+      'L\'app chiede al browser di non cancellare mai allenamenti e logbook. In Impostazioni › Dati vedi "Dati protetti ✓", oppure il consiglio di fare un backup ogni tanto.',
+    ],
+  },
+  {
     version: '1.16.0',
     date: '2026-12-04',
     title: 'Una voce che ti allena davvero',
