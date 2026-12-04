@@ -3,8 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import MuteButton from '../components/ui/MuteButton'
-
-type TimerPhase = 'idle' | 'countdown' | 'work' | 'rest' | 'done'
+import { useTimer } from '../hooks/useTimer'
+import { useAudio } from '../hooks/useAudio'
+import { useWakeLock } from '../hooks/useWakeLock'
+import {
+  displaySeconds,
+  firstStep,
+  formatClock,
+  freeTimerTotal,
+  isWorkTick,
+  nextStep,
+  type FreeTimerPhase,
+  type FreeTimerStep,
+} from '../utils/freeTimer'
 
 export default function TimerPage() {
   const [reps, setReps] = useState(8)
@@ -12,120 +23,75 @@ export default function TimerPage() {
   const [restTime, setRestTime] = useState(3)
   const [editing, setEditing] = useState<'reps' | 'work' | 'rest' | null>(null)
 
-  const [phase, setPhase] = useState<TimerPhase>('idle')
+  const [phase, setPhase] = useState<FreeTimerPhase>('idle')
   const [currentRep, setCurrentRep] = useState(0)
-  const [timeRemaining, setTimeRemaining] = useState(0)
 
-  const { soundEnabled: soundSetting, muted, volume, countdownDuration } = useSettingsStore()
-  const soundEnabled = soundSetting && !muted
-  const audioCtxRef = useRef<AudioContext | null>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined)
+  const countdownDuration = useSettingsStore((s) => s.countdownDuration)
+  // Same beeps as the workout: they follow the sound toggle, Muto and the volume
+  const { beepStart, beepEnd, beepCountdown, beepComplete } = useAudio()
+  // Keeps the screen on while the timer runs; released on stop, at the end and on leaving
+  const { request: keepScreenOn, release: releaseScreen } = useWakeLock()
 
-  const totalSeconds = reps * workTime + (reps - 1) * restTime
+  const config = { reps, workTime, restTime }
+  const totalSeconds = freeTimerTotal(config)
 
-  function formatTime(seconds: number): string {
-    const m = Math.floor(seconds / 60)
-    const s = seconds % 60
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
-  }
-
-  const playBeep = useCallback((freq: number = 800, duration: number = 150) => {
-    if (!soundEnabled) return
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioContext()
-      }
-      const ctx = audioCtxRef.current
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.frequency.value = freq
-      gain.gain.value = volume * 0.3
-      osc.start()
-      osc.stop(ctx.currentTime + duration / 1000)
-    } catch {
-      // silent fail
-    }
-  }, [soundEnabled, volume])
-
-  const stopTimer = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-      intervalRef.current = undefined
-    }
-  }, [])
-
-  // Latest phase-end handler, read by the interval so it never sees stale state.
-  const onPhaseEndRef = useRef<(p: TimerPhase) => void>(() => {})
-
-  const startPhase = useCallback((p: TimerPhase, duration: number) => {
-    stopTimer()
-    setPhase(p)
-    setTimeRemaining(duration)
-
-    let remaining = duration
-    intervalRef.current = setInterval(() => {
-      remaining -= 1
-      setTimeRemaining(Math.max(0, remaining))
-      if (remaining <= 0) {
-        stopTimer()
-        onPhaseEndRef.current(p)
-      }
-    }, 1000)
-  }, [stopTimer])
-
-  // Phase transition logic
+  // Read by the timer's completion callback, so it never sees stale state
+  const stateRef = useRef({ phase, currentRep, config })
   useEffect(() => {
-    onPhaseEndRef.current = (ended: TimerPhase) => {
-      if (ended === 'countdown') {
-        playBeep(1000, 300)
-        setCurrentRep(1)
-        startPhase('work', workTime)
-      } else if (ended === 'work') {
-        playBeep(600, 200)
-        if (currentRep >= reps) {
-          setPhase('done')
-          playBeep(1000, 500)
-        } else {
-          startPhase('rest', restTime)
-        }
-      } else if (ended === 'rest') {
-        playBeep(800, 150)
-        setCurrentRep(prev => prev + 1)
-        startPhase('work', workTime)
-      }
-    }
+    stateRef.current = { phase, currentRep, config: { reps, workTime, restTime } }
   })
 
-  // Beep on last 3 seconds of work
-  useEffect(() => {
-    if (phase === 'work' && timeRemaining > 0 && timeRemaining <= 3) {
-      playBeep(900, 100)
+  // The shared timer's start, filled in once useTimer below has run
+  const startPhaseRef = useRef<(seconds: number) => void>(() => {})
+
+  function runStep(step: FreeTimerStep) {
+    // Kept in step with the ref at once: a phase can end before the next render
+    stateRef.current = { ...stateRef.current, phase: step.phase, currentRep: step.rep }
+    setPhase(step.phase)
+    setCurrentRep(step.rep)
+    if (step.phase === 'done') {
+      void releaseScreen()
+      return
     }
-  }, [phase, timeRemaining, playBeep])
+    startPhaseRef.current(step.duration)
+  }
+
+  // useTimer always calls the latest version of this, after each render
+  const onPhaseEnd = () => {
+    const { phase: ended, currentRep: rep, config: cfg } = stateRef.current
+    const next = nextStep(ended, rep, cfg)
+    if (next.phase === 'done') beepComplete()
+    else if (next.phase === 'rest') beepEnd()
+    else beepStart()
+    runStep(next)
+  }
+
+  const timer = useTimer(onPhaseEnd)
+  useEffect(() => {
+    startPhaseRef.current = timer.start
+  }, [timer.start])
+
+  const timeRemaining = displaySeconds(timer.timeRemaining)
+
+  // Short beep on the last 3 seconds of work
+  const lastSecondRef = useRef(timeRemaining)
+  useEffect(() => {
+    if (isWorkTick(phase, lastSecondRef.current, timeRemaining)) beepCountdown()
+    lastSecondRef.current = timeRemaining
+  }, [phase, timeRemaining, beepCountdown])
 
   function handleStart() {
     setEditing(null)
-    if (countdownDuration > 0) {
-      setCurrentRep(0)
-      startPhase('countdown', countdownDuration)
-    } else {
-      setCurrentRep(1)
-      startPhase('work', workTime)
-    }
+    void keepScreenOn()
+    runStep(firstStep(config, countdownDuration))
   }
 
   function handleStop() {
-    stopTimer()
+    timer.stop()
+    void releaseScreen()
     setPhase('idle')
     setCurrentRep(0)
-    setTimeRemaining(0)
   }
-
-  useEffect(() => {
-    return () => stopTimer()
-  }, [stopTimer])
 
   const isRunning = phase !== 'idle' && phase !== 'done'
 
@@ -184,7 +150,7 @@ export default function TimerPage() {
               className="text-6xl font-bold font-timer text-plum"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
-              {formatTime(totalSeconds)}
+              {formatClock(totalSeconds)}
             </p>
           </>
         ) : (
@@ -224,6 +190,7 @@ export default function TimerPage() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={phase === 'done' ? handleStop : handleStart}
+            aria-label={phase === 'done' ? 'Ricomincia' : 'Avvia'}
             className="w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
               borderColor: COLOR.plum,
@@ -247,6 +214,7 @@ export default function TimerPage() {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={handleStop}
+            aria-label="Ferma"
             className="w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
               borderColor: COLOR.plum,

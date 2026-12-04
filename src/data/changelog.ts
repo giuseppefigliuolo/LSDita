@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.14.0',
+    date: '2026-12-04',
+    title: 'Segui i tuoi progetti dal logbook',
+    items: [
+      'Apri un progetto e attiva "Segui in Progetti in corso": lo trovi in cima al logbook.',
+      'Tocca "+1 tentativo" a ogni giro, e "Chiusa!" quando la passi: diventa lavorata con oggi come data, e se è il tuo nuovo massimo si festeggia.',
+      'Timer libero: lo schermo resta acceso mentre conta, e i beep seguono Muto e il volume come in allenamento.',
+    ],
+  },
+  {
     version: '1.13.0',
     date: '2026-12-04',
     title: 'Recupero più lungo con un tocco, e i test ti dicono se migliori',

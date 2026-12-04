@@ -47,9 +47,17 @@ function sanitizeWorkouts(raw: unknown[]): CompletedWorkout[] {
 }
 
 function sanitizeClimbs(raw: unknown[]): Climb[] {
-  return raw.filter(
-    (c): c is Climb => isObject(c) && typeof c.id === 'string' && typeof c.date === 'string',
-  )
+  return raw
+    .filter(
+      (c): c is Climb => isObject(c) && typeof c.id === 'string' && typeof c.date === 'string',
+    )
+    .map((c) => {
+      // Followed in "Progetti in corso" only when set to true on purpose
+      if (!('pinned' in c) || typeof c.pinned === 'boolean') return c
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { pinned, ...rest } = c
+      return rest
+    })
 }
 
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {

@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
+import ProjectsInProgress from '../components/ProjectsInProgress'
+import { addAttempt, closeProjectInLogbook, pinnedProjects } from '../utils/projects'
+import { toLocalISODate } from '../utils/dateUtils'
 import type { AscentType, Climb, ClimbStyle } from '../types'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import {
@@ -25,6 +28,8 @@ const MONTH_NAMES = [
 
 export default function LogbookPage() {
   const climbs = useLogbookStore((s) => s.climbs)
+  const updateClimb = useLogbookStore((s) => s.updateClimb)
+  const reduceMotion = useReducedMotion()
   const [styleFilter, setStyleFilter] = useState<StyleFilter>('all')
   const [ascentFilter, setAscentFilter] = useState<AscentFilter>('all')
   const [showAdd, setShowAdd] = useState(false)
@@ -71,6 +76,15 @@ export default function LogbookPage() {
   }, [climbs])
 
   const groups = useMemo(() => groupByDate(filtered), [filtered])
+  const projects = useMemo(() => pinnedProjects(climbs), [climbs])
+
+  const handleAttempt = (climb: Climb) => updateClimb(climb.id, addAttempt(climb))
+  const handleCloseProject = (climb: Climb) => {
+    const result = closeProjectInLogbook(useLogbookStore.getState().climbs, climb.id, toLocalISODate())
+    if (!result) return
+    updateClimb(climb.id, result.closed)
+    if (result.newMax) setCelebration({ ...result.newMax, climb: result.closed })
+  }
 
   return (
     <motion.div
@@ -122,6 +136,22 @@ export default function LogbookPage() {
         <StatCell value={String(stats.flashCount)} label="FLASH" color={COLOR.tealInk} />
         <StatCell value={climbs.length === 0 ? '—' : stats.avg} label="★ AVG" color={COLOR.mustard} outlined />
       </div>
+
+      <AnimatePresence initial={false}>
+        {projects.length > 0 && (
+          <motion.div
+            key="projects"
+            exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.2 } }}
+          >
+            <ProjectsInProgress
+              projects={projects}
+              onAttempt={handleAttempt}
+              onClose={handleCloseProject}
+              onOpen={setEditing}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="flex gap-2 mb-3 overflow-x-auto no-scrollbar">
         <FilterChip
