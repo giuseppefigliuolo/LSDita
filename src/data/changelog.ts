@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.15.0',
+    date: '2026-12-04',
+    title: 'Lo storico settimana per settimana, e un timer che non sbaglia un secondo',
+    items: [
+      'Hai saltato il riposo a mano? C\'è sempre il "Preparati" di 3 secondi per staccare il dito e metterti in posizione. Se il recupero finisce da solo, si parte dritti col "Vai!", anche se prima avevi saltato la preparazione o la sospensione.',
+      'In Progressi lo storico è diviso per settimana del piano, con il nome della fase e quante sessioni hai chiuso: le ultime due sono aperte, le altre con "Mostra tutto".',
+      'Tempo totale ed esercizi contano solo le sessioni concluse, come gli allenamenti.',
+      'Il righello dei secondi, nel timer e prima di ogni esercizio, arriva sempre al numero giusto anche se tocchi − e + velocissimo.',
+    ],
+  },
+  {
     version: '1.14.0',
     date: '2026-12-04',
     title: 'Segui i tuoi progetti dal logbook',

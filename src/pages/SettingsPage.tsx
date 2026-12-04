@@ -1,3 +1,4 @@
+import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useWorkoutStore } from '../store/useWorkoutStore'
@@ -12,11 +13,23 @@ import CountdownStepper from '../components/settings/CountdownStepper'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
 import VersionCard from '../components/settings/VersionCard'
+import { registerTap } from '../utils/picasass'
+
+// Loaded (with its photo) only when someone finds it
+const PicasassTour = lazy(() => import('../components/PicasassTour'))
 
 export default function SettingsPage() {
   const settings = useSettingsStore()
   const resetAll = useWorkoutStore((s) => s.resetAll)
   const program = getProgram(settings.selectedProgram)
+  const taps = useRef<number[]>([])
+  const [tourOpen, setTourOpen] = useState(false)
+
+  const tapPicasass = () => {
+    const next = registerTap(taps.current, performance.now())
+    taps.current = next.taps
+    if (next.fired) setTourOpen(true)
+  }
 
   return (
     <motion.div
@@ -112,10 +125,23 @@ export default function SettingsPage() {
             LSDita — Fatto con ❤️ per l'arrampicata
           </p>
           <p className="text-xs text-plum-muted mt-2">
-            Gruppo <b>Picasass</b>
+            Gruppo{' '}
+            <b
+              onClick={tapPicasass}
+              data-testid="picasass"
+              className="cursor-text touch-manipulation select-none"
+            >
+              Picasass
+            </b>
           </p>
         </div>
       </div>
+
+      {tourOpen && (
+        <Suspense fallback={null}>
+          <PicasassTour onClose={() => setTourOpen(false)} />
+        </Suspense>
+      )}
     </motion.div>
   )
 }
