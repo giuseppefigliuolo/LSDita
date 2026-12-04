@@ -10,12 +10,17 @@ import { getExerciseColor } from '../../utils/exerciseColors'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
 import { COLOR } from '../../styles/tokens'
+import LatestNoteSlip from './LatestNoteSlip'
 
 interface ExerciseInfoModalProps {
   open: boolean
   exercise: Exercise
   exerciseIndex: number
   onClose: () => void
+  /** Opens the notes sheet over this one, from the latest note's slip */
+  onOpenNotes: () => void
+  /** The notes sheet is open on top: Esc and Tab belong to it */
+  covered?: boolean
 }
 
 const FOCUSABLE = 'button, a[href], [tabindex]:not([tabindex="-1"])'
@@ -24,15 +29,19 @@ export default function ExerciseInfoModal({
   open,
   exercise,
   exerciseIndex,
-  onClose
+  onClose,
+  onOpenNotes,
+  covered = false,
 }: ExerciseInfoModalProps) {
   const reduceMotion = useReducedMotion()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
+  const coveredRef = useRef(covered)
   useEffect(() => {
     onCloseRef.current = onClose
-  }, [onClose])
+    coveredRef.current = covered
+  }, [onClose, covered])
 
   // Esc closes, Tab cycles inside the sheet + resume row, focus returns to the title on close.
   useEffect(() => {
@@ -42,6 +51,7 @@ export default function ExerciseInfoModal({
     closeRef.current?.querySelector<HTMLElement>('button')?.focus()
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (coveredRef.current) return
       if (e.key === 'Escape') {
         e.preventDefault()
         onCloseRef.current()
@@ -163,6 +173,8 @@ export default function ExerciseInfoModal({
                   {exercise.name}
                 </h2>
               </div>
+
+              <LatestNoteSlip exerciseId={exercise.id} onOpen={onOpenNotes} />
 
               <div className="flex flex-wrap gap-2">
                 <PosterPill size="md" bg={COLOR.pastelCoral}>

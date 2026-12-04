@@ -83,6 +83,9 @@ export default function ExerciseNotesModal({
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 40, opacity: 0, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Note: ${exerciseName}`}
             className="w-full max-w-md flex flex-col border-[3px] border-plum overflow-hidden"
             style={{
               backgroundColor: COLOR.paper,

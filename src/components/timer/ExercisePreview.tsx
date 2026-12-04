@@ -12,6 +12,7 @@ import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseNotesModal from './ExerciseNotesModal'
 import ExerciseNotesButton from './ExerciseNotesButton'
+import LatestNoteSlip from './LatestNoteSlip'
 import Button from '../ui/Button'
 import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
@@ -223,6 +224,7 @@ export default function ExercisePreview({
                 {exercise.name}
               </h2>
               {loadTag && <LoadTag tag={loadTag} size="lg" />}
+              <LatestNoteSlip exerciseId={exercise.id} onOpen={openNotes} className="mt-1" />
             </div>
           </header>
 

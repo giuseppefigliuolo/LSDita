@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.18.0',
+    date: '2026-12-04',
+    title: 'L\'ultima nota sempre in vista, e le tue falesie nel logbook',
+    items: [
+      'Prima di ogni esercizio, sotto il nome, trovi l\'ultima nota che hai scritto con la sua data: "12 nov · presa scivolosa, più magnesite". Toccala per leggerle tutte.',
+      'La stessa nota la vedi anche nella scheda info durante l\'allenamento, a timer in pausa.',
+      'Nel logbook c\'è "Le mie falesie": tocca una falesia per vedere solo le vie fatte lì, insieme a stile e tipo di salita.',
+      'Ogni falesia ha la sua scheda: quante vie hai chiuso e quanti progetti hai aperti, il grado più duro passato, l\'ultima visita e come le hai salite.',
+    ],
+  },
+  {
     version: '1.17.0',
     date: '2026-12-04',
     title: 'Trenta secondi in più tra un esercizio e l\'altro, e i tuoi dati al sicuro',
