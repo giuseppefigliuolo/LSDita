@@ -5,6 +5,10 @@ import { useUpdateHoldStore } from '../../store/useUpdateHoldStore'
 import { canApplyUpdate, isSessionRoute } from '../../utils/updateGate'
 import { watchUpdates, type UpdateStatus, type UpdateWatcher } from '../../utils/swUpdates'
 import PosterPill from './PosterPill'
+import { APP_VERSION } from '../../store/useWhatsNewStore'
+import { parseChangelog, upcomingHeadline } from '../../utils/whatsNew'
+import type { ChangelogEntry } from '../../data/changelog'
+import { RADIUS } from '../../styles/tokens'
 
 /** How often an open app asks the server for a new version */
 const CHECK_INTERVAL_MS = 60_000
@@ -120,6 +124,26 @@ export default function AppUpdater() {
 }
 
 /**
+ * The headline of the version waiting to load, from the changelog.json
+ * published with it (the running bundle can't know it). Straight from the
+ * network: the service worker doesn't precache it. Offline, or with a server
+ * that has none, the banner simply goes without.
+ */
+function useUpcomingHeadline(enabled: boolean): ChangelogEntry | undefined {
+  const [entry, setEntry] = useState<ChangelogEntry>()
+  useEffect(() => {
+    if (!enabled) return
+    const controller = new AbortController()
+    fetch(`${import.meta.env.BASE_URL}changelog.json`, { cache: 'no-store', signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setEntry(upcomingHeadline(parseChangelog(data), APP_VERSION)))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [enabled])
+  return entry
+}
+
+/**
  * - settling: just landed on a safe screen
  * - applying: the new version was asked to take over by itself
  * - offer: it didn't within TAKEOVER_MS (or the loop guard held it): button
@@ -131,6 +155,7 @@ type Stage = 'settling' | 'applying' | 'offer' | 'tapped' | 'stuck'
 /** Mounted only while an update waits and the screen is safe: leaving resets it */
 function ApplyUpdate({ watcher, status }: { watcher: UpdateWatcher; status: UpdateStatus }) {
   const [stage, setStage] = useState<Stage>('settling')
+  const headline = useUpcomingHeadline(stage === 'offer')
   // Still mounted for its exit animation after a session started: hands off
   const present = useIsPresent()
 
@@ -179,16 +204,33 @@ function ApplyUpdate({ watcher, status }: { watcher: UpdateWatcher; status: Upda
         transition={{ type: 'spring', stiffness: 420, damping: 26 }}
       >
         {stage === 'offer' ? (
-          <motion.button
-            type="button"
-            onClick={applyNow}
-            whileTap={{ x: 2, y: 2, boxShadow: '0 0 0 var(--color-plum)' }}
-            className="pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-plum bg-mustard py-1.5 pr-1.5 pl-3.5 font-mono text-xs font-bold text-plum uppercase tracking-[0.1em] shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
-          >
-            <span aria-hidden>✺</span>
-            Nuova versione pronta
-            <span className="rounded-full bg-plum px-2.5 py-1 text-cream">Aggiorna</span>
-          </motion.button>
+          <div className="flex flex-col items-center">
+            <motion.button
+              type="button"
+              onClick={applyNow}
+              whileTap={{ x: 2, y: 2, boxShadow: '0 0 0 var(--color-plum)' }}
+              className="pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-plum bg-mustard py-1.5 pr-1.5 pl-3.5 font-mono text-xs font-bold text-plum uppercase tracking-[0.1em] shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
+            >
+              <span aria-hidden>✺</span>
+              Nuova versione pronta
+              <span className="rounded-full bg-plum px-2.5 py-1 text-cream">Aggiorna</span>
+            </motion.button>
+            {headline && (
+              <motion.p
+                data-testid="update-headline"
+                initial={{ y: -6, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                className="mt-1.5 max-w-[18.5rem] rotate-3 border-2 border-plum bg-paper px-3 py-2 text-center shadow-[2px_2px_0_var(--color-plum)]"
+                style={{ borderRadius: RADIUS.card }}
+              >
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-plum-muted">
+                  In arrivo · v{headline.version}
+                </span>
+                <span className="mt-0.5 block text-[13px] font-bold leading-snug text-plum">{headline.title}</span>
+              </motion.p>
+            )}
+          </div>
         ) : (
           <div role="status">
             <PosterPill variant="ink" className="shadow-[2px_2px_0_var(--color-mustard)]">

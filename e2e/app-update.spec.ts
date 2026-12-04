@@ -63,10 +63,10 @@ test.describe('app updates', () => {
       await (await navigator.serviceWorker.getRegistration())?.update()
     })
 
-  /** After the reload: the Settings footer names the version on screen */
+  /** After the reload: Impostazioni names the version on screen */
   async function expectVersion(page: Page, version: string) {
     await goTo(page, '#/settings')
-    await expect(page.getByText(`LSDita v${version} —`)).toBeVisible()
+    await expect(page.getByRole('button', { name: `v${version} Novità della versione` })).toBeAttached()
   }
 
   test('a new version waits for the workout to end, then loads on the Home', async ({ page }) => {
@@ -87,6 +87,8 @@ test.describe('app updates', () => {
     await goTo(page, '#/')
     await expect(page.getByText('Aggiorno LSDita')).toBeVisible()
     await expect.poll(() => reloaded(page), { timeout: 10_000 }).toBe(true)
+    // …and says what changed
+    await expect(page.getByRole('heading', { name: `Novità della v${next}` })).toBeVisible()
     await expectVersion(page, next)
     expect(await updateWaiting(page)).toBe(false)
   })
@@ -151,13 +153,16 @@ test.describe('app updates', () => {
   test('never reloads into the old version: the Aggiorna button shows instead', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await openApp(page)
-    server.deploy({ ignoreSkipWaiting: true })
+    const next = server.deploy({ ignoreSkipWaiting: true })
     await checkForUpdate(page)
     await expect.poll(() => updateWaiting(page)).toBe(true)
 
     const button = page.getByRole('button', { name: /Nuova versione pronta/ })
     await expect(button).toBeVisible({ timeout: 8_000 })
     expect(await reloaded(page)).toBe(false)
+    // The new version's headline, from its changelog.json
+    await expect(page.getByTestId('update-headline')).toContainText(`In arrivo · v${next}`)
+    await page.waitForTimeout(600)
     await page.screenshot({ path: testInfo.outputPath('update-button-375.png') })
 
     // Still no way in: say so, and never reload into the same version
