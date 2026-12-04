@@ -23,6 +23,10 @@ import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import PlusThirtyButton from '../ui/PlusThirtyButton'
+import { useSpeech } from '../../hooks/useSpeech'
+import { autoStartRemaining, extendAutoStart } from '../../utils/autoStart'
+import { REST_EXTENSION_SECONDS } from './useWorkoutFlow'
 
 function formatCountdown(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds))
@@ -65,35 +69,54 @@ export default function ExercisePreview({
   const [showNotes, setShowNotes] = useState(false)
   const [autoCancelled, setAutoCancelled] = useState(false)
 
-  const autoActive = !!autoStartSeconds && autoStartSeconds > 0 && !autoCancelled
+  // Length of the "Inizia tra" countdown: what the rest left, plus every "+30″".
+  // The ref is read by the progress listener, the state re-runs the animation.
+  const [autoTotal, setAutoTotal] = useState(autoStartSeconds ?? 0)
+  const autoTotalRef = useRef(autoTotal)
+  const autoActive = autoTotal > 0 && !autoCancelled
 
   const autoProgress = useMotionValue(0)
   const fillWidth = useTransform(autoProgress, (p) => `${p * 100}%`)
-  const [remainingSecs, setRemainingSecs] = useState(autoStartSeconds ?? 0)
+  const [remainingSecs, setRemainingSecs] = useState(autoTotal)
 
   useMotionValueEvent(autoProgress, 'change', (v) => {
-    if (!autoStartSeconds) return
-    const r = Math.max(0, Math.ceil(autoStartSeconds * (1 - v)))
+    const r = autoStartRemaining({ total: autoTotalRef.current, progress: v })
     setRemainingSecs((prev) => (r !== prev ? r : prev))
   })
 
   const startRef = useRef<() => void>(() => {})
 
+  // Runs from wherever the bar is to the end: after a "+30″" it carries on, it doesn't restart
   useEffect(() => {
-    if (!autoActive || !autoStartSeconds) return
-    autoProgress.set(0)
+    if (!autoActive) return
+    const left = autoTotal * (1 - autoProgress.get())
     const controls = motionAnimate(autoProgress, 1, {
-      duration: autoStartSeconds,
+      duration: Math.max(0, left),
       ease: 'linear',
       onComplete: () => startRef.current(),
     })
     return () => controls.stop()
-  }, [autoActive, autoStartSeconds, autoProgress])
+  }, [autoActive, autoTotal, autoProgress])
 
   const cancelAuto = useCallback(() => {
     setAutoCancelled(true)
     autoProgress.stop()
   }, [autoProgress])
+
+  const { speak } = useSpeech()
+
+  const extendAuto = useCallback(() => {
+    autoProgress.stop()
+    const next = extendAutoStart(
+      { total: autoTotalRef.current, progress: autoProgress.get() },
+      REST_EXTENSION_SECONDS,
+    )
+    autoTotalRef.current = next.total
+    autoProgress.set(next.progress)
+    setRemainingSecs(autoStartRemaining(next))
+    setAutoTotal(next.total)
+    speak('Più trenta secondi')
+  }, [autoProgress, speak])
 
   function handleStart() {
     cancelAuto()
@@ -301,10 +324,27 @@ export default function ExercisePreview({
 
         {/* Fixed bottom action bar */}
         <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
-          <Button variant="ghost" size="lg" onClick={openSkipConfirm} className="h-[60px] flex-1">
+          <Button
+            variant="ghost"
+            size="lg"
+            onClick={openSkipConfirm}
+            className={`h-[60px] flex-1 ${autoActive ? 'min-w-0 !px-3' : ''}`}
+          >
             Salta
           </Button>
-          <Button size="lg" onClick={handleStart} className="relative h-[60px] flex-[2] overflow-hidden">
+          {autoActive && (
+            <PlusThirtyButton
+              onClick={extendAuto}
+              aria-label="Aggiungi 30 secondi prima di iniziare"
+              className="h-[60px]"
+            />
+          )}
+          <Button
+            size="lg"
+            onClick={handleStart}
+            aria-label={autoActive ? `Inizia tra ${formatCountdown(remainingSecs)}` : undefined}
+            className={`relative h-[60px] flex-[2] overflow-hidden whitespace-nowrap ${autoActive ? 'min-w-0 !px-3' : ''}`}
+          >
             {autoActive && (
               <motion.div
                 aria-hidden="true"
@@ -312,15 +352,21 @@ export default function ExercisePreview({
                 style={{ width: fillWidth }}
               />
             )}
-            <span className="relative z-10 inline-flex items-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <span className={`relative z-10 inline-flex items-center ${autoActive ? 'gap-1.5' : 'gap-2'}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${autoActive ? 'max-[359px]:hidden' : ''}`}>
                 <polygon points="5 3 19 12 5 21" />
               </svg>
-              {autoActive
-                ? `Inizia tra ${formatCountdown(remainingSecs)}`
-                : resumeFromSet
-                  ? `Riprendi · serie ${resumeFromSet}`
-                  : 'Inizia'}
+              {autoActive ? (
+                // Two lines so "+30″" fits beside it down to 320px
+                <span className="flex flex-col items-start leading-none" aria-hidden="true">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Inizia tra</span>
+                  <span className="mt-1 text-[22px] tabular-nums">{formatCountdown(remainingSecs)}</span>
+                </span>
+              ) : resumeFromSet ? (
+                `Riprendi · serie ${resumeFromSet}`
+              ) : (
+                'Inizia'
+              )}
             </span>
           </Button>
         </div>

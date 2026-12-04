@@ -8,11 +8,12 @@ import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
+import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR } from '../../styles/tokens'
 import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
@@ -292,26 +293,14 @@ export default function ActiveExerciseScreen({
   )
 }
 
-/**
- * "+30″" sticker on the right of the rest seconds: one tap, thirty more
- * seconds of rest. 56px tall (48px on short screens), the same blob, border
- * and press as the bar buttons.
- */
+/** "+30″" on the right of the rest seconds; 56px tall (48px on short screens). */
 function ExtendRestButton({ onClick }: { onClick: () => void }) {
   return (
-    <motion.button
-      type="button"
+    <PlusThirtyButton
       onClick={onClick}
       aria-label="Aggiungi 30 secondi di recupero"
-      className="absolute top-1/2 right-4 flex h-14 -translate-y-1/2 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-paper px-2.5 font-poster text-lg leading-none text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet short:h-12"
-      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
-      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-    >
-      +30″
-    </motion.button>
+      className="absolute top-1/2 right-4 h-14 -translate-y-1/2 short:h-12"
+    />
   )
 }
 
