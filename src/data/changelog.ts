@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.16.0',
+    date: '2026-12-04',
+    title: 'Una voce che ti allena davvero',
+    items: [
+      'A fine esercizio la voce ti dice cosa viene dopo: "Prossimo: trave semi-arcuata 20 millimetri. Togli un chilo e mezzo. Cinque serie da dieci secondi."',
+      'Senti quando stringere i denti: "Ultima serie, vai!", "Ultima ripetizione, vai!", e "Ultima, vai!" sull\'ultimissima.',
+      'Il riposo dice quanto dura: "Riposo, un minuto e mezzo", "Riposo, due minuti".',
+      'Voce più naturale e meno di fretta: si sceglie da sola la migliore in italiano, e la vedi in Impostazioni sotto "Voce". "Allez" ora si dice "Alé", e chili e gradi si leggono come li diresti tu.',
+    ],
+  },
+  {
     version: '1.15.0',
     date: '2026-12-04',
     title: 'Lo storico settimana per settimana, e un timer che non sbaglia un secondo',
