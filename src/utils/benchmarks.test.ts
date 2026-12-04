@@ -3,11 +3,13 @@ import type { BenchmarkConfig, Exercise, TrainingProgram } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import {
   describeOffload,
+  formatDelta,
   formatKg,
   formatResolvedLoad,
   getDistinctLoads,
   getLatestResult,
   getResult,
+  getTestProgress,
   parseNumber,
   resolveLoad,
   resolveProgramLoads,
@@ -209,5 +211,79 @@ describe('getDistinctLoads', () => {
       { test: 'cr', percent: 80 },
       { test: 'cr', percent: 70 },
     ])
+  })
+})
+
+describe('getTestProgress', () => {
+  const cr = config.tests[0]
+  const notes = config.tests[1]
+  const time = { id: 'time', label: 'Traverso', unit: 's', howTo: '', lowerIsBetter: true }
+  const withTime: BenchmarkConfig = { ...config, tests: [...config.tests, time] }
+
+  it('lists every phase in order, empty ones as ""', () => {
+    const { steps } = getTestProgress(config, {}, 'p', cr)
+    expect(steps.map((s) => [s.phase.id, s.value])).toEqual([
+      ['pre', '80'],
+      ['mid', ''],
+      ['post', ''],
+    ])
+  })
+
+  it('has no delta with a single number', () => {
+    expect(getTestProgress(config, {}, 'p', cr).delta).toBeNull()
+  })
+
+  it('compares the two latest filled phases, skipping a gap', () => {
+    const results: BenchmarkResults = { p: { post: { cr: '85,5' } } }
+    const { delta } = getTestProgress(config, results, 'p', cr)
+    expect(delta).toMatchObject({ diff: 5.5, trend: 'better' })
+    expect(delta?.from.id).toBe('pre')
+    expect(delta?.to.id).toBe('post')
+  })
+
+  it('only the latest two count', () => {
+    const results: BenchmarkResults = { p: { mid: { cr: '90' }, post: { cr: '87' } } }
+    expect(getTestProgress(config, results, 'p', cr).delta).toMatchObject({
+      diff: -3,
+      trend: 'worse',
+    })
+  })
+
+  it('equal values are neutral, even with float noise', () => {
+    const results: BenchmarkResults = { p: { pre: { cr: '72.3' }, mid: { cr: '72,3' } } }
+    expect(getTestProgress(config, results, 'p', cr).delta).toMatchObject({
+      diff: 0,
+      trend: 'same',
+    })
+  })
+
+  it('inverts the direction when lower is better', () => {
+    const faster: BenchmarkResults = { p: { pre: { time: '40' }, mid: { time: '35' } } }
+    expect(getTestProgress(withTime, faster, 'p', time).delta).toMatchObject({
+      diff: -5,
+      trend: 'better',
+    })
+    const slower: BenchmarkResults = { p: { pre: { time: '40' }, mid: { time: '42' } } }
+    expect(getTestProgress(withTime, slower, 'p', time).delta?.trend).toBe('worse')
+  })
+
+  it('ignores what is not a number in a numeric test', () => {
+    const results: BenchmarkResults = { p: { mid: { cr: 'boh' } } }
+    expect(getTestProgress(config, results, 'p', cr).delta).toBeNull()
+  })
+
+  it('never compares free-text results', () => {
+    const results: BenchmarkResults = { p: { pre: { notes: '3' }, mid: { notes: '5' } } }
+    const progress = getTestProgress(config, results, 'p', notes)
+    expect(progress.delta).toBeNull()
+    expect(progress.steps.map((s) => s.value)).toEqual(['3', '5', ''])
+  })
+})
+
+describe('formatDelta', () => {
+  it('signs the change in Italian format', () => {
+    expect(formatDelta(5)).toBe('+5')
+    expect(formatDelta(-2.5)).toBe('−2,5')
+    expect(formatDelta(0)).toBe('0')
   })
 })

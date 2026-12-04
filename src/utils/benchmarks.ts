@@ -1,6 +1,7 @@
 import type {
   BenchmarkConfig,
   BenchmarkPhase,
+  BenchmarkTest,
   Exercise,
   ExerciseLoad,
   ResolvedLoad,
@@ -49,6 +50,62 @@ export function getLatestResult(
     if (value != null) return { value, phase }
   }
   return null
+}
+
+export type Trend = 'better' | 'worse' | 'same'
+
+export interface TestProgress {
+  /** Every phase in order, with what was entered there ('' when empty) */
+  steps: { phase: BenchmarkPhase; value: string }[]
+  /**
+   * Change between the two latest phases with a number, in the test's unit;
+   * null for free-text tests or with fewer than two numbers
+   */
+  delta: { from: BenchmarkPhase; to: BenchmarkPhase; diff: number; trend: Trend } | null
+}
+
+/**
+ * A test across the phases (Settimana 0 → Scarico → Ultima settimana) and
+ * whether its latest result beats the one before. Higher is better unless the
+ * test says `lowerIsBetter`.
+ */
+export function getTestProgress(
+  config: BenchmarkConfig,
+  results: BenchmarkResults,
+  programId: string,
+  test: BenchmarkTest,
+): TestProgress {
+  const steps = config.phases.map((phase) => ({
+    phase,
+    value: getResult(config, results, programId, phase.id, test.id).trim(),
+  }))
+  if (!test.unit) return { steps, delta: null }
+
+  const numbers = steps.flatMap(({ phase, value }) => {
+    const n = parseNumber(value)
+    return n == null ? [] : [{ phase, n }]
+  })
+  if (numbers.length < 2) return { steps, delta: null }
+
+  const [before, latest] = numbers.slice(-2)
+  // Rounded like the values are shown, so 72,5 → 72,5 reads as equal, not as a float crumb
+  const diff = Math.round((latest.n - before.n) * 10) / 10
+  const gained = test.lowerIsBetter ? -diff : diff
+  return {
+    steps,
+    delta: {
+      from: before.phase,
+      to: latest.phase,
+      diff,
+      trend: gained > 0 ? 'better' : gained < 0 ? 'worse' : 'same',
+    },
+  }
+}
+
+/** Signed change in Italian format with a real minus: "+5", "−2,5", "0" */
+export function formatDelta(diff: number): string {
+  if (diff === 0) return '0'
+  return `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))}`
 }
 
 export type { ResolvedLoad }

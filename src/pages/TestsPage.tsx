@@ -9,12 +9,16 @@ import { getProgram } from '../utils/getProgram'
 import { getActiveWeekNumber } from '../utils/programUtils'
 import {
   describeOffload,
+  formatDelta,
   formatKg,
   getBodyweight,
   getLatestResult,
   getResult,
+  getTestProgress,
   parseNumber,
-  roundToHalf
+  roundToHalf,
+  type TestProgress,
+  type Trend
 } from '../utils/benchmarks'
 import type {
   BenchmarkConfig,
@@ -23,7 +27,7 @@ import type {
   TrainingProgram
 } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import { alpha, COLOR, RADIUS, SHADOW } from '../styles/tokens'
+import { alpha, COLOR, RADIUS, SHADOW, tint } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 
 const stagger = {
@@ -227,27 +231,101 @@ function TestRow({
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-plum-muted">
-        {test.percentOfBodyweight && numeric != null && (
-          <span className="font-bold text-poster-red-ink">
-            {Math.round((numeric / bodyweight) * 100)}% del peso
-          </span>
-        )}
-        {config.phases
-          .filter((p) => p.id !== phaseId)
-          .map((p) => {
-            const other = getResult(config, results, programId, p.id, test.id)
-            return (
-              <span key={p.id}>
-                {p.label}:{' '}
-                <span className="font-bold text-brown">
-                  {other ? `${other}${test.unit ? ` ${test.unit}` : ''}` : '—'}
-                </span>
-              </span>
-            )
-          })}
-      </div>
+      {test.percentOfBodyweight && numeric != null && (
+        <p className="mt-2 text-[11px] font-bold text-poster-red-ink">
+          {Math.round((numeric / bodyweight) * 100)}% del peso
+        </p>
+      )}
+
+      <TestProgressRow
+        progress={getTestProgress(config, results, programId, test)}
+        unit={test.unit}
+        phaseId={phaseId}
+      />
     </div>
+  )
+}
+
+const TREND_LOOK: Record<Trend, { glyph: string; word: string; bg: string; text: string }> = {
+  better: { glyph: '▲', word: 'Migliorato', bg: TONES.green.soft, text: COLOR.greenInk },
+  worse: { glyph: '▼', word: 'Peggiorato', bg: tint(COLOR.danger, 14), text: COLOR.danger },
+  same: { glyph: '=', word: 'Invariato', bg: COLOR.cream, text: COLOR.plumMuted },
+}
+
+/**
+ * The test across the phases, oldest first, with the phase being edited
+ * marked, and how the latest result compares with the one before it.
+ */
+function TestProgressRow({
+  progress,
+  unit,
+  phaseId
+}: {
+  progress: TestProgress
+  unit?: string
+  phaseId: string
+}) {
+  const { steps, delta } = progress
+  const look = delta ? TREND_LOOK[delta.trend] : null
+  const withUnit = (v: string) => (unit ? `${v} ${unit}` : v)
+  // Numbers in Italian format ("69.5" typed or pre-filled reads 69,5); text as typed
+  const shown = (v: string) => {
+    const n = unit ? parseNumber(v) : null
+    return withUnit(n != null ? formatKg(n) : v)
+  }
+
+  return (
+    <ol
+      className="mt-3 flex items-stretch gap-1 border-t border-dashed pt-2.5"
+      style={{ borderColor: alpha(COLOR.plum, 25) }}
+      data-testid="test-progress"
+    >
+      {steps.map(({ phase, value }, i) => {
+        const current = phase.id === phaseId
+        const numeric = unit && parseNumber(value) != null
+        return (
+          <li key={phase.id} className="flex min-w-0 flex-1 items-center gap-1">
+            {i > 0 && (
+              <span aria-hidden="true" className="shrink-0 text-[11px] font-bold text-plum-muted">
+                →
+              </span>
+            )}
+            <div
+              className="flex min-w-0 flex-1 flex-col items-start gap-1 self-stretch rounded-[10px] px-2 py-1.5"
+              style={current ? { backgroundColor: TONES.accent.soft, boxShadow: `inset 0 0 0 1.5px ${COLOR.mustard}` } : undefined}
+            >
+              <p className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.08em] text-plum-muted">
+                {phase.shortLabel ?? phase.label}
+              </p>
+              <p
+                className={`font-timer text-[13px] font-bold leading-snug ${
+                  numeric ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'
+                } ${value ? 'text-plum' : 'text-plum-muted'}`}
+              >
+                {value ? shown(value) : '—'}
+              </p>
+              {/* How the latest result compares with the one before, on the latest */}
+              {delta && look && delta.to.id === phase.id && (
+                <span
+                  className="whitespace-nowrap rounded-full border-[1.5px] border-plum px-1.5 py-px font-timer text-[11px] font-bold"
+                  style={{ backgroundColor: look.bg, color: look.text }}
+                  data-trend={delta.trend}
+                >
+                  <span aria-hidden="true">
+                    {look.glyph} {withUnit(formatDelta(delta.diff))}
+                  </span>
+                  <span className="sr-only">
+                    {look.word}
+                    {delta.trend === 'same' ? '' : ` di ${withUnit(formatKg(Math.abs(delta.diff)))}`} rispetto a{' '}
+                    {delta.from.label}
+                  </span>
+                </span>
+              )}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 

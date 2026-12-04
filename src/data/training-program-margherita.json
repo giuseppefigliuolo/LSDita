@@ -59,12 +59,14 @@
       {
         "id": "w1",
         "label": "Settimana 1",
+        "shortLabel": "Sett. 1",
         "dates": "inizio ciclo",
         "weekNumber": 1
       },
       {
         "id": "w4",
         "label": "Settimana 4",
+        "shortLabel": "Sett. 4",
         "dates": "fine ciclo",
         "weekNumber": 4
       }

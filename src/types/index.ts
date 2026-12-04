@@ -148,6 +148,8 @@ export interface WarmupProtocol {
 export interface BenchmarkPhase {
   id: string
   label: string
+  /** Few letters for the progress row on the Test page, e.g. "Sett. 0"; defaults to `label` */
+  shortLabel?: string
   dates: string
   /** Program week in which the phase's tests are done */
   weekNumber: number
@@ -161,6 +163,8 @@ export interface BenchmarkTest {
   howTo: string
   /** Show the value as % of bodyweight (reference loads) */
   percentOfBodyweight?: boolean
+  /** A smaller number is the better result (a time to finish, a level of assistance); higher wins otherwise */
+  lowerIsBetter?: boolean
   /** Pre-filled results by phase id */
   initial?: Record<string, string>
 }
