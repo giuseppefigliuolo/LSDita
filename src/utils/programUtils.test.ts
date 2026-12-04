@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { TrainingDay, TrainingProgram } from '../types'
 import {
   getActiveWeekNumber,
+  getDayDurationLabel,
+  getDayTypeColor,
+  getDayTypeLabel,
   getSessionLabel,
   getTotalExerciseDuration,
   getWeekDateRange,
@@ -117,5 +120,48 @@ describe('getSessionLabel', () => {
   it('uses the label or title for anytime sessions', () => {
     expect(getSessionLabel(days, 'casa-a')).toBe('Casa A')
     expect(getSessionLabel(days, 'casa-b')).toBe('Titolo casa-b')
+  })
+
+  it('returns the raw key when dayOfWeek is not in the week', () => {
+    expect(getSessionLabel(days, 'sunday')).toBe('sunday')
+  })
+})
+
+describe('getDayDurationLabel', () => {
+  it('prefers an explicit durationLabel over computed duration', () => {
+    expect(getDayDurationLabel(day('monday', { durationLabel: '60-90 min' }))).toBe('60-90 min')
+  })
+
+  it('formats computed duration with a tilde when no durationLabel is set', () => {
+    const d = day('monday', {
+      exercises: [
+        {
+          id: 'h',
+          name: '',
+          description: '',
+          equipment: 'hangboard',
+          type: 'timed_hang',
+          illustration: '',
+          sets: 2,
+          repsPerSet: 1,
+          hangTime: 10,
+          restBetweenReps: 0,
+          restBetweenSets: 60,
+        },
+      ],
+    })
+    expect(getDayDurationLabel(d)).toBe('~1:20')
+  })
+})
+
+describe('getDayTypeColor & getDayTypeLabel', () => {
+  it('maps known day types and falls back cleanly for unknown ones', () => {
+    expect(getDayTypeColor('finger_strength')).toBe('primary')
+    expect(getDayTypeColor('lead')).toBe('secondary')
+    expect(getDayTypeColor('unknown_type')).toBe('muted')
+
+    expect(getDayTypeLabel('finger_strength')).toBe('Forza Dita')
+    expect(getDayTypeLabel('antagonists')).toBe('Antagonisti')
+    expect(getDayTypeLabel('unknown_type')).toBe('unknown_type')
   })
 })

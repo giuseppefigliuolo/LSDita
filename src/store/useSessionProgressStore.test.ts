@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { resumableSession, type SessionSnapshot } from './useSessionProgressStore'
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  resumableSession,
+  useSessionProgressStore,
+  type SessionSnapshot,
+} from './useSessionProgressStore'
 
 const snapshot: SessionSnapshot = {
   exerciseIds: ['a', 'b', 'c'],
@@ -34,5 +38,36 @@ describe('resumableSession', () => {
 
   it('has nothing to resume without a snapshot', () => {
     expect(resumableSession(undefined, ['a'])).toBeNull()
+  })
+
+  it('drops a snapshot whose exerciseIndex points past the day length', () => {
+    expect(resumableSession({ ...snapshot, exerciseIndex: 3 }, ['a', 'b', 'c'])).toBeNull()
+  })
+})
+
+describe('useSessionProgressStore', () => {
+  beforeEach(() => {
+    useSessionProgressStore.setState({ sessions: {} })
+  })
+
+  it('saves and clears snapshots by session key without disturbing others', () => {
+    const store = useSessionProgressStore.getState()
+    store.saveSession('lead:2:monday', snapshot)
+    store.saveSession('lead:2:thursday', { ...snapshot, exerciseIndex: 0 })
+
+    expect(Object.keys(useSessionProgressStore.getState().sessions)).toEqual([
+      'lead:2:monday',
+      'lead:2:thursday',
+    ])
+
+    store.clearSession('lead:2:monday')
+    expect(useSessionProgressStore.getState().sessions).toEqual({
+      'lead:2:thursday': { ...snapshot, exerciseIndex: 0 },
+    })
+
+    // Clearing an absent key leaves state intact
+    const before = useSessionProgressStore.getState().sessions
+    store.clearSession('missing-key')
+    expect(useSessionProgressStore.getState().sessions).toBe(before)
   })
 })

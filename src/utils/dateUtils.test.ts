@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   calendarDaysBetween,
+  daysSince,
+  formatDate,
+  formatDateShort,
   formatSeconds,
   formatWeekdayDateIT,
+  getDayNameIT,
+  getDayOfWeekIndex,
+  getMonthNameIT,
   getTodayString,
   getWeekNumber,
   parseLocalDate,
@@ -106,5 +112,33 @@ describe('formatWeekdayDateIT', () => {
   it('names the weekday and month in Italian', () => {
     expect(formatWeekdayDateIT(new Date(2026, 11, 1))).toBe('martedì 1 dicembre 2026')
     expect(formatWeekdayDateIT(new Date(2027, 0, 3))).toBe('domenica 3 gennaio 2027')
+  })
+})
+
+describe('Italian labels & formatting helpers', () => {
+  it('translates weekdays and months and falls back safely', () => {
+    expect(getDayNameIT('monday')).toBe('Lunedì')
+    expect(getDayNameIT('custom')).toBe('custom')
+    expect(getMonthNameIT(0)).toBe('Gennaio')
+    expect(getMonthNameIT(12)).toBe('')
+  })
+
+  it('formats full and short Italian dates', () => {
+    const d = new Date(2026, 9, 12)
+    expect(formatDate(d)).toBe('12 Ottobre 2026')
+    expect(formatDateShort(d)).toBe('12 Ott')
+  })
+
+  it('returns Monday-first weekday index and -1 for unknown keys', () => {
+    expect(getDayOfWeekIndex('monday')).toBe(0)
+    expect(getDayOfWeekIndex('sunday')).toBe(6)
+    expect(getDayOfWeekIndex('casa-a')).toBe(-1)
+  })
+
+  it('computes whole days elapsed since an ISO timestamp', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-10T12:00:00.000Z'))
+    expect(daysSince('2026-12-10T01:00:00.000Z')).toBe(0)
+    expect(daysSince('2026-12-07T12:00:00.000Z')).toBe(3)
   })
 })
