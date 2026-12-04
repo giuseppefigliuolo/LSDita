@@ -32,9 +32,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.11.0',
     date: '2026-12-04',
-    title: 'Il carico del trave sempre sotto gli occhi',
+    title: 'Il carico della trave sempre sotto gli occhi',
     items: [
-      'Sul timer del trave vedi quanto togliere (o quanta zavorra mettere) in kg, il totale e la % del tuo CR.',
+      'Sul timer della trave vedi quanto togliere (o quanta zavorra mettere) in kg, il totale e la % del tuo CR.',
       'Il carico resta al suo posto in ogni fase: la clessidra non si sposta più.',
       '"Come ti senti?" si salva anche senza scrivere una nota.',
       'Una sessione conta come fatta allo stesso modo su Home, calendario e progressi.',
