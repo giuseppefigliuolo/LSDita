@@ -157,6 +157,35 @@ describe('resolveProgramLoads', () => {
     expect(plain.weight).toBeUndefined()
   })
 
+  it('carries the load as numbers too, for the load tag', () => {
+    const resolved = resolveProgramLoads('lead', program, {}, 70)
+    const [loaded, plain] = resolved.weeks[0].days[0].exercises
+    expect(loaded.resolvedLoad).toEqual({
+      testLabel: 'CR 20 mm',
+      percent: 75,
+      reference: 80,
+      total: 60,
+      offload: 10,
+    })
+    expect(plain).not.toHaveProperty('resolvedLoad')
+  })
+
+  it('follows a new bodyweight and a new CR', () => {
+    const resolved = resolveProgramLoads('lead', program, { lead: { mid: { cr: '100' } } }, 72)
+    expect(resolved.weeks[0].days[0].exercises[0].resolvedLoad).toMatchObject({ total: 75, offload: -3 })
+  })
+
+  it('drops a stale resolved load from an exercise whose load was replaced by hand', () => {
+    const stale = structuredClone(program)
+    stale.weeks[0].days[0].exercises[0] = exercise('max', {
+      weight: '8 kg',
+      resolvedLoad: { testLabel: 'CR', percent: 75, reference: 80, total: 60, offload: 10 },
+    })
+    const [edited] = resolveProgramLoads('lead', stale, {}, 70).weeks[0].days[0].exercises
+    expect(edited).not.toHaveProperty('resolvedLoad')
+    expect(edited.weight).toBe('8 kg')
+  })
+
   it('does not mutate the source program', () => {
     resolveProgramLoads('lead', program, {}, null)
     expect(program.weeks[0].days[0].exercises[0].weight).toBeUndefined()

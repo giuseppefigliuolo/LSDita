@@ -17,8 +17,10 @@ import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
+import LoadTag from '../ui/LoadTag'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
+import { getLoadTag } from '../../utils/loadTag'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 
 function formatCountdown(seconds: number): string {
@@ -124,7 +126,7 @@ export default function ExercisePreview({
   const refLabel = refUrl ? refUrl.replace(/^https?:\/\//i, '') : null
 
   const equipmentLabel = getEquipmentLabel(exercise.equipment)
-  const hasWeight = exercise.weight && exercise.weight !== 'corpo libero'
+  const loadTag = getLoadTag(exercise)
   const color = getExerciseColor(exerciseIndex)
 
   return (
@@ -189,16 +191,14 @@ export default function ExercisePreview({
             </div>
 
             <div className="relative flex flex-col items-start gap-2">
-              <PosterPill variant="ink">
-                {equipmentLabel}
-                {hasWeight && <> · {exercise.weight}</>}
-              </PosterPill>
+              <PosterPill variant="ink">{equipmentLabel}</PosterPill>
               <h2
                 className="font-poster text-[30px] leading-[1.1] [text-wrap:pretty]"
                 style={{ overflowWrap: 'anywhere' }}
               >
                 {exercise.name}
               </h2>
+              {loadTag && <LoadTag tag={loadTag} size="lg" />}
             </div>
           </header>
 
