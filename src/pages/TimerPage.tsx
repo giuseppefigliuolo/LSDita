@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import MuteButton from '../components/ui/MuteButton'
+import { NumberStepper, SecondsRuler } from '../components/ui/ValueEditors'
 import { useTimer } from '../hooks/useTimer'
 import { useAudio } from '../hooks/useAudio'
 import { useWakeLock } from '../hooks/useWakeLock'
@@ -262,13 +263,13 @@ export default function TimerPage() {
 
       <AnimatePresence mode="wait">
         {editing === 'reps' && !isRunning && (
-          <NumberEditor key="reps" value={reps} onChange={setReps} min={1} max={20} color="primary" />
+          <NumberStepper key="reps" label="Ripetizioni" value={reps} onChange={setReps} min={1} max={20} color="primary" className="max-w-xs mx-auto" />
         )}
         {editing === 'work' && !isRunning && (
-          <TimeTickerEditor key="work" value={workTime} onChange={setWorkTime} min={1} max={60} color="secondary" />
+          <SecondsRuler key="work" label="Lavoro" value={workTime} onChange={setWorkTime} min={1} max={60} color="secondary" className="max-w-xs mx-auto" />
         )}
         {editing === 'rest' && !isRunning && (
-          <TimeTickerEditor key="rest" value={restTime} onChange={setRestTime} min={1} max={60} color="accent" />
+          <SecondsRuler key="rest" label="Riposo" value={restTime} onChange={setRestTime} min={1} max={60} color="accent" className="max-w-xs mx-auto" />
         )}
       </AnimatePresence>
 
@@ -312,217 +313,6 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
       </p>
       <p className="text-[11px] uppercase tracking-wider text-plum-muted">{label}</p>
     </motion.button>
-  )
-}
-
-function NumberEditor({ value, onChange, min, max, color }: {
-  value: number
-  onChange: (v: number) => void
-  min: number
-  max: number
-  color: 'primary' | 'secondary' | 'accent'
-}) {
-  const colorClasses = {
-    primary: { text: 'text-poster-red-ink', soft: 'bg-poster-red/15' },
-    secondary: { text: 'text-teal-ink', soft: 'bg-teal/15' },
-    accent: { text: 'text-mustard-ink', soft: 'bg-mustard/15' },
-  }
-  const c = colorClasses[color]
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.2 }}
-      className="w-full max-w-xs mx-auto overflow-hidden"
-    >
-      <div className="flex items-center justify-center gap-4 py-3">
-        <motion.button
-          whileTap={{ scale: 0.85 }}
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          className={`w-11 h-11 rounded-full ${c.soft} ${c.text} flex items-center justify-center text-xl font-bold disabled:opacity-30`}
-        >
-          −
-        </motion.button>
-
-        <span className={`text-3xl font-bold font-timer ${c.text} w-12 text-center`}>{value}</span>
-
-        <motion.button
-          whileTap={{ scale: 0.85 }}
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          className={`w-11 h-11 rounded-full ${c.soft} ${c.text} flex items-center justify-center text-xl font-bold disabled:opacity-30`}
-        >
-          +
-        </motion.button>
-      </div>
-    </motion.div>
-  )
-}
-
-function TimeTickerEditor({ value, onChange, min, max, color }: {
-  value: number
-  onChange: (v: number) => void
-  min: number
-  max: number
-  color: 'secondary' | 'accent'
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const isProgrammatic = useRef(false)
-  const scrollEndTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const TICK_W = 10
-
-  const colorVars = {
-    secondary: { css: 'var(--color-teal)', text: 'text-teal-ink', soft: 'bg-teal/15' },
-    accent: { css: 'var(--color-mustard)', text: 'text-mustard-ink', soft: 'bg-mustard/15' },
-  }
-  const c = colorVars[color]
-
-  useEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    el.scrollLeft = (value - min) * TICK_W
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    return () => clearTimeout(scrollEndTimer.current)
-  }, [])
-
-  const handleScroll = useCallback(() => {
-    if (isProgrammatic.current) return
-    clearTimeout(scrollEndTimer.current)
-
-    const el = scrollRef.current
-    if (!el) return
-
-    const tickIndex = Math.round(el.scrollLeft / TICK_W)
-    const newValue = Math.max(min, Math.min(max, min + tickIndex))
-    onChange(newValue)
-
-    scrollEndTimer.current = setTimeout(() => {
-      const snapped = tickIndex * TICK_W
-      if (Math.abs(el.scrollLeft - snapped) > 1) {
-        isProgrammatic.current = true
-        el.scrollTo({ left: snapped, behavior: 'smooth' })
-        setTimeout(() => { isProgrammatic.current = false }, 200)
-      }
-    }, 80)
-  }, [min, max, onChange])
-
-  const nudge = (delta: number) => {
-    const newVal = Math.max(min, Math.min(max, value + delta))
-    onChange(newVal)
-    const el = scrollRef.current
-    if (!el) return
-    isProgrammatic.current = true
-    el.scrollTo({ left: (newVal - min) * TICK_W, behavior: 'smooth' })
-    setTimeout(() => { isProgrammatic.current = false }, 300)
-  }
-
-  const totalTicks = max - min + 1
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.2 }}
-      className="w-full max-w-xs mx-auto overflow-hidden"
-    >
-      <div className="flex flex-col items-center py-3">
-        <div className="flex items-baseline gap-1 mb-3">
-          <span className={`text-3xl font-bold font-timer ${c.text}`}>{value}</span>
-          <span className="text-sm text-plum-muted font-timer">s</span>
-        </div>
-
-        <div className="relative w-full">
-          <div
-            className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] rounded-full z-20 opacity-70"
-            style={{ backgroundColor: c.css }}
-          />
-
-          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-cream to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-cream to-transparent z-10 pointer-events-none" />
-
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="overflow-x-auto"
-            style={{
-              scrollbarWidth: 'none',
-              WebkitOverflowScrolling: 'touch',
-            }}
-          >
-            <div
-              className="flex items-end"
-              style={{
-                height: 52,
-                paddingLeft: '50%',
-                paddingRight: '50%',
-              }}
-            >
-              {Array.from({ length: totalTicks }, (_, i) => {
-                const tickValue = min + i
-                const isActive = tickValue <= value
-                const isMajor = tickValue % 10 === 0
-                const isMid = tickValue % 5 === 0 && !isMajor
-
-                return (
-                  <div
-                    key={tickValue}
-                    className="flex flex-col items-center justify-end shrink-0"
-                    style={{ width: TICK_W, height: '100%' }}
-                  >
-                    {isMajor && (
-                      <span
-                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? `${c.text} opacity-80` : 'text-plum-muted/60'}`}
-                      >
-                        {tickValue}
-                      </span>
-                    )}
-                    <div
-                      className="rounded-full"
-                      style={{
-                        width: 4,
-                        height: isMajor ? 28 : isMid ? 20 : 14,
-                        backgroundColor: isActive
-                          ? c.css
-                          : 'var(--color-paper)',
-                        boxShadow: isActive
-                          ? `0 0 6px color-mix(in srgb, ${c.css} 30%, transparent)`
-                          : 'none',
-                      }}
-                    />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 mt-2">
-          <motion.button
-            whileTap={{ scale: 0.85 }}
-            onClick={() => nudge(-1)}
-            disabled={value <= min}
-            className={`w-9 h-9 rounded-full ${c.soft} ${c.text} flex items-center justify-center text-sm font-bold disabled:opacity-30`}
-          >
-            −
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.85 }}
-            onClick={() => nudge(1)}
-            disabled={value >= max}
-            className={`w-9 h-9 rounded-full ${c.soft} ${c.text} flex items-center justify-center text-sm font-bold disabled:opacity-30`}
-          >
-            +
-          </motion.button>
-        </div>
-      </div>
-    </motion.div>
   )
 }
 

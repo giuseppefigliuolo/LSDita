@@ -73,7 +73,6 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   const startTimeRef = useRef(0)
   const lastCountdownRef = useRef(0)
   const resumingRef = useRef(false)
-  const skippedTimerRef = useRef(false)
   const pausedForInfoRef = useRef(false)
   const completeWaitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -202,7 +201,12 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     }
   }, [])
 
-  const handleTimerComplete = useCallback(() => {
+  /**
+   * The timer of the current phase is over: it ran out (`skipped` false) or
+   * the user tapped "Salta timer". Whether it was skipped is an argument,
+   * never state, so it can't outlive the phase it belongs to.
+   */
+  const handleTimerComplete = useCallback((skipped: boolean) => {
     if (!exercise) return
 
     if (phase === 'countdown') {
@@ -250,10 +254,11 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       } else {
         setCurrentRep((r) => r + 1)
       }
-      const wasSkipped = skippedTimerRef.current
-      skippedTimerRef.current = false
-
-      if (wasSkipped) {
+      // A rest skipped by hand always goes through the "Preparati!" countdown
+      // (time to take the finger off the screen and get on the holds); a
+      // rest that ran out goes straight to "Vai!". Only how this rest ended
+      // counts, not a countdown or hang skipped before it.
+      if (skipped) {
         enterActivePhase(goCue)
       } else {
         setPhase('hanging')
@@ -276,7 +281,9 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     vibrateMedium,
   ])
 
-  const timer = useTimer(handleTimerComplete)
+  // A timer that runs out was never skipped
+  const handleTimerEnd = useCallback(() => handleTimerComplete(false), [handleTimerComplete])
+  const timer = useTimer(handleTimerEnd)
   const { start: timerStart } = timer
 
   useEffect(() => {
@@ -384,9 +391,8 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   }, [effectivePhase, timerAddTime, speak])
 
   const skipTimer = useCallback(() => {
-    skippedTimerRef.current = true
     timerStop()
-    handleTimerComplete()
+    handleTimerComplete(true)
   }, [timerStop, handleTimerComplete])
 
   const pauseTimer = useCallback(() => {

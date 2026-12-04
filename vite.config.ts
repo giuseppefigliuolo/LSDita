@@ -89,6 +89,17 @@ export default defineConfig({
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] }
             }
+          },
+          {
+            // Photos (webp) stay out of the precache, so installs stay light: one
+            // is kept once seen, so it still shows offline the next time
+            urlPattern: /\/assets\/.*\.webp$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'photos-cache',
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
           }
         ]
       }

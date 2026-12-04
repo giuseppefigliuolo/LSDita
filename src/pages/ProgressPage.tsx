@@ -1,20 +1,18 @@
 import { motion } from 'framer-motion'
 import { useWorkoutStore } from '../store/useWorkoutStore'
-import Card from '../components/ui/Card'
+import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
+import HistoryList from '../components/progress/HistoryList'
 import { formatSeconds } from '../utils/dateUtils'
-import { feelingOf, getWorkoutFeeling } from '../utils/feelings'
+import { getProgram } from '../utils/getProgram'
+import { progressTotals } from '../utils/history'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 
 export default function ProgressPage() {
-  const { completedWorkouts, notes, getCompletedCount, getStreak } = useWorkoutStore()
-
-  const totalDuration = completedWorkouts.reduce((sum, w) => sum + w.durationSeconds, 0)
-  const totalExercises = completedWorkouts.reduce((sum, w) => sum + w.exercisesCompleted, 0)
-
-  const sortedWorkouts = [...completedWorkouts].sort(
-    (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
-  )
+  const { completedWorkouts, notes, getStreak } = useWorkoutStore()
+  const selectedProgram = useSettingsStore((s) => s.selectedProgram)
+  const program = getProgram(selectedProgram)
+  const totals = progressTotals(completedWorkouts)
 
   return (
     <motion.div
@@ -27,65 +25,21 @@ export default function ProgressPage() {
       <p className="text-brown text-sm mb-6">Il tuo percorso di allenamento</p>
 
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <StatBlock label="Allenamenti" value={String(getCompletedCount())} color="text-poster-red" />
+        <StatBlock label="Allenamenti" value={String(totals.sessions)} color="text-poster-red" />
         <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
-        <StatBlock label="Tempo totale" value={formatSeconds(totalDuration)} color="text-teal-ink" />
-        <StatBlock label="Esercizi" value={String(totalExercises)} color="text-violet" />
+        <StatBlock label="Tempo totale" value={formatSeconds(totals.seconds)} color="text-teal-ink" />
+        <StatBlock label="Esercizi" value={String(totals.exercises)} color="text-violet" />
       </div>
 
       <div className="mb-8">
         <TrainingCalendar />
       </div>
 
-      {sortedWorkouts.length > 0 && (
-        <>
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-plum-muted mb-3">
-            Storico
-          </h2>
-          <div className="space-y-2">
-            {sortedWorkouts.map((workout) => {
-              const note = notes.find((n) => n.workoutId === workout.id)
-              const feeling = feelingOf(getWorkoutFeeling(workout, note))
-              return (
-                <Card key={workout.id}>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-plum">{workout.dayTitle}</p>
-                      <p className="text-xs text-brown">
-                        Settimana {workout.weekNumber} — {new Date(workout.completedAt).toLocaleDateString('it-IT')}
-                      </p>
-                      <div className="flex items-center gap-3 mt-1 text-[11px] text-plum-muted">
-                        {workout.exercisesTotal === 0 ? (
-                          <span>Segnata come completata</span>
-                        ) : (
-                          <>
-                            <span>{workout.exercisesCompleted}/{workout.exercisesTotal} esercizi</span>
-                            <span>{formatSeconds(workout.durationSeconds)}</span>
-                          </>
-                        )}
-                        {workout.partial && (
-                          <span className="text-poster-red-ink font-semibold">Interrotta</span>
-                        )}
-                        {workout.skippedExercises.length > 0 && (
-                          <span className="text-danger">{workout.skippedExercises.length} saltati</span>
-                        )}
-                      </div>
-                      {note && (
-                        <p className="text-xs text-brown mt-2 italic">"{note.text}"</p>
-                      )}
-                    </div>
-                    {feeling && (
-                      <span className="text-xl" title={feeling.label}>{feeling.emoji}</span>
-                    )}
-                  </div>
-                </Card>
-              )
-            })}
-          </div>
-        </>
+      {completedWorkouts.length > 0 && (
+        <HistoryList workouts={completedWorkouts} notes={notes} program={program} />
       )}
 
-      {sortedWorkouts.length === 0 && (
+      {completedWorkouts.length === 0 && (
         <div className="text-center py-12">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={COLOR.plumMuted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2">
             <circle cx="12" cy="5" r="2" />

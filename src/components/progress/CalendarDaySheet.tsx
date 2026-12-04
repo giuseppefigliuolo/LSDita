@@ -1,13 +1,11 @@
 import BottomSheet from '../ui/BottomSheet'
 import PosterPill from '../ui/PosterPill'
 import GradeChip from './GradeChip'
-import type { Climb, CompletedWorkout, WorkoutNote } from '../../types'
+import SessionCard from './SessionCard'
+import type { Climb, WorkoutNote } from '../../types'
 import type { CalendarDay } from '../../utils/trainingCalendar'
-import { formatSeconds, formatWeekdayDateIT, parseLocalDate } from '../../utils/dateUtils'
-import { getDayTypeLabel } from '../../utils/programUtils'
+import { formatWeekdayDateIT, parseLocalDate } from '../../utils/dateUtils'
 import { ASCENT_TONES, STYLE_LABELS, formatAscent, frenchGrade, gradeTone } from '../../utils/climbGrades'
-import { feelingOf, getWorkoutFeeling } from '../../utils/feelings'
-import { sessionPastel } from '../../styles/sessionColors'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 
 interface Props {
@@ -17,67 +15,6 @@ interface Props {
 }
 
 const SECTION_TITLE = 'mb-2.5 font-poster text-[20px] leading-tight text-plum'
-
-function SessionCard({ workout, note }: { workout: CompletedWorkout; note?: WorkoutNote }) {
-  const pastel = sessionPastel(workout.dayType)
-  const feeling = feelingOf(getWorkoutFeeling(workout, note))
-  const markedOnly = workout.exercisesTotal === 0
-  const skipped = workout.skippedExercises?.length ?? 0
-  return (
-    <li
-      data-testid="day-session"
-      className="flex overflow-hidden border-[2.5px] border-plum bg-paper"
-      style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
-    >
-      <span
-        aria-hidden="true"
-        className={`w-3.5 shrink-0 border-r-2 border-plum ${workout.partial ? 'border-dashed' : ''}`}
-        style={{
-          background: workout.partial
-            ? `repeating-linear-gradient(135deg, ${pastel} 0 4px, ${COLOR.paper} 4px 8px)`
-            : pastel,
-        }}
-      />
-      <div className="min-w-0 flex-1 px-3 py-2.5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-plum-muted">
-              {getDayTypeLabel(workout.dayType)} · Settimana {workout.weekNumber}
-            </p>
-            <p className="text-[15px] font-extrabold leading-snug text-plum">{workout.dayTitle}</p>
-          </div>
-          {feeling && (
-            <span className="flex shrink-0 flex-col items-center" title={feeling.label}>
-              <span aria-hidden="true" className="text-[26px] leading-none">{feeling.emoji}</span>
-              <span className="mt-0.5 text-[10px] font-bold text-plum-muted">{feeling.label}</span>
-            </span>
-          )}
-        </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {workout.partial && (
-            <PosterPill variant="ink">Interrotta</PosterPill>
-          )}
-          {markedOnly ? (
-            <PosterPill>Segnata come completata</PosterPill>
-          ) : (
-            <>
-              <PosterPill>⏱ {formatSeconds(workout.durationSeconds)}</PosterPill>
-              <PosterPill>
-                {workout.exercisesCompleted}/{workout.exercisesTotal} esercizi
-              </PosterPill>
-            </>
-          )}
-          {skipped > 0 && <PosterPill>{skipped} saltati</PosterPill>}
-        </div>
-        {note?.text && (
-          <p className="mt-2 border-l-[3px] border-sand pl-2.5 text-[13px] italic leading-snug text-brown">
-            “{note.text}”
-          </p>
-        )}
-      </div>
-    </li>
-  )
-}
 
 function ClimbRow({ climb }: { climb: Climb }) {
   const g = gradeTone(climb.grade)
@@ -171,7 +108,12 @@ export default function CalendarDaySheet({ day, notes, onClose }: Props) {
               </h3>
               <ul className="space-y-3">
                 {day.workouts.map((w) => (
-                  <SessionCard key={w.id} workout={w} note={notes.find((n) => n.workoutId === w.id)} />
+                  <SessionCard
+                    key={w.id}
+                    workout={w}
+                    note={notes.find((n) => n.workoutId === w.id)}
+                    kicker={`Settimana ${w.weekNumber}`}
+                  />
                 ))}
               </ul>
             </section>

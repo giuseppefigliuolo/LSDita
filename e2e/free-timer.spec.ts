@@ -33,7 +33,7 @@ async function stubWakeLock(page: Page) {
 /** Opens a parameter's editor, taps − `times`, and closes it again */
 async function lower(page: Page, label: string, times: number) {
   const box = page.getByRole('button', { name: new RegExp(`${label}$`) })
-  const minus = page.getByRole('button', { name: '−' })
+  const minus = page.getByRole('button', { name: /: meno uno$/ })
   await box.click()
   await expect(minus).toHaveCount(1)
   for (let i = 0; i < times; i++) {
