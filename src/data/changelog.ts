@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.13.0',
+    date: '2026-12-04',
+    title: 'Recupero più lungo con un tocco, e i test ti dicono se migliori',
+    items: [
+      'Durante il recupero tocca "+30″" accanto ai secondi: trenta secondi in più, anche in pausa, quante volte vuoi.',
+      'Il beep e il "Vai!" arrivano alla fine del recupero allungato.',
+      "Nella pagina Test ogni prova mostra i valori di tutte le fasi, dalla settimana 0 all'ultima.",
+      "Sull'ultimo risultato vedi se sei migliorato (▲ verde) o peggiorato (▼ rosso) rispetto al precedente.",
+    ],
+  },
+  {
     version: '1.12.0',
     date: '2026-12-04',
     title: "Dopo ogni aggiornamento ti diciamo cosa c'è di nuovo",

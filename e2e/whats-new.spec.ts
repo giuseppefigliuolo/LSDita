@@ -3,6 +3,10 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
 const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+/** Versions with notes, newest first, read from src/data/changelog.ts so a new release doesn't break the counts */
+const NOTED: string[] = [
+  ...readFileSync(new URL('../src/data/changelog.ts', import.meta.url), 'utf8').matchAll(/version: '([\d.]+)'/g),
+].map((m) => m[1])
 const SEEN_KEY = 'LSDita-seen-version'
 
 // Each test decides what the user saw last
@@ -49,11 +53,13 @@ test('after an update the Home shows what changed since the last version seen', 
   await page.goto('')
 
   await expect(title(page)).toBeVisible()
+  // Every version after 1.10.0, newest first
+  const since = NOTED.slice(0, NOTED.indexOf('1.10.0'))
   const entries = page.getByTestId('whats-new-entry')
-  await expect(entries).toHaveCount(3)
+  await expect(entries).toHaveCount(since.length)
   await expect(entries.first()).toContainText(`v${VERSION}`)
-  await expect(entries.nth(1)).toContainText('v1.11.0')
-  await expect(entries.nth(2)).toContainText('v1.10.1')
+  for (const [i, version] of since.entries()) await expect(entries.nth(i)).toContainText(`v${version}`)
+  await expect(entries.last()).toContainText('v1.10.1')
   await sheetSettled(page)
   await page.screenshot({ path: testInfo.outputPath('whats-new-375x812.png') })
 

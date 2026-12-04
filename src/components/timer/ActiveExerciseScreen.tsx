@@ -12,7 +12,7 @@ import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
-import { COLOR } from '../../styles/tokens'
+import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
@@ -22,6 +22,8 @@ export interface ActiveTimer {
   remaining: number
   total: number
   running: boolean
+  /** Rests only: adds 30 seconds, offered as a "+30″" button beside the seconds */
+  onExtend?: () => void
 }
 
 /** Sand, number and pill colours per timer kind */
@@ -172,19 +174,28 @@ export default function ActiveExerciseScreen({
                     className="absolute inset-0 m-auto h-full w-auto"
                   />
                 </div>
-                <span
-                  role="timer"
-                  aria-live="off"
-                  aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
-                  className={`font-poster text-[96px] leading-[0.9] tabular-nums ${timerLoadTag ? 'short:text-[72px]' : ''}`}
-                  style={{
-                    color: timerLook.color,
-                    WebkitTextStroke: `3px ${COLOR.plum}`,
-                    textShadow: `5px 5px 0 ${COLOR.plum}`,
-                  }}
+                {/* The "+30″" sits on the row's right edge, out of the flow, so nothing moves when it comes and goes */}
+                <div
+                  className={`relative flex h-[86px] w-full items-center justify-center ${timerLoadTag ? 'short:h-[65px]' : ''}`}
                 >
-                  {seconds}
-                </span>
+                  <span
+                    role="timer"
+                    aria-live="off"
+                    aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
+                    className={`block font-poster leading-[0.9] tabular-nums ${
+                      // Three digits leave room for the "+30″" on the right; the row keeps its height
+                      timer.onExtend && timer.total >= 100 ? 'text-[80px]' : 'text-[96px]'
+                    } ${timerLoadTag ? 'short:text-[72px]' : ''}`}
+                    style={{
+                      color: timerLook.color,
+                      WebkitTextStroke: `3px ${COLOR.plum}`,
+                      textShadow: `5px 5px 0 ${COLOR.plum}`,
+                    }}
+                  >
+                    {seconds}
+                  </span>
+                  {timer.onExtend && <ExtendRestButton onClick={timer.onExtend} />}
+                </div>
                 <PosterPill variant="status" size="md" bg={timerLook.color} color={timerLook.text}>
                   {timerLook.label}
                 </PosterPill>
@@ -278,6 +289,29 @@ export default function ActiveExerciseScreen({
         {actions}
       </div>
     </div>
+  )
+}
+
+/**
+ * "+30″" sticker on the right of the rest seconds: one tap, thirty more
+ * seconds of rest. 56px tall (48px on short screens), the same blob, border
+ * and press as the bar buttons.
+ */
+function ExtendRestButton({ onClick }: { onClick: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label="Aggiungi 30 secondi di recupero"
+      className="absolute top-1/2 right-4 flex h-14 -translate-y-1/2 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-paper px-2.5 font-poster text-lg leading-none text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet short:h-12"
+      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
+      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+    >
+      +30″
+    </motion.button>
   )
 }
 

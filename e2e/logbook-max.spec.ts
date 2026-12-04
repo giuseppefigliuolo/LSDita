@@ -38,12 +38,13 @@ test('one MAX for routes and boulders, the same under every filter', async ({ pa
   )
   expect(cellHeights).toHaveLength(4)
   expect(new Set(cellHeights).size).toBe(1)
-  const height = (await card.boundingBox())!.height
+  // Whole pixels: the card's entrance animation can leave a sub-pixel crumb on the first read
+  const height = Math.round((await card.boundingBox())!.height)
 
   for (const filter of ['Sport', 'Boulder']) {
     await page.getByRole('button', { name: filter, exact: true }).click()
     await expect(maxCell(page)).toHaveText('6cMAX')
-    expect((await card.boundingBox())!.height).toBe(height)
+    expect(Math.round((await card.boundingBox())!.height)).toBe(height)
   }
 })
 
