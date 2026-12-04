@@ -12,6 +12,7 @@ import {
   getTodayString,
   getWeekNumber,
   parseLocalDate,
+  shortDateLabel,
   toLocalISODate,
 } from './dateUtils'
 
@@ -140,5 +141,16 @@ describe('Italian labels & formatting helpers', () => {
     vi.setSystemTime(new Date('2026-12-10T12:00:00.000Z'))
     expect(daysSince('2026-12-10T01:00:00.000Z')).toBe(0)
     expect(daysSince('2026-12-07T12:00:00.000Z')).toBe(3)
+  })
+})
+
+describe('shortDateLabel', () => {
+  const today = new Date(2026, 11, 4)
+  it('drops the year for this year, keeps it before', () => {
+    expect(shortDateLabel('2026-11-22', today)).toBe('22 nov')
+    expect(shortDateLabel('2025-11-22', today)).toBe('22 nov 2025')
+  })
+  it('is empty for a broken date', () => {
+    expect(shortDateLabel('', today)).toBe('')
   })
 })

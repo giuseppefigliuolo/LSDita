@@ -1,5 +1,5 @@
 import type { ExerciseNote } from '../types'
-import { formatDayMonthIT, parseLocalDate } from './dateUtils'
+import { shortDateLabel } from './dateUtils'
 
 export interface LatestNote {
   /** The most recently written note for the exercise */
@@ -26,10 +26,7 @@ export function latestExerciseNote(notes: ExerciseNote[], exerciseId: string): L
 
 /** "12 nov" for this year's notes, "12 nov 2025" for older ones */
 export function noteDateLabel(date: string, today: Date = new Date()): string {
-  const d = parseLocalDate(date)
-  if (Number.isNaN(d.getTime())) return ''
-  const label = formatDayMonthIT(d)
-  return d.getFullYear() === today.getFullYear() ? label : `${label} ${d.getFullYear()}`
+  return shortDateLabel(date, today)
 }
 
 /** The slip's link: "tutte le note (3)", or just "apri la nota" when there is one */

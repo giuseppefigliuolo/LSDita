@@ -40,6 +40,14 @@ export function formatDayMonthIT(date: Date): string {
   return `${date.getDate()} ${MONTHS_IT[date.getMonth()].slice(0, 3).toLowerCase()}`
 }
 
+/** "12 nov" for a day of `today`'s year, "12 nov 2025" before; empty for a broken date */
+export function shortDateLabel(iso: string, today: Date = new Date()): string {
+  const d = parseLocalDate(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const label = formatDayMonthIT(d)
+  return d.getFullYear() === today.getFullYear() ? label : `${label} ${d.getFullYear()}`
+}
+
 /**
  * "YYYY-MM-DD" of the local calendar day. toISOString() would give the UTC
  * day, which in Italy is the previous one between local midnight and 1–2am,
