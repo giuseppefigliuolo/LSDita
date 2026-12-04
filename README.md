@@ -107,7 +107,7 @@ Every commit runs lint, tests and build (Husky pre-commit); CI runs the same bef
 
 ```
 src/
-  data/          training programs (JSON)
+  data/          training programs (JSON), changelog.ts (the "Novità" notes)
   pages/         one component per route
   components/    UI; feature folders: settings/, workout-day/, edit-day/, timer/
   store/         Zustand stores, persisted to localStorage
@@ -122,6 +122,12 @@ src/
 Push to `main` triggers automatic deploy to GitHub Pages via GitHub Actions.
 
 The app is served at `/LSDita/` — configured in `vite.config.ts`.
+
+### New version: add its "Novità"
+
+Every version bump (`npm version x.y.z --no-git-tag-version`) adds an entry at the top of `src/data/changelog.ts`: a title and 1–4 short points in Italian, written for a climber (what you see or can do now, no technical words). A unit test fails when `package.json`'s version has no entry.
+
+After an update the app shows the entries between the last version the user saw (`LSDita-seen-version` in localStorage) and the new one, in the "Novità" sheet, on the first screen outside a session (same rule as the update itself, `src/utils/updateGate.ts`). A first install shows nothing. Impostazioni → Versione opens the whole list. The build also publishes `changelog.json` (not precached by the service worker), so the "Nuova versione pronta" banner of the version still running can show the new one's title.
 
 ---
 

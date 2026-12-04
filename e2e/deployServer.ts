@@ -29,8 +29,10 @@ export interface DeployServer {
   /** Version of the build being served first */
   version: string
   /**
-   * Publishes the next version: a new hashed bundle showing `nextVersion` in
-   * the Settings footer, a new index.html and a new sw.js precache list.
+   * Publishes the next version (the patch after package.json's): a new hashed
+   * bundle where the version, and the changelog entry of the current one,
+   * read `nextVersion`, the same in changelog.json, a new index.html and a
+   * new sw.js precache list.
    */
   deploy(options?: { ignoreSkipWaiting?: boolean }): string
   /** While set, requests for the next version's files fail (bad signal) */
@@ -43,7 +45,8 @@ export async function startDeployServer(): Promise<DeployServer> {
   cpSync(DIST, root, { recursive: true })
   const bundle = readdirSync(join(root, 'assets')).find((f) => /^index-.*\.js$/.test(f))!
   const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
-  const nextVersion = `${version}-next`
+  const [major, minor, patch] = version.split('.').map(Number)
+  const nextVersion = `${major}.${minor}.${patch + 1}`
   const nextBundle = bundle.replace(/\.js$/, '-next.js')
 
   const server: Server = createServer((req, res) => {
@@ -76,7 +79,11 @@ export async function startDeployServer(): Promise<DeployServer> {
     deploy({ ignoreSkipWaiting = false } = {}) {
       const code = readFileSync(join(root, 'assets', bundle), 'utf8')
       if (!code.includes(`\`${version}\``)) throw new Error('version not found in the bundle')
-      writeFileSync(join(root, 'assets', nextBundle), code.replace(`\`${version}\``, `\`${nextVersion}\``))
+      writeFileSync(join(root, 'assets', nextBundle), code.replaceAll(`\`${version}\``, `\`${nextVersion}\``))
+      edit('changelog.json', (json) => {
+        if (!json.includes(`"version":"${version}"`)) throw new Error('version not found in changelog.json')
+        return json.replace(`"version":"${version}"`, `"version":"${nextVersion}"`)
+      })
       edit('index.html', (html) => html.replace(bundle, nextBundle))
       edit('sw.js', (sw) => {
         const shape = [`"assets/${bundle}"`, 'url:"index.html",revision:"', '"SKIP_WAITING"===']

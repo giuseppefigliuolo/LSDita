@@ -11,6 +11,7 @@ import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
+import VersionCard from '../components/settings/VersionCard'
 
 export default function SettingsPage() {
   const settings = useSettingsStore()
@@ -102,9 +103,13 @@ export default function SettingsPage() {
           </Card>
         </SettingsSection>
 
+        <SettingsSection title="Versione">
+          <VersionCard />
+        </SettingsSection>
+
         <div className="text-center pt-4">
           <p className="text-xs text-plum-muted">
-            LSDita v{import.meta.env.VITE_APP_VERSION} — Fatto con ❤️ per l'arrampicata
+            LSDita — Fatto con ❤️ per l'arrampicata
           </p>
           <p className="text-xs text-plum-muted mt-2">
             Gruppo <b>Picasass</b>

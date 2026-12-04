@@ -11,6 +11,7 @@ import SettingsPage from './pages/SettingsPage'
 import WarmupPage from './pages/WarmupPage'
 import TestsPage from './pages/TestsPage'
 import AppUpdater from './components/ui/AppUpdater'
+import WhatsNew from './components/ui/WhatsNew'
 import { ConfettiLayer } from './components/ui/Confetti'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
         </Routes>
       </AnimatePresence>
       <AppUpdater />
+      <WhatsNew />
       <ConfettiLayer />
     </>
   )

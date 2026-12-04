@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { test as base, expect } from '@playwright/test'
+
+const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 
 declare global {
   interface Window {
@@ -14,7 +17,25 @@ declare global {
  * beeps) does not reach: speak() and cancel() become no-ops, and what would have
  * been said lands in `window.__spokenTexts` for specs that want to assert it.
  */
-export const test = base.extend<{ silentSpeech: void }>({
+export const test = base.extend<{ silentSpeech: void; seenVersion: string | null; seedSeenVersion: void }>({
+  /**
+   * The version whose "Novità" the user has already seen, stored before the
+   * app starts so the notes sheet doesn't cover the screen under test (specs
+   * that seed their own data would otherwise look like an update). null
+   * leaves storage alone: e2e/whats-new.spec.ts sets it per test.
+   */
+  seenVersion: [VERSION, { option: true }],
+  seedSeenVersion: [
+    async ({ context, seenVersion }, provide) => {
+      if (seenVersion) {
+        await context.addInitScript((version) => {
+          if (!localStorage.getItem('LSDita-seen-version')) localStorage.setItem('LSDita-seen-version', version)
+        }, seenVersion)
+      }
+      await provide()
+    },
+    { auto: true },
+  ],
   silentSpeech: [
     async ({ context }, provide) => {
       await context.addInitScript(() => {
