@@ -72,10 +72,10 @@ const SPOKEN: Record<Limb, Record<Side, string>> = {
 /**
  * Glove (or footprint) pinned to the left or right edge of the runner: which
  * side works now, or during a rest which side comes next. Slides in from its
- * own edge whenever the side changes. `lift` raises it by half its value, to
+ * own edge whenever the side changes. `lift` (px, or any CSS length) raises it by half its value, to
  * line it up with the hourglass or the big number instead of the whole block.
  */
-export default function SideMarker({ side, limb, lift = 0 }: { side: Side | null; limb: Limb; lift?: number }) {
+export default function SideMarker({ side, limb, lift = 0 }: { side: Side | null; limb: Limb; lift?: number | string }) {
   const reduceMotion = useReducedMotion()
   const away = side === 'left' ? -36 : 36
 

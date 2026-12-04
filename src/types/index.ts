@@ -37,8 +37,14 @@ export interface Exercise {
   weight?: string
   notes?: string
   difficulty?: 'facile' | 'medio' | 'hard'
-  /** Load derived from a benchmark (e.g. CR): resolved into `weight` at runtime */
+  /** Load derived from a benchmark (e.g. CR): resolved into `weight` and `resolvedLoad` at runtime */
   load?: ExerciseLoad
+  /**
+   * Runtime only, filled by resolveProgramLoads next to `weight` for exercises
+   * with a `load`: the same load as numbers, for the load tag. Ignore it when
+   * `load` is missing (an edited day may keep a stale copy).
+   */
+  resolvedLoad?: ResolvedLoad
   /** `sets` is an upper bound (e.g. a ramp-up test): the runner lets you end it as completed after any set */
   canFinishEarly?: boolean
   /** One-sided exercise: which side works, shown by the runner's left/right marker */
@@ -59,6 +65,16 @@ export interface ExerciseLoad {
   /** Id of the benchmark test the percentage refers to */
   test: string
   percent: number
+}
+
+/** An ExerciseLoad worked out from the latest benchmark result and the bodyweight */
+export interface ResolvedLoad {
+  testLabel: string
+  percent: number
+  reference: number | null
+  total: number | null
+  /** bodyweight − total: positive = weight to take off, negative = weight to add */
+  offload: number | null
 }
 
 /** Read-only block of instructions (parts of a session that aren't timer-driven) */
@@ -171,6 +187,11 @@ export interface CompletedWorkout {
   skippedExercises: string[]
   /** Session interrupted before reaching the end (app closed/crashed mid-workout). */
   partial?: boolean
+  /**
+   * "Come ti senti?", saved with the session even without a note. Older
+   * records only have it on their WorkoutNote: read it with getWorkoutFeeling.
+   */
+  feeling?: 1 | 2 | 3 | 4 | 5
 }
 
 export interface WorkoutNote {

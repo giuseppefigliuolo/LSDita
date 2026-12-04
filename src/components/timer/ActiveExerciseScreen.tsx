@@ -7,11 +7,13 @@ import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
+import LoadTag from '../ui/LoadTag'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
+import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
   /** rest: recovery between reps/sets; prep: lead-in countdown; work: the timed effort */
@@ -49,6 +51,13 @@ interface ActiveExerciseScreenProps {
   value?: number | null
   label?: string
   caption?: ReactNode
+  /**
+   * The weight to hang with. With a timer it gets its own slot under the
+   * hourglass: full while you set the pulley (countdown, rests), one line
+   * during the effort. Without a timer it is one line under the reps number,
+   * in place of the caption.
+   */
+  loadTag?: LoadTagModel | null
   /** Optional control under the centre content, above the action bar */
   footer?: ReactNode
   /** Contents of the bottom action bar */
@@ -73,6 +82,7 @@ export default function ActiveExerciseScreen({
   value = null,
   label,
   caption,
+  loadTag = null,
   footer,
   actions,
   actionsHidden = false,
@@ -84,6 +94,9 @@ export default function ActiveExerciseScreen({
   const digits = value == null ? 0 : String(value).length + (side && value != null && value >= 10 ? 1 : 0)
   const timerLook = timer ? TIMER_LOOK[timer.kind] : null
   const seconds = timer ? Math.ceil(timer.remaining) : 0
+  // The load slot under the hourglass: its height never changes between phases,
+  // so the hourglass, the seconds and the side marker stay put
+  const timerLoadTag = timer ? loadTag : null
 
   return (
     <div
@@ -122,7 +135,12 @@ export default function ActiveExerciseScreen({
         </button>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center">
+      <div
+        className={`relative flex min-h-0 flex-1 flex-col items-center justify-center ${
+          // Seconds, pill, caption and their gaps, plus the load slot (see below)
+          timerLoadTag ? '[--marker-lift:274px] short:[--marker-lift:191px]' : ''
+        }`}
+      >
         <Sunburst
           ray={color.ray}
           base={color.bg}
@@ -136,7 +154,10 @@ export default function ActiveExerciseScreen({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3.5 py-6"
+            className={`flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3.5 py-6 ${
+              // On short screens the load slot takes the room of tighter gaps, not of the hourglass
+              timerLoadTag ? 'short:gap-2 short:py-3' : ''
+            }`}
           >
             {timer && timerLook ? (
               <>
@@ -155,7 +176,7 @@ export default function ActiveExerciseScreen({
                   role="timer"
                   aria-live="off"
                   aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
-                  className="font-poster text-[96px] leading-[0.9] tabular-nums"
+                  className={`font-poster text-[96px] leading-[0.9] tabular-nums ${timerLoadTag ? 'short:text-[72px]' : ''}`}
                   style={{
                     color: timerLook.color,
                     WebkitTextStroke: `3px ${COLOR.plum}`,
@@ -201,10 +222,38 @@ export default function ActiveExerciseScreen({
                 {caption}
               </p>
             )}
+            {!timer && loadTag && <LoadTag tag={loadTag} size="sm" />}
           </motion.div>
         </AnimatePresence>
-        {/* What sits under the hourglass (number, pill, caption) or under the reps number (pill, caption) */}
-        <SideMarker side={side} limb={limb} lift={timer ? 174 : 74} />
+        {timerLoadTag && (
+          // Same height in every phase: 88px for the full tag (44px in one row on short screens) plus room above the bar
+          <div className="relative flex h-[100px] w-full shrink-0 items-center justify-center px-5 pb-3 short:h-[56px]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={timer?.kind === 'work' ? 'sm' : 'md'}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.16 }}
+                className="flex max-w-full justify-center"
+              >
+                <LoadTag tag={timerLoadTag} size={timer?.kind === 'work' ? 'sm' : 'md'} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
+        {/* What sits under the hourglass (number, pill, caption, load slot) or under the reps number (pill, caption) */}
+        <SideMarker
+          side={side}
+          limb={limb}
+          lift={
+            !timer
+              ? loadTag ? 92 : 74
+              : timerLoadTag
+                ? 'var(--marker-lift)'
+                : 174
+          }
+        />
         <AnimatePresence>
           {footer && (
             <motion.div

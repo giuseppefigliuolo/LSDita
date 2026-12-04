@@ -29,6 +29,7 @@ import {
   getSessionLabel
 } from '../utils/programUtils'
 import { getTodayString, toLocalISODate } from '../utils/dateUtils'
+import { getDayStatus } from '../utils/dayStatus'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -92,14 +93,7 @@ export default function WorkoutDay() {
     day.exercises.map((e) => e.id)
   )
   const activePath = `/workout/${weekNumber}/${dayOfWeek}/active`
-  const isDone = completedWorkouts.some(
-    (w) =>
-      !w.partial &&
-      w.weekNumber === week &&
-      w.dayTitle === day.title &&
-      w.id.startsWith(`${week}-${day.dayOfWeek}-`) &&
-      (!day.daily || w.date === getTodayString())
-  )
+  const isDone = getDayStatus(completedWorkouts, week, day, getTodayString()) === 'done'
 
   function handleMarkDone() {
     if (!day || isDone) return

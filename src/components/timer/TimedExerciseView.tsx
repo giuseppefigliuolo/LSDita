@@ -4,6 +4,7 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
 import { getLimb, getRunnerSide } from '../../utils/sides'
+import { getLoadTag } from '../../utils/loadTag'
 
 interface TimedExerciseViewProps {
   exercise: Exercise
@@ -117,6 +118,7 @@ export default function TimedExerciseView({
       value={null}
       label="Completato"
       caption={caption}
+      loadTag={phase === 'exercise_complete' ? null : getLoadTag(exercise)}
       footer={
         showFinish ? (
           <Button variant="ghost" size="md" onClick={onFinishExercise}>

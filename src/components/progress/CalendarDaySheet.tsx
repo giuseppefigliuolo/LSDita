@@ -6,7 +6,7 @@ import type { CalendarDay } from '../../utils/trainingCalendar'
 import { formatSeconds, formatWeekdayDateIT, parseLocalDate } from '../../utils/dateUtils'
 import { getDayTypeLabel } from '../../utils/programUtils'
 import { ASCENT_TONES, STYLE_LABELS, formatAscent, frenchGrade, gradeTone } from '../../utils/climbGrades'
-import { feelingOf } from '../../utils/feelings'
+import { feelingOf, getWorkoutFeeling } from '../../utils/feelings'
 import { sessionPastel } from '../../styles/sessionColors'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 
@@ -20,7 +20,7 @@ const SECTION_TITLE = 'mb-2.5 font-poster text-[20px] leading-tight text-plum'
 
 function SessionCard({ workout, note }: { workout: CompletedWorkout; note?: WorkoutNote }) {
   const pastel = sessionPastel(workout.dayType)
-  const feeling = feelingOf(note?.feeling)
+  const feeling = feelingOf(getWorkoutFeeling(workout, note))
   const markedOnly = workout.exercisesTotal === 0
   const skipped = workout.skippedExercises?.length ?? 0
   return (

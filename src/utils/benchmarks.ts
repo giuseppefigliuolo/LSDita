@@ -3,6 +3,7 @@ import type {
   BenchmarkPhase,
   Exercise,
   ExerciseLoad,
+  ResolvedLoad,
   TrainingProgram,
 } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
@@ -50,14 +51,7 @@ export function getLatestResult(
   return null
 }
 
-export interface ResolvedLoad {
-  testLabel: string
-  percent: number
-  reference: number | null
-  total: number | null
-  /** bodyweight − total: positive = weight to take off, negative = weight to add */
-  offload: number | null
-}
+export type { ResolvedLoad }
 
 export function resolveLoad(
   load: ExerciseLoad,
@@ -95,7 +89,11 @@ export function getBodyweight(config: BenchmarkConfig, stored: number | null): n
   return stored ?? config.bodyweightKg
 }
 
-/** Fills `weight` of exercises that declare a `load`, using the current benchmark results */
+/**
+ * Fills `weight` (text) and `resolvedLoad` (numbers) of exercises that declare
+ * a `load`, using the current benchmark results. Exercises without a load lose
+ * any stale `resolvedLoad` (an edited day saved before its load was replaced).
+ */
 export function resolveProgramLoads(
   programId: string,
   program: TrainingProgram,
@@ -106,22 +104,23 @@ export function resolveProgramLoads(
   if (!config) return program
   const bodyweight = getBodyweight(config, storedBodyweight)
 
-  const resolveExercise = (ex: Exercise): Exercise =>
-    ex.load
-      ? {
-          ...ex,
-          weight: formatResolvedLoad(
-            resolveLoad(ex.load, config, results, programId, bodyweight),
-          ),
-        }
-      : ex
+  const resolveExercise = (ex: Exercise): Exercise => {
+    if (!ex.load) {
+      if (!('resolvedLoad' in ex)) return ex
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { resolvedLoad, ...rest } = ex
+      return rest
+    }
+    const resolvedLoad = resolveLoad(ex.load, config, results, programId, bodyweight)
+    return { ...ex, weight: formatResolvedLoad(resolvedLoad), resolvedLoad }
+  }
 
   return {
     ...program,
     weeks: program.weeks.map((week) => ({
       ...week,
       days: week.days.map((day) =>
-        day.exercises.some((ex) => ex.load)
+        day.exercises.some((ex) => ex.load || 'resolvedLoad' in ex)
           ? { ...day, exercises: day.exercises.map(resolveExercise) }
           : day,
       ),

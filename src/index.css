@@ -129,6 +129,9 @@ body::before {
 
 /* ─── Utilities ─── */
 
+/* Phones like the iPhone SE (375×667): the runner tightens up below this height */
+@custom-variant short (@media (max-height: 740px));
+
 /* Organic wavy shape — signature psychedelic component shape */
 @utility organic {
   border-radius: 2rem 1.5rem 2rem 1.5rem / 1.5rem 2rem 1.5rem 2rem;

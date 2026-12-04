@@ -7,6 +7,7 @@ import homeProgram from '../data/training-program.json'
 import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
 import { buildBackup, restoreBackup } from './backup'
 import { maxGrade } from './climbGrades'
+import { getWorkoutFeeling } from './feelings'
 
 const workout: CompletedWorkout = {
   id: 'w1',
@@ -97,6 +98,46 @@ describe('restoreBackup refuses files that are not backups', () => {
     expect(restoreBackup(json)).toEqual({ ok: false, error })
     expect(useWorkoutStore.getState().completedWorkouts).toEqual([workout])
     expect(useLogbookStore.getState().climbs).toEqual([climb])
+  })
+})
+
+describe('the session feeling', () => {
+  it('survives a round trip, with and without a note', () => {
+    useWorkoutStore.setState({
+      completedWorkouts: [{ ...workout, feeling: 4 }, { ...workout, id: 'w2', feeling: 1 }],
+      notes: [{ id: 'n1', workoutId: 'w1', date: '2026-11-24', text: 'ok', feeling: 4 }],
+    })
+    const backup = buildBackup()
+    expect(JSON.parse(backup).completedWorkouts.map((w: CompletedWorkout) => w.feeling)).toEqual([4, 1])
+    wipe()
+
+    restoreBackup(backup)
+
+    const [withNote, withoutNote] = useWorkoutStore.getState().completedWorkouts
+    expect(withNote.feeling).toBe(4)
+    expect(withoutNote.feeling).toBe(1)
+  })
+
+  it('stays on the note in backups from before it moved to the session', () => {
+    // seed(): a session without feeling, its note with feeling 4
+    const old = buildBackup()
+    wipe()
+
+    restoreBackup(old)
+
+    const { completedWorkouts, notes } = useWorkoutStore.getState()
+    expect(completedWorkouts[0]).not.toHaveProperty('feeling')
+    expect(getWorkoutFeeling(completedWorkouts[0], notes[0])).toBe(4)
+  })
+
+  it('drops a feeling that is not one of the five', () => {
+    const backup = JSON.parse(buildBackup())
+    backup.completedWorkouts[0].feeling = 9
+    wipe()
+
+    restoreBackup(JSON.stringify(backup))
+
+    expect(useWorkoutStore.getState().completedWorkouts).toEqual([workout])
   })
 })
 

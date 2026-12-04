@@ -12,7 +12,9 @@ import {
   useSessionProgressStore,
 } from '../store/useSessionProgressStore'
 import { getProgram } from '../utils/getProgram'
-import type { CompletedWorkout, WorkoutNote } from '../types'
+import type { CompletedWorkout } from '../types'
+import type { Feeling } from '../utils/feelings'
+import { finishWorkoutRecords } from '../utils/workoutRecords'
 import { getWorkoutForDay } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
@@ -81,12 +83,12 @@ export default function ActiveWorkout() {
     )
   }
 
-  function saveProgress(data: WorkoutProgress, finished: boolean) {
+  function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
     const { dateStr } = run
     const workoutId = `${week}-${dayOfWeek}-${dateStr}-${run.startedAt}`
 
-    const completed: CompletedWorkout = {
+    return {
       id: workoutId,
       date: dateStr,
       weekNumber: week,
@@ -99,8 +101,10 @@ export default function ActiveWorkout() {
       skippedExercises: data.skippedExercises,
       partial: !finished,
     }
-    upsertWorkout(completed)
-    return { workoutId, dateStr }
+  }
+
+  function saveProgress(data: WorkoutProgress, finished: boolean) {
+    upsertWorkout(buildRecord(data, finished))
   }
 
   function saveCheckpoint(checkpoint: WorkoutCheckpoint) {
@@ -117,22 +121,11 @@ export default function ActiveWorkout() {
     })
   }
 
-  function handleComplete(
-    data: WorkoutProgress & { note: string; feeling: 1 | 2 | 3 | 4 | 5 },
-  ) {
-    const { workoutId, dateStr } = saveProgress(data, true)
-
-    if (data.note.trim()) {
-      const noteObj: WorkoutNote = {
-        id: `note-${workoutId}`,
-        workoutId,
-        date: dateStr,
-        text: data.note,
-        feeling: data.feeling,
-      }
-      addNote(noteObj)
-    }
-
+  function handleComplete(data: WorkoutProgress & { note: string; feeling: Feeling }) {
+    // The feeling goes with the session, note or not
+    const { workout, note } = finishWorkoutRecords(buildRecord(data, true), data.note, data.feeling)
+    upsertWorkout(workout)
+    if (note) addNote(note)
     navigate('/')
   }
 

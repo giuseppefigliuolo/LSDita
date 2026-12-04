@@ -1,0 +1,66 @@
+import type { Exercise, ResolvedLoad } from '../types'
+import { formatKg } from './benchmarks'
+
+/**
+ * offload: lighter than bodyweight, take kilos off with the pulley.
+ * ballast: heavier, add kilos. bodyweight: neither. missing: no CR yet.
+ * free: a free-text weight written in the program ("8 kg", "zaino +5 kg").
+ */
+export type LoadTagKind = 'offload' | 'ballast' | 'bodyweight' | 'missing' | 'free'
+
+/** What the load tag shows, already worded */
+export interface LoadTag {
+  kind: LoadTagKind
+  /** Small label on top: "Togli", "Zavorra", "Peso corporeo", "Manca il CR"… */
+  label: string
+  /** The big value: "26,5 kg", "+3 kg", "70% CR", "manubrio 12 kg" */
+  value: string
+  /** Small print underneath, in parts joined by " · ": ["41,5 kg tot", "70% CR"] */
+  detail?: string[]
+  /** The whole tag as one sentence, for screen readers */
+  spoken: string
+}
+
+/** Free-text weights that mean "no weight": nothing to show */
+const NO_WEIGHT = new Set(['corpo libero'])
+
+/** Words a ResolvedLoad as a load tag (same semantics as describeOffload) */
+export function describeLoadTag(r: ResolvedLoad): LoadTag {
+  if (r.total == null || r.offload == null) {
+    return {
+      kind: 'missing',
+      label: 'Manca il CR',
+      value: `${r.percent}% CR`,
+      detail: ['Inserisci il CR nei Test'],
+      spoken: `Carico al ${r.percent}% del CR: manca il CR, inseriscilo nei Test`,
+    }
+  }
+  const detail = [`${formatKg(r.total)} kg tot`, `${r.percent}% CR`]
+  const spokenDetail = `${formatKg(r.total)} chili in tutto, ${r.percent}% del CR`
+  if (r.offload > 0) {
+    const kg = formatKg(r.offload)
+    return { kind: 'offload', label: 'Togli', value: `${kg} kg`, detail, spoken: `Togli ${kg} chili. ${spokenDetail}` }
+  }
+  if (r.offload < 0) {
+    const kg = formatKg(-r.offload)
+    return { kind: 'ballast', label: 'Zavorra', value: `+${kg} kg`, detail, spoken: `Zavorra più ${kg} chili. ${spokenDetail}` }
+  }
+  return {
+    kind: 'bodyweight',
+    label: 'Peso corporeo',
+    value: '±0 kg',
+    detail,
+    spoken: `Peso corporeo, niente da togliere o aggiungere. ${spokenDetail}`,
+  }
+}
+
+/**
+ * The load tag of an exercise: its CR load when it has one, else its
+ * free-text weight, else null (no weight, or "corpo libero").
+ */
+export function getLoadTag(exercise: Pick<Exercise, 'load' | 'resolvedLoad' | 'weight'>): LoadTag | null {
+  if (exercise.load && exercise.resolvedLoad) return describeLoadTag(exercise.resolvedLoad)
+  const weight = exercise.weight?.trim()
+  if (!weight || NO_WEIGHT.has(weight.toLowerCase())) return null
+  return { kind: 'free', label: 'Peso', value: weight, spoken: `Peso: ${weight}` }
+}
