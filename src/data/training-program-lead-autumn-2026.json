@@ -7,7 +7,7 @@
   "warmup": {
     "title": "Riscaldamento standard",
     "summary": "15–25' + rampa dita",
-    "description": "Dura 15 minuti nella S1 e 20–25 nelle sessioni lunghe. Il vecchio riscaldamento scaldava il corpo e lasciava fredde proprio le dita, che sono la parte più a rischio: per questo c'è la rampa dita.",
+    "description": "Dura 15 minuti nella S1 e 20–25 nelle sessioni lunghe. Il vecchio riscaldamento scaldava il corpo e lasciava fredde proprio le dita, che sono la parte più a rischio: per questo c'è la rampa dita. Finché le due dita fanno male a premere, il riscaldamento serve anche a decidere la giornata: il controllo all'inizio e la parete ti dicono se oggi si carica o si scala facile.",
     "rampPercents": [
       50,
       70,
@@ -15,14 +15,31 @@
     ],
     "sections": [
       {
+        "title": "Controllo dita · finché fanno male a premere",
+        "duration": "30\"",
+        "body": "Prima di scaldarti premi i due punti dolenti e dai un voto da 0 a 10, come la mattina.",
+        "items": [
+          "Uguale o più basso di stamattina: sessione come da scheda, con le regole «Dito» della giornata.",
+          "Più alto di stamattina: oggi niente trave e niente boulder duri, solo scalata facile su prese grandi.",
+          "Quando a premere non fa più male, questo passo non serve più."
+        ]
+      },
+      {
         "title": "Scaldare",
         "duration": "3'",
-        "body": "Salto della corda 3 × 30\"."
+        "body": "Salto della corda 3 × 30\". Se hai le mani fredde (palestra fredda, falesia d'inverno), scaldale prima di toccare le prese: acqua calda o scaldamani in tasca."
       },
       {
         "title": "Mobilità",
-        "duration": "3'",
-        "body": "Circonduzioni di spalle e anche, polsi su e giù, apri e chiudi i pugni 20 volte."
+        "duration": "4'",
+        "body": "Circonduzioni di spalle e anche, polsi su e giù. Poi lo scivolamento dei tendini delle dita: 10 giri lenti delle 5 posizioni qui sotto, senza forzare e senza dolore. Fa scorrere i tendini dentro la guaina senza carico, prima di caricarli: è un esercizio standard della fisioterapia della mano.",
+        "items": [
+          "Mano tesa: dita dritte e unite.",
+          "Uncino: nocche dritte, dita piegate a uncino.",
+          "Pugno pieno.",
+          "Tavolino: nocche piegate a 90°, dita dritte.",
+          "Pugno dritto: piegate le nocche e l'articolazione di mezzo, l'ultima falange resta dritta e la punta delle dita tocca la base del palmo."
+        ]
       },
       {
         "title": "Attivazione con elastico",
@@ -36,12 +53,20 @@
       {
         "title": "Parete",
         "duration": "6–10'",
-        "body": "2 circuiti facili da circa 30 movimenti, poi 3–4 boulder sempre più duri fino a 2 gradi sotto il tuo massimo."
+        "body": "2 circuiti facili da circa 30 movimenti, poi 3–4 boulder sempre più duri fino a 2 gradi sotto il tuo massimo.",
+        "items": [
+          "Finché le due dita fanno male a premere: circuiti e boulder solo su prese grandi, svase e pinze, mai tacche.",
+          "Il riscaldamento è anche il tuo controllo: se qui il dito supera 2 su 10, la sessione di oggi diventa scalata facile."
+        ]
       },
       {
         "title": "Rampa dita · solo prima di S1 e dei test",
         "duration": "4'",
-        "body": "Sul listello che userai: 3 sospensioni da 10\" al 50%, 70% e 85% del carico della giornata, con 1 minuto tra una e l'altra. Per scaricare peso usa i piedi su uno sgabello o l'elastico. È la parte che conta di più: un tendine si comporta come un elastico freddo, che diventa meno rigido e regge meglio gli strappi dopo qualche carico progressivo."
+        "body": "Sul listello che userai: 3 sospensioni da 10\" al 50%, 70% e 85% del carico della giornata, con 1 minuto tra una e l'altra. Per scaricare peso usa i piedi su uno sgabello o l'elastico. È la parte che conta di più: un tendine si comporta come un elastico freddo, che diventa meno rigido e regge meglio gli strappi dopo qualche carico progressivo.",
+        "items": [
+          "Finché le due dita fanno male a premere: rampa solo a mano aperta. Più di 2 su 10 all'85%? La trave di oggi salta.",
+          "Nel giorno del test i carichi sono il 50, 70 e 85% del peso corporeo, nella presa che testi: il test parte dal peso corporeo."
+        ]
       }
     ]
   },
@@ -4950,7 +4975,7 @@
           "description": "Mantenimento a dita protette: trave solo a mano aperta, 3 × 10\" all'80%, poi boulder facili su prese grandi. Niente semi-arcuata e niente Moonboard.",
           "intensity": "media",
           "durationLabel": "45'",
-          "warmupNote": "15' con la rampa dita sul listello da 20 mm",
+          "warmupNote": "15' con la rampa dita a mano aperta sul listello da 20 mm",
           "exercisesTitle": "Trave · listello 20 mm",
           "guide": [
             {
@@ -5423,7 +5448,7 @@
           "description": "Test finale del CR, solo se il dito lo permette. Niente trave dopo il test: in settimana di taper basta il test.",
           "intensity": "alta",
           "durationLabel": "45'",
-          "warmupNote": "15' con la rampa dita a mano aperta: 50, 70 e 85% del peso corporeo",
+          "warmupNote": "15' con la rampa dita al 50, 70 e 85% del peso corporeo, nelle prese che testi",
           "exercisesTitle": "Trave · listello 20 mm",
           "guide": [
             {
