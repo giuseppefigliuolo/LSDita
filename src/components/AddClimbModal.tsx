@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import Button from './ui/Button'
 import BottomSheet from './ui/BottomSheet'
 import {
@@ -51,6 +52,7 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
   const [date, setDate] = useState(initial?.date ?? today)
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5>(initial?.rating ?? 4)
   const [notes, setNotes] = useState(initial?.notes ?? '')
+  const [pinned, setPinned] = useState(initial?.pinned === true)
 
   // An off-scale grade from old data stays selectable instead of being replaced
   const grades: readonly string[] = (FRENCH_GRADES as readonly string[]).includes(grade)
@@ -73,6 +75,8 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
       location: location.trim(),
       rating,
       notes: notes.trim() === '' ? undefined : notes.trim(),
+      // Only a project can be followed; turning it into a send drops the pin
+      pinned: ascentType === 'project' && pinned ? true : undefined,
     }
     const newMax = newMaxAfterSave(useLogbookStore.getState().climbs, payload)
     if (newMax) celebration.current = { ...newMax, climb: payload }
@@ -171,6 +175,10 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
               </FieldBlock>
             )}
 
+            {ascentType === 'project' && (
+              <PinToggle enabled={pinned} onToggle={() => setPinned((p) => !p)} />
+            )}
+
             <FieldBlock label="Luogo" tone="green">
               <TextInput
                 tone="green"
@@ -243,5 +251,43 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
           </div>
       )}
     </BottomSheet>
+  )
+}
+
+/** Opt-in: the project shows up in "Progetti in corso" at the top of the logbook */
+function PinToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      onClick={onToggle}
+      className="w-full flex items-center gap-3 mb-3 border-[2px] border-plum px-3 py-2.5 text-left cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      style={{
+        backgroundColor: TONES.primary.soft,
+        borderRadius: RADIUS.btnSm,
+        boxShadow: SHADOW.xs,
+      }}
+    >
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-bold text-plum">Segui in Progetti in corso</span>
+        <span className="block text-xs text-brown">
+          In cima al logbook, con +1 tentativo e Chiusa!
+        </span>
+      </span>
+      <span
+        aria-hidden
+        className={`relative shrink-0 w-11 h-6 rounded-full border-[2px] border-plum ${
+          enabled ? 'bg-poster-red' : 'bg-plum-muted'
+        }`}
+      >
+        <motion.span
+          className="absolute top-[1px] w-[18px] h-[18px] rounded-full bg-paper border-[1.5px] border-plum"
+          initial={false}
+          animate={{ left: enabled ? 20 : 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        />
+      </span>
+    </button>
   )
 }

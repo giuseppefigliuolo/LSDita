@@ -165,19 +165,32 @@ describe('older backups', () => {
     expect(climbs).toEqual([climb, boulder])
     expect(maxGrade(climbs)).toBe('6b+')
   })
+  it('keep the projects followed in "Progetti in corso", and old climbs without the flag', () => {
+    const project: Climb = { ...climb, id: 'c3', ascentType: 'project', attempts: 5, pinned: true }
+    useLogbookStore.setState({ climbs: [climb, project] })
+    const backup = buildBackup()
+    wipe()
+
+    restoreBackup(backup)
+
+    const climbs = useLogbookStore.getState().climbs
+    expect(climbs).toEqual([climb, project])
+    expect(climbs[0]).not.toHaveProperty('pinned')
+  })
 })
 
 describe('sanitizing', () => {
   it('drops malformed climbs, edited sessions and test values', () => {
     const backup = JSON.parse(buildBackup())
-    backup.logbook.climbs.push({ name: 'no id' }, 'junk')
+    backup.logbook.climbs.push({ name: 'no id' }, 'junk', { ...climb, id: 'c9', pinned: 'yes' })
     backup.program.dayOverrides['home:1:tuesday'] = { dayOfWeek: 'tuesday' }
     backup.benchmarks.results.lead_autumn_2026.mid.max = 90
     wipe()
 
     restoreBackup(JSON.stringify(backup))
 
-    expect(useLogbookStore.getState().climbs).toEqual([climb])
+    // A pin that is not true/false is dropped, the climb stays
+    expect(useLogbookStore.getState().climbs).toEqual([climb, { ...climb, id: 'c9' }])
     expect(Object.keys(useSettingsStore.getState().dayOverrides)).toEqual(['home:1:monday'])
     expect(useBenchmarkStore.getState().results).toEqual({ lead_autumn_2026: { mid: { cr: '84' } } })
   })

@@ -240,6 +240,8 @@ export interface Climb {
   location: string
   rating: 1 | 2 | 3 | 4 | 5
   notes?: string
+  /** Followed in "Progetti in corso" on the Logbook; set from the climb's sheet, off by default */
+  pinned?: boolean
 }
 
 export interface AppSettings {
