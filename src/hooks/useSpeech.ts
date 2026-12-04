@@ -1,5 +1,6 @@
 import { useCallback, useRef, useEffect } from 'react'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { toSpoken } from '../utils/spokenText'
 
 export function useSpeech() {
   const voiceEnabled = useSettingsStore((s) => s.voiceEnabled && !s.muted)
@@ -29,7 +30,7 @@ export function useSpeech() {
       if (!voiceEnabled || !('speechSynthesis' in window)) return
 
       speechSynthesis.cancel()
-      const utterance = new SpeechSynthesisUtterance(text)
+      const utterance = new SpeechSynthesisUtterance(toSpoken(text))
       utterance.lang = 'it-IT'
       utterance.rate = 1.1
       utterance.pitch = 1.0
