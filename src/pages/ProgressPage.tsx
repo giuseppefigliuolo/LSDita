@@ -3,7 +3,7 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import Card from '../components/ui/Card'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import { formatSeconds } from '../utils/dateUtils'
-import { feelingOf } from '../utils/feelings'
+import { feelingOf, getWorkoutFeeling } from '../utils/feelings'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 
 export default function ProgressPage() {
@@ -45,6 +45,7 @@ export default function ProgressPage() {
           <div className="space-y-2">
             {sortedWorkouts.map((workout) => {
               const note = notes.find((n) => n.workoutId === workout.id)
+              const feeling = feelingOf(getWorkoutFeeling(workout, note))
               return (
                 <Card key={workout.id}>
                   <div className="flex items-start justify-between">
@@ -73,8 +74,8 @@ export default function ProgressPage() {
                         <p className="text-xs text-brown mt-2 italic">"{note.text}"</p>
                       )}
                     </div>
-                    {note?.feeling && (
-                      <span className="text-xl">{feelingOf(note.feeling)?.emoji}</span>
+                    {feeling && (
+                      <span className="text-xl" title={feeling.label}>{feeling.emoji}</span>
                     )}
                   </div>
                 </Card>

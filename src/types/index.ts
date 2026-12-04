@@ -187,6 +187,11 @@ export interface CompletedWorkout {
   skippedExercises: string[]
   /** Session interrupted before reaching the end (app closed/crashed mid-workout). */
   partial?: boolean
+  /**
+   * "Come ti senti?", saved with the session even without a note. Older
+   * records only have it on their WorkoutNote: read it with getWorkoutFeeling.
+   */
+  feeling?: 1 | 2 | 3 | 4 | 5
 }
 
 export interface WorkoutNote {

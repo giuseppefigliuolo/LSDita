@@ -12,3 +12,19 @@ export type Feeling = (typeof FEELINGS)[number]['value']
 export function feelingOf(value: number | undefined) {
   return FEELINGS.find((f) => f.value === value)
 }
+
+export function isFeeling(value: unknown): value is Feeling {
+  return FEELINGS.some((f) => f.value === value)
+}
+
+/**
+ * The feeling of a session: saved on the session itself since v1.11, on its
+ * note before (only when a note was written).
+ */
+export function getWorkoutFeeling(
+  workout: { feeling?: number },
+  note?: { feeling?: number },
+): Feeling | undefined {
+  if (isFeeling(workout.feeling)) return workout.feeling
+  return isFeeling(note?.feeling) ? note.feeling : undefined
+}
