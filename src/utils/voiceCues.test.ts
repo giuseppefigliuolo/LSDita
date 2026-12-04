@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, ResolvedLoad } from '../types'
-import { describeLoad, describeNextExercise, describeVolume } from './voiceCues'
+import { describeDuration, describeLoad, describeNextExercise, describeSetRest, describeVolume } from './voiceCues'
 import { toSpoken } from './spokenText'
 
 const resolved = (extra: Partial<ResolvedLoad>): ResolvedLoad => ({
@@ -69,5 +69,31 @@ describe('describeNextExercise', () => {
     expect(
       describeNextExercise({ name: 'Trazioni', type: 'reps', sets: 4, repsPerSet: 6, hangTime: 0 }),
     ).toBe('Prossimo: Trazioni. Quattro serie da sei ripetizioni.')
+  })
+})
+
+describe('describeDuration', () => {
+  it.each([
+    [120, 'due minuti'],
+    [60, 'un minuto'],
+    [90, 'un minuto e mezzo'],
+    [150, 'due minuti e mezzo'],
+    [180, 'tre minuti'],
+    [45, 'quarantacinque secondi'],
+    [30, 'trenta secondi'],
+    [75, 'settantacinque secondi'],
+    [1, 'un secondo'],
+    [3, 'tre secondi'],
+  ])('%i″ → %s', (s, words) => {
+    expect(describeDuration(s)).toBe(words)
+  })
+})
+
+describe('describeSetRest', () => {
+  it('says how long the rest is', () => {
+    expect(describeSetRest(120)).toBe('Riposo, due minuti')
+    expect(describeSetRest(90)).toBe('Riposo, un minuto e mezzo')
+    expect(describeSetRest(45)).toBe('Riposo, quarantacinque secondi')
+    expect(describeSetRest(0)).toBe('Riposo')
   })
 })

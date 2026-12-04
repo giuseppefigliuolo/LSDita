@@ -59,3 +59,23 @@ export function describeNextExercise(
   parts.push(describeVolume(ex))
   return `${parts.join('. ')}.`
 }
+
+/**
+ * A rest length the way a coach says it: "due minuti", "un minuto e mezzo",
+ * "quarantacinque secondi". Whole and half minutes from one minute up,
+ * seconds otherwise (75 → "settantacinque secondi").
+ */
+export function describeDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds))
+  if (s >= 60 && s % 30 === 0) {
+    const minutes = Math.floor(s / 60)
+    const head = minutes === 1 ? 'un minuto' : `${numberToItalian(minutes)} minuti`
+    return s % 60 === 0 ? head : `${head} e mezzo`
+  }
+  return seconds(s)
+}
+
+/** Said when the rest between sets begins: "Riposo, due minuti" ("Riposo" alone when it has no length) */
+export function describeSetRest(restSeconds: number): string {
+  return restSeconds > 0 ? `Riposo, ${describeDuration(restSeconds)}` : 'Riposo'
+}

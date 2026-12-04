@@ -67,7 +67,7 @@ test('skipped countdown, then the rest runs out: straight to "Vai!", no extra co
   await skip(page)
   await lastSaid(page).toBe('Vai!')
   // The hang and the rest both run out on their own
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   expect(await untilSet2(page)).toEqual(['Ultima serie, vai!'])
 })
 
@@ -76,7 +76,7 @@ test('skipped hang, then the rest runs out: straight to "Vai!", no extra countdo
   // The countdown runs out on its own, the hang is skipped
   await lastSaid(page).toBe('Vai!')
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   expect(await untilSet2(page)).toEqual(['Ultima serie, vai!'])
 })
 
@@ -85,7 +85,7 @@ test('a rest skipped by hand always ends in the "Preparati!" countdown', async (
   await skip(page)
   await lastSaid(page).toBe('Vai!')
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   const from = (await spoken(page)).length
   await skip(page)
   await expect(page.getByText('Preparati', { exact: true })).toBeVisible()
@@ -98,7 +98,7 @@ test('"+30″" after skipped timers: the longer rest that runs out still goes st
   await start(page)
   await skip(page)
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).click()
   await lastSaid(page).toBe('Più trenta secondi')
   // 3″ + 30″: still resting well after the original 3″…

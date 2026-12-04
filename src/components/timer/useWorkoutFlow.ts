@@ -8,7 +8,7 @@ import { useWakeLock } from '../../hooks/useWakeLock'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
-import { describeNextExercise } from '../../utils/voiceCues'
+import { describeNextExercise, describeSetRest } from '../../utils/voiceCues'
 
 /** Seconds one tap on "+30″" adds to a rest */
 export const REST_EXTENSION_SECONDS = 30
@@ -244,7 +244,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
         vibrateMedium()
         advanceToNextExercise()
       } else if (isLastRep) {
-        speak('Riposo tra le serie')
+        speak(describeSetRest(exercise.restBetweenSets))
         setPhase('set_rest')
       } else if (exercise.restBetweenReps > 0) {
         speak(getRepRestCue(exercise, currentSet, currentRep))
@@ -472,7 +472,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       vibrateMedium()
       advanceToNextExercise()
     } else {
-      speak('Riposo tra le serie')
+      speak(describeSetRest(exercise.restBetweenSets))
       setPhase('set_rest')
     }
   }, [exercise, currentSet, speak, vibrateMedium, advanceToNextExercise])
