@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'Apri un progetto e attiva "Segui in Progetti in corso": lo trovi in cima al logbook.',
       'Tocca "+1 tentativo" a ogni giro, e "Chiusa!" quando la passi: diventa lavorata con oggi come data, e se è il tuo nuovo massimo si festeggia.',
+      'Timer libero: lo schermo resta acceso mentre conta, e i beep seguono Muto e il volume come in allenamento.',
     ],
   },
   {
