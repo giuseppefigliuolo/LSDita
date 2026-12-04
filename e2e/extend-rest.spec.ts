@@ -35,8 +35,7 @@ async function settled(page: Page) {
 test('"+30″" lengthens the rest between sets, paused or not, and the rest still ends', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.clock.install({ time: new Date('2026-10-12T10:00:00+02:00') })
-  // Countdown and hang run out on their own: a skipped timer would turn the
-  // end of the next rest into a fresh "Preparati!" countdown
+  // Countdown and hang run out on their own (skipped ones: e2e/skip-then-rest.spec.ts)
   await page.goto('#/workout/2/monday/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   const rest = page.getByText('Recupero', { exact: true })
