@@ -64,7 +64,7 @@ test('a route send harder than the max celebrates, then MAX shows it', async ({ 
   // The voice line goes through the silent fixture instead of the speakers
   await expect
     .poll(() => page.evaluate(() => window.__spokenTexts))
-    .toContain('Allez! Nuovo massimo, 7a')
+    .toContain('Alé! Nuovo massimo, sette a')
   await overlay.click()
   await expect(overlay).toHaveCount(0)
   await expect(maxCell(page)).toHaveText('7aMAX')

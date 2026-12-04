@@ -55,10 +55,10 @@ async function start(page: Page) {
   await lastSaid(page).toBe('Preparati!')
 }
 
-/** Everything said from now until set 2 begins */
+/** Everything said from now until set 2 (the last one) begins */
 async function untilSet2(page: Page, timeout = 10_000) {
   const from = (await spoken(page)).length
-  await expect.poll(async () => (await spoken(page)).slice(from), { timeout }).toContain('Serie 2. Vai!')
+  await expect.poll(async () => (await spoken(page)).slice(from), { timeout }).toContain('Ultima serie, vai!')
   return (await spoken(page)).slice(from)
 }
 
@@ -67,8 +67,8 @@ test('skipped countdown, then the rest runs out: straight to "Vai!", no extra co
   await skip(page)
   await lastSaid(page).toBe('Vai!')
   // The hang and the rest both run out on their own
-  await lastSaid(page).toBe('Riposo tra le serie')
-  expect(await untilSet2(page)).toEqual(['Serie 2. Vai!'])
+  await lastSaid(page).toBe('Riposo, tre secondi')
+  expect(await untilSet2(page)).toEqual(['Ultima serie, vai!'])
 })
 
 test('skipped hang, then the rest runs out: straight to "Vai!", no extra countdown', async ({ page }) => {
@@ -76,8 +76,8 @@ test('skipped hang, then the rest runs out: straight to "Vai!", no extra countdo
   // The countdown runs out on its own, the hang is skipped
   await lastSaid(page).toBe('Vai!')
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
-  expect(await untilSet2(page)).toEqual(['Serie 2. Vai!'])
+  await lastSaid(page).toBe('Riposo, tre secondi')
+  expect(await untilSet2(page)).toEqual(['Ultima serie, vai!'])
 })
 
 test('a rest skipped by hand always ends in the "Preparati!" countdown', async ({ page }) => {
@@ -85,12 +85,12 @@ test('a rest skipped by hand always ends in the "Preparati!" countdown', async (
   await skip(page)
   await lastSaid(page).toBe('Vai!')
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   const from = (await spoken(page)).length
   await skip(page)
   await expect(page.getByText('Preparati', { exact: true })).toBeVisible()
   // …then the countdown starts set 2
-  await expect.poll(async () => (await spoken(page)).slice(from), { timeout: 8000 }).toEqual(['Preparati!', 'Vai!'])
+  await expect.poll(async () => (await spoken(page)).slice(from), { timeout: 8000 }).toEqual(['Preparati!', 'Ultima serie, vai!'])
 })
 
 test('"+30″" after skipped timers: the longer rest that runs out still goes straight to "Vai!"', async ({ page }) => {
@@ -98,12 +98,12 @@ test('"+30″" after skipped timers: the longer rest that runs out still goes st
   await start(page)
   await skip(page)
   await skip(page)
-  await lastSaid(page).toBe('Riposo tra le serie')
+  await lastSaid(page).toBe('Riposo, tre secondi')
   await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).click()
   await lastSaid(page).toBe('Più trenta secondi')
   // 3″ + 30″: still resting well after the original 3″…
   await page.waitForTimeout(5000)
-  expect(await spoken(page)).not.toContain('Serie 2. Vai!')
+  expect(await spoken(page)).not.toContain('Ultima serie, vai!')
   // …and when it runs out, set 2 starts with no countdown
-  expect(await untilSet2(page, 40_000)).toEqual(['Serie 2. Vai!'])
+  expect(await untilSet2(page, 40_000)).toEqual(['Ultima serie, vai!'])
 })
