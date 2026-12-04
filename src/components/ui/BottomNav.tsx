@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
@@ -18,17 +18,27 @@ export default function BottomNav() {
   const navigate = useNavigate()
   const activeIndex = tabs.findIndex(t => t.path === location.pathname)
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const [blobLeft, setBlobLeft] = useState<number | null>(null)
+  // Tabs are as wide as their label (plus an even share of the spare room),
+  // so the pill follows the active tab's place and width
+  const [blob, setBlob] = useState<{ left: number; width: number } | null>(null)
 
-  useEffect(() => {
-    const btn = buttonRefs.current[activeIndex]
-    if (btn) setBlobLeft(btn.offsetLeft)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const btn = buttonRefs.current[activeIndex]
+      setBlob(btn ? { left: btn.offsetLeft, width: btn.offsetWidth } : null)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    // The tabs change size with the screen and when the web font arrives
+    const observer = new ResizeObserver(measure)
+    buttonRefs.current.forEach((btn) => btn && observer.observe(btn))
+    return () => observer.disconnect()
   }, [activeIndex])
 
   return (
     <nav className="fixed bottom-3 left-3 right-3 z-50 safe-bottom">
       <div
-        className="relative flex items-center justify-around h-16 max-w-lg mx-auto px-2 border-[3px]"
+        className="relative flex items-center h-16 max-w-lg mx-auto px-2 border-[3px]"
         style={{
           backgroundColor: COLOR.paper,
           borderColor: COLOR.plum,
@@ -36,10 +46,10 @@ export default function BottomNav() {
           boxShadow: SHADOW.lg,
         }}
       >
-        {blobLeft !== null && (
+        {blob !== null && (
           <motion.div
-            className="absolute inset-y-1 w-16 border-2 pointer-events-none"
-            animate={{ left: blobLeft }}
+            className="absolute inset-y-1 border-2 pointer-events-none"
+            animate={{ left: blob.left, width: blob.width }}
             transition={{ type: 'spring', stiffness: 500, damping: 35 }}
             style={{
               backgroundColor: COLOR.mustard,
@@ -59,13 +69,13 @@ export default function BottomNav() {
               onClick={() => navigate(tab.path)}
               aria-label={tab.label}
               aria-current={isActive ? 'page' : undefined}
-              className="relative flex flex-col items-center justify-center gap-0.5 w-16 h-full cursor-pointer"
+              className="relative flex min-w-11 flex-auto flex-col items-center justify-center gap-0.5 h-full px-1 cursor-pointer"
             >
               <div className="relative z-10">
                 <Icon active={isActive} />
               </div>
               <span
-                className="relative z-10 text-[11px] font-bold transition-colors"
+                className="relative z-10 whitespace-nowrap text-[11px] font-bold transition-colors"
                 style={{ color: isActive ? COLOR.plum : INACTIVE_COLOR }}
               >
                 {tab.label}

@@ -4,8 +4,10 @@ import { HashRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 import { installIOSViewportFix } from './utils/iosViewportFix'
+import { watchStorageProtection } from './store/useStorageProtectionStore'
 
 installIOSViewportFix()
+watchStorageProtection()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
