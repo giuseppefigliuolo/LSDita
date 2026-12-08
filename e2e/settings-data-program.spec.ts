@@ -137,3 +137,66 @@ test('backup import rejects invalid files and restores valid backups', async ({ 
   await expect(page.getByText('Via Ripristinata')).toBeVisible()
   await expect(page.getByText('Via Esistente')).toHaveCount(0)
 })
+
+test('a backup brings back the settings; an older one leaves them as they are', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('LSDita-settings')) return
+    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { countdownDuration: 5, soundEnabled: false }, version: 0 }))
+  })
+  const settingsNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-settings')!).state)
+  const base = { programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: [] }
+
+  await page.goto('#/settings')
+  const backupInput = page.locator('input[accept=".json"]')
+  const countdown = page.getByLabel('Diminuisci countdown').locator('xpath=following-sibling::span[1]')
+  await expect(countdown).toHaveText('5')
+
+  // A backup from before 1.20 has no settings: they stay
+  page.once('dialog', (d) => d.accept())
+  await backupInput.setInputFiles({
+    name: 'old.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 2, ...base, program: { customProgram: null, dayOverrides: {} } })),
+  })
+  await expect(page.getByText('Backup ripristinato')).toBeVisible()
+  expect(await settingsNow()).toMatchObject({ countdownDuration: 5, soundEnabled: false, selectedProgram: 'lead_autumn_2026' })
+
+  // A new one brings them back, the program included (loaded before the switch,
+  // so the page and its "Backup ripristinato" stay on screen)
+  page.once('dialog', (d) => d.accept())
+  await backupInput.setInputFiles({
+    name: 'new.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 3,
+        ...base,
+        settings: {
+          selectedProgram: 'travel',
+          currentWeek: 2,
+          countdownDuration: 8,
+          soundEnabled: true,
+          voiceEnabled: false,
+          muted: true,
+          vibrationEnabled: false,
+          volume: 0.5,
+        },
+      }),
+    ),
+  })
+  await expect(page.getByText('Dati recuperati da new.json')).toBeVisible()
+  await expect(countdown).toHaveText('8')
+  await expect(page.getByRole('button', { name: /Trasferta 2 Settimane/ })).toHaveClass(/ring-2/)
+  await expect(page.getByText('Manuale — sovrascrive il calcolo automatico')).toBeVisible()
+  expect(await settingsNow()).toMatchObject({
+    selectedProgram: 'travel',
+    currentWeek: 2,
+    countdownDuration: 8,
+    soundEnabled: true,
+    voiceEnabled: false,
+    muted: true,
+    vibrationEnabled: false,
+    volume: 0.5,
+  })
+  await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('0.5')
+})

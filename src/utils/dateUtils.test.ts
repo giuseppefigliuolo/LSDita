@@ -12,6 +12,7 @@ import {
   getMonthNameIT,
   getTodayString,
   getWeekNumber,
+  isInWeekOf,
   parseLocalDate,
   shortDateLabel,
   toLocalISODate,
@@ -175,5 +176,21 @@ describe('shortDateLabel', () => {
   })
   it('is empty for a broken date', () => {
     expect(shortDateLabel('', today)).toBe('')
+  })
+})
+
+describe('isInWeekOf', () => {
+  it('runs Monday to Sunday, also on the Sunday the clocks go back', () => {
+    // Sunday 25 October 2026 has 25 hours in Italy: its week began on Monday 19
+    const sunday = new Date(2026, 9, 25, 23, 30)
+    expect(isInWeekOf('2026-10-19', sunday)).toBe(true)
+    expect(isInWeekOf('2026-10-25', sunday)).toBe(true)
+    expect(isInWeekOf('2026-10-18', sunday)).toBe(false)
+    expect(isInWeekOf('2026-10-26', sunday)).toBe(false)
+  })
+
+  it('is false for a broken date', () => {
+    expect(isInWeekOf('', new Date(2026, 11, 8))).toBe(false)
+    expect(isInWeekOf('non una data', new Date(2026, 11, 8))).toBe(false)
   })
 })

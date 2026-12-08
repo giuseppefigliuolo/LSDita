@@ -8,7 +8,7 @@ import { useWakeLock } from '../../hooks/useWakeLock'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
-import { describeNextExercise, describeSetRest } from '../../utils/voiceCues'
+import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
 
 /** Seconds one tap on "+30″" adds to a rest */
 export const REST_EXTENSION_SECONDS = 30
@@ -174,7 +174,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     setPhase('workout_complete')
     beepComplete()
     vibrateLong()
-    speak('Allenamento completato! Grande lavoro!')
+    speak(describeWorkoutComplete())
     wakeLockRelease()
   }, [getHangSeconds, beepComplete, vibrateLong, speak, wakeLockRelease])
 

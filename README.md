@@ -24,7 +24,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 
 | Feature | Details |
 |---|---|
-| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso") |
+| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso"), and Home shows this week's total (Monday–Sunday, finished sessions) |
 | **Programs** | Five built-in plans (see below) plus your own, uploaded as JSON and validated before use |
 | **Benchmark loads** | Test results (e.g. Critical Force) turn `load: { test, percent }` into "60 kg tot · togli 8 kg" for the day |
 | **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase |
@@ -34,7 +34,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history by plan week (theme, planned vs finished sessions; latest two weeks open, the rest behind "Mostra tutto") with feeling ratings (1–5); totals count finished sessions only |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
 | **Offline Ready** | Installable PWA with service worker — train without a signal. Each built-in program is its own chunk: the app loads only the one in use, the service worker precaches them all |
-| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program |
+| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, settings (program, week, countdown, audio, vibration, volume). An older backup restores without touching the current settings |
 
 ---
 

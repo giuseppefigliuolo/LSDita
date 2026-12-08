@@ -1,6 +1,7 @@
 import type { Exercise } from '../types'
 import { getLoadTag } from './loadTag'
 import { countWord, numberToItalian } from './spokenText'
+import { CHRISTMAS_GREETING, isChristmasTime } from './christmas'
 
 /**
  * Sentences the voice coach says, written for the screen's spelling ("20 mm",
@@ -78,4 +79,10 @@ export function describeDuration(totalSeconds: number): string {
 /** Said when the rest between sets begins: "Riposo, due minuti" ("Riposo" alone when it has no length) */
 export function describeSetRest(restSeconds: number): string {
   return restSeconds > 0 ? `Riposo, ${describeDuration(restSeconds)}` : 'Riposo'
+}
+
+/** Said on reaching the end-of-session screen; from 24 to 26 December it adds "Buon Natale, alé!" */
+export function describeWorkoutComplete(now: Date = new Date()): string {
+  const line = 'Allenamento completato! Grande lavoro!'
+  return isChristmasTime(now) ? `${line} ${CHRISTMAS_GREETING}` : line
 }

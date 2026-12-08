@@ -5,7 +5,7 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import homeProgram from '../data/training-program.json'
 import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
-import { buildBackup, restoreBackup } from './backup'
+import { backupProgramToLoad, buildBackup, restoreBackup, sanitizeSettings } from './backup'
 import { maxGrade } from './climbGrades'
 import { getWorkoutFeeling } from './feelings'
 
@@ -51,11 +51,35 @@ function seed() {
   })
 }
 
+/** A fresh install's settings */
+const DEFAULT_SETTINGS = {
+  selectedProgram: 'lead_autumn_2026',
+  currentWeek: null,
+  countdownDuration: 3,
+  soundEnabled: true,
+  voiceEnabled: true,
+  muted: false,
+  vibrationEnabled: true,
+  volume: 0.8,
+} as const
+
+/** Everything a user could have changed in Impostazioni */
+const MY_SETTINGS = {
+  selectedProgram: 'travel',
+  currentWeek: 2,
+  countdownDuration: 5,
+  soundEnabled: false,
+  voiceEnabled: false,
+  muted: true,
+  vibrationEnabled: false,
+  volume: 0.3,
+} as const
+
 function wipe() {
   useWorkoutStore.getState().resetAll()
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
   useLogbookStore.setState({ climbs: [] })
-  useSettingsStore.setState({ customProgram: null, dayOverrides: {}, selectedProgram: 'lead_autumn_2026' })
+  useSettingsStore.setState({ customProgram: null, dayOverrides: {}, ...DEFAULT_SETTINGS })
 }
 
 beforeEach(() => {
@@ -85,7 +109,112 @@ describe('backup round trip', () => {
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(2)
+    expect(JSON.parse(buildBackup()).version).toBe(3)
+  })
+})
+
+describe('settings', () => {
+  it('are saved and come back: program, week, countdown, audio, vibration, volume', () => {
+    useSettingsStore.setState(MY_SETTINGS)
+    const backup = buildBackup()
+    expect(JSON.parse(backup).settings).toEqual(MY_SETTINGS)
+    wipe()
+
+    expect(restoreBackup(backup)).toEqual({ ok: true })
+
+    expect(useSettingsStore.getState()).toMatchObject(MY_SETTINGS)
+  })
+
+  it('leave out what is about this phone only', () => {
+    useSettingsStore.setState({ lastBackupAt: '2026-12-01T10:00:00.000Z' })
+    const { settings, program } = JSON.parse(buildBackup())
+    expect(settings).not.toHaveProperty('lastBackupAt')
+    // The uploaded program and edited sessions keep their own section
+    expect(settings).not.toHaveProperty('customProgram')
+    expect(settings).not.toHaveProperty('dayOverrides')
+    expect(program.dayOverrides).toEqual({ 'home:1:monday': editedDay })
+  })
+
+  it('select the uploaded program when the backup has it', () => {
+    useSettingsStore.setState({ selectedProgram: 'custom' })
+    const backup = buildBackup()
+    wipe()
+
+    restoreBackup(backup)
+
+    expect(useSettingsStore.getState()).toMatchObject({ selectedProgram: 'custom', customProgram: { name: 'Mio' } })
+  })
+
+  it('come back one by one: a setting missing from the file stays as it is', () => {
+    const backup = JSON.parse(buildBackup())
+    backup.settings = { countdownDuration: 7, muted: true }
+    useSettingsStore.setState(MY_SETTINGS)
+
+    restoreBackup(JSON.stringify(backup))
+
+    expect(useSettingsStore.getState()).toMatchObject({ ...MY_SETTINGS, countdownDuration: 7, muted: true })
+  })
+
+  it('put the week back on automatic when the backup has it on automatic', () => {
+    const backup = buildBackup() // currentWeek: null
+    useSettingsStore.setState({ currentWeek: 4 })
+
+    restoreBackup(backup)
+
+    expect(useSettingsStore.getState().currentWeek).toBeNull()
+  })
+})
+
+describe('sanitizeSettings', () => {
+  it('keeps valid values as they are', () => {
+    expect(sanitizeSettings(MY_SETTINGS, false)).toEqual(MY_SETTINGS)
+  })
+
+  it.each([
+    ['an unknown program', { selectedProgram: 'boulder_2030' }],
+    ['a program that is not a string', { selectedProgram: 3 }],
+    ['week 0', { currentWeek: 0 }],
+    ['a half week', { currentWeek: 2.5 }],
+    ['a week as text', { currentWeek: '3' }],
+    ['a week no program is that long', { currentWeek: 53 }],
+    ['a countdown as text', { countdownDuration: '5' }],
+    ['a volume that is not a number', { volume: null }],
+    ['an infinite volume', { volume: Infinity }],
+    ['a toggle as text', { soundEnabled: 'false', voiceEnabled: 0, muted: 'yes', vibrationEnabled: null }],
+  ])('drops %s', (_, raw) => {
+    expect(sanitizeSettings(raw, true)).toEqual({})
+  })
+
+  it('brings numbers out of range back into it', () => {
+    expect(sanitizeSettings({ countdownDuration: 99, volume: 2 }, false)).toEqual({ countdownDuration: 10, volume: 1 })
+    expect(sanitizeSettings({ countdownDuration: -3, volume: -0.5 }, false)).toEqual({ countdownDuration: 0, volume: 0 })
+    expect(sanitizeSettings({ countdownDuration: 4.4 }, false)).toEqual({ countdownDuration: 4 })
+  })
+
+  it('selects "custom" only when there is an uploaded program', () => {
+    expect(sanitizeSettings({ selectedProgram: 'custom' }, true)).toEqual({ selectedProgram: 'custom' })
+    expect(sanitizeSettings({ selectedProgram: 'custom' }, false)).toEqual({})
+  })
+
+  it('reads anything that is not an object as no settings', () => {
+    expect(sanitizeSettings(undefined, false)).toEqual({})
+    expect(sanitizeSettings(['travel'], false)).toEqual({})
+    expect(sanitizeSettings('travel', false)).toEqual({})
+  })
+})
+
+describe('backupProgramToLoad', () => {
+  it('is the built-in program the backup selects', () => {
+    useSettingsStore.setState({ selectedProgram: 'margherita' })
+    expect(backupProgramToLoad(buildBackup())).toBe('margherita')
+  })
+
+  it('is null for the uploaded program, old backups, unknown ids and broken files', () => {
+    useSettingsStore.setState({ selectedProgram: 'custom' })
+    expect(backupProgramToLoad(buildBackup())).toBeNull()
+    expect(backupProgramToLoad(JSON.stringify({ completedWorkouts: [] }))).toBeNull()
+    expect(backupProgramToLoad(JSON.stringify({ completedWorkouts: [], settings: { selectedProgram: 'nope' } }))).toBeNull()
+    expect(backupProgramToLoad('{oops')).toBeNull()
   })
 })
 
@@ -143,6 +272,7 @@ describe('the session feeling', () => {
 
 describe('older backups', () => {
   it('keep the sections they do not contain', () => {
+    useSettingsStore.setState(MY_SETTINGS)
     const v1 = JSON.stringify({ programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: [] })
 
     expect(restoreBackup(v1).ok).toBe(true)
@@ -151,6 +281,20 @@ describe('older backups', () => {
     expect(useBenchmarkStore.getState().bodyweightKg).toBe(67)
     expect(useLogbookStore.getState().climbs).toEqual([climb])
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
+    expect(useSettingsStore.getState()).toMatchObject(MY_SETTINGS)
+  })
+
+  it('from before the settings were saved (version 2) restore the rest and keep the settings', () => {
+    const v2 = JSON.parse(buildBackup())
+    delete v2.settings
+    v2.version = 2
+    useSettingsStore.setState(MY_SETTINGS)
+    useLogbookStore.setState({ climbs: [] })
+
+    expect(restoreBackup(JSON.stringify(v2))).toEqual({ ok: true })
+
+    expect(useLogbookStore.getState().climbs).toEqual([climb])
+    expect(useSettingsStore.getState()).toMatchObject(MY_SETTINGS)
   })
 
   it('keep boulders logged with Font grades as they are', () => {

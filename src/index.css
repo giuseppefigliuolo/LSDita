@@ -244,6 +244,36 @@ body::before {
   to { rotate: 360deg; }
 }
 
+/* Christmas snow on the end-of-session screen (components/ui/Snowfall.tsx).
+   The outer span falls from above the snow band to below it (--snow-depth,
+   the band's height), the inner one swings and rocks; both still under
+   reduced motion. */
+@utility poster-snowfall {
+  animation: poster-snowfall var(--snow-fall, 12s) linear var(--snow-head, 0s) infinite;
+  will-change: transform;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@utility poster-snow-sway {
+  animation: poster-snow-sway var(--snow-swing, 3s) ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@keyframes poster-snowfall {
+  from { transform: translateY(-32px); }
+  to { transform: translateY(calc(var(--snow-depth, 100dvh) + 32px)); }
+}
+
+/* Rocks a little as it swings, like a flake of paper */
+@keyframes poster-snow-sway {
+  from { transform: translateX(calc(var(--snow-sway, 12px) * -1)) rotate(-25deg); }
+  to { transform: translateX(var(--snow-sway, 12px)) rotate(25deg); }
+}
+
 /* Falling sand stream of the hourglass timer (dash pattern 8 4 = 12, two cycles) */
 @utility hourglass-stream {
   animation: hourglass-stream 0.6s linear infinite;

@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.20.0',
+    date: '2026-12-08',
+    title: 'Quanto hai appeso questa settimana, e un backup che non dimentica niente',
+    items: [
+      'In Home, accanto a Completati, Streak e Settimana, c\'è "Appeso": il tempo passato appeso alle prese nelle sessioni finite questa settimana. Riparte da zero ogni lunedì.',
+      'Il backup ora salva anche le impostazioni: programma attivo, settimana, countdown, suoni, voce, vibrazione e volume. Se ripristini un backup vecchio, le tue impostazioni restano come sono.',
+      'Chi si allena a Natale, invece di restare a tavola, a fine sessione troverà una piccola sorpresa. 🎁',
+    ],
+  },
+  {
     version: '1.19.0',
     date: '2026-12-08',
     title: 'Quanto sei stato appeso, e un\'app più leggera',
