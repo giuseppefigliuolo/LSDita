@@ -20,6 +20,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.22.1',
+    date: '2026-12-08',
+    title: 'Il conto alla rovescia tra un esercizio e l\'altro non si ferma più',
+    items: [
+      'Il conto alla rovescia "Inizia tra" prima dell\'esercizio successivo continua a scorrere anche se blocchi il telefono o cambi app: quando torni segna il tempo giusto, e se è già finito l\'esercizio parte subito.',
+    ],
+  },
+  {
     version: '1.22.0',
     date: '2026-12-08',
     title: 'Com\'è andata l\'ultima volta, e i test con il timer',

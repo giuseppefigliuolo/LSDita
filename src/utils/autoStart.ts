@@ -10,6 +10,16 @@ export interface AutoStartCountdown {
   progress: number
 }
 
+/**
+ * Where the countdown that began at `startedAt` and ends at `endsAt` stands at
+ * `now` (all Date.now() milliseconds). The end is a fixed moment, so a page
+ * that slept (screen off, another app) reads the real time left when it's back.
+ */
+export function autoStartAt(startedAt: number, endsAt: number, now: number): AutoStartCountdown {
+  const total = Math.max(0, (endsAt - startedAt) / 1000)
+  return { total, progress: total > 0 ? clamp01((now - startedAt) / 1000 / total) : 1 }
+}
+
 /** Seconds left, rounded up as the label shows them */
 export function autoStartRemaining({ total, progress }: AutoStartCountdown): number {
   return Math.max(0, Math.ceil(total * (1 - clamp01(progress)) - 1e-9))

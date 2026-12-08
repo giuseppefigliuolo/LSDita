@@ -1,12 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import {
-  motion,
-  AnimatePresence,
-  useMotionValue,
-  useMotionValueEvent,
-  useTransform,
-  animate as motionAnimate,
-} from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
 import type { Exercise } from '../../types'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
@@ -27,7 +20,7 @@ import { getLoadTag } from '../../utils/loadTag'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import PlusThirtyButton from '../ui/PlusThirtyButton'
 import { useSpeech } from '../../hooks/useSpeech'
-import { autoStartRemaining, extendAutoStart } from '../../utils/autoStart'
+import { autoStartAt, autoStartRemaining, extendAutoStart } from '../../utils/autoStart'
 import { REST_EXTENSION_SECONDS } from './useWorkoutFlow'
 
 function formatCountdown(seconds: number): string {
@@ -71,54 +64,45 @@ export default function ExercisePreview({
   const [showNotes, setShowNotes] = useState(false)
   const [autoCancelled, setAutoCancelled] = useState(false)
 
-  // Length of the "Inizia tra" countdown: what the rest left, plus every "+30″".
-  // The ref is read by the progress listener, the state re-runs the animation.
-  const [autoTotal, setAutoTotal] = useState(autoStartSeconds ?? 0)
-  const autoTotalRef = useRef(autoTotal)
-  const autoActive = autoTotal > 0 && !autoCancelled
+  // The "Inizia tra" countdown is a deadline on the clock: it began when the
+  // preview opened and ends at `endsAt` (what the rest left, plus every "+30″").
+  // The start hangs on that time, not on animation frames, so it doesn't stall
+  // while the screen is off or another app is in front.
+  const [startedAt] = useState(() => Date.now())
+  const [endsAt, setEndsAt] = useState(() => startedAt + (autoStartSeconds ?? 0) * 1000)
+  const autoActive = (autoStartSeconds ?? 0) > 0 && !autoCancelled
 
   const autoProgress = useMotionValue(0)
   const fillWidth = useTransform(autoProgress, (p) => `${p * 100}%`)
-  const [remainingSecs, setRemainingSecs] = useState(autoTotal)
+  const [remainingSecs, setRemainingSecs] = useState(autoStartSeconds ?? 0)
 
-  useMotionValueEvent(autoProgress, 'change', (v) => {
-    const r = autoStartRemaining({ total: autoTotalRef.current, progress: v })
-    setRemainingSecs((prev) => (r !== prev ? r : prev))
-  })
+  // Display only: the bar and the seconds read the clock on every frame. A
+  // hidden page gets no frames; the first one back shows the real time left.
+  useEffect(() => {
+    if (!autoActive) return
+    let frame = requestAnimationFrame(function draw() {
+      const countdown = autoStartAt(startedAt, endsAt, Date.now())
+      autoProgress.set(countdown.progress)
+      setRemainingSecs(autoStartRemaining(countdown))
+      frame = requestAnimationFrame(draw)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [autoActive, startedAt, endsAt, autoProgress])
 
   const startRef = useRef<() => void>(() => {})
 
-  // Runs from wherever the bar is to the end: after a "+30″" it carries on, it doesn't restart
-  useEffect(() => {
-    if (!autoActive) return
-    const left = autoTotal * (1 - autoProgress.get())
-    const controls = motionAnimate(autoProgress, 1, {
-      duration: Math.max(0, left),
-      ease: 'linear',
-      onComplete: () => startRef.current(),
-    })
-    return () => controls.stop()
-  }, [autoActive, autoTotal, autoProgress])
-
-  const cancelAuto = useCallback(() => {
-    setAutoCancelled(true)
-    autoProgress.stop()
-  }, [autoProgress])
+  const cancelAuto = useCallback(() => setAutoCancelled(true), [])
 
   const { speak } = useSpeech()
 
+  // Same seconds gone, the end 30″ later
   const extendAuto = useCallback(() => {
-    autoProgress.stop()
-    const next = extendAutoStart(
-      { total: autoTotalRef.current, progress: autoProgress.get() },
-      REST_EXTENSION_SECONDS,
-    )
-    autoTotalRef.current = next.total
+    const next = extendAutoStart(autoStartAt(startedAt, endsAt, Date.now()), REST_EXTENSION_SECONDS)
+    setEndsAt(startedAt + next.total * 1000)
     autoProgress.set(next.progress)
     setRemainingSecs(autoStartRemaining(next))
-    setAutoTotal(next.total)
     speak('Più trenta secondi')
-  }, [autoProgress, speak])
+  }, [startedAt, endsAt, autoProgress, speak])
 
   function handleStart() {
     cancelAuto()
@@ -129,6 +113,28 @@ export default function ExercisePreview({
   useEffect(() => {
     startRef.current = handleStart
   })
+
+  // The start: a timeout to the deadline, checked again whenever the page comes
+  // back. If the deadline passes while the page is hidden it waits, and starts
+  // as soon as the page is visible again: the exercise's timers run on
+  // animation frames, which a hidden page doesn't get, so starting while away
+  // would let "Preparati" run out unseen and the hang begin the moment you're back.
+  useEffect(() => {
+    if (!autoActive) return
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    const check = () => {
+      clearTimeout(timeout)
+      const left = endsAt - Date.now()
+      if (left > 0) timeout = setTimeout(check, left)
+      else if (document.visibilityState === 'visible') startRef.current()
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearTimeout(timeout)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [autoActive, endsAt])
 
   const toggleEditing = (field: 'sets' | 'reps' | 'time') => {
     cancelAuto()
