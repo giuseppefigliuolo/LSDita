@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useWorkoutStore } from '../../store/useWorkoutStore'
 import { COLOR, tint, RADIUS, SHADOW } from '../../styles/tokens'
 import { formatDateShort, toLocalISODate } from '../../utils/dateUtils'
 import type { ExerciseNote } from '../../types'
+
+const FOCUSABLE = 'button:not([disabled]), textarea, a[href], [tabindex]:not([tabindex="-1"])'
 
 interface ExerciseNotesModalProps {
   open: boolean
@@ -27,6 +29,52 @@ export default function ExerciseNotesModal({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
   const notes = getExerciseNotes(exerciseId)
+
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  // Esc closes this sheet only (an info sheet underneath ignores keys while covered),
+  // Tab stays inside it, and focus goes back where it was (the info sheet's slip) on close.
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement as HTMLElement | null
+    // The close button, not the textarea: no keyboard popping up on a phone
+    closeRef.current?.focus()
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      const node = dialogRef.current
+      if (e.key !== 'Tab' || !node) return
+      const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE))
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (!node.contains(active)) {
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      previous?.focus?.()
+    }
+  }, [open])
 
   function handleAdd() {
     const text = draft.trim()
@@ -79,6 +127,7 @@ export default function ExerciseNotesModal({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             initial={{ y: 40, opacity: 0, scale: 0.95 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 40, opacity: 0, scale: 0.95 }}
@@ -117,6 +166,7 @@ export default function ExerciseNotesModal({
                 </div>
               </div>
               <button
+                ref={closeRef}
                 onClick={onClose}
                 aria-label="Chiudi"
                 className="w-9 h-9 flex items-center justify-center border-[2px] border-plum active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
