@@ -1,11 +1,53 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import homeProgram from '../data/training-program.json'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import type { Exercise, TrainingDay, TrainingProgram } from '../types'
-import { getOriginalDay, getProgram } from './getProgram'
+import { getOriginalDay, getProgram, programSource } from './getProgram'
+import { BUILT_IN_PROGRAM_IDS, loadProgram } from './programLoader'
+
+describe('programSource', () => {
+  it('reads a built-in program from itself', () => {
+    expect(programSource('travel', false)).toBe('travel')
+    expect(programSource('lead_autumn_2026', true)).toBe('lead_autumn_2026')
+  })
+
+  it('reads the uploaded program when there is one, the 4-week plan otherwise', () => {
+    expect(programSource('custom', true)).toBeNull()
+    expect(programSource('custom', false)).toBe('home')
+  })
+
+  it('falls back to the 4-week plan for an id it does not know', () => {
+    expect(programSource('gone' as never, false)).toBe('home')
+  })
+})
+
+describe('getProgram before its program is loaded', () => {
+  it('says so instead of returning something else, and prepareProgram fixes it', async () => {
+    vi.resetModules()
+    const fresh = await import('./getProgram')
+    expect(() => fresh.getProgram('margherita')).toThrow(/isn't loaded/)
+    await fresh.prepareProgram('margherita')
+    expect(fresh.getProgram('margherita').id).toBe('margherita')
+  })
+
+  it('needs nothing loaded for an uploaded program', async () => {
+    vi.resetModules()
+    const fresh = await import('./getProgram')
+    const { useSettingsStore: settings } = await import('../store/useSettingsStore')
+    const loader = await import('./programLoader')
+    settings.setState({ customProgram: { ...homeProgram, id: 'custom-plan', name: 'Piano custom' } as unknown as TrainingProgram })
+    await fresh.prepareProgram('custom')
+    expect(fresh.getProgram('custom').name).toBe('Piano custom')
+    expect(loader.useProgramDataStore.getState().programs).toEqual({})
+  })
+})
 
 describe('getProgram', () => {
+  beforeAll(async () => {
+    await Promise.all(BUILT_IN_PROGRAM_IDS.map(loadProgram))
+  })
+
   beforeEach(() => {
     useSettingsStore.setState({
       selectedProgram: 'lead_autumn_2026',
