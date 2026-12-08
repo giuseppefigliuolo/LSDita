@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.21.0',
+    date: '2026-12-08',
+    title: 'Falesie a portata di dito e i tuoi preset nel timer',
+    items: [
+      'Quando aggiungi una via, sotto "Luogo" trovi le ultime falesie dove hai scalato: toccane una e il campo si riempie. Se oggi hai già segnato una via, la falesia è già scritta.',
+      'Il timer ricorda le ultime ripetizioni e i secondi che hai usato, anche dopo aver chiuso l\'app.',
+      'Con "Salva preset" il tuo timer (per esempio "6×10/50") finisce accanto ai preset fissi. La × nell\'angolo lo toglie.',
+      'In Home la scheda "Pronto per iniziare?" ha lo stesso stile poster del resto della pagina.',
+    ],
+  },
+  {
     version: '1.20.0',
     date: '2026-12-08',
     title: 'Quanto hai appeso questa settimana, e un backup che non dimentica niente',

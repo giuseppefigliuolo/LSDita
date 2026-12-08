@@ -137,3 +137,26 @@ export function cragStats(climbs: Climb[], key: string): CragStats {
     mix: ASCENT_ORDER.filter((t) => counts.has(t)).map((type) => ({ type, count: counts.get(type)! })),
   }
 }
+
+/**
+ * The crags of the logbook as cragList names them (sectors merged), the one
+ * climbed most recently first; on the same day, the most climbed first.
+ */
+export function recentCrags(climbs: Climb[], limit = 6): Crag[] {
+  const lastVisit = new Map<string, string>()
+  for (const c of climbs) {
+    const key = cragKey(c.location)
+    if (key && c.date > (lastVisit.get(key) ?? '')) lastVisit.set(key, c.date)
+  }
+  return cragList(climbs)
+    .sort((a, b) => lastVisit.get(b.key)!.localeCompare(lastVisit.get(a.key)!))
+    .slice(0, limit)
+}
+
+/** The crag of the latest climb logged on `date` (YYYY-MM-DD), '' when none has a location */
+export function cragOfDay(climbs: Climb[], date: string): string {
+  const climb = climbs.findLast((c) => c.date === date && cragKey(c.location))
+  if (!climb) return ''
+  const key = cragKey(climb.location)
+  return cragList(climbs).find((crag) => crag.key === key)?.name ?? ''
+}

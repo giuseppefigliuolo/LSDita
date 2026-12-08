@@ -3,13 +3,11 @@
  * `reps` work phases with a rest between each, then done. Pure, so the page
  * only wires it to the shared timer, beeps and wake lock.
  */
+import type { TimerConfig } from '../types'
+
 export type FreeTimerPhase = 'idle' | 'countdown' | 'work' | 'rest' | 'done'
 
-export interface FreeTimerConfig {
-  reps: number
-  workTime: number
-  restTime: number
-}
+export type FreeTimerConfig = TimerConfig
 
 /** What runs next: a phase of `duration` seconds on rep `rep`, or the end */
 export type FreeTimerStep =
@@ -57,4 +55,9 @@ export function formatClock(seconds: number): string {
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+}
+
+/** A saved preset's name: reps × work / rest, "6×10/50" */
+export function presetName({ reps, workTime, restTime }: FreeTimerConfig): string {
+  return `${reps}×${workTime}/${restTime}`
 }
