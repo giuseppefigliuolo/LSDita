@@ -1,5 +1,5 @@
 import type { Exercise, ResolvedLoad } from '../types'
-import { formatKg } from './benchmarks'
+import { formatKg, roundToHalf } from './benchmarks'
 
 /**
  * offload: lighter than bodyweight, take kilos off with the pulley.
@@ -35,14 +35,30 @@ export function describeLoadTag(r: ResolvedLoad): LoadTag {
       spoken: `Carico al ${r.percent}% del CR: manca il CR, inseriscilo nei Test`,
     }
   }
-  const detail = [`${formatKg(r.total)} kg tot`, `${r.percent}% CR`]
-  const spokenDetail = `${formatKg(r.total)} chili in tutto, ${r.percent}% del CR`
-  if (r.offload > 0) {
-    const kg = formatKg(r.offload)
+  return offloadTag(
+    r.offload,
+    [`${formatKg(r.total)} kg tot`, `${r.percent}% CR`],
+    `${formatKg(r.total)} chili in tutto, ${r.percent}% del CR`,
+  )
+}
+
+/** A total load on the hangboard against the bodyweight, e.g. the one tried in a guided CR test */
+export function describeTotalLoad(total: number, bodyweight: number): LoadTag {
+  const percent = Math.round((total / bodyweight) * 100)
+  return offloadTag(
+    roundToHalf(bodyweight - total),
+    [`${formatKg(total)} kg tot`, `${percent}% del peso`],
+    `${formatKg(total)} chili in tutto, ${percent}% del peso`,
+  )
+}
+
+function offloadTag(offload: number, detail: string[], spokenDetail: string): LoadTag {
+  if (offload > 0) {
+    const kg = formatKg(offload)
     return { kind: 'offload', label: 'Togli', value: `${kg} kg`, detail, spoken: `Togli ${kg} chili. ${spokenDetail}` }
   }
-  if (r.offload < 0) {
-    const kg = formatKg(-r.offload)
+  if (offload < 0) {
+    const kg = formatKg(-offload)
     return { kind: 'ballast', label: 'Zavorra', value: `+${kg} kg`, detail, spoken: `Zavorra più ${kg} chili. ${spokenDetail}` }
   }
   return {

@@ -201,6 +201,21 @@ export interface CompletedWorkout {
    * records only have it on their WorkoutNote: read it with getWorkoutFeeling.
    */
   feeling?: 1 | 2 | 3 | 4 | 5
+  /** The exercises done to the end, in order. Missing on sessions saved before 1.22.0. */
+  exercises?: CompletedExercise[]
+}
+
+/** One exercise of a session, as it went: "L'ultima volta" in the exercise preview */
+export interface CompletedExercise {
+  exerciseId: string
+  name: string
+  setsDone: number
+  /** Sets the program planned (the preview can change them) */
+  setsPlanned: number
+  /** CR load on the hangboard: total kilos and bodyweight − total (positive = taken off) */
+  load?: { total: number; offload: number }
+  /** Free-text weight of the program ("8 kg") */
+  weight?: string
 }
 
 export interface WorkoutNote {

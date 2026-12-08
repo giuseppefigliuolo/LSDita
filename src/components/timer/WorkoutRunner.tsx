@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import type { Exercise } from '../../types'
+import type { CompletedExercise, Exercise } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
 import RepsExerciseView from './RepsExerciseView'
@@ -17,6 +17,8 @@ export interface WorkoutProgress {
   /** Seconds spent hanging: the work phase of timed exercises, as it really went */
   hangSeconds: number
   skippedExercises: string[]
+  /** The exercises done to the end, with their sets and load */
+  exercises: CompletedExercise[]
 }
 
 /** Where to pick the session up again, or `null` when there is nothing to resume. */
@@ -81,6 +83,7 @@ export default function WorkoutRunner({
     pauseForInfo,
     resumeFromInfo,
     completedExercises,
+    exerciseLog,
     finalDuration,
     finalHangSeconds,
     getElapsedSeconds,
@@ -112,6 +115,7 @@ export default function WorkoutRunner({
         duration: isWorkoutComplete ? finalDuration : getElapsedSeconds(),
         hangSeconds: isWorkoutComplete ? finalHangSeconds : getHangSeconds(),
         skippedExercises,
+        exercises: exerciseLog,
       },
       isWorkoutComplete,
     )
@@ -137,6 +141,7 @@ export default function WorkoutRunner({
       completedExercises,
       elapsedSeconds: getElapsedSeconds(),
       hangSeconds: getHangSeconds(),
+      exercises: exerciseLog,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeExerciseIndex, resumeSet, processedExercises])
@@ -188,6 +193,7 @@ export default function WorkoutRunner({
         duration: finalDuration,
         hangSeconds: finalHangSeconds,
         skippedExercises,
+        exercises: exerciseLog,
         note,
         feeling,
       })
@@ -199,6 +205,7 @@ export default function WorkoutRunner({
       finalDuration,
       finalHangSeconds,
       skippedExercises,
+      exerciseLog,
     ],
   )
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Exercise, WorkoutPhase } from '../../types'
+import type { CompletedExercise, Exercise, WorkoutPhase } from '../../types'
 import { useTimer } from '../../hooks/useTimer'
 import { useAudio } from '../../hooks/useAudio'
 import { useSpeech } from '../../hooks/useSpeech'
@@ -9,6 +9,7 @@ import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
 import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
+import { recordExercise } from '../../utils/lastTime'
 
 /** Seconds one tap on "+30″" adds to a rest */
 export const REST_EXTENSION_SECONDS = 30
@@ -29,6 +30,8 @@ export interface WorkoutResumeState {
   elapsedSeconds: number
   /** Seconds hung so far; missing on sessions saved before version 1.19.0 */
   hangSeconds?: number
+  /** Exercises done so far; missing on sessions saved before version 1.22.0 */
+  exercises?: CompletedExercise[]
 }
 
 /** The set the session would restart from if it were interrupted now. */
@@ -67,6 +70,9 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   )
   const [completedExercises, setCompletedExercises] = useState(
     initialState?.completedExercises ?? 0,
+  )
+  const [exerciseLog, setExerciseLog] = useState<CompletedExercise[]>(
+    initialState?.exercises ?? [],
   )
   const [finalDuration, setFinalDuration] = useState(0)
   const [finalHangSeconds, setFinalHangSeconds] = useState(0)
@@ -130,6 +136,16 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   }, [baseExercise, exerciseOverride])
 
   const isRepsExercise = exercise?.type === 'reps'
+
+  /** The current exercise is done: counted, and kept with its sets and load for "L'ultima volta" */
+  const completeExercise = useCallback(
+    (setsDone: number) => {
+      if (!exercise) return
+      setCompletedExercises((c) => c + 1)
+      setExerciseLog((log) => [...log, recordExercise(exercise, setsDone, baseExercise.sets)])
+    },
+    [exercise, baseExercise],
+  )
 
   // A set counts as done once its rest (or the exercise-complete screen)
   // begins; anything earlier restarts the set from its first rep.
@@ -260,7 +276,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       const isLastSet = currentSet >= exercise.sets
 
       if (isLastRep && isLastSet) {
-        setCompletedExercises((c) => c + 1)
+        completeExercise(exercise.sets)
         vibrateMedium()
         advanceToNextExercise()
       } else if (isLastRep) {
@@ -307,6 +323,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     currentRep,
     currentSet,
     advanceToNextExercise,
+    completeExercise,
     enterActivePhase,
     closeHang,
     beepStart,
@@ -490,10 +507,11 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     closeHang(timerElapsed())
     timerStop()
     setWasPausedPhase(null)
-    setCompletedExercises((c) => c + 1)
+    // Offered between sets only: the set under way isn't done until its rest
+    completeExercise(effectivePhase === 'set_rest' ? currentSet : currentSet - 1)
     vibrateMedium()
     advanceToNextExercise()
-  }, [exercise, closeHang, timerElapsed, timerStop, vibrateMedium, advanceToNextExercise])
+  }, [exercise, effectivePhase, currentSet, closeHang, timerElapsed, timerStop, completeExercise, vibrateMedium, advanceToNextExercise])
 
   /** Mark the current set as done for a reps-counted exercise. */
   const repsSetDone = useCallback(() => {
@@ -501,14 +519,14 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
 
     const isLastSet = currentSet >= exercise.sets
     if (isLastSet) {
-      setCompletedExercises((c) => c + 1)
+      completeExercise(exercise.sets)
       vibrateMedium()
       advanceToNextExercise()
     } else {
       speak(describeSetRest(exercise.restBetweenSets))
       setPhase('set_rest')
     }
-  }, [exercise, currentSet, speak, vibrateMedium, advanceToNextExercise])
+  }, [exercise, currentSet, speak, completeExercise, vibrateMedium, advanceToNextExercise])
 
   /**
    * Called when the info modal opens: pauses the timer if it's currently
@@ -564,6 +582,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     getElapsedSeconds,
     getHangSeconds,
     completedExercises,
+    exerciseLog,
     finalDuration,
     finalHangSeconds,
     skippedExercises,

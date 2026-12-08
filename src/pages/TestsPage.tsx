@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import PageHeader from '../components/ui/PageHeader'
 import { BodyweightStepper } from '../components/LoadCard'
+import Button from '../components/ui/Button'
+import GuidedTest from '../components/tests/GuidedTest'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
@@ -54,6 +56,7 @@ export default function TestsPage() {
       )
     : 0
   const [phaseIndex, setPhaseIndex] = useState(currentPhaseIndex)
+  const [guided, setGuided] = useState<BenchmarkTest | null>(null)
 
   if (!config) {
     return (
@@ -153,6 +156,7 @@ export default function TestsPage() {
                 onChange={(value) =>
                   setResult(selectedProgram, phase.id, test.id, value)
                 }
+                onGuided={() => setGuided(test)}
               />
             </motion.div>
           ))}
@@ -167,6 +171,22 @@ export default function TestsPage() {
           currentWeek={weekNumber}
         />
       </motion.div>
+
+      {guided && (
+        <GuidedTest
+          test={guided}
+          phaseLabel={phase.label}
+          // Where the ramp left off: this phase's result, else the latest one, else bodyweight
+          initialLoad={
+            parseNumber(getResult(config, results, selectedProgram, phase.id, guided.id)) ??
+            getLatestResult(config, results, selectedProgram, guided.id)?.value ??
+            bodyweight
+          }
+          bodyweight={bodyweight}
+          onSave={(kg) => setResult(selectedProgram, phase.id, guided.id, String(kg))}
+          onClose={() => setGuided(null)}
+        />
+      )}
     </div>
   )
 }
@@ -178,7 +198,8 @@ function TestRow({
   programId,
   phaseId,
   bodyweight,
-  onChange
+  onChange,
+  onGuided
 }: {
   test: BenchmarkTest
   config: BenchmarkConfig
@@ -187,6 +208,8 @@ function TestRow({
   phaseId: string
   bodyweight: number
   onChange: (value: string) => void
+  /** Opens the guided test; offered on load tests (results in kg) */
+  onGuided: () => void
 }) {
   const value = getResult(config, results, programId, phaseId, test.id)
   const numeric = parseNumber(value)
@@ -235,6 +258,15 @@ function TestRow({
         <p className="mt-2 text-[11px] font-bold text-poster-red-ink">
           {Math.round((numeric / bodyweight) * 100)}% del peso
         </p>
+      )}
+
+      {test.unit === 'kg' && (
+        <Button variant="accent" size="md" fullWidth onClick={onGuided} className="mt-3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21" />
+          </svg>
+          Fai il test guidato
+        </Button>
       )}
 
       <TestProgressRow

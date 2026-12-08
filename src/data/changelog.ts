@@ -20,10 +20,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.22.0',
+    date: '2026-12-08',
+    title: 'Com\'è andata l\'ultima volta, e i test con il timer',
+    items: [
+      'Prima di ogni esercizio una riga ti dice com\'è andata l\'ultima volta: il carico (quanto hai tolto o aggiunto), le serie fatte su quelle previste, come ti sentivi a fine sessione e quanti giorni fa. Vale dalle sessioni che fai da oggi.',
+      'Nei Test, sotto i test con il carico (il CR), c\'è "Fai il test guidato": scegli il carico totale, la voce ti dà "Preparati!" per 3 secondi, poi "Vai!" e il timer della sospensione.',
+      'A fine sospensione l\'app ti chiede "Tenuto?". Con Sì il carico diventa il risultato e i carichi del programma si aggiornano come quando lo scrivi a mano. Con No ti propone di riprovare con meno carico. Puoi sempre scrivere il risultato a mano.',
+    ],
+  },
+  {
     version: '1.21.1',
     date: '2026-12-08',
-    title: 'Un timer più affidabile',
-    items: ['Il passaggio automatico all’esercizio successivo ora scatta al momento giusto.'],
+    title: 'Aggiornamento tecnico',
+    items: ['Controlli interni più solidi, nessun cambiamento nell\'allenamento.'],
   },
   {
     version: '1.21.0',

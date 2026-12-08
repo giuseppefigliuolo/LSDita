@@ -32,7 +32,7 @@ export default function RepsExerciseView({
 }: RepsExerciseViewProps) {
   return (
     <ActiveExerciseScreen
-      exercise={exercise}
+      title={exercise.name}
       exerciseIndex={exerciseIndex}
       weekNumber={weekNumber}
       onClose={onClose}

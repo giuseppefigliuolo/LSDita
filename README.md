@@ -24,10 +24,10 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 
 | Feature | Details |
 |---|---|
-| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso"), and Home shows this week's total (Monday–Sunday, finished sessions) |
+| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso"), and Home shows this week's total (Monday–Sunday, finished sessions); each exercise's preview shows "L'ultima volta" (load, sets done, feeling, how long ago) from the sessions that recorded it |
 | **Programs** | Five built-in plans (see below) plus your own, uploaded as JSON and validated before use |
 | **Benchmark loads** | Test results (e.g. Critical Force) turn `load: { test, percent }` into "60 kg tot · togli 8 kg" for the day |
-| **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase |
+| **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase, typed or, for load tests (kg), guided: set the load, 3″ "Preparati", the hang with voice, then "Tenuto?" (Sì saves the load, No offers less) |
 | **Session editing** | Change any session's exercises, sets and times; saved as an override you can revert |
 | **Free Timer** | Standalone repeaters timer (reps × work / rest) |
 | **Logbook** | Routes and boulders with grade, style, ascent type, attempts, rating |
