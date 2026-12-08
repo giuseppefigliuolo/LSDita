@@ -26,7 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'Quando aggiungi una via, sotto "Luogo" trovi le ultime falesie dove hai scalato: toccane una e il campo si riempie. Se oggi hai già segnato una via, la falesia è già scritta.',
       'Il timer ricorda le ultime ripetizioni e i secondi che hai usato, anche dopo aver chiuso l\'app.',
-      'Con "Salva preset" il tuo timer (per esempio "6×10/50") finisce accanto ai preset fissi. La × nell\'angolo lo toglie.',
+      'Con "Salva preset" il tuo timer (per esempio "6×10/50") finisce accanto ai preset fissi. La × nell\'angolo lo toglie. Timer e preset sono anche nel backup.',
       'In Home la scheda "Pronto per iniziare?" ha lo stesso stile poster del resto della pagina.',
     ],
   },

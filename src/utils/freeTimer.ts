@@ -9,6 +9,13 @@ export type FreeTimerPhase = 'idle' | 'countdown' | 'work' | 'rest' | 'done'
 
 export type FreeTimerConfig = TimerConfig
 
+/** What the editors allow: 1-20 reps, 1-60 seconds of work and of rest */
+export const TIMER_LIMITS = {
+  reps: { min: 1, max: 20 },
+  workTime: { min: 1, max: 60 },
+  restTime: { min: 1, max: 60 },
+} as const
+
 /** What runs next: a phase of `duration` seconds on rep `rep`, or the end */
 export type FreeTimerStep =
   | { phase: 'countdown' | 'work' | 'rest'; rep: number; duration: number }

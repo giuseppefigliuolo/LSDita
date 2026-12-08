@@ -16,6 +16,7 @@ import {
   isWorkTick,
   nextStep,
   presetName,
+  TIMER_LIMITS,
   type FreeTimerConfig,
   type FreeTimerPhase,
   type FreeTimerStep,
@@ -289,13 +290,13 @@ export default function TimerPage() {
 
       <AnimatePresence mode="wait">
         {editing === 'reps' && !isRunning && (
-          <NumberStepper key="reps" label="Ripetizioni" value={reps} onChange={setReps} min={1} max={20} color="primary" className="max-w-xs mx-auto" />
+          <NumberStepper key="reps" label="Ripetizioni" value={reps} onChange={setReps} {...TIMER_LIMITS.reps} color="primary" className="max-w-xs mx-auto" />
         )}
         {editing === 'work' && !isRunning && (
-          <SecondsRuler key="work" label="Lavoro" value={workTime} onChange={setWorkTime} min={1} max={60} color="secondary" className="max-w-xs mx-auto" />
+          <SecondsRuler key="work" label="Lavoro" value={workTime} onChange={setWorkTime} {...TIMER_LIMITS.workTime} color="secondary" className="max-w-xs mx-auto" />
         )}
         {editing === 'rest' && !isRunning && (
-          <SecondsRuler key="rest" label="Riposo" value={restTime} onChange={setRestTime} min={1} max={60} color="accent" className="max-w-xs mx-auto" />
+          <SecondsRuler key="rest" label="Riposo" value={restTime} onChange={setRestTime} {...TIMER_LIMITS.restTime} color="accent" className="max-w-xs mx-auto" />
         )}
       </AnimatePresence>
 
