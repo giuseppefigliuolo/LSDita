@@ -2,13 +2,21 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { useSetLogStore } from '../store/useSetLogStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
+import type {
+  Climb,
+  CompletedWorkout,
+  LoggedSet,
+  SetLogEntry,
+  TrainingDay,
+  TrainingProgram,
+} from '../types'
 import { validateDay, validateProgram } from './validateProgram'
 import { isFeeling } from './feelings'
 
-/** 2: adds logbook, edited sessions and the custom program */
-const BACKUP_VERSION = 2
+/** 2: adds logbook, edited sessions and the custom program. 3: adds the set log (kg × reps) */
+const BACKUP_VERSION = 3
 
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -60,6 +68,34 @@ function sanitizeClimbs(raw: unknown[]): Climb[] {
     })
 }
 
+function isLoggedSet(x: unknown): x is LoggedSet {
+  return (
+    isObject(x) &&
+    typeof x.kg === 'number' &&
+    Number.isFinite(x.kg) &&
+    typeof x.reps === 'number' &&
+    Number.isFinite(x.reps)
+  )
+}
+
+/** Entries with their identity fields; sets that aren't kg × reps become holes */
+function sanitizeSetLog(raw: unknown[]): SetLogEntry[] {
+  return raw
+    .filter(
+      (e): e is Record<string, unknown> =>
+        isObject(e) &&
+        ['id', 'track', 'exerciseName', 'programId', 'date', 'runId'].every(
+          (k) => typeof e[k] === 'string',
+        ) &&
+        typeof e.weekNumber === 'number' &&
+        Array.isArray(e.sets),
+    )
+    .map((e) => ({
+      ...(e as unknown as SetLogEntry),
+      sets: (e.sets as unknown[]).map((s) => (isLoggedSet(s) ? { kg: s.kg, reps: s.reps } : null)),
+    }))
+}
+
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {
   const out: Record<string, TrainingDay> = {}
   for (const [key, day] of Object.entries(raw)) {
@@ -75,6 +111,7 @@ export function buildBackup(): string {
   const { results, bodyweightKg } = useBenchmarkStore.getState()
   const { climbs } = useLogbookStore.getState()
   const { customProgram, dayOverrides } = useSettingsStore.getState()
+  const { entries } = useSetLogStore.getState()
   return JSON.stringify(
     {
       version: BACKUP_VERSION,
@@ -85,6 +122,7 @@ export function buildBackup(): string {
       benchmarks: { results, bodyweightKg },
       logbook: { climbs },
       program: { customProgram, dayOverrides },
+      setLog: { entries },
     },
     null,
     2,
@@ -127,6 +165,10 @@ export function restoreBackup(json: string): RestoreResult {
 
   if (isObject(data.logbook) && Array.isArray(data.logbook.climbs)) {
     useLogbookStore.setState({ climbs: sanitizeClimbs(data.logbook.climbs) })
+  }
+
+  if (isObject(data.setLog) && Array.isArray(data.setLog.entries)) {
+    useSetLogStore.setState({ entries: sanitizeSetLog(data.setLog.entries) })
   }
 
   if (isObject(data.program)) {

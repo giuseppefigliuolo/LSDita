@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import Layout from './components/layout/Layout'
@@ -13,8 +14,17 @@ import TestsPage from './pages/TestsPage'
 import AppUpdater from './components/ui/AppUpdater'
 import WhatsNew from './components/ui/WhatsNew'
 import { ConfettiLayer } from './components/ui/Confetti'
+import { useSettingsStore } from './store/useSettingsStore'
+import { PT_TITLE } from './components/pt/brand'
+
+const DEFAULT_TITLE = document.title
 
 export default function App() {
+  const ptMode = useSettingsStore((s) => s.ptMode)
+  useEffect(() => {
+    document.title = ptMode ? PT_TITLE : DEFAULT_TITLE
+  }, [ptMode])
+
   return (
     <>
       <AnimatePresence mode="wait">

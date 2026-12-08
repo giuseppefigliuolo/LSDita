@@ -4,7 +4,8 @@ import hypertrophyProgram from '../data/training-program-hypertrophy.json'
 import girlWorkoutProgram from '../data/training-program-girlfriend.json'
 import leadAutumnProgram from '../data/training-program-lead-autumn-2026.json'
 import margheritaProgram from '../data/training-program-margherita.json'
-import { dayOverrideKey, useSettingsStore } from '../store/useSettingsStore'
+import chiurazziOttobreProgram from '../data/training-program-chiurazzi-ottobre.json'
+import { dayOverrideKey, isPtProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { resolveProgramLoads } from './benchmarks'
 import type { ProgramId, TrainingDay, TrainingProgram } from '../types'
@@ -16,6 +17,7 @@ const builtInPrograms: Record<Exclude<ProgramId, 'custom'>, TrainingProgram> = {
   girl_workout: girlWorkoutProgram as unknown as TrainingProgram,
   lead_autumn_2026: leadAutumnProgram as unknown as TrainingProgram,
   margherita: margheritaProgram as unknown as TrainingProgram,
+  chiurazzi_ottobre: chiurazziOttobreProgram as unknown as TrainingProgram,
 }
 
 function getBaseProgram(id: ProgramId): TrainingProgram {
@@ -85,4 +87,10 @@ export const programOptions: { id: ProgramId; label: string; description: string
   { id: 'girl_workout', label: 'Girl Workout 6 Settimane', description: 'Full body + climbing + atletismo (sbarra, anelli, zaino)' },
   { id: 'lead_autumn_2026', label: 'Lead Ott–Dic 2026', description: 'Test + 10 settimane: volo, resistenza su via, forza dita (CR)' },
   { id: 'margherita', label: 'Margherita · 4 settimane', description: 'Forza e boulder, resistenza, tecnica + falesia nel weekend' },
+  { id: 'chiurazzi_ottobre', label: 'Scheda Ottobre · 6 settimane', description: 'Sala pesi A/B/C con jumpset e doppia progressione' },
 ]
+
+/** The programs offered in Impostazioni: the coach's ones in PT mode, the climbing ones otherwise */
+export function getProgramOptions(ptMode: boolean) {
+  return programOptions.filter((o) => isPtProgram(o.id) === ptMode)
+}

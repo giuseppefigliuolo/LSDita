@@ -15,6 +15,10 @@ export interface SessionSnapshot {
   skippedExercises: string[]
   completedExercises: number
   elapsedSeconds: number
+  /** Sets done per exercise index, for jumpsets */
+  jumpsetDone?: Record<number, number>
+  /** Indexes where the "oppure" exercise was picked */
+  alternatives?: number[]
   /** Identity of the run, so the resumed session updates the same record. */
   startedAt: number
   dateStr: string

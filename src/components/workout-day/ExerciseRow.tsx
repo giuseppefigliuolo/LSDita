@@ -7,11 +7,17 @@ import { getExerciseTechLine, getExerciseVolume } from '../../utils/exerciseLabe
 export default function ExerciseRow({
   exercise,
   index,
-  onTap
+  onTap,
+  jumpsetWith,
+  lastTime,
 }: {
   exercise: Exercise
   index: number
   onTap: () => void
+  /** Name of the other exercise of its jumpset */
+  jumpsetWith?: string
+  /** Last logged session of the lift, already worded ("85 kg × 8 · 8 · 6") */
+  lastTime?: string
 }) {
   return (
     <button
@@ -25,6 +31,11 @@ export default function ExerciseRow({
         style={{ backgroundColor: getExerciseColor(index).bg }}
       >
         {index + 1}
+        {jumpsetWith && (
+          <span className="absolute -right-1.5 -bottom-1 rounded-full border-[1.5px] border-plum bg-mustard px-1 py-px font-mono text-[9px] font-bold leading-none">
+            JS
+          </span>
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-base font-extrabold leading-tight">
@@ -33,6 +44,21 @@ export default function ExerciseRow({
         <span className="mt-0.5 block text-[13px] text-plum-muted">
           {getExerciseTechLine(exercise)}
         </span>
+        {jumpsetWith && (
+          <span className="mt-0.5 block text-[12px] font-bold text-violet">
+            ⇄ jumpset con {jumpsetWith}
+          </span>
+        )}
+        {exercise.alternative && (
+          <span className="mt-0.5 block text-[12px] font-bold text-plum-soft">
+            oppure {exercise.alternative.name} · {getExerciseVolume(exercise.alternative)}
+          </span>
+        )}
+        {lastTime && (
+          <span className="mt-0.5 block font-mono text-[11px] text-brown">
+            Volta scorsa: {lastTime}
+          </span>
+        )}
       </span>
       <PosterPill className="text-sm">{getExerciseVolume(exercise)}</PosterPill>
     </button>

@@ -1,4 +1,5 @@
 import { COLOR } from '../../styles/tokens'
+import { gymIllustrations } from './gymIllustrations'
 interface Props {
   name: string
   size?: number
@@ -354,5 +355,6 @@ const illustrations: Record<string, React.FC<{ size: number }>> = {
   'thoracic-rotation': ThoracicRotation,
   'cat-cow': CatCow,
   'hamstring-stretch': HamstringStretch,
+  ...gymIllustrations,
   'default': DefaultIllustration,
 }

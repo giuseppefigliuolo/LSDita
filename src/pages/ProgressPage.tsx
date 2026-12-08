@@ -3,6 +3,7 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import HistoryList from '../components/progress/HistoryList'
+import LiftsProgress from '../components/progress/LiftsProgress'
 import { formatSeconds } from '../utils/dateUtils'
 import { getProgram } from '../utils/getProgram'
 import { progressTotals } from '../utils/history'
@@ -11,6 +12,7 @@ import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 export default function ProgressPage() {
   const { completedWorkouts, notes, getStreak } = useWorkoutStore()
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
+  const ptMode = useSettingsStore((s) => s.ptMode)
   const program = getProgram(selectedProgram)
   const totals = progressTotals(completedWorkouts)
 
@@ -32,8 +34,10 @@ export default function ProgressPage() {
       </div>
 
       <div className="mb-8">
-        <TrainingCalendar />
+        <TrainingCalendar showClimbs={!ptMode} />
       </div>
+
+      <LiftsProgress />
 
       {completedWorkouts.length > 0 && (
         <HistoryList workouts={completedWorkouts} notes={notes} program={program} />

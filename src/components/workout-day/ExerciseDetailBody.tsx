@@ -4,7 +4,11 @@ import ExerciseDescription from '../ui/ExerciseDescription'
 import type { Exercise } from '../../types'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 import ProtocolCard from './ProtocolCard'
-import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
+import { getEquipmentLabel, getGripLabel, getExerciseVolume } from '../../utils/exerciseLabels'
+import { useSetLogStore } from '../../store/useSetLogStore'
+import { formatSets, getBestSet, getTrackHistory } from '../../utils/setLog'
+import { formatKg } from '../../utils/benchmarks'
+import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 
 const difficultyConfig: Record<
   NonNullable<Exercise['difficulty']>,
@@ -142,6 +146,25 @@ export default function ExerciseDetailBody({
         </p>
       </div>
 
+      {exercise.alternative && (
+        <>
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted mb-2">
+            Oppure · {exercise.alternative.name} · {getExerciseVolume(exercise.alternative)}
+          </p>
+          <div
+            className="mb-5 flex gap-3 px-4 py-3.5 border-[2.5px] border-dashed border-plum"
+            style={{ borderRadius: RADIUS.card, backgroundColor: COLOR.paper }}
+          >
+            <ExerciseIllustration name={exercise.alternative.illustration} size={48} className="shrink-0" />
+            <p className="text-plum" style={{ fontSize: 14, lineHeight: 1.55 }}>
+              <ExerciseDescription text={exercise.alternative.description} />
+            </p>
+          </div>
+        </>
+      )}
+
+      {exercise.track && <TrackHistory track={exercise.track} />}
+
       {/* Note pill */}
       {exercise.notes && (
         <div
@@ -237,6 +260,41 @@ function SideCard({
           {label}
         </p>
       </div>
+    </div>
+  )
+}
+
+/** The lift's last sessions and its best set, from the set log */
+function TrackHistory({ track }: { track: string }) {
+  const entries = useSetLogStore((s) => s.entries)
+  const history = getTrackHistory(entries, track)
+  if (history.length === 0) return null
+  const best = getBestSet(history)
+  return (
+    <div className="mb-5" data-testid="track-history">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">Storico</p>
+        {best && (
+          <p className="font-mono text-[11px] font-bold text-plum">
+            Migliore: {formatKg(best.set.kg)} kg × {best.set.reps}
+          </p>
+        )}
+      </div>
+      <ul
+        className="divide-y-[1.5px] divide-dashed divide-plum/40 border-[2.5px] border-plum px-4"
+        style={{ borderRadius: RADIUS.card, backgroundColor: COLOR.paper, boxShadow: SHADOW.sm }}
+      >
+        {history.slice(0, 6).map((e) => (
+          <li key={e.id} className="flex items-baseline justify-between gap-3 py-2.5">
+            <span className="shrink-0 text-xs text-plum-muted">
+              {formatDayMonthIT(parseLocalDate(e.date))} · sett. {e.weekNumber}
+            </span>
+            <span className="min-w-0 text-right font-mono text-[13px] font-bold text-plum">
+              {formatSets(e.sets)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

@@ -11,6 +11,7 @@ export const SESSION_GROUPS: { color: string; className: string; types: DayType[
   { color: COLOR.pastelMint, className: 'bg-pastel-mint', types: ['power_endurance', 'lead'] },
   { color: COLOR.pastelSage, className: 'bg-pastel-sage', types: ['general_strength', 'climbing_gym'] },
   { color: COLOR.pastelLavender, className: 'bg-pastel-lavender', types: ['mobility', 'antagonists'] },
+  { color: COLOR.pastelCoral, className: 'bg-pastel-coral', types: ['weights'] },
 ]
 
 /** Tailwind background class of a session type */

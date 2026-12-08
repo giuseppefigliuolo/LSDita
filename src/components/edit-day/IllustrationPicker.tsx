@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
+import { gymIllustrations } from '../illustrations/gymIllustrations'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import { TONES, type Tone } from '../../styles/tones'
 
@@ -10,6 +11,7 @@ const ILLUSTRATION_OPTIONS = [
   'hollow-body', 'repeaters', 'repeaters-balls', 'negative-pullup',
   'band-shoulder', 'forearm-stretch', 'pigeon-pose', 'frog-stretch',
   'shoulder-dislocates', 'thoracic-rotation', 'cat-cow', 'hamstring-stretch',
+  ...Object.keys(gymIllustrations),
   'default',
 ]
 

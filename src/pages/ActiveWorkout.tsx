@@ -12,6 +12,7 @@ import {
   useSessionProgressStore,
 } from '../store/useSessionProgressStore'
 import { getProgram } from '../utils/getProgram'
+import { useSetLogStore } from '../store/useSetLogStore'
 import type { CompletedWorkout } from '../types'
 import type { Feeling } from '../utils/feelings'
 import { finishWorkoutRecords } from '../utils/workoutRecords'
@@ -26,6 +27,7 @@ export default function ActiveWorkout() {
   const { upsertWorkout, addNote } = useWorkoutStore()
   const { sessions, saveSession, clearSession } = useSessionProgressStore()
   const { selectedProgram } = useSettingsStore()
+  const logSet = useSetLogStore((s) => s.logSet)
   const program = getProgram(selectedProgram)
 
   const week = Number(weekNumber)
@@ -171,6 +173,24 @@ export default function ActiveWorkout() {
         onCheckpoint={saveCheckpoint}
         onComplete={handleComplete}
         onExit={handleExit}
+        setLog={{
+          runId: String(run.startedAt),
+          onLogSet: (exercise, setNumber, set) => {
+            if (!exercise.track) return
+            logSet(
+              {
+                track: exercise.track,
+                exerciseName: exercise.name,
+                programId: selectedProgram,
+                weekNumber: week,
+                date: run.dateStr,
+                runId: String(run.startedAt),
+              },
+              setNumber,
+              set,
+            )
+          },
+        }}
       />
     </motion.div>
   )

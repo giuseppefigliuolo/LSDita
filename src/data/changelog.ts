@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.16.0',
+    date: '2026-12-08',
+    title: 'Modalità Giovanni Chiurazzi PT: la sala pesi con il log dei carichi',
+    items: [
+      'In Impostazioni accendi "Giovanni Chiurazzi PT": l\'app diventa quella del personal trainer, con la Scheda Ottobre (A, B e C quando vuoi) e senza le pagine d\'arrampicata. La spegni e torna tutto com\'era.',
+      'Dopo ogni serie segni kg e ripetizioni, già compilati con il carico della scheda: prima di ogni esercizio vedi com\'è andata la volta scorsa.',
+      'I jumpset si alternano da soli: una serie di trazioni, recupero, una di spinte, e così via. Dove la scheda dà due scelte (stacchi oppure hyperextension) scegli nell\'anteprima.',
+      'In Progressi la sezione Carichi mostra per ogni esercizio l\'ultima sessione, la serie migliore e l\'andamento.',
+    ],
+  },
+  {
     version: '1.15.0',
     date: '2026-12-04',
     title: 'Lo storico settimana per settimana, e un timer che non sbaglia un secondo',

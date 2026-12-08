@@ -3,8 +3,9 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { useSetLogStore } from '../store/useSetLogStore'
 import homeProgram from '../data/training-program.json'
-import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
+import type { Climb, CompletedWorkout, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
 import { buildBackup, restoreBackup } from './backup'
 import { maxGrade } from './climbGrades'
 import { getWorkoutFeeling } from './feelings'
@@ -33,6 +34,17 @@ const climb: Climb = {
   rating: 4,
 }
 
+const logEntry: SetLogEntry = {
+  id: 'gc-panca:123',
+  track: 'gc-panca',
+  exerciseName: 'Panca piana',
+  programId: 'chiurazzi_ottobre',
+  weekNumber: 1,
+  date: '2026-12-08',
+  runId: '123',
+  sets: [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }],
+}
+
 const editedDay = homeProgram.weeks[0].days[0] as unknown as TrainingDay
 const customProgram = { ...homeProgram, name: 'Mio' } as unknown as TrainingProgram
 
@@ -45,6 +57,7 @@ function seed() {
   })
   useBenchmarkStore.setState({ results: { lead_autumn_2026: { mid: { cr: '84' } } }, bodyweightKg: 67 })
   useLogbookStore.setState({ climbs: [climb] })
+  useSetLogStore.setState({ entries: [logEntry] })
   useSettingsStore.setState({
     customProgram,
     dayOverrides: { 'home:1:monday': editedDay },
@@ -55,6 +68,7 @@ function wipe() {
   useWorkoutStore.getState().resetAll()
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
   useLogbookStore.setState({ climbs: [] })
+  useSetLogStore.setState({ entries: [] })
   useSettingsStore.setState({ customProgram: null, dayOverrides: {}, selectedProgram: 'lead_autumn_2026' })
 }
 
@@ -82,10 +96,26 @@ describe('backup round trip', () => {
     expect(useLogbookStore.getState().climbs).toEqual([climb])
     expect(useSettingsStore.getState().dayOverrides).toEqual({ 'home:1:monday': editedDay })
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
+    expect(useSetLogStore.getState().entries).toEqual([logEntry])
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(2)
+    expect(JSON.parse(buildBackup()).version).toBe(3)
+  })
+
+  it('keeps the set log when the backup predates it, and cleans malformed sets', () => {
+    const backup = JSON.parse(buildBackup())
+    delete backup.setLog
+    restoreBackup(JSON.stringify(backup))
+    expect(useSetLogStore.getState().entries).toEqual([logEntry])
+
+    backup.setLog = {
+      entries: [{ ...logEntry, sets: [{ kg: 'x', reps: 3 }, { kg: 82.5, reps: 4 }] }, { id: 'broken' }],
+    }
+    restoreBackup(JSON.stringify(backup))
+    expect(useSetLogStore.getState().entries).toEqual([
+      { ...logEntry, sets: [null, { kg: 82.5, reps: 4 }] },
+    ])
   })
 })
 

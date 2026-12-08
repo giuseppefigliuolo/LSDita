@@ -19,6 +19,7 @@ import { fireConfettiFromEvent } from '../utils/confetti'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { SESSION_PASTEL } from '../styles/sessionColors'
+import PtWordmark from '../components/pt/PtWordmark'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -39,7 +40,7 @@ export default function Dashboard() {
     getStreak,
     completedWorkouts
   } = useWorkoutStore()
-  const { selectedProgram, currentWeek: overrideWeek, lastBackupAt } =
+  const { selectedProgram, currentWeek: overrideWeek, lastBackupAt, ptMode } =
     useSettingsStore()
   const benchmarkResults = useBenchmarkStore((s) => s.results)
   const program = getProgram(selectedProgram)
@@ -71,8 +72,10 @@ export default function Dashboard() {
     (backupDaysAgo === null || backupDaysAgo >= 10)
 
   const weekDays = currentWeek?.days ?? []
-  const weeklyDays = weekDays.filter((d) => !d.anytime)
-  const anytimeDays = weekDays.filter((d) => d.anytime)
+  // A plan made only of "quando vuoi" sessions (A/B/C in the gym) shows them as the week's tiles
+  const allAnytime = weekDays.length > 0 && weekDays.every((d) => d.anytime)
+  const weeklyDays = allAnytime ? weekDays : weekDays.filter((d) => !d.anytime)
+  const anytimeDays = allAnytime ? [] : weekDays.filter((d) => d.anytime)
 
   const statusOf = (day: TrainingDay): DayStatus =>
     getDayStatus(completedWorkouts, weekNumber, day, getTodayString())
@@ -119,7 +122,7 @@ export default function Dashboard() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-base font-extrabold leading-tight">
-                {getDayNameIT(day.dayOfWeek)}
+                {day.anytime ? 'Quando vuoi' : getDayNameIT(day.dayOfWeek)}
                 {done && <span className="sr-only">, fatto</span>}
               </p>
               {status === 'partial' && <StatusBadge status={status} />}
@@ -241,11 +244,17 @@ export default function Dashboard() {
         >
           <div className="poster-sunburst absolute left-1/2 top-[114px] size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2" />
         </div>
-        <img
-          src={`${import.meta.env.BASE_URL}icons/logo-straight.png`}
-          alt="LSDita"
-          className="relative h-[83.5px] mx-auto"
-        />
+        {ptMode ? (
+          <h1 className="relative">
+            <PtWordmark />
+          </h1>
+        ) : (
+          <img
+            src={`${import.meta.env.BASE_URL}icons/logo-straight.png`}
+            alt="LSDita"
+            className="relative h-[83.5px] mx-auto"
+          />
+        )}
         <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-plum px-4 py-1.5 text-[13px] font-bold text-cream">
           {currentWeek ? (
             <>
@@ -256,7 +265,7 @@ export default function Dashboard() {
               {currentWeek.theme}
             </>
           ) : (
-            'Il tuo programma di arrampicata'
+            ptMode ? 'La tua scheda' : 'Il tuo programma di arrampicata'
           )}
         </p>
         {weekRange && (

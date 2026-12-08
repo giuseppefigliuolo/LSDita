@@ -1,6 +1,17 @@
 export type GripType = 'half_crimp' | 'open_hand' | 'full_crimp' | 'three_finger_drag' | 'pinch' | 'sloper' | 'mixed'
 
-export type Equipment = 'hangboard' | 'wooden_balls' | 'pull_up_bar' | 'dumbbells' | 'fitness_band' | 'yoga_mat' | 'bodyweight'
+export type Equipment =
+  | 'hangboard'
+  | 'wooden_balls'
+  | 'pull_up_bar'
+  | 'dumbbells'
+  | 'fitness_band'
+  | 'yoga_mat'
+  | 'bodyweight'
+  | 'barbell'
+  | 'machine'
+  | 'cable'
+  | 'smith_machine'
 
 export type ExerciseType = 'timed_hang' | 'timed_hold' | 'repeaters' | 'reps' | 'timed_stretch'
 
@@ -16,6 +27,7 @@ export type DayType =
   | 'boulder'
   | 'antagonists'
   | 'test'
+  | 'weights'
 
 export type DayIntensity = 'alta' | 'media' | 'bassa'
 
@@ -51,6 +63,24 @@ export interface Exercise {
   side?: ExerciseSide
   /** What the side marker draws (default hand) */
   limb?: Limb
+  /** Reps as the coach writes them when not one number ("8–10", "8 · 8 · 6"); `repsPerSet` is the number to aim for */
+  repsTarget?: string
+  /**
+   * Log kg × reps for every set. Exercises with the same key share one history
+   * (the same lift in every week of the plan).
+   */
+  track?: string
+  /** Kilos the set log starts from (the planned load) */
+  targetKg?: number
+  /** Kilos one tap on −/+ changes in the set log (default 2.5) */
+  kgStep?: number
+  /**
+   * Done as a jumpset with the exercise next to it that has the same key:
+   * one set of each in turn, each followed by its own rest.
+   */
+  jumpset?: string
+  /** "Oppure": an exercise that can be done in place of this one */
+  alternative?: Exercise
 }
 
 /**
@@ -224,7 +254,15 @@ export interface TimerState {
   isPaused: boolean
 }
 
-export type ProgramId = 'home' | 'travel' | 'hypertrophy' | 'girl_workout' | 'lead_autumn_2026' | 'margherita' | 'custom'
+export type ProgramId =
+  | 'home'
+  | 'travel'
+  | 'hypertrophy'
+  | 'girl_workout'
+  | 'lead_autumn_2026'
+  | 'margherita'
+  | 'chiurazzi_ottobre'
+  | 'custom'
 
 export type ClimbStyle = 'boulder' | 'sport' | 'multipitch' | 'trad' | 'gym'
 export type AscentType = 'onsight' | 'flash' | 'redpoint' | 'project'
@@ -257,4 +295,30 @@ export interface AppSettings {
   customProgram: TrainingProgram | null
   dayOverrides: Record<string, TrainingDay>
   lastBackupAt: string | null
+  /** "Giovanni Chiurazzi PT": gym branding, the coach's programs, no climbing pages */
+  ptMode: boolean
+  /** Program to go back to when PT mode is turned off */
+  programBeforePt: ProgramId | null
+}
+
+/** One set as done: kilos on the bar (or the dumbbell, the stack) and reps */
+export interface LoggedSet {
+  kg: number
+  reps: number
+}
+
+/** The sets of one tracked exercise in one run of a session */
+export interface SetLogEntry {
+  /** `${track}:${runId}` */
+  id: string
+  track: string
+  exerciseName: string
+  programId: ProgramId
+  weekNumber: number
+  /** Local date, YYYY-MM-DD */
+  date: string
+  /** Identity of the run (its start time), so a resumed run keeps filling the same entry */
+  runId: string
+  /** Index = set number − 1; a hole is a set not logged */
+  sets: (LoggedSet | null)[]
 }
