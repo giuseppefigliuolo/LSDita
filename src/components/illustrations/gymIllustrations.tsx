@@ -289,6 +289,24 @@ function BenchPress({ size }: IllustrationProps) {
   )
 }
 
+function DbBenchPress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={66} />
+      <Gear points="14 50 54 50" width={3} />
+      <Gear points="18 50 18 66" />
+      <Gear points="50 50 50 66" />
+      <Head x={17} y={44} />
+      <Body points="22 45 48 45" />
+      <Body points="48 45 61 47 62 65" />
+      {/* arms up, a dumbbell in each hand over the chest */}
+      <Body points="28 45 29 24" />
+      <Dumbbell x={29} y={21} />
+      <Arrow d="M40 38 L40 26" tip={[40, 24]} angle={-90} />
+    </SvgWrap>
+  )
+}
+
 function SmithInclinePress({ size }: IllustrationProps) {
   return (
     <SvgWrap size={size}>
@@ -450,6 +468,7 @@ export const gymIllustrations: Record<string, React.FC<{ size: number }>> = {
   'triceps-pushdown': TricepsPushdown,
   'smith-reverse-lunge': SmithReverseLunge,
   'bench-press': BenchPress,
+  'db-bench-press': DbBenchPress,
   'lat-pulldown': LatPulldown,
   'db-pullover': DbPullover,
   'cable-lateral-raise': CableLateralRaise,

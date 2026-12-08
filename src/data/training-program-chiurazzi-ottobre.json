@@ -81,10 +81,10 @@
             {
               "id": "gc-w1-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -446,7 +446,7 @@
     {
       "weekNumber": 2,
       "theme": "Progressione",
-      "description": "Cosa cambia: Trazioni zavorrate +15 kg 3×7; Deltoidi posteriori 7,5 kg 3×12; Alzate laterali 14 kg 3×15; Curl bicipiti alla lat machine 16 kg 3×7; Push down 35 kg 3×10; Panca piana 80 kg 3×8; Lat machine 90 kg 3×6; Pullover con manubrio 28 kg 3×8–10; Hyperextension 60 kg 3×6; Curl al cavo con corda 25 kg 3×8; Push down a un braccio 10 kg 3×10; Alzate laterali al muro 9 kg 3×12.",
+      "description": "Cosa cambia: Trazioni zavorrate +15 kg 3×7; Deltoidi posteriori 7,5 kg 3×10–12; Alzate laterali 14 kg 3×15; Curl bicipiti alla lat machine 16 kg 3×7; Push down 35 kg 3×10; Panca piana 80 kg 3×8; Lat machine 90 kg 3×6; Pullover con manubrio 28 kg 3×8–10; Hyperextension 60 kg 3×6; Curl al cavo con corda 25 kg 3×8; Push down a un braccio 10 kg 3×10; Alzate laterali al muro 9 kg 3×12.",
       "volumeMultiplier": 1,
       "days": [
         {
@@ -483,10 +483,10 @@
             {
               "id": "gc-w2-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -515,7 +515,8 @@
               "track": "gc-deltoidi-post",
               "targetKg": 7.5,
               "kgStep": 2.5,
-              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita.",
+              "repsTarget": "10–12",
+              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita. Doppia progressione: quando chiudi tutte le serie a 12, la volta dopo sali di peso.",
               "jumpset": "a2"
             },
             {
@@ -882,10 +883,10 @@
             {
               "id": "gc-w3-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -914,7 +915,8 @@
               "track": "gc-deltoidi-post",
               "targetKg": 7.5,
               "kgStep": 2.5,
-              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita.",
+              "repsTarget": "10–12",
+              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita. Doppia progressione: quando chiudi tutte le serie a 12, la volta dopo sali di peso.",
               "jumpset": "a2"
             },
             {
@@ -1279,10 +1281,10 @@
             {
               "id": "gc-w4-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -1311,7 +1313,8 @@
               "track": "gc-deltoidi-post",
               "targetKg": 7.5,
               "kgStep": 2.5,
-              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita.",
+              "repsTarget": "10–12",
+              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita. Doppia progressione: quando chiudi tutte le serie a 12, la volta dopo sali di peso.",
               "jumpset": "a2"
             },
             {
@@ -1677,10 +1680,10 @@
             {
               "id": "gc-w5-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -1709,7 +1712,8 @@
               "track": "gc-deltoidi-post",
               "targetKg": 7.5,
               "kgStep": 2.5,
-              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita.",
+              "repsTarget": "10–12",
+              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita. Doppia progressione: quando chiudi tutte le serie a 12, la volta dopo sali di peso.",
               "jumpset": "a2"
             },
             {
@@ -2076,10 +2080,10 @@
             {
               "id": "gc-w6-a-spinte",
               "name": "Spinte con manubri",
-              "description": "Seduto su panca con lo schienale quasi verticale, manubri all'altezza delle spalle, palmi in avanti e gomiti un po' davanti al busto. Spingi in alto fino a braccia quasi tese, avvicinando i manubri senza farli sbattere. Scendi controllato finché i manubri arrivano all'altezza delle orecchie. Schiena appoggiata, addome stretto, niente arco lombare. Deltoidi anteriori e laterali, tricipiti.",
+              "description": "Panca piana con i manubri. Sdraiato, piedi a terra, scapole strette e basse, manubri sopra il petto a braccia quasi tese. Scendi controllato aprendo i gomiti a circa 45–60° dal busto, finché i manubri arrivano ai lati del petto e senti allungare i pettorali. Spingi su avvicinando i manubri sopra il petto, senza farli sbattere. Rispetto al bilanciere ogni braccio lavora da solo e scendi più in basso. Petto, deltoidi anteriori, tricipiti.",
               "equipment": "dumbbells",
               "type": "reps",
-              "illustration": "db-shoulder-press",
+              "illustration": "db-bench-press",
               "sets": 3,
               "repsPerSet": 10,
               "hangTime": 3,
@@ -2108,7 +2112,8 @@
               "track": "gc-deltoidi-post",
               "targetKg": 7.5,
               "kgStep": 2.5,
-              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita.",
+              "repsTarget": "10–12",
+              "notes": "Kg per manubrio. Carico leggero, esecuzione pulita. Doppia progressione: quando chiudi tutte le serie a 12, la volta dopo sali di peso.",
               "jumpset": "a2"
             },
             {
