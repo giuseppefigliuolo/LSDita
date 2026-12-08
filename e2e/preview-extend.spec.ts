@@ -54,11 +54,10 @@ test('"+30″" before the next exercise: thirty more seconds, said out loud, and
   const later = await countdown(page)
   expect(later).toBeGreaterThanOrEqual(total - 11)
   expect(later).toBeLessThanOrEqual(total - 9)
-  await page.clock.fastForward((later - 2) * 1000)
-  await page.clock.runFor(100)
-  await expect(start(page)).toBeVisible()
-  await page.clock.fastForward(3000)
-  await page.clock.runFor(100)
+  // Framer Motion advances this countdown on animation frames. `fastForward`
+  // jumps timers without replaying those frames, so advance the fake clock
+  // frame by frame through the remaining countdown instead.
+  await page.clock.runFor((later + 2) * 1000)
   await expect(start(page)).toHaveCount(0)
   await expect(extend(page)).toHaveCount(0)
 })

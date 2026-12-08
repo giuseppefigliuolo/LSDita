@@ -20,6 +20,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.21.1',
+    date: '2026-12-08',
+    title: 'Un timer più affidabile',
+    items: ['Il passaggio automatico all’esercizio successivo ora scatta al momento giusto.'],
+  },
+  {
     version: '1.21.0',
     date: '2026-12-08',
     title: 'Falesie a portata di dito e i tuoi preset nel timer',
