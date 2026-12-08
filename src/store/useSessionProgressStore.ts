@@ -15,6 +15,8 @@ export interface SessionSnapshot {
   skippedExercises: string[]
   completedExercises: number
   elapsedSeconds: number
+  /** Seconds hung so far; missing on snapshots saved before 1.19.0 */
+  hangSeconds?: number
   /** Identity of the run, so the resumed session updates the same record. */
   startedAt: number
   dateStr: string

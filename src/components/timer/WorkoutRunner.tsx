@@ -14,6 +14,8 @@ export interface WorkoutProgress {
   exercisesCompleted: number
   exercisesTotal: number
   duration: number
+  /** Seconds spent hanging: the work phase of timed exercises, as it really went */
+  hangSeconds: number
   skippedExercises: string[]
 }
 
@@ -80,7 +82,9 @@ export default function WorkoutRunner({
     resumeFromInfo,
     completedExercises,
     finalDuration,
+    finalHangSeconds,
     getElapsedSeconds,
+    getHangSeconds,
     skippedExercises,
     skipExerciseCompleteWait,
     resumePoint,
@@ -106,6 +110,7 @@ export default function WorkoutRunner({
         exercisesCompleted: completedExercises,
         exercisesTotal: exercises.length,
         duration: isWorkoutComplete ? finalDuration : getElapsedSeconds(),
+        hangSeconds: isWorkoutComplete ? finalHangSeconds : getHangSeconds(),
         skippedExercises,
       },
       isWorkoutComplete,
@@ -131,6 +136,7 @@ export default function WorkoutRunner({
       skippedExercises,
       completedExercises,
       elapsedSeconds: getElapsedSeconds(),
+      hangSeconds: getHangSeconds(),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeExerciseIndex, resumeSet, processedExercises])
@@ -180,6 +186,7 @@ export default function WorkoutRunner({
         exercisesCompleted: completedExercises,
         exercisesTotal: exercises.length,
         duration: finalDuration,
+        hangSeconds: finalHangSeconds,
         skippedExercises,
         note,
         feeling,
@@ -190,6 +197,7 @@ export default function WorkoutRunner({
       completedExercises,
       exercises.length,
       finalDuration,
+      finalHangSeconds,
       skippedExercises,
     ],
   )
@@ -228,6 +236,7 @@ export default function WorkoutRunner({
         exercisesCompleted={completedExercises}
         exercisesTotal={exercises.length}
         duration={finalDuration}
+        hangSeconds={finalHangSeconds}
         skippedExercises={skippedExercises}
         onSave={handleSave}
         onClose={onExit}

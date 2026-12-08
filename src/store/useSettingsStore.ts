@@ -7,6 +7,9 @@ import type {
   TrainingProgram,
 } from '../types'
 
+/** Selected on a first install, and again when the uploaded program is removed */
+export const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
+
 export function dayOverrideKey(
   programId: ProgramId,
   weekNumber: number,
@@ -47,7 +50,7 @@ export const useSettingsStore = create<SettingsStore>()(
       muted: false,
       vibrationEnabled: true,
       volume: 0.8,
-      selectedProgram: 'lead_autumn_2026',
+      selectedProgram: DEFAULT_PROGRAM,
       countdownDuration: 3,
       currentWeek: null,
       customProgram: null,
@@ -68,7 +71,7 @@ export const useSettingsStore = create<SettingsStore>()(
           customProgram: program,
           selectedProgram:
             program == null && s.selectedProgram === 'custom'
-              ? 'lead_autumn_2026'
+              ? DEFAULT_PROGRAM
               : s.selectedProgram
         })),
       setDayOverride: (programId, weekNumber, dayOfWeek, day) =>

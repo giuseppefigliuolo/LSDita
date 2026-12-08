@@ -27,6 +27,8 @@ export interface WorkoutResumeState {
   skippedExercises: string[]
   completedExercises: number
   elapsedSeconds: number
+  /** Seconds hung so far; missing on sessions saved before version 1.19.0 */
+  hangSeconds?: number
 }
 
 /** The set the session would restart from if it were interrupted now. */
@@ -67,6 +69,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     initialState?.completedExercises ?? 0,
   )
   const [finalDuration, setFinalDuration] = useState(0)
+  const [finalHangSeconds, setFinalHangSeconds] = useState(0)
   const [pendingAutoStartSeconds, setPendingAutoStartSeconds] = useState<
     number | null
   >(null)
@@ -87,6 +90,20 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   const { request: wakeLockRequest, release: wakeLockRelease } = useWakeLock()
 
   const initialElapsedRef = useRef(initialState?.elapsedSeconds ?? 0)
+
+  // Time under tension ("Appeso" on the final screen): what the hang timers
+  // actually ran. Each hang counts once, when it ends: in full when it runs
+  // out, up to the moment it was cut short when skipped or abandoned. The
+  // "Preparati!" countdown, rests, pauses and reps-counted sets never count.
+  const hangSecondsRef = useRef(initialState?.hangSeconds ?? 0)
+  /** A hang timer has started and isn't counted yet */
+  const hangOpenRef = useRef(false)
+  const closeHang = useCallback((seconds: number) => {
+    if (!hangOpenRef.current) return
+    hangOpenRef.current = false
+    hangSecondsRef.current += seconds
+  }, [])
+  const getHangSeconds = useCallback(() => Math.round(hangSecondsRef.current), [])
 
   // A resumed session keeps counting from where it stopped; the time spent
   // away is not included.
@@ -153,12 +170,13 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     setFinalDuration(
       Math.floor((performance.now() - startTimeRef.current) / 1000),
     )
+    setFinalHangSeconds(getHangSeconds())
     setPhase('workout_complete')
     beepComplete()
     vibrateLong()
     speak('Allenamento completato! Grande lavoro!')
     wakeLockRelease()
-  }, [beepComplete, vibrateLong, speak, wakeLockRelease])
+  }, [getHangSeconds, beepComplete, vibrateLong, speak, wakeLockRelease])
 
   const goToNextExerciseOrFinish = useCallback(() => {
     if (completeWaitTimeoutRef.current) {
@@ -233,6 +251,8 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     }
 
     if (phase === 'hanging') {
+      // Ran out: the whole hang counts (a skipped one was counted by skipTimer)
+      closeHang(exercise.hangTime)
       beepEnd()
       vibrateShort()
 
@@ -288,6 +308,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     currentSet,
     advanceToNextExercise,
     enterActivePhase,
+    closeHang,
     beepStart,
     beepEnd,
     speak,
@@ -298,7 +319,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   // A timer that runs out was never skipped
   const handleTimerEnd = useCallback(() => handleTimerComplete(false), [handleTimerComplete])
   const timer = useTimer(handleTimerEnd)
-  const { start: timerStart } = timer
+  const { start: timerStart, elapsed: timerElapsed } = timer
 
   useEffect(() => {
     if (!exercise) return
@@ -314,6 +335,7 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       lastCountdownRef.current = 0
     } else if (phase === 'hanging' && !isRepsExercise) {
       timerStart(exercise.hangTime)
+      hangOpenRef.current = true
       lastCountdownRef.current = 0
     } else if (phase === 'resting') {
       timerStart(exercise.restBetweenReps)
@@ -373,6 +395,8 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
 
   const skipExercise = useCallback(() => {
     if (!exercise) return
+    // Skipped mid-hang: the seconds already hung still count
+    closeHang(timerElapsed())
     setSkippedExercises((s) => [...s, exercise.id])
     setPendingAutoStartSeconds(null)
 
@@ -387,10 +411,11 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
       setFinalDuration(
         Math.floor((performance.now() - startTimeRef.current) / 1000),
       )
+      setFinalHangSeconds(getHangSeconds())
       setPhase('workout_complete')
       wakeLockRelease()
     }
-  }, [exercise, getNextExercise, speak, wakeLockRelease])
+  }, [exercise, closeHang, timerElapsed, getNextExercise, getHangSeconds, speak, wakeLockRelease])
 
   const { stop: timerStop, pause: timerPause, resume: timerResume, addTime: timerAddTime } = timer
 
@@ -408,9 +433,12 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   }, [effectivePhase, timerAddTime, speak])
 
   const skipTimer = useCallback(() => {
+    // A hang cut short counts the seconds actually hung. Skipping while
+    // paused doesn't end the phase, so the hang stays open.
+    if (phase === 'hanging') closeHang(timerElapsed())
     timerStop()
     handleTimerComplete(true)
-  }, [timerStop, handleTimerComplete])
+  }, [phase, closeHang, timerElapsed, timerStop, handleTimerComplete])
 
   const pauseTimer = useCallback(() => {
     timerPause()
@@ -434,7 +462,9 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
 
     if (shouldReenterWithCountdown) {
       // Abandon the paused timer; enterActivePhase will trigger a fresh
-      // countdown via the phase-change effect.
+      // countdown via the phase-change effect. The seconds hung before the
+      // pause count; the hang that follows is a new one.
+      closeHang(timerElapsed())
       timerStop()
       enterActivePhase()
       return
@@ -447,6 +477,8 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     wasPausedPhase,
     isRepsExercise,
     countdownDuration,
+    closeHang,
+    timerElapsed,
     timerStop,
     enterActivePhase,
     timerResume,
@@ -455,12 +487,13 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
   /** End the current exercise as completed, dropping the sets still to do. */
   const finishExerciseEarly = useCallback(() => {
     if (!exercise) return
+    closeHang(timerElapsed())
     timerStop()
     setWasPausedPhase(null)
     setCompletedExercises((c) => c + 1)
     vibrateMedium()
     advanceToNextExercise()
-  }, [exercise, timerStop, vibrateMedium, advanceToNextExercise])
+  }, [exercise, closeHang, timerElapsed, timerStop, vibrateMedium, advanceToNextExercise])
 
   /** Mark the current set as done for a reps-counted exercise. */
   const repsSetDone = useCallback(() => {
@@ -529,8 +562,10 @@ export function useWorkoutFlow({ exercises, initialState }: UseWorkoutFlowArgs) 
     skipExerciseCompleteWait,
     // workout summary helpers
     getElapsedSeconds,
+    getHangSeconds,
     completedExercises,
     finalDuration,
+    finalHangSeconds,
     skippedExercises,
   }
 }
