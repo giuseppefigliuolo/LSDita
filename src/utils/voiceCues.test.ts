@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, ResolvedLoad } from '../types'
-import { describeDuration, describeLoad, describeNextExercise, describeSetRest, describeVolume } from './voiceCues'
+import { describeDuration, describeLoad, describeNextExercise, describeSetRest, describeVolume, describeWorkoutComplete } from './voiceCues'
 import { toSpoken } from './spokenText'
 
 const resolved = (extra: Partial<ResolvedLoad>): ResolvedLoad => ({
@@ -95,5 +95,20 @@ describe('describeSetRest', () => {
     expect(describeSetRest(90)).toBe('Riposo, un minuto e mezzo')
     expect(describeSetRest(45)).toBe('Riposo, quarantacinque secondi')
     expect(describeSetRest(0)).toBe('Riposo')
+  })
+})
+
+describe('describeWorkoutComplete', () => {
+  it('is the usual closing line on any other day', () => {
+    expect(describeWorkoutComplete(new Date(2026, 11, 23, 20))).toBe('Allenamento completato! Grande lavoro!')
+    expect(describeWorkoutComplete(new Date(2026, 11, 27, 9))).toBe('Allenamento completato! Grande lavoro!')
+  })
+
+  it('wishes a merry Christmas from 24 to 26 December, spelled for the voice', () => {
+    for (const day of [24, 25, 26]) {
+      const line = describeWorkoutComplete(new Date(2026, 11, day, 18))
+      expect(line).toBe('Allenamento completato! Grande lavoro! Buon Natale, alé!')
+      expect(toSpoken(line)).toBe(line)
+    }
   })
 })

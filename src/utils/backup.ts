@@ -1,14 +1,36 @@
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
-import { useSettingsStore } from '../store/useSettingsStore'
+import { MAX_COUNTDOWN_SECONDS, useSettingsStore } from '../store/useSettingsStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
+import type { AppSettings, Climb, CompletedWorkout, ProgramId, TrainingDay, TrainingProgram } from '../types'
 import { validateDay, validateProgram } from './validateProgram'
 import { isFeeling } from './feelings'
+import { isBuiltInProgram } from './programLoader'
 
-/** 2: adds logbook, edited sessions and the custom program */
-const BACKUP_VERSION = 2
+/** 2: adds logbook, edited sessions and the custom program. 3: adds the settings */
+const BACKUP_VERSION = 3
+
+/**
+ * The preferences a backup carries: program, week, timer, audio and haptics.
+ * Not the custom program and edited sessions (they have their own section),
+ * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
+ * app picks the best Italian one the phone has.
+ */
+export type BackupSettings = Pick<
+  AppSettings,
+  | 'selectedProgram'
+  | 'currentWeek'
+  | 'countdownDuration'
+  | 'soundEnabled'
+  | 'voiceEnabled'
+  | 'muted'
+  | 'vibrationEnabled'
+  | 'volume'
+>
+
+/** No program is that long: a week beyond it is a broken file */
+const MAX_WEEK = 52
 
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -68,13 +90,87 @@ function sanitizeOverrides(raw: Record<string, unknown>): Record<string, Trainin
   return out
 }
 
+function isProgramId(x: unknown): x is ProgramId {
+  return typeof x === 'string' && (x === 'custom' || isBuiltInProgram(x))
+}
+
+/** A finite number clamped into [min, max], or undefined when it isn't a number */
+function inRange(x: unknown, min: number, max: number): number | undefined {
+  if (typeof x !== 'number' || !Number.isFinite(x)) return undefined
+  return Math.min(max, Math.max(min, x))
+}
+
+/**
+ * The settings the file has and that make sense; the rest is left out, so
+ * the phone keeps its own. "custom" counts only when there is an uploaded
+ * program to select (`hasCustom`, after the program section is restored).
+ */
+export function sanitizeSettings(raw: unknown, hasCustom: boolean): Partial<BackupSettings> {
+  const out: Partial<BackupSettings> = {}
+  if (!isObject(raw)) return out
+
+  if (isProgramId(raw.selectedProgram) && (raw.selectedProgram !== 'custom' || hasCustom)) {
+    out.selectedProgram = raw.selectedProgram
+  }
+  if (raw.currentWeek === null) {
+    out.currentWeek = null
+  } else if (typeof raw.currentWeek === 'number' && Number.isInteger(raw.currentWeek) && raw.currentWeek >= 1 && raw.currentWeek <= MAX_WEEK) {
+    out.currentWeek = raw.currentWeek
+  }
+  const countdown = inRange(raw.countdownDuration, 0, MAX_COUNTDOWN_SECONDS)
+  if (countdown !== undefined) out.countdownDuration = Math.round(countdown)
+  const volume = inRange(raw.volume, 0, 1)
+  if (volume !== undefined) out.volume = volume
+  for (const key of ['soundEnabled', 'voiceEnabled', 'muted', 'vibrationEnabled'] as const) {
+    if (typeof raw[key] === 'boolean') out[key] = raw[key]
+  }
+  return out
+}
+
+/**
+ * The built-in program a backup will select, if any: Impostazioni loads it
+ * before restoring, or the page would make way for "Carico il programma…"
+ * (and lose the "Backup ripristinato" banner) while its chunk arrives.
+ */
+export function backupProgramToLoad(json: string): Exclude<ProgramId, 'custom'> | null {
+  try {
+    const data: unknown = JSON.parse(json)
+    if (!isObject(data) || !isObject(data.settings)) return null
+    const id = data.settings.selectedProgram
+    return typeof id === 'string' && isBuiltInProgram(id) ? id : null
+  } catch {
+    return null
+  }
+}
+
 /** Everything the user created, in a single JSON */
 export function buildBackup(): string {
   const { programStartDate, completedWorkouts, notes, exerciseNotes } =
     useWorkoutStore.getState()
   const { results, bodyweightKg } = useBenchmarkStore.getState()
   const { climbs } = useLogbookStore.getState()
-  const { customProgram, dayOverrides } = useSettingsStore.getState()
+  const {
+    customProgram,
+    dayOverrides,
+    selectedProgram,
+    currentWeek,
+    countdownDuration,
+    soundEnabled,
+    voiceEnabled,
+    muted,
+    vibrationEnabled,
+    volume,
+  } = useSettingsStore.getState()
+  const settings: BackupSettings = {
+    selectedProgram,
+    currentWeek,
+    countdownDuration,
+    soundEnabled,
+    voiceEnabled,
+    muted,
+    vibrationEnabled,
+    volume,
+  }
   return JSON.stringify(
     {
       version: BACKUP_VERSION,
@@ -85,6 +181,7 @@ export function buildBackup(): string {
       benchmarks: { results, bodyweightKg },
       logbook: { climbs },
       program: { customProgram, dayOverrides },
+      settings,
     },
     null,
     2,
@@ -95,8 +192,9 @@ export type RestoreResult = { ok: true } | { ok: false; error: string }
 
 /**
  * Restores a backup. Nothing is touched unless the file looks like a backup.
- * Sections added in later versions (tests, logbook, edited sessions) are only
- * replaced when the file contains them, so an old backup doesn't wipe them.
+ * Sections added in later versions (tests, logbook, edited sessions,
+ * settings) are only replaced when the file contains them, so an old backup
+ * doesn't wipe them; within the settings, each one only when it's there.
  */
 export function restoreBackup(json: string): RestoreResult {
   let data: unknown
@@ -142,6 +240,10 @@ export function restoreBackup(json: string): RestoreResult {
       if (result.ok) settings.setCustomProgram(result.program as TrainingProgram)
     }
   }
+
+  // After the program section: "custom" needs the uploaded program to be there
+  const settings = sanitizeSettings(data.settings, useSettingsStore.getState().customProgram != null)
+  if (Object.keys(settings).length > 0) useSettingsStore.setState(settings)
 
   return { ok: true }
 }

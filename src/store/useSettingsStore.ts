@@ -10,6 +10,9 @@ import type {
 /** Selected on a first install, and again when the uploaded program is removed */
 export const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
 
+/** Longest "Preparati!" countdown Impostazioni offers, in seconds */
+export const MAX_COUNTDOWN_SECONDS = 10
+
 export function dayOverrideKey(
   programId: ProgramId,
   weekNumber: number,

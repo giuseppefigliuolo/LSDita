@@ -112,6 +112,17 @@ export function calendarDaysBetween(a: Date, b: Date): number {
   return Math.round((utcB - utcA) / 86400000)
 }
 
+/**
+ * Whether a "YYYY-MM-DD" day falls in the local calendar week of `now`,
+ * Monday to Sunday (read as a local day, not UTC; false for a broken date)
+ */
+export function isInWeekOf(iso: string, now: Date): boolean {
+  // getDay(): 0 is Sunday, so Sunday is 6 days after its Monday
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
+  const days = calendarDaysBetween(monday, parseLocalDate(iso))
+  return days >= 0 && days < 7
+}
+
 export function getWeekNumber(startDate: string, maxWeeks: number = 4, now: Date = new Date()): number {
   const diffDays = calendarDaysBetween(parseLocalDate(startDate), now)
   return Math.min(Math.floor(diffDays / 7) + 1, maxWeeks)

@@ -16,6 +16,7 @@ import {
 import { formatKg, getLatestResult } from '../utils/benchmarks'
 import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
+import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { SESSION_PASTEL } from '../styles/sessionColors'
@@ -349,9 +350,11 @@ export default function Dashboard() {
         </motion.div>
       )}
 
+      {/* Two by two: at 320px a row of four leaves ~70px a stat, too little for
+          "12′30″" or "COMPLETATI". The bottom row is this week. */}
       <motion.div
         variants={fadeUp}
-        className="poster-card mb-6 grid grid-cols-3 rounded-[20px] bg-paper py-3.5"
+        className="poster-card mb-6 grid grid-cols-2 rounded-[20px] bg-paper p-2.5"
       >
         <StatCard
           label="Completati"
@@ -363,6 +366,13 @@ export default function Dashboard() {
           label="Settimana"
           value={`${weekNumber}/${program.durationWeeks}`}
           color="violet"
+        />
+        <StatCard
+          label="Appeso"
+          srHint="questa settimana"
+          value={formatWeekHang(hangSecondsThisWeek(completedWorkouts))}
+          color="secondary"
+          testId="week-hang"
         />
       </motion.div>
 
@@ -414,11 +424,16 @@ const SECTION_TITLE = 'mb-3 font-poster text-[22px] leading-tight text-plum'
 function StatCard({
   label,
   value,
-  color
+  color,
+  srHint,
+  testId
 }: {
   label: string
   value: string
   color: string
+  /** Read after the label by screen readers only */
+  srHint?: string
+  testId?: string
 }) {
   const colorClasses: Record<string, string> = {
     primary: 'text-poster-red',
@@ -427,9 +442,13 @@ function StatCard({
     violet: 'text-violet'
   }
   return (
-    <div className="px-2 text-center not-first:border-l-2 not-first:border-dashed not-first:border-sand">
+    // A dashed cross between the four: the right column gets the vertical line, the bottom row the horizontal one
+    <div
+      data-testid={testId}
+      className="min-w-0 border-dashed border-sand px-2 py-2.5 text-center even:border-l-2 nth-[n+3]:border-t-2"
+    >
       <p
-        className={`font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
+        className={`whitespace-nowrap font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
         // Gold alone is 1.8:1 on paper: the plum outline makes it read, like the logo
         style={color === 'accent' ? { textShadow: posterOutline(1, 2) } : undefined}
       >
@@ -437,6 +456,7 @@ function StatCard({
       </p>
       <p className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-brown">
         {label}
+        {srHint && <span className="sr-only"> {srHint}</span>}
       </p>
     </div>
   )

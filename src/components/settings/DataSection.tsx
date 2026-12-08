@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { useStorageProtectionStore } from '../../store/useStorageProtectionStore'
-import { buildBackup, restoreBackup } from '../../utils/backup'
+import { backupProgramToLoad, buildBackup, restoreBackup } from '../../utils/backup'
+import { loadProgram } from '../../utils/programLoader'
 import { daysSince, toLocalISODate } from '../../utils/dateUtils'
 import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
@@ -94,7 +95,11 @@ export default function DataSection() {
 
     let result
     try {
-      result = restoreBackup(await readFileAsText(file))
+      const json = await readFileAsText(file)
+      // The program the backup selects is loaded first, so this page stays up
+      const program = backupProgramToLoad(json)
+      if (program) await loadProgram(program).catch(() => {})
+      result = restoreBackup(json)
     } catch {
       result = { ok: false as const, error: 'Impossibile leggere il file selezionato.' }
     }
@@ -112,7 +117,7 @@ export default function DataSection() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-plum">Esporta Progressi</p>
             <p className="text-xs text-brown">
-              Allenamenti, note, test, logbook e sessioni modificate
+              Allenamenti, note, test, logbook, sessioni modificate e impostazioni
             </p>
             <BackupStatus lastBackupAt={lastBackupAt} />
           </div>

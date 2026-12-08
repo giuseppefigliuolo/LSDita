@@ -4,8 +4,10 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import MuteButton from '../ui/MuteButton'
 import Sunburst from '../ui/Sunburst'
+import Snowfall from '../ui/Snowfall'
 import { ConfettiBurst } from '../ui/Confetti'
 import { formatPrimes, formatSeconds } from '../../utils/dateUtils'
+import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
 import { FEELINGS, type Feeling } from '../../utils/feelings'
 
@@ -75,6 +77,8 @@ export default function WorkoutComplete({
   onSave,
   onClose,
 }: WorkoutCompleteProps) {
+  // Read once when the screen opens (e2e tests set the date with the page clock)
+  const [snowing] = useState(() => isChristmasTime())
   const [note, setNote] = useState('')
   const [feeling, setFeeling] = useState<Feeling>(3)
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -96,6 +100,9 @@ export default function WorkoutComplete({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
     >
+      {/* Behind the sunburst, and still while the content scrolls */}
+      {snowing && <Snowfall />}
+
       {/* Nav and content scroll together, so the sunburst is only clipped by the screen edge */}
       <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
         <div className="flex shrink-0 items-center justify-between px-5 pt-14">
