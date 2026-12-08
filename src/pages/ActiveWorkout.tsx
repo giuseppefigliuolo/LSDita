@@ -100,6 +100,7 @@ export default function ActiveWorkout() {
       exercisesCompleted: data.exercisesCompleted,
       exercisesTotal: data.exercisesTotal,
       skippedExercises: data.skippedExercises,
+      exercises: data.exercises,
       partial: !finished,
     }
   }

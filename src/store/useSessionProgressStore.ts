@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { ExerciseOverride } from '../components/timer/useWorkoutFlow'
+import type { CompletedExercise } from '../types'
 
 /**
  * Where an interrupted session left off. Always points at the start of a set:
@@ -17,6 +18,8 @@ export interface SessionSnapshot {
   elapsedSeconds: number
   /** Seconds hung so far; missing on snapshots saved before 1.19.0 */
   hangSeconds?: number
+  /** Exercises done so far; missing on snapshots saved before 1.22.0 */
+  exercises?: CompletedExercise[]
   /** Identity of the run, so the resumed session updates the same record. */
   startedAt: number
   dateStr: string

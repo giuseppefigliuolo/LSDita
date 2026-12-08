@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import type { Exercise, Limb } from '../../types'
+import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
 import Button from '../ui/Button'
 import MuteButton from '../ui/MuteButton'
@@ -27,6 +27,8 @@ export interface ActiveTimer {
   onExtend?: () => void
 }
 
+const TITLE = 'mx-auto min-h-11 max-w-[310px] text-center font-poster text-[26px] leading-[1.3] tiny:text-[22px] tiny:leading-[1.25] [text-wrap:balance]'
+
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
   rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
@@ -35,12 +37,16 @@ const TIMER_LOOK = {
 } as const
 
 interface ActiveExerciseScreenProps {
-  exercise: Exercise
+  /** The exercise name (or the test's, in a guided test) */
+  title: string
+  /** Picks the background colour */
   exerciseIndex: number
   weekNumber?: number
   onClose: () => void
-  onOpenInfo: () => void
-  progress: {
+  /** Makes the title a button that opens the exercise info */
+  onOpenInfo?: () => void
+  /** The set dots; a guided test has none */
+  progress?: {
     total: number
     current: number
     /** complete: the current set is done (rest between sets) */
@@ -74,7 +80,7 @@ interface ActiveExerciseScreenProps {
 
 /** Full-colour "exercise in progress" screen shared by the reps and the timed views. */
 export default function ActiveExerciseScreen({
-  exercise,
+  title,
   exerciseIndex,
   weekNumber,
   onClose,
@@ -122,21 +128,29 @@ export default function ActiveExerciseScreen({
           <MuteButton variant="blob" />
         </div>
 
-        <SetProgressDots
-          total={progress.total}
-          current={progress.current}
-          activeState={progress.state}
-        />
+        {progress && (
+          <SetProgressDots
+            total={progress.total}
+            current={progress.current}
+            activeState={progress.state}
+          />
+        )}
 
-        <button
-          type="button"
-          onClick={onOpenInfo}
-          aria-label={`Info esercizio: ${exercise.name}`}
-          className="mx-auto min-h-11 max-w-[310px] cursor-pointer text-center font-poster text-[26px] leading-[1.3] tiny:text-[22px] tiny:leading-[1.25] [text-wrap:balance] underline decoration-plum decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
-          style={{ overflowWrap: 'anywhere' }}
-        >
-          {exercise.name}
-        </button>
+        {onOpenInfo ? (
+          <button
+            type="button"
+            onClick={onOpenInfo}
+            aria-label={`Info esercizio: ${title}`}
+            className={`${TITLE} cursor-pointer underline decoration-plum decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet`}
+            style={{ overflowWrap: 'anywhere' }}
+          >
+            {title}
+          </button>
+        ) : (
+          <h1 className={TITLE} style={{ overflowWrap: 'anywhere' }}>
+            {title}
+          </h1>
+        )}
       </div>
 
       <div
