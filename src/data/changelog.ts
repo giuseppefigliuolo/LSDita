@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.19.0',
+    date: '2026-12-08',
+    title: 'Quanto sei stato appeso, e un\'app più leggera',
+    items: [
+      'A fine allenamento c\'è "Appeso": il tempo passato davvero appeso alle prese (o in tenuta). Recuperi, "Preparati", pause e serie a ripetizioni non contano; se salti un timer conta solo quello che hai fatto.',
+      'I riquadri di fine allenamento ora sono due per due: anche una sessione lunga ("45:20") si legge intera sui telefoni piccoli.',
+      'L\'app si apre più in fretta: scarica solo il programma che stai seguendo. Gli altri sono già sul telefono, quindi puoi cambiare programma anche senza rete.',
+    ],
+  },
+  {
     version: '1.18.2',
     date: '2026-12-08',
     title: 'Note al posto giusto, telefoni piccoli e falesie con i settori: ora arrivano davvero',
