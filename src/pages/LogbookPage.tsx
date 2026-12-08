@@ -5,8 +5,14 @@ import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import ProjectsInProgress from '../components/ProjectsInProgress'
 import { addAttempt, closeProjectInLogbook, pinnedProjects } from '../utils/projects'
-import { shortDateLabel, toLocalISODate } from '../utils/dateUtils'
-import { cragList, cragStats, isAtCrag, type Crag } from '../utils/crags'
+import {
+  formatDayMonthLongIT,
+  getMonthNameIT,
+  isInMonthOf,
+  shortDateLabel,
+  toLocalISODate,
+} from '../utils/dateUtils'
+import { cragKey, cragList, cragName, cragStats, isAtCrag, type Crag } from '../utils/crags'
 import type { AscentType, Climb, ClimbStyle } from '../types'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import {
@@ -22,18 +28,14 @@ import {
 type StyleFilter = 'all' | ClimbStyle
 type AscentFilter = 'all' | AscentType
 
-const MONTH_NAMES = [
-  'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
-  'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
-]
-
 export default function LogbookPage() {
   const climbs = useLogbookStore((s) => s.climbs)
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const reduceMotion = useReducedMotion()
   const [styleFilter, setStyleFilter] = useState<StyleFilter>('all')
   const [ascentFilter, setAscentFilter] = useState<AscentFilter>('all')
-  const [cragFilter, setCragFilter] = useState<string>('all')
+  // The picked crag's key; null shows every climb ("Tutte")
+  const [cragFilter, setCragFilter] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<Climb | null>(null)
   const [celebration, setCelebration] = useState<Celebration | null>(null)
@@ -46,7 +48,9 @@ export default function LogbookPage() {
   const crags = useMemo(() => cragList(climbs), [climbs])
   // A crag whose climbs were all deleted or moved falls back to "Tutte"
   const selectedCrag = crags.find((c) => c.key === cragFilter) ?? null
-  const cragKeyFilter = selectedCrag?.key ?? 'all'
+  const cragKeyFilter = selectedCrag?.key ?? null
+  // The merged crag name ("Cerchiara") for a climb's location ("cerchiara - settore 1")
+  const cragNames = useMemo(() => new Map(crags.map((c) => [c.key, c.name])), [crags])
 
   const filtered = useMemo(
     () =>
@@ -61,13 +65,7 @@ export default function LogbookPage() {
 
   const stats = useMemo(() => {
     const now = new Date()
-    const monthCount = climbs.filter((c) => {
-      const d = new Date(c.date)
-      return (
-        d.getMonth() === now.getMonth() &&
-        d.getFullYear() === now.getFullYear()
-      )
-    }).length
+    const monthCount = climbs.filter((c) => isInMonthOf(c.date, now)).length
     const best = maxGrade(climbs) ?? '—'
     const flashCount = climbs.filter((c) => c.ascentType === 'flash').length
     const avg =
@@ -75,7 +73,7 @@ export default function LogbookPage() {
         ? 0
         : climbs.reduce((s, c) => s + c.rating, 0) / climbs.length
     return {
-      monthLabel: MONTH_NAMES[now.getMonth()].toUpperCase(),
+      monthLabel: getMonthNameIT(now.getMonth()).toUpperCase(),
       monthCount,
       best,
       flashCount,
@@ -170,7 +168,7 @@ export default function LogbookPage() {
             <FilterChip
               label="Tutte"
               active={!selectedCrag}
-              onClick={() => setCragFilter('all')}
+              onClick={() => setCragFilter(null)}
               activeBg={COLOR.plum}
               activeText={COLOR.paper}
             />
@@ -261,11 +259,11 @@ export default function LogbookPage() {
           <div key={g.date}>
             <div className="flex items-center gap-3 mb-2 px-1">
               <p className="text-sm font-bold text-plum">
-                {formatDateHeader(g.date)}
+                {formatDayMonthLongIT(g.date)}
               </p>
               <div className="flex-1 border-t-2 border-dashed border-plum/30" />
               <p className="text-xs text-plum-muted">
-                {g.climbs[0].location.split('·')[0].trim()}
+                {cragNames.get(cragKey(g.climbs[0].location)) ?? cragName(g.climbs[0].location)}
               </p>
             </div>
             <div className="space-y-3">
@@ -553,11 +551,4 @@ function groupByDate(climbs: Climb[]): { date: string; climbs: Climb[] }[] {
   return Array.from(map.entries())
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([date, climbs]) => ({ date, climbs }))
-}
-
-function formatDateHeader(iso: string): string {
-  const d = new Date(iso)
-  const day = d.getDate()
-  const month = MONTH_NAMES[d.getMonth()]
-  return `${day} ${month}`
 }
