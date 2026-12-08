@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Button from './ui/Button'
 import BottomSheet from './ui/BottomSheet'
@@ -11,6 +11,7 @@ import {
   TextInput,
 } from './ui/FormFields'
 import type { AscentType, Climb, ClimbStyle } from '../types'
+import type { Crag } from '../utils/crags'
 import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { useLogbookStore } from '../store/useLogbookStore'
@@ -24,6 +25,7 @@ import {
 } from '../utils/climbGrades'
 import type { Celebration } from './NewMaxCelebration'
 import { useHoldUpdates } from '../store/useUpdateHoldStore'
+import { cragKey, cragOfDay, recentCrags } from '../utils/crags'
 
 interface Props {
   initial?: Climb
@@ -39,6 +41,8 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const deleteClimb = useLogbookStore((s) => s.deleteClimb)
   const celebration = useRef<Celebration | null>(null)
+  const climbs = useLogbookStore((s) => s.climbs)
+  const crags = useMemo(() => recentCrags(climbs), [climbs])
 
   const today = toLocalISODate()
   const [name, setName] = useState(initial?.name ?? '')
@@ -48,7 +52,10 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
     initial?.ascentType ?? 'flash',
   )
   const [attempts, setAttempts] = useState<string>(String(initial?.attempts ?? 2))
-  const [location, setLocation] = useState(initial?.location ?? '')
+  // A new climb starts at the crag of today's last climb: same day, same crag
+  const [location, setLocation] = useState(
+    () => initial?.location ?? cragOfDay(climbs, today),
+  )
   const [date, setDate] = useState(initial?.date ?? today)
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5>(initial?.rating ?? 4)
   const [notes, setNotes] = useState(initial?.notes ?? '')
@@ -187,6 +194,13 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                 placeholder="es. Finale Ligure · Rocca di Corno"
               />
             </FieldBlock>
+            {crags.length > 0 && (
+              <CragChips
+                crags={crags}
+                activeKey={cragKey(location)}
+                onPick={setLocation}
+              />
+            )}
 
             <FieldBlock label="Data" tone="secondary">
               <DateInput
@@ -251,6 +265,42 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
           </div>
       )}
     </BottomSheet>
+  )
+}
+
+/** The latest crags, sectors merged: a tap writes the crag in "Luogo" */
+function CragChips({
+  crags,
+  activeKey,
+  onPick,
+}: {
+  crags: Crag[]
+  activeKey: string
+  onPick: (name: string) => void
+}) {
+  return (
+    <div className="-mt-1 mb-3 flex flex-wrap gap-2" role="group" aria-label="Falesie recenti">
+      {crags.map((crag) => {
+        const active = crag.key === activeKey
+        return (
+          <button
+            key={crag.key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onPick(crag.name)}
+            className="min-h-[36px] border-[2px] border-plum px-3 py-1.5 text-xs font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            style={{
+              backgroundColor: active ? COLOR.greenInk : TONES.green.soft,
+              color: active ? COLOR.paper : TONES.green.label,
+              borderRadius: RADIUS.btnSm,
+              boxShadow: active ? SHADOW.pressed : SHADOW.xs,
+            }}
+          >
+            {crag.name}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 

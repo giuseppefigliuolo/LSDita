@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import MuteButton from '../components/ui/MuteButton'
+import Button from '../components/ui/Button'
 import { NumberStepper, SecondsRuler } from '../components/ui/ValueEditors'
 import { useTimer } from '../hooks/useTimer'
 import { useAudio } from '../hooks/useAudio'
@@ -14,14 +15,36 @@ import {
   freeTimerTotal,
   isWorkTick,
   nextStep,
+  presetName,
+  TIMER_LIMITS,
+  type FreeTimerConfig,
   type FreeTimerPhase,
   type FreeTimerStep,
 } from '../utils/freeTimer'
 
+const BUILT_IN_PRESETS: (FreeTimerConfig & { label: string })[] = [
+  { label: '7/3 Standard', reps: 8, workTime: 7, restTime: 3 },
+  { label: '7/3 Lungo', reps: 10, workTime: 7, restTime: 3 },
+  { label: '5/5 Densità', reps: 6, workTime: 5, restTime: 5 },
+  { label: '10/5 Max', reps: 5, workTime: 10, restTime: 5 },
+]
+
+const presetSub = ({ reps, workTime, restTime }: FreeTimerConfig) =>
+  `${reps} rep · ${workTime}s/${restTime}s`
+
 export default function TimerPage() {
-  const [reps, setReps] = useState(8)
-  const [workTime, setWorkTime] = useState(7)
-  const [restTime, setRestTime] = useState(3)
+  // The last config used, kept across visits
+  const { reps, workTime, restTime } = useSettingsStore((s) => s.timerConfig)
+  const setTimerConfig = useSettingsStore((s) => s.setTimerConfig)
+  // Stable, like useState setters: the seconds ruler re-subscribes when onChange changes
+  const setReps = useCallback((v: number) => setTimerConfig({ reps: v }), [setTimerConfig])
+  const setWorkTime = useCallback((v: number) => setTimerConfig({ workTime: v }), [setTimerConfig])
+  const setRestTime = useCallback((v: number) => setTimerConfig({ restTime: v }), [setTimerConfig])
+  const applyPreset = ({ reps, workTime, restTime }: FreeTimerConfig) =>
+    setTimerConfig({ reps, workTime, restTime })
+  const customPresets = useSettingsStore((s) => s.timerPresets)
+  const saveTimerPreset = useSettingsStore((s) => s.saveTimerPreset)
+  const deleteTimerPreset = useSettingsStore((s) => s.deleteTimerPreset)
   const [editing, setEditing] = useState<'reps' | 'work' | 'rest' | null>(null)
 
   const [phase, setPhase] = useState<FreeTimerPhase>('idle')
@@ -35,6 +58,10 @@ export default function TimerPage() {
 
   const config = { reps, workTime, restTime }
   const totalSeconds = freeTimerTotal(config)
+  const currentName = presetName(config)
+  const sameAs = (p: FreeTimerConfig) =>
+    p.reps === reps && p.workTime === workTime && p.restTime === restTime
+  const alreadySaved = BUILT_IN_PRESETS.some(sameAs) || customPresets.some(sameAs)
 
   // Read by the timer's completion callback, so it never sees stale state
   const stateRef = useRef({ phase, currentRep, config })
@@ -263,13 +290,13 @@ export default function TimerPage() {
 
       <AnimatePresence mode="wait">
         {editing === 'reps' && !isRunning && (
-          <NumberStepper key="reps" label="Ripetizioni" value={reps} onChange={setReps} min={1} max={20} color="primary" className="max-w-xs mx-auto" />
+          <NumberStepper key="reps" label="Ripetizioni" value={reps} onChange={setReps} {...TIMER_LIMITS.reps} color="primary" className="max-w-xs mx-auto" />
         )}
         {editing === 'work' && !isRunning && (
-          <SecondsRuler key="work" label="Lavoro" value={workTime} onChange={setWorkTime} min={1} max={60} color="secondary" className="max-w-xs mx-auto" />
+          <SecondsRuler key="work" label="Lavoro" value={workTime} onChange={setWorkTime} {...TIMER_LIMITS.workTime} color="secondary" className="max-w-xs mx-auto" />
         )}
         {editing === 'rest' && !isRunning && (
-          <SecondsRuler key="rest" label="Riposo" value={restTime} onChange={setRestTime} min={1} max={60} color="accent" className="max-w-xs mx-auto" />
+          <SecondsRuler key="rest" label="Riposo" value={restTime} onChange={setRestTime} {...TIMER_LIMITS.restTime} color="accent" className="max-w-xs mx-auto" />
         )}
       </AnimatePresence>
 
@@ -280,11 +307,29 @@ export default function TimerPage() {
             Preset
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <PresetButton label="7/3 Standard" sub="8 rep · 7s/3s" onClick={() => { setReps(8); setWorkTime(7); setRestTime(3) }} />
-            <PresetButton label="7/3 Lungo" sub="10 rep · 7s/3s" onClick={() => { setReps(10); setWorkTime(7); setRestTime(3) }} />
-            <PresetButton label="5/5 Densità" sub="6 rep · 5s/5s" onClick={() => { setReps(6); setWorkTime(5); setRestTime(5) }} />
-            <PresetButton label="10/5 Max" sub="5 rep · 10s/5s" onClick={() => { setReps(5); setWorkTime(10); setRestTime(5) }} />
+            {BUILT_IN_PRESETS.map((p) => (
+              <PresetButton key={p.label} label={p.label} sub={presetSub(p)} onClick={() => applyPreset(p)} />
+            ))}
+            {customPresets.map((p) => (
+              <PresetButton
+                key={p.name}
+                label={p.name}
+                sub={presetSub(p)}
+                onClick={() => applyPreset(p)}
+                onDelete={() => deleteTimerPreset(p.name)}
+              />
+            ))}
           </div>
+          <Button
+            variant="accent"
+            size="md"
+            fullWidth
+            className="mt-4"
+            disabled={alreadySaved}
+            onClick={() => saveTimerPreset({ name: currentName, reps, workTime, restTime })}
+          >
+            {alreadySaved ? `${currentName} è già un preset` : `Salva preset ${currentName}`}
+          </Button>
         </div>
       )}
     </motion.div>
@@ -316,16 +361,38 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
   )
 }
 
-function PresetButton({ label, sub, onClick }: { label: string; sub: string; onClick: () => void }) {
+function PresetButton({ label, sub, onClick, onDelete }: {
+  label: string
+  sub: string
+  onClick: () => void
+  /** Saved presets only: a × in the corner removes it */
+  onDelete?: () => void
+}) {
   return (
-    <motion.button
-      whileTap={{ scale: 0.95 }}
-      onClick={onClick}
-      className="bg-paper border-[2.5px] border-plum p-3 text-center hover:ring-2 ring-poster-red/20 transition-all"
-      style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
-    >
-      <p className="text-sm font-semibold text-plum">{label}</p>
-      <p className="text-[11px] text-plum-muted">{sub}</p>
-    </motion.button>
+    <div className="relative">
+      <motion.button
+        whileTap={{ scale: 0.95 }}
+        onClick={onClick}
+        className={`w-full bg-paper border-[2.5px] border-plum p-3 text-center hover:ring-2 ring-poster-red/20 transition-all ${onDelete ? 'px-7' : ''}`}
+        style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
+      >
+        <p className="text-sm font-semibold text-plum">{label}</p>
+        <p className="text-[11px] text-plum-muted">{sub}</p>
+      </motion.button>
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Elimina preset ${label}`}
+          className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-[2px] border-plum bg-paper cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          style={{ boxShadow: SHADOW.xxs }}
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={COLOR.danger} strokeWidth="4" strokeLinecap="round" aria-hidden>
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      )}
+    </div>
   )
 }

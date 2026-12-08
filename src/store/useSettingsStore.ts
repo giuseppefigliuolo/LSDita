@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware'
 import type {
   AppSettings,
   ProgramId,
+  TimerConfig,
+  TimerPreset,
   TrainingDay,
   TrainingProgram,
 } from '../types'
@@ -43,6 +45,10 @@ interface SettingsStore extends AppSettings {
     dayOfWeek: string
   ) => void
   markBackupDone: () => void
+  setTimerConfig: (patch: Partial<TimerConfig>) => void
+  /** Adds the preset unless one with its name is already saved */
+  saveTimerPreset: (preset: TimerPreset) => void
+  deleteTimerPreset: (name: string) => void
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -59,6 +65,8 @@ export const useSettingsStore = create<SettingsStore>()(
       customProgram: null,
       dayOverrides: {},
       lastBackupAt: null,
+      timerConfig: { reps: 8, workTime: 7, restTime: 3 },
+      timerPresets: [],
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -90,7 +98,17 @@ export const useSettingsStore = create<SettingsStore>()(
           delete next[dayOverrideKey(programId, weekNumber, dayOfWeek)]
           return { dayOverrides: next }
         }),
-      markBackupDone: () => set({ lastBackupAt: new Date().toISOString() })
+      markBackupDone: () => set({ lastBackupAt: new Date().toISOString() }),
+      setTimerConfig: (patch) =>
+        set((s) => ({ timerConfig: { ...s.timerConfig, ...patch } })),
+      saveTimerPreset: (preset) =>
+        set((s) =>
+          s.timerPresets.some((p) => p.name === preset.name)
+            ? s
+            : { timerPresets: [...s.timerPresets, preset] }
+        ),
+      deleteTimerPreset: (name) =>
+        set((s) => ({ timerPresets: s.timerPresets.filter((p) => p.name !== name) }))
     }),
     {
       name: 'LSDita-settings'

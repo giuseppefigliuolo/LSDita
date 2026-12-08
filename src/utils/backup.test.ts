@@ -5,7 +5,7 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import homeProgram from '../data/training-program.json'
 import type { Climb, CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
-import { backupProgramToLoad, buildBackup, restoreBackup, sanitizeSettings } from './backup'
+import { backupProgramToLoad, buildBackup, restoreBackup, sanitizeSettings, type BackupSettings } from './backup'
 import { maxGrade } from './climbGrades'
 import { getWorkoutFeeling } from './feelings'
 
@@ -52,7 +52,7 @@ function seed() {
 }
 
 /** A fresh install's settings */
-const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS: BackupSettings = {
   selectedProgram: 'lead_autumn_2026',
   currentWeek: null,
   countdownDuration: 3,
@@ -61,10 +61,12 @@ const DEFAULT_SETTINGS = {
   muted: false,
   vibrationEnabled: true,
   volume: 0.8,
-} as const
+  timerConfig: { reps: 8, workTime: 7, restTime: 3 },
+  timerPresets: [],
+}
 
 /** Everything a user could have changed in Impostazioni */
-const MY_SETTINGS = {
+const MY_SETTINGS: BackupSettings = {
   selectedProgram: 'travel',
   currentWeek: 2,
   countdownDuration: 5,
@@ -73,7 +75,9 @@ const MY_SETTINGS = {
   muted: true,
   vibrationEnabled: false,
   volume: 0.3,
-} as const
+  timerConfig: { reps: 6, workTime: 10, restTime: 50 },
+  timerPresets: [{ name: '4×20/40', reps: 4, workTime: 20, restTime: 40 }],
+}
 
 function wipe() {
   useWorkoutStore.getState().resetAll()
@@ -114,7 +118,7 @@ describe('backup round trip', () => {
 })
 
 describe('settings', () => {
-  it('are saved and come back: program, week, countdown, audio, vibration, volume', () => {
+  it('are saved and come back: program, week, countdown, audio, vibration, volume, free timer', () => {
     useSettingsStore.setState(MY_SETTINGS)
     const backup = buildBackup()
     expect(JSON.parse(backup).settings).toEqual(MY_SETTINGS)
@@ -181,6 +185,9 @@ describe('sanitizeSettings', () => {
     ['a volume that is not a number', { volume: null }],
     ['an infinite volume', { volume: Infinity }],
     ['a toggle as text', { soundEnabled: 'false', voiceEnabled: 0, muted: 'yes', vibrationEnabled: null }],
+    ['a timer config missing a field', { timerConfig: { reps: 6, workTime: 10 } }],
+    ['a timer config as text', { timerConfig: '6×10/50' }],
+    ['presets that are not a list', { timerPresets: { name: '6×10/50' } }],
   ])('drops %s', (_, raw) => {
     expect(sanitizeSettings(raw, true)).toEqual({})
   })
@@ -189,6 +196,23 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ countdownDuration: 99, volume: 2 }, false)).toEqual({ countdownDuration: 10, volume: 1 })
     expect(sanitizeSettings({ countdownDuration: -3, volume: -0.5 }, false)).toEqual({ countdownDuration: 0, volume: 0 })
     expect(sanitizeSettings({ countdownDuration: 4.4 }, false)).toEqual({ countdownDuration: 4 })
+  })
+
+  it('rounds the timer into the editors\' range and renames presets from their numbers', () => {
+    expect(sanitizeSettings({ timerConfig: { reps: 99, workTime: 0, restTime: 4.6 } }, false)).toEqual({
+      timerConfig: { reps: 20, workTime: 1, restTime: 5 },
+    })
+    const timerPresets = [
+      { name: '<b>mine</b>', reps: 6, workTime: 10, restTime: 50 },
+      { name: 'again', reps: 6, workTime: 10, restTime: 50 },
+      { reps: 'six', workTime: 10, restTime: 50 },
+      null,
+    ]
+    expect(sanitizeSettings({ timerPresets }, false)).toEqual({
+      timerPresets: [{ name: '6×10/50', reps: 6, workTime: 10, restTime: 50 }],
+    })
+    // An empty list is kept: every preset was deleted on purpose
+    expect(sanitizeSettings({ timerPresets: [] }, false)).toEqual({ timerPresets: [] })
   })
 
   it('selects "custom" only when there is an uploaded program', () => {

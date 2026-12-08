@@ -3,16 +3,27 @@ import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { MAX_COUNTDOWN_SECONDS, useSettingsStore } from '../store/useSettingsStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import type { AppSettings, Climb, CompletedWorkout, ProgramId, TrainingDay, TrainingProgram } from '../types'
+import type {
+  AppSettings,
+  Climb,
+  CompletedWorkout,
+  ProgramId,
+  TimerConfig,
+  TimerPreset,
+  TrainingDay,
+  TrainingProgram,
+} from '../types'
 import { validateDay, validateProgram } from './validateProgram'
 import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
+import { presetName, TIMER_LIMITS } from './freeTimer'
 
 /** 2: adds logbook, edited sessions and the custom program. 3: adds the settings */
 const BACKUP_VERSION = 3
 
 /**
- * The preferences a backup carries: program, week, timer, audio and haptics.
+ * The preferences a backup carries: program, week, countdown, audio, haptics,
+ * and the free timer's last config and saved presets.
  * Not the custom program and edited sessions (they have their own section),
  * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
  * app picks the best Italian one the phone has.
@@ -27,6 +38,8 @@ export type BackupSettings = Pick<
   | 'muted'
   | 'vibrationEnabled'
   | 'volume'
+  | 'timerConfig'
+  | 'timerPresets'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -100,6 +113,30 @@ function inRange(x: unknown, min: number, max: number): number | undefined {
   return Math.min(max, Math.max(min, x))
 }
 
+/** Reps and seconds when all three are numbers, rounded into the editors' range */
+function sanitizeTimerConfig(raw: unknown): TimerConfig | undefined {
+  if (!isObject(raw)) return undefined
+  const out: Partial<TimerConfig> = {}
+  for (const key of ['reps', 'workTime', 'restTime'] as const) {
+    const value = inRange(raw[key], TIMER_LIMITS[key].min, TIMER_LIMITS[key].max)
+    if (value === undefined) return undefined
+    out[key] = Math.round(value)
+  }
+  return out as TimerConfig
+}
+
+/** The presets that are a valid config, renamed from it ("6×10/50") and without doubles */
+function sanitizeTimerPresets(raw: unknown[]): TimerPreset[] {
+  const out: TimerPreset[] = []
+  for (const item of raw) {
+    const config = sanitizeTimerConfig(item)
+    if (!config) continue
+    const name = presetName(config)
+    if (!out.some((p) => p.name === name)) out.push({ name, ...config })
+  }
+  return out
+}
+
 /**
  * The settings the file has and that make sense; the rest is left out, so
  * the phone keeps its own. "custom" counts only when there is an uploaded
@@ -124,6 +161,9 @@ export function sanitizeSettings(raw: unknown, hasCustom: boolean): Partial<Back
   for (const key of ['soundEnabled', 'voiceEnabled', 'muted', 'vibrationEnabled'] as const) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key]
   }
+  const timerConfig = sanitizeTimerConfig(raw.timerConfig)
+  if (timerConfig) out.timerConfig = timerConfig
+  if (Array.isArray(raw.timerPresets)) out.timerPresets = sanitizeTimerPresets(raw.timerPresets)
   return out
 }
 
@@ -160,6 +200,8 @@ export function buildBackup(): string {
     muted,
     vibrationEnabled,
     volume,
+    timerConfig,
+    timerPresets,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -170,6 +212,8 @@ export function buildBackup(): string {
     muted,
     vibrationEnabled,
     volume,
+    timerConfig,
+    timerPresets,
   }
   return JSON.stringify(
     {

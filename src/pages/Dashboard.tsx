@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -330,24 +329,28 @@ export default function Dashboard() {
       )}
 
       {!programStartDate && !program.startDate && (
-        <motion.div variants={fadeUp} className="mb-6">
-          <Card variant="primary" className="border-poster-red/30 bg-poster-red/5">
-            <div className="text-center py-2">
-              <p className="text-lg font-bold text-plum mb-1">
-                Pronto per iniziare?
-              </p>
-              <p className="text-sm text-brown mb-4">{program.name}</p>
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                onClick={handleStartProgram}
-              >
-                Inizia il Programma
-              </Button>
-            </div>
-          </Card>
-        </motion.div>
+        <motion.section
+          variants={fadeUp}
+          className="poster-card mb-6 rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-plum"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+            Si parte
+          </p>
+          <h2 className="mt-1 font-poster text-[26px] leading-tight">
+            Pronto per iniziare?
+          </h2>
+          <p className="mt-1 mb-4 text-[13px] font-semibold leading-snug text-plum-soft">
+            {program.name}
+          </p>
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={handleStartProgram}
+          >
+            Inizia il Programma
+          </Button>
+        </motion.section>
       )}
 
       {/* Two by two: at 320px a row of four leaves ~70px a stat, too little for

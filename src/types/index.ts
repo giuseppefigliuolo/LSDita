@@ -262,4 +262,19 @@ export interface AppSettings {
   customProgram: TrainingProgram | null
   dayOverrides: Record<string, TrainingDay>
   lastBackupAt: string | null
+  /** The free timer's last reps and seconds, back on the next visit */
+  timerConfig: TimerConfig
+  /** Saved from the free timer, shown after the built-in presets */
+  timerPresets: TimerPreset[]
+}
+
+export interface TimerConfig {
+  reps: number
+  workTime: number
+  restTime: number
+}
+
+/** A free timer preset; its name ("6×10/50") is also its id */
+export interface TimerPreset extends TimerConfig {
+  name: string
 }
