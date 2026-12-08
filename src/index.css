@@ -132,6 +132,12 @@ body::before {
 /* Phones like the iPhone SE (375×667): the runner tightens up below this height */
 @custom-variant short (@media (max-height: 740px));
 
+/* Below the 375×667 phones (320×568, 360×640): the runner gives up some of its top and bottom air */
+@custom-variant tiny (@media (max-height: 640px));
+
+/* Phones 320 wide (iPhone SE 1st gen): the runner's bar and dots pack closer */
+@custom-variant narrow (@media (max-width: 359px));
+
 /* Organic wavy shape — signature psychedelic component shape */
 @utility organic {
   border-radius: 2rem 1.5rem 2rem 1.5rem / 1.5rem 2rem 1.5rem 2rem;
