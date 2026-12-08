@@ -94,6 +94,17 @@ export function formatSeconds(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+/** Time in minutes and seconds the climber's way: "45″", "4′10″", "1h 05′" */
+export function formatPrimes(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}′`
+  if (m === 0) return `${s}″`
+  return `${m}′${String(s).padStart(2, '0')}″`
+}
+
 /** Whole calendar days from a to b, immune to DST (23/25-hour days) */
 export function calendarDaysBetween(a: Date, b: Date): number {
   const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())

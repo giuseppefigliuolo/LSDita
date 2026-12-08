@@ -13,6 +13,11 @@ interface UseTimerReturn {
   reset: (duration: number) => void
   /** Lengthens the running (or paused) timer by `seconds`, keeping the time already spent */
   addTime: (seconds: number) => void
+  /**
+   * Seconds the timer last started has actually run: pauses left out, never
+   * more than its length. Read at any moment (running, paused, stopped, ended).
+   */
+  elapsed: () => number
 }
 
 /**
@@ -24,13 +29,19 @@ export function extendTimer(duration: number, elapsed: number, seconds: number) 
   return { duration: nextDuration, remaining: Math.max(0, nextDuration - elapsed) }
 }
 
+/** Seconds a timer started at `startedAt` has run by `now` (ms), within 0 and its length */
+export function timerElapsed(startedAt: number, now: number, duration: number) {
+  return Math.min(duration, Math.max(0, (now - startedAt) / 1000))
+}
+
 export function useTimer(onComplete: () => void): UseTimerReturn {
   const [timeRemaining, setTimeRemaining] = useState(0)
   const [isRunning, setIsRunning] = useState(false)
   const [totalDuration, setTotalDuration] = useState(0)
 
   const startTimeRef = useRef(0)
-  const pausedAtRef = useRef(0)
+  /** When the clock last stopped (pause, stop or end): what a timer that isn't running reads */
+  const stoppedAtRef = useRef(0)
   const durationRef = useRef(0)
   const rafRef = useRef<number>(0)
   const onCompleteRef = useRef(onComplete)
@@ -48,6 +59,8 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
       setTimeRemaining(remaining)
 
       if (remaining <= 0) {
+        // It ran its whole length, not the frame's overshoot
+        stoppedAtRef.current = startTimeRef.current + durationRef.current * 1000
         isRunningRef.current = false
         setIsRunning(false)
         setTimeRemaining(0)
@@ -73,13 +86,13 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
 
   const pause = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
-    pausedAtRef.current = performance.now()
+    stoppedAtRef.current = performance.now()
     isRunningRef.current = false
     setIsRunning(false)
   }, [])
 
   const resume = useCallback(() => {
-    const pausedDuration = performance.now() - pausedAtRef.current
+    const pausedDuration = performance.now() - stoppedAtRef.current
     startTimeRef.current += pausedDuration
     isRunningRef.current = true
     setIsRunning(true)
@@ -88,6 +101,8 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
 
   const stop = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
+    // A paused timer keeps the moment it was paused
+    if (isRunningRef.current) stoppedAtRef.current = performance.now()
     isRunningRef.current = false
     setIsRunning(false)
     setTimeRemaining(0)
@@ -98,18 +113,24 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
     durationRef.current = duration
     setTotalDuration(duration)
     setTimeRemaining(duration)
+    startTimeRef.current = stoppedAtRef.current = performance.now()
     isRunningRef.current = false
     setIsRunning(false)
   }, [])
 
   const addTime = useCallback((seconds: number) => {
-    // While paused the clock stopped at pausedAt, not now
-    const now = isRunningRef.current ? performance.now() : pausedAtRef.current
+    // While paused the clock stopped at stoppedAt, not now
+    const now = isRunningRef.current ? performance.now() : stoppedAtRef.current
     const elapsed = (now - startTimeRef.current) / 1000
     const next = extendTimer(durationRef.current, elapsed, seconds)
     durationRef.current = next.duration
     setTotalDuration(next.duration)
     setTimeRemaining(next.remaining)
+  }, [])
+
+  const elapsed = useCallback(() => {
+    const now = isRunningRef.current ? performance.now() : stoppedAtRef.current
+    return timerElapsed(startTimeRef.current, now, durationRef.current)
   }, [])
 
   useEffect(() => {
@@ -118,5 +139,5 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
 
   const progress = totalDuration > 0 ? timeRemaining / totalDuration : 1
 
-  return { timeRemaining, duration: totalDuration, isRunning, progress, start, pause, resume, stop, reset, addTime }
+  return { timeRemaining, duration: totalDuration, isRunning, progress, start, pause, resume, stop, reset, addTime, elapsed }
 }

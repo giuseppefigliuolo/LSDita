@@ -186,6 +186,11 @@ export interface CompletedWorkout {
   dayTitle: string
   completedAt: string
   durationSeconds: number
+  /**
+   * Time under tension: seconds in the work phase of timed exercises (rests,
+   * countdowns and pauses left out). Missing on sessions saved before 1.19.0.
+   */
+  hangSeconds?: number
   exercisesCompleted: number
   exercisesTotal: number
   skippedExercises: string[]

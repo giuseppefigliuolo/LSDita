@@ -5,7 +5,7 @@ import IconButton from '../ui/IconButton'
 import MuteButton from '../ui/MuteButton'
 import Sunburst from '../ui/Sunburst'
 import { ConfettiBurst } from '../ui/Confetti'
-import { formatSeconds } from '../../utils/dateUtils'
+import { formatPrimes, formatSeconds } from '../../utils/dateUtils'
 import { COLOR } from '../../styles/tokens'
 import { FEELINGS, type Feeling } from '../../utils/feelings'
 
@@ -15,6 +15,8 @@ interface WorkoutCompleteProps {
   exercisesCompleted: number
   exercisesTotal: number
   duration: number
+  /** Seconds spent hanging ("Appeso"): 0 on a day of reps only */
+  hangSeconds: number
   skippedExercises: string[]
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
@@ -68,6 +70,7 @@ export default function WorkoutComplete({
   exercisesCompleted,
   exercisesTotal,
   duration,
+  hangSeconds,
   skippedExercises,
   onSave,
   onClose,
@@ -122,10 +125,13 @@ export default function WorkoutComplete({
             <p className="text-[15px] font-bold text-plum-muted">{dayTitle}</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          {/* Two by two, the times on the right: at 320px a row of three already
+              cut "45:22", and four in a row leave a tile about 60px wide */}
+          <div className="grid grid-cols-2 gap-2.5">
             <StatTile value={`${exercisesCompleted}/${exercisesTotal}`} label="Esercizi" bg={COLOR.pastelPeach} tilt="-rotate-2" />
             <StatTile value={formatSeconds(duration)} label="Durata" bg={COLOR.pastelMint} tilt="rotate-1" />
-            <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-2" />
+            <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-1" />
+            <StatTile value={formatPrimes(hangSeconds)} label="Appeso" bg={COLOR.pastelLavender} tilt="-rotate-2" />
           </div>
 
           <div className="flex flex-col gap-3">
