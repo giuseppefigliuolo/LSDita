@@ -19,6 +19,19 @@ declare global {
  */
 export const test = base.extend<{ silentSpeech: void; seenVersion: string | null; seedSeenVersion: void }>({
   /**
+   * E2E_CPU_THROTTLE=4 runs every page on a CPU four times slower (Chrome
+   * DevTools throttling), close to a busy CI runner: for hunting timing flakes
+   * locally. Unset, the page is untouched.
+   */
+  page: async ({ page }, provide) => {
+    const rate = Number(process.env.E2E_CPU_THROTTLE)
+    if (rate > 1) {
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+    }
+    await provide(page)
+  },
+  /**
    * The version whose "Novità" the user has already seen, stored before the
    * app starts so the notes sheet doesn't cover the screen under test (specs
    * that seed their own data would otherwise look like an update). null
