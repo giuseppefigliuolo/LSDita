@@ -374,7 +374,9 @@ export default function ExercisePreview({
         </div>
       </motion.div>
 
+      {/* Keyed like the preview itself: a draft never follows another exercise */}
       <ExerciseNotesModal
+        key={exercise.id}
         open={showNotes}
         exerciseId={exercise.id}
         exerciseName={exercise.name}

@@ -35,6 +35,19 @@ export function parseLocalDate(iso: string): Date {
   return new Date(y, m - 1, d)
 }
 
+/** Whether a "YYYY-MM-DD" day falls in the local month of `now` (read as a local day, not UTC) */
+export function isInMonthOf(iso: string, now: Date): boolean {
+  const d = parseLocalDate(iso)
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+}
+
+/** "1 dicembre" for "2026-12-01", read as a local day; empty for a broken date */
+export function formatDayMonthLongIT(iso: string): string {
+  const d = parseLocalDate(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getDate()} ${MONTHS_IT[d.getMonth()].toLowerCase()}`
+}
+
 /** "12 ott" */
 export function formatDayMonthIT(date: Date): string {
   return `${date.getDate()} ${MONTHS_IT[date.getMonth()].slice(0, 3).toLowerCase()}`

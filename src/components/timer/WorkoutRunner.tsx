@@ -149,11 +149,20 @@ export default function WorkoutRunner({
     resumeFromInfo()
   }, [resumeFromInfo])
 
-  const [showNotes, setShowNotes] = useState(false)
-
-  // Notes are written mid-set, so the timer keeps running (unlike the info sheet).
-  const openNotes = useCallback(() => setShowNotes(true), [])
-  const closeNotes = useCallback(() => setShowNotes(false), [])
+  // The notes sheet belongs to the exercise it was opened on. Closed and reopened
+  // on the same exercise it keeps a half-written note; opened on another one it
+  // starts empty (keyed by id). Notes are written mid-set, so the timer keeps
+  // running (unlike the info sheet): when the exercise ends with the sheet open,
+  // the sheet stays up over the next screen and still saves to its own exercise.
+  const [notes, setNotes] = useState<{ open: boolean; exerciseId: string; exerciseName: string } | null>(null)
+  const showNotes = notes?.open ?? false
+  const exerciseId = exercise?.id
+  const exerciseName = exercise?.name
+  const openNotes = useCallback(() => {
+    if (exerciseId === undefined || exerciseName === undefined) return
+    setNotes({ open: true, exerciseId, exerciseName })
+  }, [exerciseId, exerciseName])
+  const closeNotes = useCallback(() => setNotes((n) => (n ? { ...n, open: false } : n)), [])
 
   const confirmSkip = useCallback(() => {
     setShowSkipConfirm(false)
@@ -185,6 +194,23 @@ export default function WorkoutRunner({
     ],
   )
 
+  const notesSheet = notes && (
+    <ExerciseNotesModal
+      key={notes.exerciseId}
+      open={notes.open}
+      exerciseId={notes.exerciseId}
+      exerciseName={notes.exerciseName}
+      onClose={closeNotes}
+    />
+  )
+  // Every screen gets the sheet as its second child, so React keeps it (and its draft) across phases
+  const withNotes = (screen: ReactNode) => (
+    <>
+      {screen}
+      {notesSheet}
+    </>
+  )
+
   const shell = (content: ReactNode) => (
     <>
       {header}
@@ -195,7 +221,7 @@ export default function WorkoutRunner({
   )
 
   if (phase === 'workout_complete') {
-    return (
+    return withNotes(
       <WorkoutComplete
         dayTitle={dayTitle}
         weekNumber={weekNumber}
@@ -210,7 +236,7 @@ export default function WorkoutRunner({
   }
 
   if (phase === 'preview' && exercise) {
-    return (
+    return withNotes(
       <ExercisePreview
         key={exercise.id}
         exercise={exercise}
@@ -227,12 +253,12 @@ export default function WorkoutRunner({
     )
   }
 
-  if (!exercise) return shell(null)
+  if (!exercise) return withNotes(shell(null))
 
   const isRepsExercise = exercise.type === 'reps'
   const showRepsView = isRepsExercise && phase === 'hanging'
 
-  return (
+  return withNotes(
     <>
       {showRepsView ? (
         <RepsExerciseView
@@ -319,13 +345,6 @@ export default function WorkoutRunner({
         onClose={closeInfo}
         onOpenNotes={openNotes}
         covered={showNotes}
-      />
-
-      <ExerciseNotesModal
-        open={showNotes}
-        exerciseId={exercise.id}
-        exerciseName={exercise.name}
-        onClose={closeNotes}
       />
     </>
   )

@@ -99,3 +99,50 @@ for (const height of [812, 667]) {
     await page.screenshot({ path: info.outputPath(`logbook-crag-card-375x${height}.png`) })
   })
 }
+
+const CERCHIARA = [
+  { id: 'c1', date: '2026-11-29', name: 'Pilastro', grade: '6b', style: 'sport', ascentType: 'redpoint', attempts: 2, location: 'cerchiara - settore 1', rating: 4 },
+  { id: 'c2', date: '2026-11-15', name: 'Spigolo', grade: '6a+', style: 'sport', ascentType: 'flash', location: 'Cerchiara settore 2', rating: 3 },
+  { id: 'c3', date: '2026-10-25', name: 'Tetto rosso', grade: '7a', style: 'sport', ascentType: 'project', attempts: 5, location: 'CERCHIARA – Sett. 3', rating: 5 },
+  ...CLIMBS,
+]
+
+test('a crag\'s sectors are one crag: one "Cerchiara" chip, its card, and each climb keeps its full location', async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openLogbook(page, CERCHIARA, { fakeClock: false })
+
+  await expect(cragRow(page).getByRole('button')).toHaveText(['Tutte', 'Ferentillo4', 'Cerchiara3', 'Sperlonga1'])
+  await cragRow(page).getByRole('button', { name: /Cerchiara/ }).click()
+  const card = page.getByTestId('crag-card')
+  await expect(card.getByRole('heading')).toHaveText('Cerchiara')
+  await expect(card.getByTestId('crag-climbs')).toHaveText('3Salite')
+  // The 7a is a project: the best send is the 6b
+  await expect(card.getByTestId('crag-best')).toHaveText('6bMax')
+  await expect(climbCards(page)).toHaveCount(3)
+  // The cards still say which sector, as typed; the date headers name the crag
+  for (const location of ['cerchiara - settore 1', 'Cerchiara settore 2', 'CERCHIARA – Sett. 3']) {
+    await expect(climbCards(page).filter({ hasText: location })).toHaveCount(1)
+  }
+  // The card and the three date headers: never the raw "cerchiara" or "CERCHIARA"
+  await expect(page.getByText('Cerchiara', { exact: true })).toHaveCount(4)
+  await expect(page.getByText('cerchiara', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('CERCHIARA', { exact: true })).toHaveCount(0)
+
+  await page.waitForTimeout(400)
+  await cragRow(page).scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('logbook-cerchiara-375x812.png') })
+})
+
+test.describe('in New York time', () => {
+  test.use({ timezoneId: 'America/New_York' })
+
+  test('the date headers and "this month" read the day as written, not as UTC', async ({ page }) => {
+    await openLogbook(page, [
+      { id: 'd1', date: '2026-12-01', name: 'Primo del mese', grade: '6a', style: 'sport', ascentType: 'flash', location: 'Arco', rating: 3 },
+      { id: 'd2', date: '2026-11-30', name: 'Fine novembre', grade: '6a', style: 'sport', ascentType: 'flash', location: 'Arco', rating: 3 },
+    ])
+    await expect(page.getByText('1 dicembre', { exact: true })).toBeVisible()
+    await expect(page.getByText('30 novembre', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('logbook-stats')).toContainText('1DICEMBRE')
+  })
+})

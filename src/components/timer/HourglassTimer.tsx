@@ -42,7 +42,9 @@ export default function HourglassTimer({ remaining, total, color, running, class
       width={180}
       height={280}
       aria-hidden="true"
-      className={className}
+      // Decoration only. With no room left it shrinks to 0×0, but its overflowing
+      // paths would still catch taps meant for the action bar below.
+      className={`pointer-events-none ${className}`}
       style={{ overflow: 'visible', filter: `drop-shadow(5px 5px 0 ${COLOR.plum})` }}
     >
       <defs>

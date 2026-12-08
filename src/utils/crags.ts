@@ -1,23 +1,69 @@
 import type { AscentType, Climb } from '../types'
 import { maxGrade } from './climbGrades'
 
+/** Where the crag ends and the sector begins: "·", a spaced dash (- – —), "," or "/" */
+const CRAG_END = /·|\s+[-–—]\s+|,|\//
+
 /**
- * The crag in a climb's location: what comes before the first "·"
- * ("Ferentillo · Settore Sinistro" → "Ferentillo"), trimmed. Empty when the
- * climb has no location.
+ * A sector written after the crag without a separator: its word (settore,
+ * sett., sector, parete, zona), with or without a dash, then a name or a
+ * number ("Cerchiara settore 2", "Cerchiara-Parete Nord"). Never the first
+ * word, so "Parete Rossa" or "Zona Franca" stay crags.
+ */
+const TRAILING_SECTOR = /[\s\-–—]+(?:settore|sett\.|sector|parete|zona)(?:[\s\-–—:.]+|(?=\d))\S.*$/i
+
+/**
+ * The crag in a climb's location, without its sector: "Ferentillo · Precipizio",
+ * "cerchiara - settore 1" and "Cerchiara settore 2" give "Ferentillo",
+ * "cerchiara" and "Cerchiara". Spaces trimmed and collapsed; empty when the
+ * climb has no location (a loose backup may even leave it out).
  */
 export function cragName(location: string | undefined): string {
-  return String(location ?? '').split('·')[0].trim()
+  const head = String(location ?? '').split(CRAG_END)[0].trim()
+  return head.replace(TRAILING_SECTOR, '').replace(/\s+/g, ' ').trim()
 }
 
-/** The key two spellings of the same crag share: "ferentillo" for "Ferentillo" and "FERENTILLO " */
+/** The key every spelling of a crag shares: "cerchiara" for "Cerchiara settore 2" and "CERCHIARA – Sett. 3" */
 export function cragKey(location: string | undefined): string {
   return cragName(location).toLocaleLowerCase('it')
 }
 
+/** Lowercase inside a name: articles and prepositions, also elided ("dell'", "l'") */
+const SMALL_WORDS = new Set([
+  'a', 'al', 'alla', 'all', 'd', 'da', 'dal', 'dalla', 'dall', 'de', 'dei', 'del', 'della', 'delle',
+  'dell', 'dello', 'degli', 'di', 'e', 'ed', 'gli', 'il', 'in', 'l', 'la', 'le', 'lo', 'nel', 'nella',
+  'nell', 'su', 'sul', 'sulla', 'sull',
+])
+
+/** "monte di CERCHIARA" → "Monte di Cerchiara", "sant'elia" → "Sant'Elia", "rocca dell'orso" → "Rocca dell'Orso" */
+export function titleCaseIT(text: string): string {
+  return text
+    .toLocaleLowerCase('it')
+    .split(' ')
+    .map((word, i) =>
+      word
+        .split("'")
+        .map((part, j, parts) => {
+          const first = i === 0 && j === 0
+          // A small word on its own, or the elided one before an apostrophe; never the word after it
+          const small = SMALL_WORDS.has(part) && (parts.length === 1 || j < parts.length - 1)
+          return !first && small ? part : part.charAt(0).toLocaleUpperCase('it') + part.slice(1)
+        })
+        .join("'"),
+    )
+    .join(' ')
+}
+
+/** Written with care: some capitals and some lowercase ("Cerchiara", not "cerchiara" or "CERCHIARA") */
+const isCapitalised = (name: string) =>
+  name !== name.toLocaleLowerCase('it') && name !== name.toLocaleUpperCase('it')
+
 export interface Crag {
   key: string
-  /** The spelling used most, the latest one on a tie */
+  /**
+   * The spelling used most among the capitalised ones, the latest on a tie;
+   * title case when it was only ever typed in lowercase or capitals
+   */
   name: string
   count: number
 }
@@ -42,15 +88,21 @@ export function cragList(climbs: Climb[]): Crag[] {
   }
   return Array.from(byKey, ([key, { count, spellings }]) => {
     const [name] = Array.from(spellings).sort(
-      ([, a], [, b]) => b.n - a.n || b.last.localeCompare(a.last),
+      ([nameA, a], [nameB, b]) =>
+        Number(isCapitalised(nameB)) - Number(isCapitalised(nameA)) ||
+        b.n - a.n ||
+        b.last.localeCompare(a.last),
     )[0]
-    return { key, name, count }
+    return { key, name: isCapitalised(name) ? name : titleCaseIT(name), count }
   }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'it'))
 }
 
-/** Whether the climb is at the crag with this key ('all' matches every climb) */
-export function isAtCrag(climb: Climb, key: string): boolean {
-  return key === 'all' || cragKey(climb.location) === key
+/**
+ * Whether the climb is at the crag with this key. null (no crag picked)
+ * matches every climb: a string sentinel like 'all' would be a crag named "All".
+ */
+export function isAtCrag(climb: Climb, key: string | null): boolean {
+  return key === null || cragKey(climb.location) === key
 }
 
 export interface CragStats {

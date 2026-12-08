@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.18.1',
+    date: '2026-12-08',
+    title: 'Note al posto giusto, telefoni piccoli e falesie con i settori',
+    items: [
+      'Se un esercizio finisce mentre scrivi una nota, la scheda resta aperta e la nota va a quell\'esercizio. Quello dopo parte con le note vuote, e Esc chiude solo le note.',
+      'Sui telefoni da 320 punti (iPhone SE prima serie) la clessidra si vede, "Salta timer" risponde al tocco e i bottoni in basso stanno tutti interi.',
+      'Nel logbook i settori non dividono più una falesia: "cerchiara - settore 1", "Cerchiara settore 2" e "CERCHIARA – Sett. 3" sono tutte "Cerchiara". Sulla via resta scritto il settore.',
+      'Le date del logbook e il conto delle vie del mese sono giusti anche se sei dall\'altra parte dell\'oceano.',
+    ],
+  },
+  {
     version: '1.18.0',
     date: '2026-12-04',
     title: 'L\'ultima nota sempre in vista, e le tue falesie nel logbook',
