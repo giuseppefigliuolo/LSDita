@@ -76,8 +76,11 @@ test('calls the last rep and set, says how long the rest is, then announces the 
     'Ultima, vai!',
     next,
   ])
-  // The screen keeps the written form
-  await expect(page.getByRole('heading', { name: 'Trave semi-arcuata 20 mm' })).toBeVisible()
+  // The screen keeps the written form. The heading is on the next exercise's preview,
+  // which comes 5 seconds after this announcement ("Esercizio completato" pause): the
+  // default 5s expect would race that pause and fail whenever the poll above caught
+  // the announcement promptly (as on CI), so the wait covers the pause.
+  await expect(page.getByRole('heading', { name: 'Trave semi-arcuata 20 mm' })).toBeVisible({ timeout: 10_000 })
 })
 
 test('the rest between sets of the real Lead day says "un minuto e mezzo"', async ({ page }) => {

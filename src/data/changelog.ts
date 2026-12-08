@@ -20,6 +20,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.18.2',
+    date: '2026-12-08',
+    title: 'Note al posto giusto, telefoni piccoli e falesie con i settori: ora arrivano davvero',
+    items: [
+      'Sistemato un intoppo che bloccava l\'aggiornamento: le novità della 1.18.1 qui sotto arrivano adesso sul tuo telefono.',
+    ],
+  },
+  {
     version: '1.18.1',
     date: '2026-12-08',
     title: 'Note al posto giusto, telefoni piccoli e falesie con i settori',
