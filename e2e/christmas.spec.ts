@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-// From 24 to 26 December the end-of-session screen snows, behind the
-// sunburst, and the voice coach adds "Buon Natale, alé!". Nothing on the
-// other days. The date comes from the page clock.
+// From 24 to 26 December the end-of-session screen snows behind the
+// sunburst, in the background only, and the voice coach adds "Buon Natale,
+// alé!". Nothing on the other days. The date comes from the page clock.
 
 /** One set of pull-ups: "Serie fatta" and the session is over */
 const DAY = {
@@ -61,35 +61,57 @@ for (const [day, time] of [
     await finishSession(page, time)
 
     await expect(snow(page)).toBeVisible()
-    await expect(snow(page).locator('[data-flake]')).toHaveCount(28)
+    await expect(snow(page).locator('[data-flake]')).toHaveCount(20)
     await expect.poll(() => spoken(page)).toContain(`${CLOSING} Buon Natale, alé!`)
   })
 }
 
-test('the snow falls behind the sunburst and lets the buttons take the tap', async ({ page }) => {
-  await finishSession(page, '2026-12-25T10:00:00+01:00')
-  const layer = await snow(page).evaluate((el) => {
-    const sunburst = document.querySelector('.poster-sunburst')!
-    const style = getComputedStyle(el)
-    return {
-      z: Number(style.zIndex),
-      sunburstZ: Number(getComputedStyle(sunburst).zIndex),
-      pointerEvents: style.pointerEvents,
-      ariaHidden: el.getAttribute('aria-hidden'),
-      animation: getComputedStyle(el.querySelector('[data-flake]')!).animationName,
+for (const size of [{ width: 320, height: 568 }, { width: 375, height: 812 }]) {
+  test(`${size.width}×${size.height}: the snow stays in the background, behind the sunburst and clear of everything in front`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await finishSession(page, '2026-12-25T10:00:00+01:00')
+    const layer = await snow(page).evaluate((el) => {
+      const sunburst = document.querySelector('.poster-sunburst')!
+      const style = getComputedStyle(el)
+      return {
+        z: Number(style.zIndex),
+        sunburstZ: Number(getComputedStyle(sunburst).zIndex),
+        pointerEvents: style.pointerEvents,
+        ariaHidden: el.getAttribute('aria-hidden'),
+        animation: getComputedStyle(el.querySelector('[data-flake]')!).animationName,
+      }
+    })
+    expect(layer.z).toBeLessThan(layer.sunburstZ)
+    expect(layer).toMatchObject({ pointerEvents: 'none', ariaHidden: 'true', animation: 'poster-snowfall' })
+
+    // The band of snow (it clips its flakes) ends above the title: the title,
+    // the day, the tiles, "Come ti senti?", the notes and the buttons never have
+    // a flake on them, not even between the letters
+    const band = (await snow(page).boundingBox())!
+    const inFront = [
+      page.getByText('Allenamento Completato!'),
+      page.getByText('Forza · pausa pranzo'),
+      page.getByText('Esercizi', { exact: true }),
+      page.getByText('Come ti senti?'),
+      page.getByRole('radiogroup'),
+      page.getByLabel("Note sull'allenamento"),
+      page.getByRole('button', { name: 'Salva' }),
+    ]
+    for (const element of inFront) {
+      const box = (await element.boundingBox())!
+      expect(band.y + band.height, (await element.textContent()) ?? '').toBeLessThanOrEqual(box.y)
     }
+
+    await page.getByRole('button', { name: 'Salva' }).click()
+    await expect(page).toHaveURL(/#\/$/)
   })
-  expect(layer.z).toBeLessThan(layer.sunburstZ)
-  expect(layer).toMatchObject({ pointerEvents: 'none', ariaHidden: 'true', animation: 'poster-snowfall' })
+}
 
-  await page.getByRole('button', { name: 'Salva' }).click()
-  await expect(page).toHaveURL(/#\/$/)
-})
-
-test('with reduced motion the flakes stay still, scattered over the screen', async ({ page }) => {
+test('with reduced motion the flakes stay still, scattered behind the sunburst', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await finishSession(page, '2026-12-25T10:00:00+01:00')
 
+  const band = (await snow(page).boundingBox())!
   const flakes = await snow(page).locator('[data-flake]').evaluateAll((els) =>
     els.map((el) => ({
       animations: [el, ...el.querySelectorAll('*')].map((e) => getComputedStyle(e).animationName).filter((n) => n !== 'none'),
@@ -97,10 +119,13 @@ test('with reduced motion the flakes stay still, scattered over the screen', asy
     })),
   )
   expect(flakes.flatMap((f) => f.animations)).toEqual([])
-  const height = page.viewportSize()!.height
   const tops = flakes.map((f) => f.top)
-  expect(Math.min(...tops)).toBeLessThan(height * 0.25)
-  expect(Math.max(...tops)).toBeGreaterThan(height * 0.75)
+  // Spread over the band, not lined up at its top
+  expect(Math.min(...tops)).toBeGreaterThanOrEqual(band.y)
+  expect(Math.max(...tops)).toBeLessThanOrEqual(band.y + band.height)
+  expect(Math.max(...tops) - Math.min(...tops)).toBeGreaterThan(band.height * 0.6)
+  const title = (await page.getByText('Allenamento Completato!').boundingBox())!
+  expect(band.y + band.height).toBeLessThanOrEqual(title.y)
 })
 
 test('with the voice off it still snows, and nothing is said', async ({ page }) => {

@@ -26,6 +26,11 @@ interface WorkoutCompleteProps {
 
 const feelings = FEELINGS
 
+/** The check stamp is `size-28` */
+const STAMP_SIZE = 112
+/** How far the snow band reaches above the stamp: past the top of the tallest phone's screen */
+const SNOW_ABOVE_STAMP = 320
+
 /** Mustard check stamp, same ink-stamp pop as the Home "Fatto" stamp. */
 function CheckStamp() {
   const reduceMotion = useReducedMotion()
@@ -100,9 +105,6 @@ export default function WorkoutComplete({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
     >
-      {/* Behind the sunburst, and still while the content scrolls */}
-      {snowing && <Snowfall />}
-
       {/* Nav and content scroll together, so the sunburst is only clipped by the screen edge */}
       <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
         <div className="flex shrink-0 items-center justify-between px-5 pt-14">
@@ -122,6 +124,9 @@ export default function WorkoutComplete({
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-[22px] px-5 py-6">
           <div className="flex flex-col items-center gap-2.5 text-center">
             <div className="relative">
+              {/* Snow only behind the sunburst: from above the screen's top edge down to the
+                  stamp, faded out before the title, so nothing in front ever has a flake on it */}
+              {snowing && <Snowfall top={-SNOW_ABOVE_STAMP} height={SNOW_ABOVE_STAMP + STAMP_SIZE} />}
               <Sunburst ray={COLOR.sun} base={COLOR.cream} size={560} center={{ left: '50%', top: '50%' }} />
               <ConfettiBurst delay={0.4} className="left-1/2 top-1/2 -z-10" />
               <CheckStamp />

@@ -31,13 +31,13 @@ function makeFlakes(count: number, seed: number): Flake[] {
   const between = (min: number, max: number) => min + rand() * (max - min)
   return Array.from({ length: count }, (_, i) => {
     const star = i % 3 === 0
-    const fall = between(9, 15)
+    const fall = between(6, 10)
     return {
       star,
       size: Math.round(star ? between(19, 27) : between(9, 14)),
       // One flake per column, nudged inside it: spread out, never in a grid
       left: ((i + between(0.15, 0.85)) / count) * 100,
-      top: between(3, 94),
+      top: between(3, 85),
       fall,
       head: between(0, fall),
       sway: Math.round(between(8, 22)),
@@ -62,17 +62,47 @@ function StarFlake({ size }: { size: number }) {
   )
 }
 
+interface SnowfallProps {
+  /** Top of the band, in px from the top of the positioned parent (negative reaches above it) */
+  top: number
+  /** Height of the band in px: each flake falls from just above it to just below it */
+  height: number
+  /** Widest the band gets, centred on the parent (the screen is the limit) */
+  maxWidth?: number
+  count?: number
+  seed?: number
+}
+
 /**
- * Poster snow: paper flakes outlined in plum, falling across the whole
- * screen and swaying. Fills its positioned parent at z-index -20, behind a
- * sunburst (-10): give the parent `isolate`. With reduced motion the flakes
- * stay still, scattered over the screen.
+ * Poster snow: paper flakes outlined in plum, falling and swaying inside a
+ * band centred on its positioned parent, faded out at the band's edges. Sits
+ * at z-index -20, behind a sunburst (-10) and everything in flow: give the
+ * stacking ancestor `isolate`. With reduced motion the flakes stay still,
+ * scattered over the band. Purely decorative: hidden from screen readers and
+ * from taps.
  */
-export default function Snowfall({ count = 28, seed = 25 }: { count?: number; seed?: number }) {
+export default function Snowfall({ top, height, maxWidth = 560, count = 20, seed = 25 }: SnowfallProps) {
   const reduceMotion = useReducedMotion()
   const flakes = useMemo(() => makeFlakes(count, seed), [count, seed])
+  // Fades in from above (when the band's top is on screen) and out well before its bottom edge
+  const mask = 'linear-gradient(to bottom, transparent, black 40px, black calc(100% - 96px), transparent)'
   return (
-    <div data-testid="snowfall" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
+    <div
+      data-testid="snowfall"
+      aria-hidden="true"
+      className="pointer-events-none absolute left-1/2 -z-20 overflow-hidden"
+      style={
+        {
+          top,
+          height,
+          width: `min(100vw, ${maxWidth}px)`,
+          translate: '-50% 0',
+          WebkitMaskImage: mask,
+          maskImage: mask,
+          '--snow-depth': `${height}px`,
+        } as CSSProperties
+      }
+    >
       {flakes.map((f, i) => (
         <span
           key={i}
