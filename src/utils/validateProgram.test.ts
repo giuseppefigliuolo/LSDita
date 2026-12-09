@@ -105,6 +105,33 @@ describe('validateProgram errors point at the field', () => {
   })
 })
 
+describe('dropset and rest-pause', () => {
+  const withExtras = (extras: Record<string, unknown>) => {
+    const p = clone(homeProgram)
+    const day = p.weeks[0].days.find((d) => d.exercises.length > 0)!
+    Object.assign(day.exercises[0], extras)
+    return validateProgram(p)
+  }
+
+  it('accepts a dropset by percentage or kilos, and rest-pause mini-sets', () => {
+    expect(withExtras({ dropset: { drops: 2, percent: 20 } }).ok).toBe(true)
+    expect(withExtras({ dropset: { drops: 1, kg: 10, restSeconds: 5, everySet: true } }).ok).toBe(true)
+    expect(withExtras({ restPause: { miniSets: 3, restSeconds: 15, reps: 3 } }).ok).toBe(true)
+  })
+
+  it.each([
+    [{ dropset: { drops: 0 } }, /dropset\.drops deve essere un intero/],
+    [{ dropset: { drops: 2, percent: 120 } }, /dropset\.percent deve essere tra 0 e 100/],
+    [{ dropset: { drops: 2, percent: 20, kg: 5 } }, /usa percent oppure kg/],
+    [{ restPause: { miniSets: 3 } }, /restPause\.restSeconds deve essere tra 0 e 300/],
+    [{ restPause: { miniSets: 2, restSeconds: 15 }, dropset: { drops: 1 } }, /scegline uno/],
+  ])('rejects %j', (extras, error) => {
+    const result = withExtras(extras)
+    if (result.ok) throw new Error('expected an error')
+    expect(result.error).toMatch(error)
+  })
+})
+
 describe('validateDay', () => {
   it('accepts a real session', () => {
     expect(validateDay(homeProgram.weeks[0].days[0])).toBeNull()

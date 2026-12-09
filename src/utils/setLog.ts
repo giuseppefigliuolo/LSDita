@@ -93,3 +93,86 @@ export function clampKg(kg: number): number {
 export function setsThisWeek(entries: readonly SetLogEntry[], now: Date = new Date()): number {
   return entries.reduce((n, e) => (isInWeekOf(e.date, now) ? n + loggedSets(e).length : n), 0)
 }
+
+/** How a set beat the lift's history */
+export type RecordKind = 'max' | 'reps'
+
+export interface SetRecord {
+  /** max: best estimated max ever; reps: most kilos ever for that many reps */
+  kind: RecordKind
+  set: LoggedSet
+  /** The set it beat */
+  previous: LoggedSet
+}
+
+/** Estimated maxes this close count as equal (rounding in the kilos) */
+const MAX_EPSILON = 0.01
+
+/**
+ * Whether `set` is a personal record against the lift's earlier sets: a
+ * higher estimated max (Epley) than any of them, or else more kilos than ever
+ * at the same reps. The first time a lift is logged is no record (nothing to
+ * beat), nor is a set without kilos.
+ */
+export function detectRecord(history: readonly LoggedSet[], set: LoggedSet): SetRecord | null {
+  if (set.kg <= 0 || set.reps <= 0) return null
+  const done = history.filter((s) => s.kg > 0 && s.reps > 0)
+  if (done.length === 0) return null
+
+  const best = done.reduce((a, b) => (estimateOneRepMax(b) > estimateOneRepMax(a) ? b : a))
+  if (estimateOneRepMax(set) > estimateOneRepMax(best) + MAX_EPSILON) {
+    return { kind: 'max', set, previous: best }
+  }
+  const sameReps = done.filter((s) => s.reps === set.reps)
+  if (sameReps.length === 0) return null
+  const heaviest = sameReps.reduce((a, b) => (b.kg > a.kg ? b : a))
+  return set.kg > heaviest.kg ? { kind: 'reps', set, previous: heaviest } : null
+}
+
+/** Oldest first: by date, then by run start */
+function chronological(entries: readonly SetLogEntry[]): SetLogEntry[] {
+  return [...entries].sort((a, b) => a.date.localeCompare(b.date) || Number(a.runId) - Number(b.runId))
+}
+
+/** Every logged set of a lift, oldest first (drops and mini-sets left out) */
+export function trackSets(entries: readonly SetLogEntry[], track: string): LoggedSet[] {
+  return chronological(entries.filter((e) => e.track === track)).flatMap(loggedSets)
+}
+
+export interface RecordEvent extends SetRecord {
+  track: string
+  exerciseName: string
+  date: string
+  weekNumber: number
+}
+
+/** Every record set so far, replaying the log in order; newest first */
+export function listRecords(entries: readonly SetLogEntry[]): RecordEvent[] {
+  const history = new Map<string, LoggedSet[]>()
+  const events: RecordEvent[] = []
+  for (const entry of chronological(entries)) {
+    const sets = history.get(entry.track) ?? []
+    for (const set of loggedSets(entry)) {
+      const record = detectRecord(sets, set)
+      if (record) {
+        events.push({
+          ...record,
+          track: entry.track,
+          exerciseName: entry.exerciseName,
+          date: entry.date,
+          weekNumber: entry.weekNumber,
+        })
+      }
+      sets.push(set)
+    }
+    history.set(entry.track, sets)
+  }
+  return events.reverse()
+}
+
+/** "massimale stimato 107 kg" or "a 8 rep": what kind of record, in words */
+export function describeRecord(record: Pick<SetRecord, 'kind' | 'set'>): string {
+  return record.kind === 'max'
+    ? `massimale stimato ${formatKg(Math.round(estimateOneRepMax(record.set) * 2) / 2)} kg`
+    : `record a ${record.set.reps} rep`
+}

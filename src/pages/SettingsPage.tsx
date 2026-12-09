@@ -13,6 +13,7 @@ import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
+import PlatesSettings from '../components/settings/PlatesSettings'
 import VersionCard from '../components/settings/VersionCard'
 import { registerTap } from '../utils/picasass'
 import { useSetLogStore } from '../store/useSetLogStore'
@@ -72,6 +73,12 @@ export default function SettingsPage() {
         <SettingsSection title="Programma Attivo">
           <ProgramSection />
         </SettingsSection>
+
+        {settings.ptMode && (
+          <SettingsSection title="Bilanciere e dischi">
+            <PlatesSettings />
+          </SettingsSection>
+        )}
 
         <SettingsSection title="Audio e Feedback">
           <div className="space-y-2">

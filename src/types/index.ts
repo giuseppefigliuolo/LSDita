@@ -81,6 +81,31 @@ export interface Exercise {
   jumpset?: string
   /** "Oppure": an exercise that can be done in place of this one */
   alternative?: Exercise
+  /** After the set (the last one, unless `everySet`): drops at a lower weight, no real rest */
+  dropset?: DropsetSpec
+  /** After the set (the last one, unless `everySet`): mini-sets at the same weight after a short rest */
+  restPause?: RestPauseSpec
+}
+
+/** Dropset: `drops` more sets, each `percent` % (or `kg` kilos) lighter than the one before */
+export interface DropsetSpec {
+  drops: number
+  percent?: number
+  kg?: number
+  /** Seconds to change the weight before each drop (default 10) */
+  restSeconds?: number
+  /** After every set, not only the last */
+  everySet?: boolean
+}
+
+/** Rest-pause: `miniSets` more sets at the same weight, each after `restSeconds` (e.g. 15) */
+export interface RestPauseSpec {
+  miniSets: number
+  restSeconds: number
+  /** Reps to aim for in each mini-set (default a third of the main set's) */
+  reps?: number
+  /** After every set, not only the last */
+  everySet?: boolean
 }
 
 /**
@@ -323,6 +348,10 @@ export interface AppSettings {
   timerConfig: TimerConfig
   /** Saved from the free timer, shown after the built-in presets */
   timerPresets: TimerPreset[]
+  /** Barbell weight for the plate calculator, kg */
+  barKg: number
+  /** Plate sizes the gym has, kg, for the plate calculator */
+  plates: number[]
 }
 
 export interface TimerConfig {
@@ -356,4 +385,21 @@ export interface SetLogEntry {
   runId: string
   /** Index = set number − 1; a hole is a set not logged */
   sets: (LoggedSet | null)[]
+  /** Drops or rest-pause mini-sets done after a set, by set number (1-based) */
+  extras?: Record<number, LoggedSet[]>
+}
+
+/** The body measurements of one day (cm, except the weight in kg); a missing one wasn't taken */
+export interface BodyEntry {
+  id: string
+  /** Local date, YYYY-MM-DD */
+  date: string
+  weightKg?: number
+  braccio?: number
+  petto?: number
+  vita?: number
+  fianchi?: number
+  coscia?: number
+  /** Progress photo, kept in IndexedDB under this id */
+  photoId?: string
 }

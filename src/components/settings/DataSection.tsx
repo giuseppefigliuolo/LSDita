@@ -1,7 +1,15 @@
 import { useRef, useState } from 'react'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { useStorageProtectionStore } from '../../store/useStorageProtectionStore'
-import { backupProgramToLoad, buildBackup, restoreBackup } from '../../utils/backup'
+import {
+  addPhotosToBackup,
+  backupPhotos,
+  backupProgramToLoad,
+  buildBackup,
+  restoreBackup,
+} from '../../utils/backup'
+import { blobToDataUrl, dataUrlToBlob, listPhotos, putPhoto, type StoredPhoto } from '../../utils/photoStore'
+import { shareOrDownload } from '../../utils/shareFile'
 import { loadProgram } from '../../utils/programLoader'
 import { daysSince, toLocalISODate } from '../../utils/dateUtils'
 import { readFileAsText } from '../../utils/readFile'
@@ -53,26 +61,37 @@ function StorageProtectionLine() {
 /** Shares the file where the platform allows it (iOS), else downloads it */
 async function saveBackupFile(data: string): Promise<'saved' | 'cancelled'> {
   const filename = `LSDita-backup-${toLocalISODate()}.json`
-  const blob = new Blob([data], { type: 'application/json' })
-  const file = new File([blob], filename, { type: 'application/json' })
+  const file = new File([data], filename, { type: 'application/json' })
+  const result = await shareOrDownload(file, { title: 'Backup LSDita', text: 'Backup dei progressi LSDita' })
+  return result === 'cancelled' ? 'cancelled' : 'saved'
+}
 
-  const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
-  if (nav.canShare?.({ files: [file] })) {
+/** The backup with the progress photos that fit (they live in IndexedDB, not in the stores) */
+async function buildBackupWithPhotos(): Promise<{ json: string; excluded: number }> {
+  const json = buildBackup()
+  let photos: StoredPhoto[] = []
+  try {
+    photos = await listPhotos()
+  } catch {
+    return { json, excluded: 0 }
+  }
+  if (photos.length === 0) return { json, excluded: 0 }
+  const withData = await Promise.all(
+    photos.map(async (p) => ({ id: p.id, date: p.date, dataUrl: await blobToDataUrl(p.blob) })),
+  )
+  const result = addPhotosToBackup(json, withData)
+  return { json: result.json, excluded: result.excluded }
+}
+
+/** Puts the backup's photos back into IndexedDB; a photo that fails is skipped */
+async function restorePhotos(json: string) {
+  for (const photo of backupPhotos(json)) {
     try {
-      await nav.share({ files: [file], title: 'Backup LSDita', text: 'Backup dei progressi LSDita' })
-      return 'saved'
-    } catch (err) {
-      if ((err as DOMException)?.name === 'AbortError') return 'cancelled'
+      await putPhoto({ id: photo.id, date: photo.date, blob: await dataUrlToBlob(photo.dataUrl) })
+    } catch {
+      // The measurements are back anyway; this photo stays out
     }
   }
-
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-  return 'saved'
 }
 
 export default function DataSection() {
@@ -82,7 +101,18 @@ export default function DataSection() {
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
   async function handleExport() {
-    if ((await saveBackupFile(buildBackup())) === 'saved') markBackupDone()
+    const { json, excluded } = await buildBackupWithPhotos()
+    if ((await saveBackupFile(json)) !== 'saved') return
+    markBackupDone()
+    if (excluded > 0) {
+      setFeedback({
+        kind: 'success',
+        title: 'Backup salvato, senza qualche foto',
+        message: `${
+          excluded === 1 ? '1 foto è troppo grande per il file: resta' : `${excluded} foto sono troppo grandi per il file: restano`
+        } solo su questo telefono. Misure e progressi ci sono tutti.`,
+      })
+    }
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -100,6 +130,7 @@ export default function DataSection() {
       const program = backupProgramToLoad(json)
       if (program) await loadProgram(program).catch(() => {})
       result = restoreBackup(json)
+      if (result.ok) await restorePhotos(json)
     } catch {
       result = { ok: false as const, error: 'Impossibile leggere il file selezionato.' }
     }
@@ -117,7 +148,7 @@ export default function DataSection() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-plum">Esporta Progressi</p>
             <p className="text-xs text-brown">
-              Allenamenti, note, test, logbook, sessioni modificate e impostazioni
+              Allenamenti, note, test, logbook, carichi, misure, sessioni modificate e impostazioni
             </p>
             <BackupStatus lastBackupAt={lastBackupAt} />
           </div>

@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import type { SetLogEntry } from '../../types'
 import { formatKg } from '../../utils/benchmarks'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import {
+  describeRecord,
   estimateOneRepMax,
   formatSets,
   getBestSet,
+  listRecords,
   loggedSets,
   sortEntries,
+  type RecordEvent,
 } from '../../utils/setLog'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { RADIUS, SHADOW } from '../../styles/tokens'
+import Sparkline from '../ui/Sparkline'
 
 interface Lift {
   track: string
@@ -52,7 +57,56 @@ export default function LiftsProgress() {
           <LiftRow key={lift.track} lift={lift} />
         ))}
       </ul>
+      <RecordsList records={listRecords(entries)} />
     </section>
+  )
+}
+
+/** How many records the list shows before "Mostra tutti" */
+const RECORDS_SHOWN = 5
+
+/** "Record personali": every set that beat the lift's best, newest first */
+function RecordsList({ records }: { records: RecordEvent[] }) {
+  const [all, setAll] = useState(false)
+  if (records.length === 0) return null
+  const shown = all ? records : records.slice(0, RECORDS_SHOWN)
+  return (
+    <div className="mt-5" data-testid="records-list">
+      <h3 className="mb-2 flex items-center gap-2 font-poster text-[19px] leading-tight text-plum">
+        Record personali
+        <span className="rounded-full border-2 border-plum bg-mustard px-2 font-mono text-xs leading-5 shadow-[2px_2px_0_var(--color-plum)]">
+          {records.length}
+        </span>
+      </h3>
+      <ul
+        className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-plum bg-paper px-4"
+        style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
+      >
+        {shown.map((r, i) => (
+          <li key={`${r.track}-${r.date}-${i}`} className="flex items-center gap-3 py-2.5">
+            <span aria-hidden="true" className="text-xl leading-none">🏆</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-extrabold leading-tight text-plum">{r.exerciseName}</p>
+              <p className="text-[11px] text-plum-muted">
+                {formatDayMonthIT(parseLocalDate(r.date))} · {describeRecord(r)}
+              </p>
+            </div>
+            <span className="shrink-0 font-mono text-[13px] font-bold text-plum">
+              {formatKg(r.set.kg)} kg × {r.set.reps}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {records.length > RECORDS_SHOWN && (
+        <button
+          type="button"
+          onClick={() => setAll((a) => !a)}
+          className="mt-2 cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 text-xs font-bold text-plum shadow-[2px_2px_0_var(--color-plum)]"
+        >
+          {all ? 'Mostra meno' : `Mostra tutti (${records.length})`}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -83,34 +137,5 @@ function LiftRow({ lift }: { lift: Lift }) {
       </div>
       {points.length >= 2 && <Sparkline points={points} />}
     </li>
-  )
-}
-
-/** Small trend line, decorative: the values are in the text beside it */
-function Sparkline({ points }: { points: number[] }) {
-  const w = 84
-  const h = 36
-  const pad = 5
-  const min = Math.min(...points)
-  const max = Math.max(...points)
-  const span = max - min || 1
-  const xy = points.map((p, i) => [
-    pad + (i * (w - 2 * pad)) / (points.length - 1),
-    h - pad - ((p - min) / span) * (h - 2 * pad),
-  ])
-  const [lx, ly] = xy[xy.length - 1]
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className="shrink-0">
-      <line x1={pad} x2={w - pad} y1={h - pad} y2={h - pad} stroke={COLOR.sand} strokeWidth="1" />
-      <polyline
-        points={xy.map(([x, y]) => `${x},${y}`).join(' ')}
-        fill="none"
-        stroke={COLOR.plum}
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={lx} cy={ly} r="4" fill={COLOR.posterRed} stroke={COLOR.paper} strokeWidth="2" />
-    </svg>
   )
 }

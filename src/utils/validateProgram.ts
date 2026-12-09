@@ -218,12 +218,47 @@ function validateExercise(ex: unknown, ctx: string): string | null {
     }
   }
   if (ex.kgStep === 0) return `${ctx}.kgStep deve essere maggiore di zero.`
+  const extrasError = validateExtras(ex, ctx)
+  if (extrasError) return extrasError
   if (ex.alternative !== undefined) {
     if (isObject(ex.alternative) && ex.alternative.alternative !== undefined) {
       return `${ctx}.alternative non può avere a sua volta un'alternativa.`
     }
     const err = validateExercise(ex.alternative, `${ctx}.alternative`)
     if (err) return err
+  }
+  return null
+}
+
+/** Dropset and rest-pause: whole counts, sensible seconds, a drop by % or by kg */
+function validateExtras(ex: Record<string, unknown>, ctx: string): string | null {
+  const count = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 10
+  const seconds = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 300
+  const flag = (v: unknown) => v === undefined || typeof v === 'boolean'
+  if (ex.dropset !== undefined) {
+    const d = ex.dropset
+    if (!isObject(d)) return `${ctx}.dropset deve essere un oggetto.`
+    if (!count(d.drops)) return `${ctx}.dropset.drops deve essere un intero da 1 a 10.`
+    if (d.percent !== undefined && (typeof d.percent !== 'number' || !(d.percent > 0 && d.percent < 100))) {
+      return `${ctx}.dropset.percent deve essere tra 0 e 100.`
+    }
+    if (d.kg !== undefined && (typeof d.kg !== 'number' || !(d.kg > 0))) {
+      return `${ctx}.dropset.kg deve essere un numero maggiore di zero.`
+    }
+    if (d.percent !== undefined && d.kg !== undefined) return `${ctx}.dropset: usa percent oppure kg, non entrambi.`
+    if (d.restSeconds !== undefined && !seconds(d.restSeconds)) return `${ctx}.dropset.restSeconds deve essere tra 0 e 300.`
+    if (!flag(d.everySet)) return `${ctx}.dropset.everySet deve essere true o false.`
+  }
+  if (ex.restPause !== undefined) {
+    const r = ex.restPause
+    if (!isObject(r)) return `${ctx}.restPause deve essere un oggetto.`
+    if (!count(r.miniSets)) return `${ctx}.restPause.miniSets deve essere un intero da 1 a 10.`
+    if (!seconds(r.restSeconds)) return `${ctx}.restPause.restSeconds deve essere tra 0 e 300.`
+    if (r.reps !== undefined && !count(r.reps)) return `${ctx}.restPause.reps deve essere un intero da 1 a 10.`
+    if (!flag(r.everySet)) return `${ctx}.restPause.everySet deve essere true o false.`
+  }
+  if (ex.dropset !== undefined && ex.restPause !== undefined) {
+    return `${ctx}: dropset e restPause insieme non sono previsti, scegline uno.`
   }
   return null
 }

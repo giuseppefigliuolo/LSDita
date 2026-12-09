@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
@@ -21,6 +21,8 @@ interface WorkoutCompleteProps {
   hangSeconds: number
   /** Sets logged (kg × reps) in this run: shown in place of "Appeso" in the gym */
   setsLogged?: number
+  /** The last session of the week in PT mode: "Condividi settimana" */
+  weekDone?: ReactNode
   skippedExercises: string[]
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
@@ -81,6 +83,7 @@ export default function WorkoutComplete({
   duration,
   hangSeconds,
   setsLogged,
+  weekDone,
   skippedExercises,
   onSave,
   onClose,
@@ -152,6 +155,8 @@ export default function WorkoutComplete({
               <StatTile value={formatPrimes(hangSeconds)} label="Appeso" bg={COLOR.pastelLavender} tilt="-rotate-2" />
             )}
           </div>
+
+          {weekDone}
 
           <div className="flex flex-col gap-3">
             <h3 id="feeling-label" className="text-center font-poster text-[22px] leading-tight">

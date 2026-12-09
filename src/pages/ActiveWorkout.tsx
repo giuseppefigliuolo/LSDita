@@ -19,15 +19,18 @@ import { finishWorkoutRecords } from '../utils/workoutRecords'
 import { getWorkoutForDay } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
+import ShareWeekButton from '../components/pt/ShareWeekButton'
+import { getDayStatus } from '../utils/dayStatus'
 
 export default function ActiveWorkout() {
   const { weekNumber, dayOfWeek } = useParams<{ weekNumber: string; dayOfWeek: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  const { upsertWorkout, addNote } = useWorkoutStore()
+  const { upsertWorkout, addNote, completedWorkouts } = useWorkoutStore()
   const { sessions, saveSession, clearSession } = useSessionProgressStore()
-  const { selectedProgram } = useSettingsStore()
+  const { selectedProgram, ptMode } = useSettingsStore()
   const logSet = useSetLogStore((s) => s.logSet)
+  const logExtra = useSetLogStore((s) => s.logExtra)
   const program = getProgram(selectedProgram)
 
   const week = Number(weekNumber)
@@ -85,6 +88,15 @@ export default function ActiveWorkout() {
     )
   }
 
+  // PT mode: this run closed the week (every session of it done, this one
+  // included: the final screen has already saved it as finished)
+  const weekDays = program.weeks.find((w) => w.weekNumber === week)?.days ?? []
+  const today = toLocalISODate()
+  const weekComplete =
+    ptMode &&
+    weekDays.length > 0 &&
+    weekDays.every((d) => getDayStatus(completedWorkouts, week, d, today) === 'done')
+
   function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
     const { dateStr } = run
@@ -133,6 +145,18 @@ export default function ActiveWorkout() {
     navigate('/')
   }
 
+  /** Which entry of the set log a lift of this run fills */
+  function setLogMeta(track: string, exerciseName: string) {
+    return {
+      track,
+      exerciseName,
+      programId: selectedProgram,
+      weekNumber: week,
+      date: run.dateStr,
+      runId: String(run.startedAt),
+    }
+  }
+
   function handleExit() {
     navigate(-1)
   }
@@ -175,22 +199,25 @@ export default function ActiveWorkout() {
         onCheckpoint={saveCheckpoint}
         onComplete={handleComplete}
         onExit={handleExit}
+        completeExtra={
+          weekComplete ? (
+            <div
+              className="rounded-[22px] border-2 border-plum bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-plum)]"
+              data-testid="week-complete"
+            >
+              <p className="font-poster text-[20px] leading-tight">Settimana completata!</p>
+              <p className="mb-3 text-sm text-plum-soft">Manda il riepilogo al tuo PT</p>
+              <ShareWeekButton sessionsPlanned={weekDays.length} variant="primary" />
+            </div>
+          ) : undefined
+        }
         setLog={{
           runId: String(run.startedAt),
           onLogSet: (exercise, setNumber, set) => {
-            if (!exercise.track) return
-            logSet(
-              {
-                track: exercise.track,
-                exerciseName: exercise.name,
-                programId: selectedProgram,
-                weekNumber: week,
-                date: run.dateStr,
-                runId: String(run.startedAt),
-              },
-              setNumber,
-              set,
-            )
+            if (exercise.track) logSet(setLogMeta(exercise.track, exercise.name), setNumber, set)
+          },
+          onLogExtra: (exercise, setNumber, index, set) => {
+            if (exercise.track) logExtra(setLogMeta(exercise.track, exercise.name), setNumber, index, set)
           },
         }}
       />
