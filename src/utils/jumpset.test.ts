@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getIndexAfter, getJumpsetPartner, getNextJumpsetStep } from './jumpset'
+import { getBlock, getIndexAfter, getJumpsetPartner, getNextJumpsetStep, moveBlock } from './jumpset'
 
 const ex = (jumpset?: string, sets = 3) => ({ jumpset, sets })
 
@@ -66,5 +66,48 @@ describe('getNextJumpsetStep', () => {
     const solo = [ex(undefined, 2)]
     expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 1 })).toEqual({ index: 0, set: 2, rest: true })
     expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 2 })).toBeNull()
+  })
+})
+
+describe('moveBlock', () => {
+  // Trazioni ⇄ Spinte, Deltoidi ⇄ Alzate, then Affondi alone
+  const day = [
+    { id: 'traz', jumpset: 'a1' },
+    { id: 'spin', jumpset: 'a1' },
+    { id: 'delt', jumpset: 'a2' },
+    { id: 'alza', jumpset: 'a2' },
+    { id: 'affo' },
+  ]
+  const ids = (list: { id: string }[]) => list.map((e) => e.id)
+
+  it('steps an exercise over a whole pair, never into it', () => {
+    expect(ids(moveBlock(day, 4, -1))).toEqual(['traz', 'spin', 'affo', 'delt', 'alza'])
+    expect(ids(moveBlock(moveBlock(day, 4, -1), 2, -1))).toEqual(['affo', 'traz', 'spin', 'delt', 'alza'])
+  })
+
+  it('moves a pair as one, from either of its two', () => {
+    expect(ids(moveBlock(day, 3, 1))).toEqual(['traz', 'spin', 'affo', 'delt', 'alza'])
+    expect(ids(moveBlock(day, 2, -1))).toEqual(['delt', 'alza', 'traz', 'spin', 'affo'])
+    expect(ids(moveBlock(day, 1, 1))).toEqual(['delt', 'alza', 'traz', 'spin', 'affo'])
+  })
+
+  it('keeps every pair a pair after any move', () => {
+    for (let i = 0; i < day.length; i++) {
+      for (const dir of [-1, 1] as const) {
+        const moved = moveBlock(day, i, dir)
+        expect(getJumpsetPartner(moved, moved.findIndex((e) => e.id === 'traz'))).not.toBeNull()
+        expect(getJumpsetPartner(moved, moved.findIndex((e) => e.id === 'delt'))).not.toBeNull()
+      }
+    }
+  })
+
+  it('stays put at the ends', () => {
+    expect(moveBlock(day, 1, -1)).toBe(day)
+    expect(moveBlock(day, 4, 1)).toBe(day)
+  })
+
+  it('tells the block of an exercise', () => {
+    expect(getBlock(day, 1)).toEqual([0, 1])
+    expect(getBlock(day, 4)).toEqual([4, 4])
   })
 })

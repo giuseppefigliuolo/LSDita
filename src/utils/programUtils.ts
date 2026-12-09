@@ -4,7 +4,8 @@ import {
   formatSeconds,
   getDayNameIT,
   getWeekNumber,
-  parseLocalDate
+  parseLocalDate,
+  toLocalISODate
 } from './dateUtils'
 
 /** Week to show: manual override, else computed from the program's fixed start or the user's start date */
@@ -18,6 +19,14 @@ export function getActiveWeekNumber(
   }
   const start = program.startDate ?? userStartDate
   return start ? Math.max(1, getWeekNumber(start, program.durationWeeks)) : 1
+}
+
+/**
+ * The start date that makes `week` the week of `today`: picking week 4 means
+ * starting three weeks ago, so week 5 comes by itself 7 days later
+ */
+export function startDateForWeek(week: number, today: Date = new Date()): string {
+  return toLocalISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7 * (Math.max(1, week) - 1)))
 }
 
 /** "12–18 ott" / "26 ott – 1 nov" for programs with a fixed calendar */

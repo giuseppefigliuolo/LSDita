@@ -1,15 +1,16 @@
-import type { BodyEntry, CompletedWorkout, LoggedSet, SetLogEntry } from '../types'
+import type { BodyEntry, CompletedWorkout, LoggedSet, SetLogEntry, TrainingDay } from '../types'
 import { formatKg } from './benchmarks'
-import { calendarDaysBetween, parseLocalDate, toLocalISODate } from './dateUtils'
+import { parseLocalDate, toLocalISODate } from './dateUtils'
+import { getDayStatus } from './dayStatus'
 import { estimateOneRepMax, listRecords, loggedSets, type RecordEvent } from './setLog'
 
-/** How a lift went this week against last week */
+/** How a lift went this week against the last time */
 export interface LiftWeek {
   track: string
   name: string
   /** This week's best set (by estimated max) */
   best: LoggedSet
-  /** Last week's best set, null when the lift wasn't done last week */
+  /** Last week's best set, else the lift's latest session before; null the first time ever */
   previous: LoggedSet | null
   change: WeekChange
 }
@@ -20,9 +21,10 @@ export interface WeekChange {
   tone: 'up' | 'down' | 'same' | 'new'
 }
 
-/** The "Condividi settimana" summary: one Monday–Sunday week */
+/** The "Condividi settimana" summary: one week of the program */
 export interface WeekReport {
-  /** Monday and Sunday, YYYY-MM-DD */
+  weekNumber: number
+  /** First and last day of the week, YYYY-MM-DD */
   start: string
   end: string
   sessionsDone: number
@@ -35,16 +37,20 @@ export interface WeekReport {
   bodyweight: { kg: number; changeKg: number | null } | null
 }
 
-/** Monday of the local calendar week of `now`, and the Monday before it */
-function weekBounds(now: Date) {
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
-  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6)
-  const previousMonday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() - 7)
-  return { monday, sunday, previousMonday }
+/** Oldest first: by date, then by run start */
+const chronological = (entries: readonly SetLogEntry[]) =>
+  [...entries].sort((a, b) => a.date.localeCompare(b.date) || Number(a.runId) - Number(b.runId))
+
+function addDays(iso: string, days: number): string {
+  const d = parseLocalDate(iso)
+  d.setDate(d.getDate() + days)
+  return toLocalISODate(d)
 }
 
-/** Days from `from` to the date: 0–6 is that week */
-const offset = (from: Date, iso: string) => calendarDaysBetween(from, parseLocalDate(iso))
+/** Monday of the local calendar week of the day */
+function mondayOf(day: Date): string {
+  return toLocalISODate(new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7)))
+}
 
 function bestOf(entries: SetLogEntry[]): LoggedSet | null {
   let best: LoggedSet | null = null
@@ -65,53 +71,71 @@ export function describeChange(previous: LoggedSet | null, best: LoggedSet): Wee
 }
 
 /**
- * The week of `now` (Monday to Sunday) for the coach: finished sessions out
- * of the planned ones, each lift's best set and its change from last week,
- * the records set, and the bodyweight change.
+ * Week `weekNumber` of the program for the coach, the same week the app calls
+ * "Settimana N" and closes with "Settimana completata!": its sessions done out
+ * of the planned ones, each lift's best set against the week before (or the
+ * last time it was done, after a week off), the records, the bodyweight.
+ *
+ * The days run from the program's start (`startDate` + 7 × (N − 1), as long
+ * as the week follows the start date); without one, Monday to Sunday of the
+ * week's first session.
  */
 export function buildWeekReport({
   entries,
   workouts,
   body,
-  sessionsPlanned,
+  programId,
+  weekNumber,
+  days,
+  startDate,
   now = new Date(),
 }: {
   entries: readonly SetLogEntry[]
   workouts: readonly CompletedWorkout[]
   body: readonly BodyEntry[]
-  sessionsPlanned: number
+  programId: string
+  weekNumber: number
+  /** The week's sessions (A, B, C…) */
+  days: readonly Pick<TrainingDay, 'dayOfWeek' | 'type' | 'daily'>[]
+  /** Day week 1 began, when the weeks are counted from it */
+  startDate: string | null
   now?: Date
 }): WeekReport {
-  const { monday, sunday, previousMonday } = weekBounds(now)
-  const inWeek = (iso: string) => {
-    const d = offset(monday, iso)
-    return d >= 0 && d < 7
-  }
-  const inLastWeek = (iso: string) => {
-    const d = offset(previousMonday, iso)
-    return d >= 0 && d < 7
-  }
+  const inThisWeek = (e: SetLogEntry) => e.programId === programId && e.weekNumber === weekNumber
+  const thisWeek = chronological(entries.filter((e) => inThisWeek(e) && loggedSets(e).length > 0))
 
-  const sessionsDone = workouts.filter((w) => !w.partial && inWeek(w.date)).length
+  const start = startDate
+    ? addDays(startDate, 7 * (weekNumber - 1))
+    : mondayOf(thisWeek[0] ? parseLocalDate(thisWeek[0].date) : now)
+  const end = addDays(start, 6)
 
-  const thisWeek = [...entries]
-    .filter((e) => inWeek(e.date) && loggedSets(e).length > 0)
-    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.runId) - Number(b.runId))
+  const today = toLocalISODate(now)
+  const sessionsDone = days.filter((d) => getDayStatus([...workouts], weekNumber, d, today) === 'done').length
+
   const tracks = [...new Set(thisWeek.map((e) => e.track))]
   const lifts = tracks.map((track): LiftWeek => {
     const mine = thisWeek.filter((e) => e.track === track)
     const best = bestOf(mine)!
-    const previous = bestOf(entries.filter((e) => e.track === track && inLastWeek(e.date)))
+    const earlier = chronological(
+      entries.filter((e) => e.track === track && !inThisWeek(e) && loggedSets(e).length > 0),
+    )
+    const lastWeek = earlier.filter((e) => e.programId === programId && e.weekNumber === weekNumber - 1)
+    // After a week off: the latest session before this week's first one
+    const first = mine[0]
+    const latestBefore = earlier
+      .filter((e) => e.date < first.date || (e.date === first.date && Number(e.runId) < Number(first.runId)))
+      .slice(-1)
+    const previous = bestOf(lastWeek.length > 0 ? lastWeek : latestBefore)
     return { track, name: mine[mine.length - 1].exerciseName, best, previous, change: describeChange(previous, best) }
   })
 
-  const records = listRecords(entries).filter((r) => inWeek(r.date))
+  const records = listRecords(entries).filter((r) => r.programId === programId && r.weekNumber === weekNumber)
 
   const weights = body
     .filter((b): b is BodyEntry & { weightKg: number } => typeof b.weightKg === 'number')
     .sort((a, b) => a.date.localeCompare(b.date))
-  const current = weights.filter((b) => inWeek(b.date)).pop()
-  const before = weights.filter((b) => offset(monday, b.date) < 0).pop()
+  const current = weights.filter((b) => b.date >= start && b.date <= end).pop()
+  const before = weights.filter((b) => b.date < start).pop()
   const bodyweight = current
     ? {
         kg: current.weightKg,
@@ -120,10 +144,11 @@ export function buildWeekReport({
     : null
 
   return {
-    start: toLocalISODate(monday),
-    end: toLocalISODate(sunday),
+    weekNumber,
+    start,
+    end,
     sessionsDone,
-    sessionsPlanned,
+    sessionsPlanned: days.length,
     lifts,
     records,
     bodyweight,

@@ -13,9 +13,8 @@ import {
   loggedSets,
   setLogEntryId,
   suggestSet,
+  recordHistory,
   recordsOpen,
-  trackFirstDate,
-  trackSets,
 } from '../../utils/setLog'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
@@ -70,6 +69,8 @@ interface WorkoutRunnerProps {
   completeExtra?: ReactNode
   setLog?: {
     runId: string
+    /** The run's day (YYYY-MM-DD): a resumed run keeps the day it started */
+    date: string
     onLogSet: (exercise: Exercise, setNumber: number, set: LoggedSet) => void
     /** Saves a drop or rest-pause mini-set (`index`, 1-based) done after set `setNumber` */
     onLogExtra: (exercise: Exercise, setNumber: number, index: number, set: LoggedSet) => void
@@ -348,8 +349,10 @@ export default function WorkoutRunner({
           hint={lastTimeHint(historyOf(exercise)[0]?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
-            // No records yet in a lift's first weeks: an empty history beats nothing
-            recordsOpen(trackFirstDate(logEntries, exercise.track)) ? trackSets(logEntries, exercise.track) : []
+            // No records yet in a lift's first days: an empty history beats nothing
+            recordsOpen(logEntries, exercise.track, setLog.date)
+              ? recordHistory(logEntries, exercise.track, setLog.runId, currentSet)
+              : []
           }
           onLog={(set) => setLog.onLogSet(exercise, currentSet, set)}
           onLogExtra={(index, set) => setLog.onLogExtra(exercise, currentSet, index, set)}

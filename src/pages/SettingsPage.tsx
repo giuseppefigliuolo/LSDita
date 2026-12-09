@@ -1,8 +1,9 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ptModeProgram, useSettingsStore } from '../store/useSettingsStore'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { getProgram, prepareProgram } from '../utils/getProgram'
+import { getActiveWeekNumber, startDateForWeek } from '../utils/programUtils'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import SettingsSection from '../components/settings/SettingsSection'
@@ -27,6 +28,17 @@ export default function SettingsPage() {
   const resetAll = useWorkoutStore((s) => s.resetAll)
   const clearSetLog = useSetLogStore((s) => s.clearAll)
   const program = getProgram(settings.selectedProgram)
+  const programStartDate = useProgramStartDate(settings.selectedProgram)
+  const setProgramStartDate = useWorkoutStore((s) => s.setProgramStartDate)
+  // The coach's card goes on week by week from the one picked: the start
+  // date moves back instead of pinning the week (a fixed calendar can't move)
+  const weekMovesStart = settings.ptMode && !program.startDate
+  const pickWeek = (week: number | null) => {
+    if (weekMovesStart && week != null) {
+      setProgramStartDate(settings.selectedProgram, startDateForWeek(week))
+    }
+    settings.setCurrentWeek(weekMovesStart ? null : week)
+  }
   const taps = useRef<number[]>([])
   const [tourOpen, setTourOpen] = useState(false)
 
@@ -109,7 +121,12 @@ export default function SettingsPage() {
           <WeekPicker
             durationWeeks={program.durationWeeks}
             currentWeek={settings.currentWeek}
-            onChange={settings.setCurrentWeek}
+            activeWeek={
+              weekMovesStart
+                ? getActiveWeekNumber(program, programStartDate, settings.currentWeek)
+                : undefined
+            }
+            onChange={pickWeek}
           />
         </SettingsSection>
 

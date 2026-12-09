@@ -5,6 +5,7 @@ import { getDayDurationLabel } from '../../utils/programUtils'
 import { getJumpsetPartner } from '../../utils/jumpset'
 import Button from '../ui/Button'
 import DoneStamp from '../ui/DoneStamp'
+import { PT_NAME } from './brand'
 
 /** One pastel per card of the week, in order: A, B and C never look alike */
 const DAY_PASTEL = [
@@ -20,6 +21,8 @@ const dayPastel = (index: number) => DAY_PASTEL[index % DAY_PASTEL.length]
 interface PtHomePlanProps {
   /** The week's sessions (A, B, C…), all "quando vuoi" */
   days: TrainingDay[]
+  /** The card's last week: once it's all done, the card is over (not "see you next week") */
+  lastWeek?: boolean
   statusOf: (day: TrainingDay) => DayStatus
   onOpenDay: (day: TrainingDay) => void
   /** e.g. "5–7'"; absent, no warm-up link */
@@ -32,7 +35,7 @@ interface PtHomePlanProps {
  * (a jumpset as "A ⇄ B") and the warm-up; then the week as one row of
  * cards, each with its own colour, stamped when done.
  */
-export default function PtHomePlan({ days, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
+export default function PtHomePlan({ days, lastWeek = false, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
   const nextIndex = days.findIndex((d) => statusOf(d) !== 'done')
   const next = nextIndex >= 0 ? days[nextIndex] : null
 
@@ -52,12 +55,25 @@ export default function PtHomePlan({ days, statusOf, onOpenDay, warmupSummary, o
           data-testid="pt-next"
           className="poster-card relative mb-6 rounded-[26px] bg-pastel-butter px-5 pt-5 pb-6 text-plum"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Questa settimana</p>
-          <h2 className="mt-1 font-poster text-[30px] leading-tight">Tutto fatto!</h2>
-          <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
-            {days.length === 1 ? 'La scheda è fatta' : `Tutte e ${days.length} le schede sono fatte`}. Ci vediamo la
-            settimana prossima.
-          </p>
+          {lastWeek ? (
+            <>
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Ultima settimana</p>
+              <h2 className="mt-1 font-poster text-[30px] leading-tight">Scheda finita!</h2>
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+                Hai chiuso l&apos;ultima settimana. Chiedi a {PT_NAME} la prossima scheda: intanto puoi rifare
+                le sessioni che vuoi.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Questa settimana</p>
+              <h2 className="mt-1 font-poster text-[30px] leading-tight">Tutto fatto!</h2>
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+                {days.length === 1 ? 'La scheda è fatta' : `Tutte e ${days.length} le schede sono fatte`}. Ci vediamo
+                la settimana prossima.
+              </p>
+            </>
+          )}
           <DoneStamp className="-right-2 -top-4" />
         </section>
       )}

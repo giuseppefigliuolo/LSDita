@@ -1,7 +1,7 @@
 import type { Exercise, LoggedSet, SetLogEntry } from '../types'
 import { formatKg } from './benchmarks'
 import { kgText } from './plates'
-import { isInWeekOf, parseLocalDate, toLocalISODate } from './dateUtils'
+import { toLocalISODate } from './dateUtils'
 
 /** Default −/+ step of the kilos in the set log */
 export const DEFAULT_KG_STEP = 2.5
@@ -48,12 +48,23 @@ export function formatSets(sets: (LoggedSet | null)[]): string {
 }
 
 /**
+ * The reps set `set` (1-based) aims for: the coach's per-set reps when the
+ * target lists them ("8 · 8 · 6": the third set is 6, a fourth one too),
+ * else `repsPerSet`
+ */
+export function repsForSet(exercise: Pick<Exercise, 'repsPerSet' | 'repsTarget'>, set: number): number {
+  const perSet = exercise.repsTarget?.split('·').map((part) => part.trim())
+  if (!perSet || perSet.length < 2 || !perSet.every((part) => /^\d+$/.test(part))) return exercise.repsPerSet
+  return Number(perSet[Math.min(Math.max(set, 1), perSet.length) - 1])
+}
+
+/**
  * What the set log starts from for set `set` (1-based): the kilos of the
  * previous set of this run, else the planned load, else the same set last
- * time; the reps the program asks for.
+ * time; the reps the program asks for that set.
  */
 export function suggestSet(
-  exercise: Pick<Exercise, 'targetKg' | 'repsPerSet'>,
+  exercise: Pick<Exercise, 'targetKg' | 'repsPerSet' | 'repsTarget'>,
   set: number,
   thisRun: SetLogEntry | undefined,
   last: SetLogEntry | undefined,
@@ -61,7 +72,7 @@ export function suggestSet(
   const previous = thisRun?.sets.slice(0, set - 1).filter((s): s is LoggedSet => s != null).pop()
   const lastSame = last?.sets[set - 1] ?? (last ? loggedSets(last).pop() : undefined)
   const kg = previous?.kg ?? exercise.targetKg ?? lastSame?.kg ?? 0
-  return { kg, reps: exercise.repsPerSet }
+  return { kg, reps: repsForSet(exercise, set) }
 }
 
 /** Estimated one-rep max (Epley), to compare sets of different reps */
@@ -102,9 +113,12 @@ export function clampKg(kg: number): number {
   return Math.min(500, Math.max(0, Math.round(kg * 4) / 4))
 }
 
-/** Sets logged in the local Monday–Sunday week of `now` ("Serie" on Home in PT mode) */
-export function setsThisWeek(entries: readonly SetLogEntry[], now: Date = new Date()): number {
-  return entries.reduce((n, e) => (isInWeekOf(e.date, now) ? n + loggedSets(e).length : n), 0)
+/** Sets logged in week `weekNumber` of the program ("Serie" on Home in PT mode) */
+export function setsInWeek(entries: readonly SetLogEntry[], programId: string, weekNumber: number): number {
+  return entries.reduce(
+    (n, e) => (e.programId === programId && e.weekNumber === weekNumber ? n + loggedSets(e).length : n),
+    0,
+  )
 }
 
 /** How a set beat the lift's history */
@@ -153,45 +167,60 @@ export function trackSets(entries: readonly SetLogEntry[], track: string): Logge
 }
 
 /**
- * Records start once a lift has 3 weeks of history: in the first weeks the
- * loads are still being found and nearly every set would be "Nuovo record!".
+ * The sets a set of this run has to beat to be a record: the lift's other
+ * runs, and this run's sets before `setNumber` only. A set redone after a
+ * crash is never measured against its own first try.
  */
-export const RECORD_WARMUP_DAYS = 21
-
-/** The day records open for a lift first logged on `firstDate` (YYYY-MM-DD) */
-function recordsOpenFrom(firstDate: string): string {
-  const day = parseLocalDate(firstDate)
-  day.setDate(day.getDate() + RECORD_WARMUP_DAYS)
-  return toLocalISODate(day)
+export function recordHistory(
+  entries: readonly SetLogEntry[],
+  track: string,
+  runId: string,
+  setNumber: number,
+): LoggedSet[] {
+  const others = trackSets(entries.filter((e) => e.runId !== runId), track)
+  const thisRun = entries.find((e) => e.track === track && e.runId === runId)
+  const before = thisRun ? thisRun.sets.slice(0, setNumber - 1).filter((s): s is LoggedSet => s != null) : []
+  return [...others, ...before]
 }
 
-/** Whether a set logged on `date` can be a record, for a lift first logged on `firstDate` */
-export function recordsOpen(firstDate: string | undefined, date: string = toLocalISODate()): boolean {
-  return firstDate != null && date >= recordsOpenFrom(firstDate)
+/**
+ * Records start on a lift's 4th day: in the first sessions the loads are
+ * still being found and nearly every set would be "Nuovo record!". Days, not
+ * weeks: a try-out session followed by a month off is still one day of
+ * history, and a session started over the same day counts once.
+ */
+export const RECORD_WARMUP_SESSIONS = 3
+
+/** The days before `date` the lift has a logged set on */
+function daysBefore(entries: readonly SetLogEntry[], track: string, date: string): number {
+  return new Set(
+    entries.filter((e) => e.track === track && e.date < date && loggedSets(e).length > 0).map((e) => e.date),
+  ).size
 }
 
-/** The day a lift was first logged, if ever */
-export function trackFirstDate(entries: readonly SetLogEntry[], track: string): string | undefined {
-  return chronological(entries.filter((e) => e.track === track && loggedSets(e).length > 0))[0]?.date
+/** Whether a set of the lift logged on `date` (YYYY-MM-DD) can be a record */
+export function recordsOpen(entries: readonly SetLogEntry[], track: string, date: string = toLocalISODate()): boolean {
+  return daysBefore(entries, track, date) >= RECORD_WARMUP_SESSIONS
 }
 
 export interface RecordEvent extends SetRecord {
   track: string
   exerciseName: string
+  programId: string
   date: string
   weekNumber: number
 }
 
-/** Every record set so far, replaying the log in order; newest first (none in a lift's first RECORD_WARMUP_DAYS) */
+/** Every record set so far, replaying the log in order; newest first (none in a lift's first RECORD_WARMUP_SESSIONS days) */
 export function listRecords(entries: readonly SetLogEntry[]): RecordEvent[] {
   const history = new Map<string, LoggedSet[]>()
+  const days = new Map<string, Set<string>>()
   const events: RecordEvent[] = []
-  const firstDates = new Map<string, string>()
   for (const entry of chronological(entries)) {
     const sets = history.get(entry.track) ?? []
+    const seen = days.get(entry.track) ?? new Set<string>()
     const loggedNow = loggedSets(entry)
-    if (loggedNow.length > 0 && !firstDates.has(entry.track)) firstDates.set(entry.track, entry.date)
-    const open = recordsOpen(firstDates.get(entry.track), entry.date)
+    const open = seen.size - (seen.has(entry.date) ? 1 : 0) >= RECORD_WARMUP_SESSIONS
     for (const set of loggedNow) {
       const record = open ? detectRecord(sets, set) : null
       if (record) {
@@ -199,13 +228,16 @@ export function listRecords(entries: readonly SetLogEntry[]): RecordEvent[] {
           ...record,
           track: entry.track,
           exerciseName: entry.exerciseName,
+          programId: entry.programId,
           date: entry.date,
           weekNumber: entry.weekNumber,
         })
       }
       sets.push(set)
     }
+    if (loggedNow.length > 0) seen.add(entry.date)
     history.set(entry.track, sets)
+    days.set(entry.track, seen)
   }
   return events.reverse()
 }

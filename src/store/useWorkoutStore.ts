@@ -1,15 +1,21 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { computeStreak } from '../utils/streak'
-import type { CompletedWorkout, ExerciseNote, WorkoutNote } from '../types'
+import type { CompletedWorkout, ExerciseNote, ProgramId, WorkoutNote } from '../types'
+import { DEFAULT_PROGRAM } from './useSettingsStore'
 
 interface WorkoutStore {
-  programStartDate: string | null
+  /**
+   * The day each program was started ("Inizia il Programma"), by program:
+   * switching program (or PT mode) never carries one program's weeks into
+   * another. Programs with a fixed calendar have their own `startDate`.
+   */
+  programStartDates: Partial<Record<ProgramId, string>>
   completedWorkouts: CompletedWorkout[]
   notes: WorkoutNote[]
   exerciseNotes: ExerciseNote[]
 
-  setProgramStartDate: (date: string) => void
+  setProgramStartDate: (programId: ProgramId, date: string) => void
   markComplete: (workout: CompletedWorkout) => void
   upsertWorkout: (workout: CompletedWorkout) => void
   addNote: (note: WorkoutNote) => void
@@ -25,12 +31,13 @@ interface WorkoutStore {
 export const useWorkoutStore = create<WorkoutStore>()(
   persist(
     (set, get) => ({
-      programStartDate: null,
+      programStartDates: {},
       completedWorkouts: [],
       notes: [],
       exerciseNotes: [],
 
-      setProgramStartDate: (date) => set({ programStartDate: date }),
+      setProgramStartDate: (programId, date) =>
+        set((state) => ({ programStartDates: { ...state.programStartDates, [programId]: date } })),
 
       markComplete: (workout) =>
         set((state) => ({
@@ -83,14 +90,47 @@ export const useWorkoutStore = create<WorkoutStore>()(
 
       resetAll: () =>
         set({
-          programStartDate: null,
+          programStartDates: {},
           completedWorkouts: [],
           notes: [],
           exerciseNotes: []
         })
     }),
     {
-      name: 'LSDita-workout-store'
+      name: 'LSDita-workout-store',
+      version: 1,
+      migrate: (persisted, version) => migrateWorkoutStore(persisted, version) as unknown as WorkoutStore
     }
   )
 )
+
+/** The program selected on this phone, read straight from its saved settings */
+function selectedProgramOnDisk(): ProgramId {
+  try {
+    const raw = localStorage.getItem('LSDita-settings')
+    const id: unknown = raw ? JSON.parse(raw)?.state?.selectedProgram : undefined
+    return typeof id === 'string' ? (id as ProgramId) : DEFAULT_PROGRAM
+  } catch {
+    return DEFAULT_PROGRAM
+  }
+}
+
+/**
+ * Version 0 had one start date for every program: it goes to the program
+ * selected when the app updates, the one it was most likely set for.
+ */
+export function migrateWorkoutStore(persisted: unknown, version: number): Record<string, unknown> {
+  const state = { ...((persisted ?? {}) as Record<string, unknown>) }
+  if (version < 1) {
+    const { programStartDate } = state
+    delete state.programStartDate
+    state.programStartDates =
+      typeof programStartDate === 'string' ? { [selectedProgramOnDisk()]: programStartDate } : {}
+  }
+  return state
+}
+
+/** The day the program was started on this phone, if it was */
+export function useProgramStartDate(programId: ProgramId): string | null {
+  return useWorkoutStore((s) => s.programStartDates[programId] ?? null)
+}

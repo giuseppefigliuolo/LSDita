@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import DoneStamp from '../components/ui/DoneStamp'
 import Button from '../components/ui/Button'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
@@ -23,7 +23,7 @@ import { SESSION_PASTEL } from '../styles/sessionColors'
 import PtWordmark from '../components/pt/PtWordmark'
 import PtHomePlan from '../components/pt/PtHomePlan'
 import { useSetLogStore } from '../store/useSetLogStore'
-import { setsThisWeek } from '../utils/setLog'
+import { setsInWeek } from '../utils/setLog'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -38,7 +38,6 @@ const fadeUp = {
 export default function Dashboard() {
   const navigate = useNavigate()
   const {
-    programStartDate,
     setProgramStartDate,
     getCompletedCount,
     getStreak,
@@ -46,6 +45,7 @@ export default function Dashboard() {
   } = useWorkoutStore()
   const { selectedProgram, currentWeek: overrideWeek, lastBackupAt, ptMode } =
     useSettingsStore()
+  const programStartDate = useProgramStartDate(selectedProgram)
   const benchmarkResults = useBenchmarkStore((s) => s.results)
   const setLogEntries = useSetLogStore((s) => s.entries)
   const program = getProgram(selectedProgram)
@@ -229,7 +229,7 @@ export default function Dashboard() {
 
   function handleStartProgram(e: React.MouseEvent) {
     fireConfettiFromEvent(e)
-    setProgramStartDate(toLocalISODate())
+    setProgramStartDate(selectedProgram, toLocalISODate())
   }
 
   return (
@@ -373,6 +373,7 @@ export default function Dashboard() {
         <motion.div variants={fadeUp}>
           <PtHomePlan
             days={weekDays}
+            lastWeek={weekNumber >= program.durationWeeks}
             statusOf={statusOf}
             onOpenDay={openDay}
             warmupSummary={program.warmup?.summary}
@@ -403,7 +404,7 @@ export default function Dashboard() {
           <StatCard
             label="Serie"
             srHint="questa settimana"
-            value={String(setsThisWeek(setLogEntries))}
+            value={String(setsInWeek(setLogEntries, selectedProgram, weekNumber))}
             color="secondary"
             testId="week-sets"
           />

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import Button from '../ui/Button'
-import ShareWeekSheet from './ShareWeekSheet'
+import ShareWeekSheet, { type WeekToShare } from './ShareWeekSheet'
 
 /** "Condividi settimana": opens the week's poster image, ready to send to the coach */
 export default function ShareWeekButton({
-  sessionsPlanned,
+  week,
   variant = 'accent',
   className = '',
 }: {
-  sessionsPlanned: number
+  week: WeekToShare
   variant?: 'accent' | 'primary'
   className?: string
 }) {
@@ -24,7 +24,7 @@ export default function ShareWeekButton({
         </svg>
         Condividi settimana
       </Button>
-      {open && <ShareWeekSheet sessionsPlanned={sessionsPlanned} onClose={() => setOpen(false)} />}
+      {open && <ShareWeekSheet week={week} onClose={() => setOpen(false)} />}
     </>
   )
 }

@@ -69,3 +69,37 @@ export function getNextJumpsetStep(
   }
   return null
 }
+
+/** First and last index of the exercise's block: its jumpset pair, or itself alone */
+export function getBlock(exercises: Pick<Exercise, 'jumpset'>[], index: number): [number, number] {
+  const partner = getJumpsetPartner(exercises, index)
+  return partner == null ? [index, index] : [Math.min(index, partner), Math.max(index, partner)]
+}
+
+/**
+ * The session with the exercise moved one place up (−1) or down (+1). A
+ * jumpset moves as a whole pair and an exercise steps over a pair, never
+ * into it: pairs go by position, so splitting one would quietly turn it into
+ * two exercises with a full rest each.
+ */
+export function moveBlock<T extends Pick<Exercise, 'jumpset'>>(exercises: T[], index: number, direction: -1 | 1): T[] {
+  const [start, end] = getBlock(exercises, index)
+  if (direction === -1) {
+    if (start === 0) return exercises
+    const [before] = getBlock(exercises, start - 1)
+    return [
+      ...exercises.slice(0, before),
+      ...exercises.slice(start, end + 1),
+      ...exercises.slice(before, start),
+      ...exercises.slice(end + 1),
+    ]
+  }
+  if (end === exercises.length - 1) return exercises
+  const [, after] = getBlock(exercises, end + 1)
+  return [
+    ...exercises.slice(0, start),
+    ...exercises.slice(end + 1, after + 1),
+    ...exercises.slice(start, end + 1),
+    ...exercises.slice(after + 1),
+  ]
+}

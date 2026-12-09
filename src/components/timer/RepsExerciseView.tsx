@@ -4,6 +4,7 @@ import ExerciseNotesButton from './ExerciseNotesButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
 import { getLimb, getSideAt } from '../../utils/sides'
 import { getLoadTag } from '../../utils/loadTag'
+import { repsForSet } from '../../utils/setLog'
 
 interface RepsExerciseViewProps {
   exercise: Exercise
@@ -55,7 +56,7 @@ export default function RepsExerciseView({
       side={getSideAt(exercise, currentSet, 1)}
       limb={getLimb(exercise)}
       contentKey={`${exerciseIndex}-reps-${currentSet}`}
-      value={exercise.repsPerSet}
+      value={repsForSet(exercise, currentSet)}
       label="Ripetizioni"
       // With the set log the kilos are in it: the plan goes in the caption, not in a load tag
       caption={
