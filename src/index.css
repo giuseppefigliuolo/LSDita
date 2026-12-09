@@ -68,6 +68,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+:root {
+  /* Floating bottom nav: 12px over the screen edge. On iPhone it drops into
+     the 34px home-indicator inset, clear of the indicator bar itself:
+     12px on top of the whole inset left it floating 46px up.
+     Covered by e2e/ios-safe-area.spec.ts. */
+  --nav-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+}
+
 html {
   background-color: var(--color-cream);
   color: var(--color-plum);
@@ -219,11 +227,14 @@ body::before {
   );
 }
 
-/* Full-bleed band that clips the sunburst, softened at the bottom edge */
+/* Full-bleed band that clips the sunburst, softened at both edges. The top
+   one sits right under the status bar: the cream cover above (iOS up to 26.0)
+   or the bar iOS paints itself (26.1+), and a hard edge there reads as a
+   header cut off. Covered by e2e/ios-safe-area.spec.ts. */
 @utility poster-sunburst-frame {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
-  mask-image: linear-gradient(to bottom, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 85%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 85%, transparent);
 }
 
 /* Slow-turning sunburst behind the Home logo.

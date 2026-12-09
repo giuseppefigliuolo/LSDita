@@ -41,7 +41,7 @@ export default function BottomNav() {
   }, [activeIndex, ptMode])
 
   return (
-    <nav className="fixed bottom-3 left-3 right-3 z-50 safe-bottom">
+    <nav className="fixed bottom-(--nav-bottom) left-3 right-3 z-50">
       <div
         className="relative flex items-center h-16 max-w-lg mx-auto px-2 border-[3px]"
         style={{

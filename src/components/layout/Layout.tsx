@@ -16,7 +16,8 @@ export default function Layout() {
       {pathname !== '/' && <PsychedelicDecor />}
 
       {/* ── Page content ── */}
-      <main className="flex-1 pb-28 relative z-10">
+      {/* Room for the nav (64px tall, --nav-bottom over the screen edge) and 36px of air */}
+      <main className="flex-1 pb-[calc(var(--nav-bottom)+100px)] relative z-10">
         <Outlet />
       </main>
 
