@@ -224,7 +224,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
             unit="un secondo"
           />
         </div>
-        <div className="shrink-0 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+        <div className="shrink-0 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-safe-[14px]">
           <Button size="lg" fullWidth onClick={begin} className="h-[60px]">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon points="5 3 19 12 5 21" />
@@ -286,7 +286,7 @@ function Verdict({ title, detail, onClose, children }: { title: string; detail: 
           {detail}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))] tiny:pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px] tiny:pb-safe-[14px]">
         {children}
       </div>
     </div>

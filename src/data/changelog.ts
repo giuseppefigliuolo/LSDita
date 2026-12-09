@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.25.3',
+    date: '2026-12-09',
+    title: 'Bottoni al loro posto su Android e nitidi su iPhone',
+    items: [
+      'Su Android i bottoni in basso tornano sopra la barra dei gesti: l\'aggiornamento per iPhone li aveva abbassati anche lì.',
+      'Su iPhone, nelle pagine che scorrono, iOS sfuma quello che sta subito sotto l\'orologio: i bottoni in alto (indietro, modifica, audio) ora scendono un po\' e restano nitidi.',
+    ],
+  },
+  {
     version: '1.25.2',
     date: '2026-12-09',
     title: 'Bottoni in basso al loro posto su iPhone, record più chiari',

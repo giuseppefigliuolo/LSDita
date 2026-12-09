@@ -55,7 +55,7 @@ export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsP
   return (
     <BottomSheet onClose={onClose} showCloseButton dragFrom="sheet">
       {() => (
-        <div className="px-5 pb-[max(24px,calc(env(safe-area-inset-bottom,0px)-12px))] text-plum" data-testid="share-week-sheet">
+        <div className="px-5 pb-safe-[24px] text-plum" data-testid="share-week-sheet">
           <h2 className="font-poster text-[28px] leading-tight">La tua settimana</h2>
           <p className="mb-3 text-sm text-brown">
             {formatWeekRange(report.start, report.end)} · per {PT_TITLE}

@@ -317,7 +317,7 @@ export default function ActiveExerciseScreen({
       </div>
 
       <div
-        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))] narrow:gap-2 tiny:pt-3 tiny:pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))] ${
+        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px] narrow:gap-2 tiny:pt-3 tiny:pb-safe-[14px] ${
           actionsHidden ? 'invisible' : ''
         }`}
       >

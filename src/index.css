@@ -69,11 +69,26 @@
 }
 
 :root {
-  /* Floating bottom nav: 12px over the screen edge. On iPhone it drops into
-     the 34px home-indicator inset, clear of the indicator bar itself:
-     12px on top of the whole inset left it floating 46px up.
-     Covered by e2e/ios-safe-area.spec.ts. */
-  --nav-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+  /* The bottom inset (home indicator, gesture bar) is spent one way on
+     Android and in browsers, another in the app added to an iPhone's Home
+     screen (<html data-ios-app>, src/utils/iosViewportFix.ts):
+     - Android: the gesture bar is a strip to keep clear, so a bottom spacing
+       is its design on top of the whole inset (--inset-add)
+     - iPhone app: the home indicator is a thin bar at the bottom of a 34px
+       inset, so content sits 12px into the inset (--inset-ios); the design
+       plus 34px left buttons 68px up.
+     pb-safe-[14px] / bottom-safe-[34px] apply both:
+     max(design + --inset-add, --inset-ios − 12px).
+     Covered by e2e/ios-safe-area.spec.ts (iPhone and Android phones). */
+  --inset-add: env(safe-area-inset-bottom, 0px);
+  --inset-ios: 0px;
+  /* Floating bottom nav: 12px over the screen edge, by the same rule */
+  --nav-bottom: max(calc(12px + var(--inset-add)), calc(var(--inset-ios) - 12px));
+}
+
+:root[data-ios-app] {
+  --inset-add: 0px;
+  --inset-ios: env(safe-area-inset-bottom, 0px);
 }
 
 html {
@@ -164,6 +179,15 @@ body::before {
 
 @utility safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* A bottom spacing that clears the home indicator / gesture bar: see --inset-add in :root */
+@utility pb-safe-* {
+  padding-bottom: max(calc(--value([length]) + var(--inset-add)), calc(var(--inset-ios) - 12px));
+}
+
+@utility bottom-safe-* {
+  bottom: max(calc(--value([length]) + var(--inset-add)), calc(var(--inset-ios) - 12px));
 }
 
 @utility safe-top {

@@ -392,7 +392,7 @@ export default function ExercisePreview({
         </div>
 
         {/* Fixed bottom action bar */}
-        <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+        <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-safe-[14px]">
           <Button
             variant="ghost"
             size="lg"

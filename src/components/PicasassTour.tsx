@@ -167,7 +167,7 @@ export default function PicasassTour({ onClose }: { onClose: () => void }) {
         </motion.ol>
       </div>
 
-      <div className="relative flex w-full shrink-0 flex-col items-center gap-1 pt-1 pb-[max(26px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+      <div className="relative flex w-full shrink-0 flex-col items-center gap-1 pt-1 pb-safe-[26px]">
         <motion.p
           className="-rotate-2 font-poster text-[clamp(22px,7vw,28px)] leading-none text-paper"
           style={{ textShadow: posterOutline(1.5, 3) }}

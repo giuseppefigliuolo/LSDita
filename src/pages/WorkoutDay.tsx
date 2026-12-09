@@ -119,7 +119,7 @@ export default function WorkoutDay() {
 
   return (
     <div className="min-h-dvh bg-cream text-plum">
-      <header className="flex items-center gap-3 px-5 pt-4 pb-4">
+      <header className="flex items-center gap-3 px-5 pt-4 pb-4 ios-app:pt-8">
         <IconButton onClick={() => navigate(-1)} aria-label="Indietro">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6" />

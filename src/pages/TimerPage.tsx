@@ -141,7 +141,7 @@ export default function TimerPage() {
 
   return (
     <motion.div
-      className="px-4 pt-6 pb-6 max-w-lg mx-auto"
+      className="px-4 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}

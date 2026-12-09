@@ -199,7 +199,7 @@ export default function BodyProgress() {
       {viewing && (
         <BottomSheet onClose={() => setViewing(null)} showCloseButton dragFrom="sheet">
           {() => (
-            <div className="px-4 pb-[max(20px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+            <div className="px-4 pb-safe-[20px]">
               <img src={viewing} alt="Foto dei progressi" className="mx-auto max-h-[75dvh] rounded-[20px] border-2 border-plum object-contain" />
             </div>
           )}

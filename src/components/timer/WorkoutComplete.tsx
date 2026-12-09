@@ -202,7 +202,7 @@ export default function WorkoutComplete({
       </div>
 
       {/* In flow, not fixed: with the keyboard open it never sits on top of the notes field */}
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px]">
         <Button variant="ghost" size="lg" onClick={onClose} className="h-[60px] min-w-0 flex-1 text-[17px]! font-extrabold!">
           Chiudi
         </Button>
