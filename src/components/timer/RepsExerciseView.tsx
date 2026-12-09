@@ -22,6 +22,8 @@ interface RepsExerciseViewProps {
   doneLabel?: string
   /** Added to the caption with the set log, e.g. "poi dropset" */
   captionExtra?: string
+  /** What follows with no rest (a jumpset), on its own line under the caption */
+  thenUp?: string
 }
 
 /** View for `reps`-type exercises (no timer, just a tap-to-complete button). */
@@ -39,6 +41,7 @@ export default function RepsExerciseView({
   logger,
   doneLabel = 'Allez',
   captionExtra,
+  thenUp,
 }: RepsExerciseViewProps) {
   return (
     <ActiveExerciseScreen
@@ -56,11 +59,18 @@ export default function RepsExerciseView({
       label="Ripetizioni"
       // With the set log the kilos are in it: the plan goes in the caption, not in a load tag
       caption={
-        logger
-          ? [`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight, captionExtra]
+        logger ? (
+          <>
+            {[`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight, captionExtra]
               .filter(Boolean)
-              .join(' · ')
-          : exercise.repsTarget
+              .join(' · ')}
+            {thenUp && (
+              <span className="mt-1.5 block text-poster-red-ink" data-testid="then-up">
+                ⇄ {thenUp}
+              </span>
+            )}
+          </>
+        ) : exercise.repsTarget
             ? `Obiettivo ${exercise.repsTarget}`
             : undefined
       }

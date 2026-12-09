@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import DoneStamp from '../components/ui/DoneStamp'
 import Button from '../components/ui/Button'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -20,6 +21,7 @@ import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { SESSION_PASTEL } from '../styles/sessionColors'
 import PtWordmark from '../components/pt/PtWordmark'
+import PtHomePlan from '../components/pt/PtHomePlan'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { setsThisWeek } from '../utils/setLog'
 
@@ -77,6 +79,8 @@ export default function Dashboard() {
   const weekDays = currentWeek?.days ?? []
   // A plan made only of "quando vuoi" sessions (A/B/C in the gym) shows them as the week's tiles
   const allAnytime = weekDays.length > 0 && weekDays.every((d) => d.anytime)
+  // The gym app: the next card big, the week as one row (see PtHomePlan)
+  const ptPlan = ptMode && allAnytime
   const weeklyDays = allAnytime ? weekDays : weekDays.filter((d) => !d.anytime)
   const anytimeDays = allAnytime ? [] : weekDays.filter((d) => d.anytime)
 
@@ -365,6 +369,18 @@ export default function Dashboard() {
         </motion.section>
       )}
 
+      {ptPlan && (
+        <motion.div variants={fadeUp}>
+          <PtHomePlan
+            days={weekDays}
+            statusOf={statusOf}
+            onOpenDay={openDay}
+            warmupSummary={program.warmup?.summary}
+            onOpenWarmup={() => navigate('/warmup')}
+          />
+        </motion.div>
+      )}
+
       {/* Two by two: at 320px a row of four leaves ~70px a stat, too little for
           "12′30″" or "COMPLETATI". The bottom row is this week. */}
       <motion.div
@@ -403,7 +419,7 @@ export default function Dashboard() {
       </motion.div>
 
       {/* Content-sized widths, as in the mockup: the longer title gets more room */}
-      {(program.warmup || program.benchmarks) && (
+      {!ptPlan && (program.warmup || program.benchmarks) && (
         <motion.div variants={fadeUp} className="mb-7 flex gap-4">
           {program.warmup && (
             <PosterLinkCard
@@ -426,12 +442,14 @@ export default function Dashboard() {
         </motion.div>
       )}
 
-      <motion.section variants={fadeUp}>
-        <h2 className={SECTION_TITLE}>Questa settimana</h2>
-        <div className="grid grid-cols-2 gap-[14px]">
-          {weeklyDays.map(renderSessionTile)}
-        </div>
-      </motion.section>
+      {!ptPlan && (
+        <motion.section variants={fadeUp}>
+          <h2 className={SECTION_TITLE}>Questa settimana</h2>
+          <div className="grid grid-cols-2 gap-[14px]">
+            {weeklyDays.map(renderSessionTile)}
+          </div>
+        </motion.section>
+      )}
 
       {anytimeDays.length > 0 && (
         <motion.section variants={fadeUp} className="mt-7">
@@ -520,42 +538,6 @@ function PosterLinkCard({
   )
 }
 
-
-/** "Fatto" stamp: pops in like an ink stamp, overhanging its slot upwards. */
-function DoneStamp({
-  className = '-left-2 -top-[30px]'
-}: {
-  /** Offset of the stamp inside its slot */
-  className?: string
-}) {
-  const reduceMotion = useReducedMotion()
-  return (
-    <motion.span
-      aria-hidden="true"
-      className={`absolute ${className} h-[54px] w-[54px] rounded-full border-2 border-plum bg-mustard p-[3px] shadow-[2px_2px_0_var(--color-plum)]`}
-      initial={
-        reduceMotion
-          ? { opacity: 0, scale: 1, rotate: -14 }
-          : { opacity: 1, scale: 0, rotate: -60 }
-      }
-      animate={{ opacity: 1, scale: 1, rotate: -14 }}
-      exit={
-        reduceMotion
-          ? { opacity: 0 }
-          : { opacity: 1, scale: 0, rotate: -60 }
-      }
-      transition={
-        reduceMotion
-          ? { duration: 0.2 }
-          : { duration: 0.34, ease: [0.3, 1.6, 0.5, 1] }
-      }
-    >
-      <span className="flex h-full w-full items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-dashed border-plum font-poster text-[15px] leading-none text-plum">
-        Fatto
-      </span>
-    </motion.span>
-  )
-}
 
 function StatusBadge({ status }: { status: DayStatus }) {
   if (status === 'todo') return null

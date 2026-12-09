@@ -348,6 +348,13 @@ export default function WorkoutRunner({
           history={trackSets(logEntries, exercise.track)}
           onLog={(set) => setLog.onLogSet(exercise, currentSet, set)}
           onLogExtra={(index, set) => setLog.onLogExtra(exercise, currentSet, index, set)}
+          then={
+            jumpsetPartner != null &&
+            jumpsetPartner > exerciseIndex &&
+            (jumpsetDone[jumpsetPartner] ?? 0) < (exercises[jumpsetPartner]?.sets ?? 0)
+              ? `poi subito ${exercises[jumpsetPartner].name}`
+              : undefined
+          }
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           weekNumber={weekNumber}

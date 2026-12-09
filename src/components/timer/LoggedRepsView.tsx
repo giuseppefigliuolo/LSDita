@@ -7,6 +7,7 @@ import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './Ac
 import PlatesSheet from '../pt/PlatesSheet'
 import { kgText } from '../../utils/plates'
 import NewRecordCelebration from '../pt/NewRecordCelebration'
+import { useSetLogStore } from '../../store/useSetLogStore'
 import { useSpeech } from '../../hooks/useSpeech'
 import { useAudio } from '../../hooks/useAudio'
 import { useVibration } from '../../hooks/useVibration'
@@ -30,6 +31,8 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
   onLog: (set: LoggedSet) => void
   /** Saves drop or mini-set `index` (1-based) of this set */
   onLogExtra: (index: number, set: LoggedSet) => void
+  /** What follows with no rest, e.g. "poi subito Spinte con manubri" (a jumpset) */
+  then?: string
 }
 
 /**
@@ -47,6 +50,7 @@ export default function LoggedRepsView({
   onLog,
   onLogExtra,
   onSetDone,
+  then,
   ...rest
 }: LoggedRepsViewProps) {
   const { exercise, currentSet, exerciseIndex, weekNumber, onClose, onOpenInfo, onOpenNotes, onSkipExercise, actionsHidden } = rest
@@ -54,6 +58,11 @@ export default function LoggedRepsView({
   const [extra, setExtra] = useState<LoggedSet>(initial)
   const [step, setStep] = useState<Step>({ kind: 'main' })
   const [showPlates, setShowPlates] = useState(false)
+  // The step picked for this lift wins over the program's
+  const pickedStep = useSetLogStore((s) => (exercise.track ? s.kgSteps?.[exercise.track] : undefined))
+  const setKgStep = useSetLogStore((s) => s.setKgStep)
+  const liftStep = pickedStep ?? kgStep
+  const changeStep = exercise.track ? (next: number) => setKgStep(exercise.track!, next) : undefined
   const mainRef = useRef<LoggedSet>(initial)
   const previousRef = useRef<LoggedSet>(initial)
   const recordRef = useRef<SetRecord | null>(null)
@@ -199,7 +208,8 @@ export default function LoggedRepsView({
             <SetLogger
               value={extra}
               onChange={setExtra}
-              kgStep={kgStep}
+              kgStep={liftStep}
+              onKgStepChange={changeStep}
               hint={plan.kind === 'drop' ? 'Peso più basso, stesse rep' : 'Stesso peso'}
               onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
             />
@@ -228,11 +238,13 @@ export default function LoggedRepsView({
         {...rest}
         doneLabel="Fatto"
         captionExtra={plan ? (plan.kind === 'drop' ? `poi ${plan.count} drop` : `poi ${plan.count} mini-serie`) : undefined}
+        thenUp={then}
         logger={
           <SetLogger
             value={value}
             onChange={setValue}
-            kgStep={kgStep}
+            kgStep={liftStep}
+            onKgStepChange={changeStep}
             hint={hint}
             onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
           />

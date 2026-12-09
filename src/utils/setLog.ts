@@ -1,5 +1,6 @@
 import type { Exercise, LoggedSet, SetLogEntry } from '../types'
 import { formatKg } from './benchmarks'
+import { kgText } from './plates'
 import { isInWeekOf } from './dateUtils'
 
 /** Default −/+ step of the kilos in the set log */
@@ -42,8 +43,8 @@ export function formatSets(sets: (LoggedSet | null)[]): string {
   const done = sets.filter((s): s is LoggedSet => s != null)
   if (done.length === 0) return '—'
   const sameKg = done.every((s) => s.kg === done[0].kg)
-  if (sameKg) return `${formatKg(done[0].kg)} kg × ${done.map((s) => s.reps).join(' · ')}`
-  return done.map((s) => `${formatKg(s.kg)} kg × ${s.reps}`).join(' · ')
+  if (sameKg) return `${kgText(done[0].kg)} kg × ${done.map((s) => s.reps).join(' · ')}`
+  return done.map((s) => `${kgText(s.kg)} kg × ${s.reps}`).join(' · ')
 }
 
 /**
@@ -84,6 +85,18 @@ export function getBestSet(
 }
 
 /** Kilos within 0–500, rounded to 0.25 (a typo or a cleared field never becomes a record) */
+/**
+ * The −/+ steps for the kilos, picked by tapping the step: fine for small
+ * jumps (a +1 or +1,25 on weighted pull-ups), big to climb fast
+ */
+export const KG_STEPS = [0.5, 1, 1.25, 2.5, 5] as const
+
+/** The step after `step` in KG_STEPS, round the clock (any other value starts over) */
+export function nextKgStep(step: number): number {
+  const i = KG_STEPS.findIndex((s) => s === step)
+  return KG_STEPS[(i + 1) % KG_STEPS.length]
+}
+
 export function clampKg(kg: number): number {
   if (!Number.isFinite(kg)) return 0
   return Math.min(500, Math.max(0, Math.round(kg * 4) / 4))

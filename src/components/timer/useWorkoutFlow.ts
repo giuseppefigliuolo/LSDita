@@ -287,9 +287,35 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   }, [getNext, speak, finishWorkout])
 
   /**
+   * Starts a set of a jumpset exercise. `countdown`: whether a timed exercise
+   * goes through "Preparati!" first (a rest skipped by hand, or straight from
+   * the partner with no rest at all).
+   */
+  const startJumpsetStep = useCallback(
+    (step: JumpsetStep, intro: string, countdown: boolean) => {
+      const target = exercises[step.index]
+      setExerciseIndex(step.index)
+      setCurrentSet(step.set)
+      setCurrentRep(1)
+      setPendingStep(null)
+      if (target.type !== 'reps' && countdownDuration > 0 && countdown) {
+        setPhase('countdown')
+        speak(`${intro} Preparati!`)
+      } else {
+        setPhase('hanging')
+        speak(`${intro} ${getGoCue(target, step.set, 1)}`)
+        beepStart()
+        vibrateShort()
+      }
+    },
+    [exercises, countdownDuration, speak, beepStart, vibrateShort],
+  )
+
+  /**
    * A set of a jumpset exercise is done (or the exercise is over: skipped
-   * sets count as done). Rests, then goes to the partner's next set, this
-   * exercise's next set, or past the pair.
+   * sets count as done). From the first exercise of the pair it goes
+   * straight to the second; otherwise it rests, then goes to the partner's
+   * next set, this exercise's next set, or past the pair.
    */
   const completeJumpsetSet = useCallback(
     (setsDone: number) => {
@@ -297,7 +323,10 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       const done = { ...jumpsetDone, [exerciseIndex]: setsDone }
       setJumpsetDone(done)
       const next = getNextJumpsetStep(exercises, exerciseIndex, setsOf, done)
-      if (next) {
+      if (next && !next.rest) {
+        vibrateMedium()
+        startJumpsetStep(next, `Subito ${exercises[next.index].name}, serie ${next.set}.`, true)
+      } else if (next) {
         setPendingStep(next)
         const rest = describeSetRest(exercise.restBetweenSets)
         speak(next.index === exerciseIndex ? rest : `${rest}. Poi ${exercises[next.index].name}`)
@@ -307,7 +336,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
         advanceToNextExercise('Jumpset completato!')
       }
     },
-    [exercise, exercises, exerciseIndex, jumpsetDone, setsOf, speak, vibrateMedium, advanceToNextExercise],
+    [exercise, exercises, exerciseIndex, jumpsetDone, setsOf, speak, vibrateMedium, advanceToNextExercise, startJumpsetStep],
   )
 
   const jumpsetPartner = getJumpsetPartner(exercises, exerciseIndex)
@@ -374,25 +403,11 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
 
     if (phase === 'set_rest' && pendingStep) {
       // Jumpset: the rest leads to the partner's set (or this one's next)
-      const target = exercises[pendingStep.index]
-      const goCue = getGoCue(target, pendingStep.set, 1)
-      setExerciseIndex(pendingStep.index)
-      setCurrentSet(pendingStep.set)
-      setCurrentRep(1)
-      setPendingStep(null)
       const intro =
         pendingStep.index === exerciseIndex
           ? `Serie ${pendingStep.set}.`
-          : `${target.name}, serie ${pendingStep.set}.`
-      if (target.type !== 'reps' && countdownDuration > 0 && skipped) {
-        setPhase('countdown')
-        speak(`${intro} Preparati!`)
-      } else {
-        setPhase('hanging')
-        speak(`${intro} ${goCue}`)
-        beepStart()
-        vibrateShort()
-      }
+          : `${exercises[pendingStep.index].name}, serie ${pendingStep.set}.`
+      startJumpsetStep(pendingStep, intro, skipped)
       return
     }
 
@@ -427,10 +442,10 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     exerciseIndex,
     currentRep,
     currentSet,
-    countdownDuration,
     pendingStep,
     jumpsetPartner,
     completeJumpsetSet,
+    startJumpsetStep,
     advanceToNextExercise,
     completeExercise,
     enterActivePhase,

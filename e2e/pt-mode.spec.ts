@@ -3,8 +3,8 @@ import { expect, test } from './fixtures'
 
 /**
  * PT mode: the gym app of the coach. Turning it on brands the app, drops the
- * logbook and picks the Scheda Ottobre; a jumpset alternates set by set and
- * every set is logged as kg × reps.
+ * logbook and picks the Scheda Ottobre; a jumpset goes A → B with no rest, then
+ * rests once for the pair, and every set is logged as kg × reps.
  */
 
 const setLog = (page: Page) =>
@@ -18,10 +18,14 @@ test('turning PT mode on brands the app and hides the logbook', async ({ page })
   await expect(page.getByTestId('pt-wordmark')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Logbook' })).toHaveCount(0)
   await expect(page).toHaveTitle('Giovanni Chiurazzi PT')
-  // A, B, C as the week's tiles
-  for (const title of ['Dorso, spalle e braccia', 'Petto, dorsali e femorali', 'Braccia, petto alto e gambe']) {
-    await expect(page.getByText(title)).toBeVisible()
+  // The next card big (A), then A, B, C as one row
+  await expect(page.getByTestId('pt-next')).toContainText('Oggi tocca a')
+  await expect(page.getByTestId('pt-next')).toContainText('Trazioni zavorrate ⇄ Spinte con manubri')
+  const week = page.getByTestId('pt-week')
+  for (const name of ['A: Dorso, spalle e braccia', 'B: Petto, dorsali e femorali', 'C: Braccia, petto alto e gambe']) {
+    await expect(week.getByRole('button', { name })).toBeVisible()
   }
+  await expect(page.getByText('Quando vuoi')).toHaveCount(0)
 
   // Off: back to the climbing app
   await page.getByRole('button', { name: 'Impostazioni' }).click()
@@ -31,7 +35,7 @@ test('turning PT mode on brands the app and hides the logbook', async ({ page })
   await expect(page.getByRole('button', { name: 'Logbook' })).toBeVisible()
 })
 
-test('a jumpset alternates set by set and logs kg × reps', async ({ page }) => {
+test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', async ({ page }) => {
   await page.addInitScript(() => {
     if (localStorage.getItem('LSDita-settings')) return
     localStorage.setItem(
@@ -50,18 +54,23 @@ test('a jumpset alternates set by set and logs kg × reps', async ({ page }) => 
   const reps = page.getByRole('textbox', { name: 'Ripetizioni' })
   await expect(kg).toHaveValue('10')
   await expect(reps).toHaveValue('10')
-  await page.getByRole('button', { name: 'Chili: più 2,5' }).click()
+  // The step of the kilos is picked by tapping it: 2,5 → 5 → 0,5 → 1 → 1,25
+  const step = page.getByRole('button', { name: /^Passo dei chili/ })
+  await expect(step).toHaveText('±2,5 kg')
+  for (let i = 0; i < 4; i++) await step.click()
+  await expect(step).toHaveText('±1,25 kg')
+  await page.getByRole('button', { name: 'Chili: più 1,25' }).click()
+  await page.getByRole('button', { name: 'Chili: più 1,25' }).click()
   await page.getByRole('button', { name: 'Ripetizioni: meno 1' }).click()
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
-  // The rest says who's next: the partner
-  await expect(page.getByText('Poi: Spinte con manubri · serie 1')).toBeVisible()
-  await page.getByLabel('Salta timer').click()
+  // No rest in a jumpset: the partner starts right away
   await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
+  await expect(page.getByLabel('Salta timer')).toHaveCount(0)
   await expect(kg).toHaveValue('24')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
-  // …and back to the pull-ups, set 2, with the kilos of set 1
+  // …then one rest for the pair, and back to the pull-ups, set 2, with the kilos of set 1
   await expect(page.getByText('Poi: Trazioni zavorrate · serie 2')).toBeVisible()
   await page.getByLabel('Salta timer').click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Trazioni zavorrate' })).toBeVisible()
@@ -73,10 +82,14 @@ test('a jumpset alternates set by set and logs kg × reps', async ({ page }) => 
     ['gc-spinte', [{ kg: 24, reps: 10 }]],
   ])
 
-  // T2, S2, T3, S3: then the pair is over and the third exercise comes, not the second
-  for (const next of ['Spinte con manubri', 'Trazioni zavorrate', 'Spinte con manubri']) {
+  // T2 → S2, rest, T3 → S3: then the pair is over and the third exercise comes, not the second
+  for (const [next, rest] of [
+    ['Spinte con manubri', false],
+    ['Trazioni zavorrate', true],
+    ['Spinte con manubri', false],
+  ] as const) {
     await page.getByRole('button', { name: 'Serie fatta' }).click()
-    await page.getByLabel('Salta timer').click()
+    if (rest) await page.getByLabel('Salta timer').click()
     await expect(page.getByRole('button', { name: `Info esercizio: ${next}` })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Serie fatta' }).click()
