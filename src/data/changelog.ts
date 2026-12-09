@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.25.0',
+    date: '2026-12-09',
+    title: 'Jumpset veri, chili al grammo e una home da palestra',
+    items: [
+      'Jumpset come in sala: finita la serie di trazioni parte subito quella di spinte, senza pausa, e il recupero arriva dopo la coppia.',
+      'Il passo dei chili si cambia toccandolo sotto il numero (0,5 · 1 · 1,25 · 2,5 · 5) e l\'app lo ricorda per ogni esercizio. Tieni premuto − o + per salire veloce.',
+      'Riscaldamento veloce da 5–7 minuti: scaldati, un giro di mobilità e due serie di avvicinamento.',
+      'Nuova home in modalità PT: la scheda che tocca oggi in grande, con i suoi esercizi, e la settimana A, B, C in una riga, ognuna col suo colore.',
+    ],
+  },
+  {
     version: '1.24.0',
     date: '2026-12-09',
     title: 'Record, misure, dischi e la settimana da mandare al PT',

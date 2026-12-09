@@ -9,6 +9,7 @@ import {
   getBestSet,
   getTrackHistory,
   listRecords,
+  nextKgStep,
   setsThisWeek,
   suggestSet,
 } from './setLog'
@@ -41,6 +42,10 @@ describe('formatSets', () => {
     expect(formatSets([{ kg: 7.5, reps: 10 }, null, { kg: 10, reps: 8 }])).toBe(
       '7,5 kg × 10 · 10 kg × 8',
     )
+  })
+
+  it('keeps quarter kilos (a +1,25 on the bar)', () => {
+    expect(formatSets([{ kg: 11.25, reps: 8 }])).toBe('11,25 kg × 8')
   })
 
   it('shows a dash with nothing logged', () => {
@@ -102,6 +107,16 @@ describe('clampKg', () => {
     expect(clampKg(Number.NaN)).toBe(0)
     expect(clampKg(9999)).toBe(500)
     expect(clampKg(22.4)).toBe(22.5)
+  })
+})
+
+describe('nextKgStep', () => {
+  it('goes 0,5 → 1 → 1,25 → 2,5 → 5 and round again', () => {
+    expect([0.5, 1, 1.25, 2.5, 5].map(nextKgStep)).toEqual([1, 1.25, 2.5, 5, 0.5])
+  })
+
+  it('starts over from a step not in the list', () => {
+    expect(nextKgStep(2)).toBe(0.5)
   })
 })
 

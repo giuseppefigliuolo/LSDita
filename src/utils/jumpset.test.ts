@@ -40,10 +40,10 @@ describe('getNextJumpsetStep', () => {
   const list = [ex('a', 3), ex('a', 3)]
   const sets = (i: number) => list[i].sets
 
-  it('alternates A1 → B1 → A2 → B2 …', () => {
-    expect(getNextJumpsetStep(list, 0, sets, { 0: 1 })).toEqual({ index: 1, set: 1 })
-    expect(getNextJumpsetStep(list, 1, sets, { 0: 1, 1: 1 })).toEqual({ index: 0, set: 2 })
-    expect(getNextJumpsetStep(list, 0, sets, { 0: 2, 1: 1 })).toEqual({ index: 1, set: 2 })
+  it('alternates A1 → B1, rest, A2 → B2 …', () => {
+    expect(getNextJumpsetStep(list, 0, sets, { 0: 1 })).toEqual({ index: 1, set: 1, rest: false })
+    expect(getNextJumpsetStep(list, 1, sets, { 0: 1, 1: 1 })).toEqual({ index: 0, set: 2, rest: true })
+    expect(getNextJumpsetStep(list, 0, sets, { 0: 2, 1: 1 })).toEqual({ index: 1, set: 2, rest: false })
   })
 
   it('ends after the last set of both', () => {
@@ -53,18 +53,18 @@ describe('getNextJumpsetStep', () => {
   it('finishes the longer exercise alone', () => {
     const uneven = [ex('a', 4), ex('a', 2)]
     const s = (i: number) => uneven[i].sets
-    expect(getNextJumpsetStep(uneven, 1, s, { 0: 2, 1: 2 })).toEqual({ index: 0, set: 3 })
-    expect(getNextJumpsetStep(uneven, 0, s, { 0: 3, 1: 2 })).toEqual({ index: 0, set: 4 })
+    expect(getNextJumpsetStep(uneven, 1, s, { 0: 2, 1: 2 })).toEqual({ index: 0, set: 3, rest: true })
+    expect(getNextJumpsetStep(uneven, 0, s, { 0: 3, 1: 2 })).toEqual({ index: 0, set: 4, rest: true })
     expect(getNextJumpsetStep(uneven, 0, s, { 0: 4, 1: 2 })).toBeNull()
   })
 
   it('goes on with the partner alone when one is skipped (all its sets count as done)', () => {
-    expect(getNextJumpsetStep(list, 0, sets, { 0: 3, 1: 1 })).toEqual({ index: 1, set: 2 })
+    expect(getNextJumpsetStep(list, 0, sets, { 0: 3, 1: 1 })).toEqual({ index: 1, set: 2, rest: false })
   })
 
   it('works like plain sets for an exercise without a partner', () => {
     const solo = [ex(undefined, 2)]
-    expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 1 })).toEqual({ index: 0, set: 2 })
+    expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 1 })).toEqual({ index: 0, set: 2, rest: true })
     expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 2 })).toBeNull()
   })
 })

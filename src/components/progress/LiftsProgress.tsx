@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import type { SetLogEntry } from '../../types'
-import { formatKg } from '../../utils/benchmarks'
+import { kgText } from '../../utils/plates'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import {
   describeRecord,
@@ -92,7 +92,7 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
               </p>
             </div>
             <span className="shrink-0 font-mono text-[13px] font-bold text-plum">
-              {formatKg(r.set.kg)} kg × {r.set.reps}
+              {kgText(r.set.kg)} kg × {r.set.reps}
             </span>
           </li>
         ))}
@@ -130,7 +130,7 @@ function LiftRow({ lift }: { lift: Lift }) {
           {formatDayMonthIT(parseLocalDate(last.date))}
           {best && (
             <>
-              {' · '}migliore {formatKg(best.set.kg)} kg × {best.set.reps}
+              {' · '}migliore {kgText(best.set.kg)} kg × {best.set.reps}
             </>
           )}
         </p>

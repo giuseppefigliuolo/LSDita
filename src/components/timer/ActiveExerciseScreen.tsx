@@ -259,7 +259,7 @@ export default function ActiveExerciseScreen({
             )}
             {/* With a timer the line is always reserved, so a caption coming or going doesn't move the hourglass */}
             {(caption || timer) && (
-              <p className="min-h-[1lh] font-mono text-xs font-bold uppercase tracking-[0.14em]">
+              <p className="min-h-[1lh] max-w-full px-5 text-center text-balance font-mono text-xs font-bold uppercase tracking-[0.14em]">
                 {caption}
               </p>
             )}

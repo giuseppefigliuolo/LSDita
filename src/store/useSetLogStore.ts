@@ -12,6 +12,9 @@ interface SetLogStore {
   logSet: (meta: SetLogMeta, setNumber: number, set: LoggedSet) => void
   /** Saves drop or mini-set `index` (1-based) done after set `setNumber` */
   logExtra: (meta: SetLogMeta, setNumber: number, index: number, set: LoggedSet) => void
+  /** Kilos per −/+ tap chosen for a lift (by track), when not the program's */
+  kgSteps: Record<string, number>
+  setKgStep: (track: string, step: number) => void
   clearAll: () => void
 }
 
@@ -19,6 +22,9 @@ export const useSetLogStore = create<SetLogStore>()(
   persist(
     (set) => ({
       entries: [],
+      kgSteps: {},
+
+      setKgStep: (track, step) => set((state) => ({ kgSteps: { ...state.kgSteps, [track]: step } })),
 
       logSet: (meta, setNumber, logged) =>
         set((state) => {
