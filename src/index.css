@@ -146,6 +146,9 @@ body::before {
 /* Phones 320 wide (iPhone SE 1st gen): the runner's bar and dots pack closer */
 @custom-variant narrow (@media (max-width: 359px));
 
+/* The app added to an iPhone's Home screen (src/utils/iosViewportFix.ts markIOSApp) */
+@custom-variant ios-app (&:where([data-ios-app], [data-ios-app] *));
+
 /* Organic wavy shape — signature psychedelic component shape */
 @utility organic {
   border-radius: 2rem 1.5rem 2rem 1.5rem / 1.5rem 2rem 1.5rem 2rem;

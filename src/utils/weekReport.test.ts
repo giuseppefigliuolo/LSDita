@@ -18,6 +18,8 @@ function workout(date: string, partial = false): CompletedWorkout {
 
 describe('buildWeekReport', () => {
   const entries = [
+    // Bench logged since November: past the records' 3-week warm-up
+    log('panca', '2026-11-10', [{ kg: 75, reps: 6 }], 'Panca piana'),
     log('panca', '2026-12-01', [{ kg: 80, reps: 6 }, { kg: 80, reps: 6 }], 'Panca piana'),
     log('panca', '2026-12-08', [{ kg: 80, reps: 8 }, { kg: 82.5, reps: 6 }], 'Panca piana'),
     log('stacchi', '2026-12-09', [{ kg: 90, reps: 8 }], 'Stacchi rumeni'),

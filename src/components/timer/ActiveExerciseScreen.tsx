@@ -116,7 +116,7 @@ export default function ActiveExerciseScreen({
       style={{ backgroundColor: color.bg }}
     >
       {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
-      <div className="flex flex-col gap-[22px] px-5 pt-14 tiny:gap-2.5 tiny:pt-3">
+      <div className="flex flex-col gap-[22px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
         <div className="flex items-center justify-between">
           <IconButton onClick={onClose} aria-label="Chiudi">
             <svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -317,7 +317,7 @@ export default function ActiveExerciseScreen({
       </div>
 
       <div
-        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[calc(34px+env(safe-area-inset-bottom,0px))] narrow:gap-2 tiny:pt-3 tiny:pb-[calc(14px+env(safe-area-inset-bottom,0px))] ${
+        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))] narrow:gap-2 tiny:pt-3 tiny:pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))] ${
           actionsHidden ? 'invisible' : ''
         }`}
       >

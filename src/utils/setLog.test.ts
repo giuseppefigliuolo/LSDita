@@ -9,6 +9,9 @@ import {
   getBestSet,
   getTrackHistory,
   listRecords,
+  RECORD_WARMUP_DAYS,
+  recordsOpen,
+  trackFirstDate,
   nextKgStep,
   setsThisWeek,
   suggestSet,
@@ -210,7 +213,7 @@ describe('listRecords', () => {
   it('replays the log in order and lists the records newest first', () => {
     const entries = [
       entry({ runId: '3', date: '2026-12-08', sets: [{ kg: 85, reps: 6 }, { kg: 85, reps: 7 }] }),
-      entry({ runId: '1', date: '2026-12-01', sets: [{ kg: 80, reps: 6 }] }),
+      entry({ runId: '1', date: '2026-11-01', sets: [{ kg: 80, reps: 6 }] }),
       entry({ runId: '2', date: '2026-12-04', sets: [{ kg: 80, reps: 6 }, null, { kg: 82.5, reps: 6 }] }),
     ]
     expect(listRecords(entries).map((r) => [r.date, r.set.kg, r.set.reps, r.kind])).toEqual([
@@ -220,12 +223,43 @@ describe('listRecords', () => {
     ])
   })
 
+  it('lists no record in the first 3 weeks of a lift: the loads are still being found', () => {
+    const entries = [
+      entry({ runId: '1', date: '2026-11-01', sets: [{ kg: 60, reps: 8 }] }),
+      entry({ runId: '2', date: '2026-11-15', sets: [{ kg: 70, reps: 8 }] }), // day 14: too soon
+      entry({ runId: '3', date: '2026-11-21', sets: [{ kg: 75, reps: 8 }] }), // day 20: too soon
+      entry({ runId: '4', date: '2026-11-22', sets: [{ kg: 75, reps: 8 }, { kg: 77.5, reps: 8 }] }), // day 21
+    ]
+    // The early sets still count as the best to beat
+    expect(listRecords(entries).map((r) => [r.date, r.set.kg, r.previous.kg])).toEqual([['2026-11-22', 77.5, 75]])
+  })
+
   it('keeps each lift apart', () => {
     const entries = [
       entry({ track: 'panca', runId: '1', sets: [{ kg: 80, reps: 6 }] }),
       entry({ track: 'stacchi', runId: '2', sets: [{ kg: 100, reps: 6 }] }),
     ]
     expect(listRecords(entries)).toEqual([])
+  })
+})
+
+describe('recordsOpen', () => {
+  it('opens 21 days after the first logged set, never for a lift never logged', () => {
+    expect(RECORD_WARMUP_DAYS).toBe(21)
+    expect(recordsOpen('2026-11-01', '2026-11-21')).toBe(false)
+    expect(recordsOpen('2026-11-01', '2026-11-22')).toBe(true)
+    // Across the DST change at the end of October
+    expect(recordsOpen('2026-10-20', '2026-11-10')).toBe(true)
+    expect(recordsOpen(undefined, '2026-11-22')).toBe(false)
+  })
+
+  it('takes the first day a lift has a logged set', () => {
+    const entries = [
+      entry({ runId: '2', date: '2026-11-05', sets: [{ kg: 60, reps: 8 }] }),
+      entry({ runId: '1', date: '2026-11-01', sets: [null] }), // opened, nothing logged
+    ]
+    expect(trackFirstDate(entries, 'panca')).toBe('2026-11-05')
+    expect(trackFirstDate(entries, 'stacchi')).toBeUndefined()
   })
 })
 

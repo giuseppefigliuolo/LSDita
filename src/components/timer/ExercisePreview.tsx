@@ -186,7 +186,7 @@ export default function ExercisePreview({
         {/* Scrollable content (the coloured header scrolls with it) */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
           <header
-            className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-plum px-5 pt-14 pb-6"
+            className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-plum px-5 pt-14 ios-app:pt-5 pb-6"
             style={{ backgroundColor: color.bg }}
           >
             <div className="relative flex items-center justify-between">
@@ -392,7 +392,7 @@ export default function ExercisePreview({
         </div>
 
         {/* Fixed bottom action bar */}
-        <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+        <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
           <Button
             variant="ghost"
             size="lg"

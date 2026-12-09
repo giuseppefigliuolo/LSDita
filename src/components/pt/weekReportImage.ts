@@ -230,7 +230,7 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
     // Best set
     ctx.textAlign = 'right'
     ctx.font = `bold 30px ${FONTS.mono}`
-    const best = `${formatKg(lift.best.kg)}×${lift.best.reps}`
+    const best = `${formatKg(lift.best.kg)}kg×${lift.best.reps}`
     ctx.fillText(best, cx - 20, y)
     const bw = ctx.measureText(best).width
 

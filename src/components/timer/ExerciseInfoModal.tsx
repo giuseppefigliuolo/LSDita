@@ -233,7 +233,7 @@ export default function ExerciseInfoModal({
             </div>
           </motion.div>
 
-          <div className="absolute inset-x-[22px] bottom-[calc(34px+env(safe-area-inset-bottom,0px))] mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="absolute inset-x-[22px] bottom-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))] mx-auto flex max-w-md items-center justify-between gap-3">
             <p className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-cream">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <rect x="6" y="4" width="4" height="16" rx="1" />

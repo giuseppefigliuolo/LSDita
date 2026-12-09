@@ -36,7 +36,7 @@ export default function SessionActionBar({
   return (
     <div
       ref={ref}
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]"
     >
       <div className="mx-auto max-w-lg">
         {hasExercises && resumeIndex != null ? (

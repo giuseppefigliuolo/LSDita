@@ -3,16 +3,17 @@ import { formatKg } from '../../utils/benchmarks'
 import { describeRecord, type SetRecord } from '../../utils/setLog'
 import PosterCelebration, { ProgressionChip } from '../ui/PosterCelebration'
 
-const setLabel = (s: { kg: number; reps: number }) => `${formatKg(s.kg)}×${s.reps}`
+/** "44kg×14": with the unit, or the kilos read as a second count */
+const setLabel = (s: { kg: number; reps: number }) => `${formatKg(s.kg)}kg×${s.reps}`
 
 /**
  * "Nuovo record!": the poster moment of a logged set that beats the lift's
  * best estimated max, or the most kilos at those reps.
  */
-/** "85×8" big; "102,5×10" smaller, so it stays inside the tile (smaller still on a short phone) */
+/** "85kg×8" big; "102,5kg×10" smaller, so it stays inside the tile (smaller still on a short phone) */
 function tileValueClass(value: string): string {
-  if (value.length <= 4) return 'text-[48px] tiny:text-[42px]'
-  if (value.length <= 6) return 'text-[40px] tiny:text-[30px]'
+  if (value.length <= 6) return 'text-[48px] tiny:text-[42px]'
+  if (value.length <= 8) return 'text-[40px] tiny:text-[30px]'
   return 'text-[30px] tiny:text-[24px]'
 }
 

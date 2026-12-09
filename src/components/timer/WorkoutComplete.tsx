@@ -113,7 +113,7 @@ export default function WorkoutComplete({
     >
       {/* Nav and content scroll together, so the sunburst is only clipped by the screen edge */}
       <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
-        <div className="flex shrink-0 items-center justify-between px-5 pt-14">
+        <div className="flex shrink-0 items-center justify-between px-5 pt-14 ios-app:pt-5">
           <IconButton onClick={onClose} aria-label="Chiudi">
             <svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
@@ -202,7 +202,7 @@ export default function WorkoutComplete({
       </div>
 
       {/* In flow, not fixed: with the keyboard open it never sits on top of the notes field */}
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[calc(34px+env(safe-area-inset-bottom,0px))]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))]">
         <Button variant="ghost" size="lg" onClick={onClose} className="h-[60px] min-w-0 flex-1 text-[17px]! font-extrabold!">
           Chiudi
         </Button>
