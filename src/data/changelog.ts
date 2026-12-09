@@ -20,14 +20,120 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.16.0',
-    date: '2026-12-08',
+    version: '1.23.0',
+    date: '2026-12-09',
     title: 'Modalità Giovanni Chiurazzi PT: la sala pesi con il log dei carichi',
     items: [
       'In Impostazioni accendi "Giovanni Chiurazzi PT": l\'app diventa quella del personal trainer, con la Scheda Ottobre (A, B e C quando vuoi) e senza le pagine d\'arrampicata. La spegni e torna tutto com\'era.',
       'Dopo ogni serie segni kg e ripetizioni, già compilati con il carico della scheda: prima di ogni esercizio vedi com\'è andata la volta scorsa.',
       'I jumpset si alternano da soli: una serie di trazioni, recupero, una di spinte, e così via. Dove la scheda dà due scelte (stacchi oppure hyperextension) scegli nell\'anteprima.',
-      'In Progressi la sezione Carichi mostra per ogni esercizio l\'ultima sessione, la serie migliore e l\'andamento.',
+      'In Progressi la sezione Carichi mostra per ogni esercizio l\'ultima sessione, la serie migliore e l\'andamento. Il backup salva anche i carichi e la modalità PT.',
+    ],
+  },
+  {
+    version: '1.22.1',
+    date: '2026-12-08',
+    title: 'Il conto alla rovescia tra un esercizio e l\'altro non si ferma più',
+    items: [
+      'Il conto alla rovescia "Inizia tra" prima dell\'esercizio successivo continua a scorrere anche se blocchi il telefono o cambi app: quando torni segna il tempo giusto, e se è già finito l\'esercizio parte subito.',
+    ],
+  },
+  {
+    version: '1.22.0',
+    date: '2026-12-08',
+    title: 'Com\'è andata l\'ultima volta, e i test con il timer',
+    items: [
+      'Prima di ogni esercizio una riga ti dice com\'è andata l\'ultima volta: il carico (quanto hai tolto o aggiunto), le serie fatte su quelle previste, come ti sentivi a fine sessione e quanti giorni fa. Vale dalle sessioni che fai da oggi.',
+      'Nei Test, sotto i test con il carico (il CR), c\'è "Fai il test guidato": scegli il carico totale, la voce ti dà "Preparati!" per 3 secondi, poi "Vai!" e il timer della sospensione.',
+      'A fine sospensione l\'app ti chiede "Tenuto?". Con Sì il carico diventa il risultato e i carichi del programma si aggiornano come quando lo scrivi a mano. Con No ti propone di riprovare con meno carico. Puoi sempre scrivere il risultato a mano.',
+    ],
+  },
+  {
+    version: '1.21.1',
+    date: '2026-12-08',
+    title: 'Aggiornamento tecnico',
+    items: ['Controlli interni più solidi, nessun cambiamento nell\'allenamento.'],
+  },
+  {
+    version: '1.21.0',
+    date: '2026-12-08',
+    title: 'Falesie a portata di dito e i tuoi preset nel timer',
+    items: [
+      'Quando aggiungi una via, sotto "Luogo" trovi le ultime falesie dove hai scalato: toccane una e il campo si riempie. Se oggi hai già segnato una via, la falesia è già scritta.',
+      'Il timer ricorda le ultime ripetizioni e i secondi che hai usato, anche dopo aver chiuso l\'app.',
+      'Con "Salva preset" il tuo timer (per esempio "6×10/50") finisce accanto ai preset fissi. La × nell\'angolo lo toglie. Timer e preset sono anche nel backup.',
+      'In Home la scheda "Pronto per iniziare?" ha lo stesso stile poster del resto della pagina.',
+    ],
+  },
+  {
+    version: '1.20.0',
+    date: '2026-12-08',
+    title: 'Quanto hai appeso questa settimana, e un backup che non dimentica niente',
+    items: [
+      'In Home, accanto a Completati, Streak e Settimana, c\'è "Appeso": il tempo passato appeso alle prese nelle sessioni finite questa settimana. Riparte da zero ogni lunedì.',
+      'Il backup ora salva anche le impostazioni: programma attivo, settimana, countdown, suoni, voce, vibrazione e volume. Se ripristini un backup vecchio, le tue impostazioni restano come sono.',
+      'Chi si allena a Natale, invece di restare a tavola, a fine sessione troverà una piccola sorpresa. 🎁',
+    ],
+  },
+  {
+    version: '1.19.0',
+    date: '2026-12-08',
+    title: 'Quanto sei stato appeso, e un\'app più leggera',
+    items: [
+      'A fine allenamento c\'è "Appeso": il tempo passato davvero appeso alle prese (o in tenuta). Recuperi, "Preparati", pause e serie a ripetizioni non contano; se salti un timer conta solo quello che hai fatto.',
+      'I riquadri di fine allenamento ora sono due per due: anche una sessione lunga ("45:20") si legge intera sui telefoni piccoli.',
+      'L\'app si apre più in fretta: scarica solo il programma che stai seguendo. Gli altri sono già sul telefono, quindi puoi cambiare programma anche senza rete.',
+    ],
+  },
+  {
+    version: '1.18.2',
+    date: '2026-12-08',
+    title: 'Note al posto giusto, telefoni piccoli e falesie con i settori: ora arrivano davvero',
+    items: [
+      'Sistemato un intoppo che bloccava l\'aggiornamento: le novità della 1.18.1 qui sotto arrivano adesso sul tuo telefono.',
+    ],
+  },
+  {
+    version: '1.18.1',
+    date: '2026-12-08',
+    title: 'Note al posto giusto, telefoni piccoli e falesie con i settori',
+    items: [
+      'Se un esercizio finisce mentre scrivi una nota, la scheda resta aperta e la nota va a quell\'esercizio. Quello dopo parte con le note vuote, e Esc chiude solo le note.',
+      'Sui telefoni da 320 punti (iPhone SE prima serie) la clessidra si vede, "Salta timer" risponde al tocco e i bottoni in basso stanno tutti interi.',
+      'Nel logbook i settori non dividono più una falesia: "cerchiara - settore 1", "Cerchiara settore 2" e "CERCHIARA – Sett. 3" sono tutte "Cerchiara". Sulla via resta scritto il settore.',
+      'Le date del logbook e il conto delle vie del mese sono giusti anche se sei dall\'altra parte dell\'oceano.',
+    ],
+  },
+  {
+    version: '1.18.0',
+    date: '2026-12-04',
+    title: 'L\'ultima nota sempre in vista, e le tue falesie nel logbook',
+    items: [
+      'Prima di ogni esercizio, sotto il nome, trovi l\'ultima nota che hai scritto con la sua data: "12 nov · presa scivolosa, più magnesite". Toccala per leggerle tutte.',
+      'La stessa nota la vedi anche nella scheda info durante l\'allenamento, a timer in pausa.',
+      'Nel logbook c\'è "Le mie falesie": tocca una falesia per vedere solo le vie fatte lì, insieme a stile e tipo di salita.',
+      'Ogni falesia ha la sua scheda: quante vie hai chiuso e quanti progetti hai aperti, il grado più duro passato, l\'ultima visita e come le hai salite.',
+    ],
+  },
+  {
+    version: '1.17.0',
+    date: '2026-12-04',
+    title: 'Trenta secondi in più tra un esercizio e l\'altro, e i tuoi dati al sicuro',
+    items: [
+      'Tra un esercizio e l\'altro, accanto a "Inizia tra", c\'è il "+30″": ogni tocco ti dà trenta secondi in più per sistemare la trave o bere un sorso, e la voce te lo conferma.',
+      'La barra in basso si legge tutta: "Impostazioni" non è più tagliata, anche sui telefoni piccoli.',
+      'L\'app chiede al browser di non cancellare mai allenamenti e logbook. In Impostazioni › Dati vedi "Dati protetti ✓", oppure il consiglio di fare un backup ogni tanto.',
+    ],
+  },
+  {
+    version: '1.16.0',
+    date: '2026-12-04',
+    title: 'Una voce che ti allena davvero',
+    items: [
+      'A fine esercizio la voce ti dice cosa viene dopo: "Prossimo: trave semi-arcuata 20 millimetri. Togli un chilo e mezzo. Cinque serie da dieci secondi."',
+      'Senti quando stringere i denti: "Ultima serie, vai!", "Ultima ripetizione, vai!", e "Ultima, vai!" sull\'ultimissima.',
+      'Il riposo dice quanto dura: "Riposo, un minuto e mezzo", "Riposo, due minuti".',
+      'Voce più naturale e meno di fretta: si sceglie da sola la migliore in italiano, e la vedi in Impostazioni sotto "Voce". "Allez" ora si dice "Alé", e chili e gradi si leggono come li diresti tu.',
     ],
   },
   {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import type { Exercise, Limb } from '../../types'
+import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
 import Button from '../ui/Button'
 import MuteButton from '../ui/MuteButton'
@@ -8,11 +8,12 @@ import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
+import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR } from '../../styles/tokens'
 import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
@@ -26,6 +27,8 @@ export interface ActiveTimer {
   onExtend?: () => void
 }
 
+const TITLE = 'mx-auto min-h-11 max-w-[310px] text-center font-poster text-[26px] leading-[1.3] tiny:text-[22px] tiny:leading-[1.25] [text-wrap:balance]'
+
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
   rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
@@ -34,12 +37,16 @@ const TIMER_LOOK = {
 } as const
 
 interface ActiveExerciseScreenProps {
-  exercise: Exercise
+  /** The exercise name (or the test's, in a guided test) */
+  title: string
+  /** Picks the background colour */
   exerciseIndex: number
   weekNumber?: number
   onClose: () => void
-  onOpenInfo: () => void
-  progress: {
+  /** Makes the title a button that opens the exercise info */
+  onOpenInfo?: () => void
+  /** The set dots; a guided test has none */
+  progress?: {
     total: number
     current: number
     /** complete: the current set is done (rest between sets) */
@@ -75,7 +82,7 @@ interface ActiveExerciseScreenProps {
 
 /** Full-colour "exercise in progress" screen shared by the reps and the timed views. */
 export default function ActiveExerciseScreen({
-  exercise,
+  title,
   exerciseIndex,
   weekNumber,
   onClose,
@@ -108,7 +115,8 @@ export default function ActiveExerciseScreen({
       className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-plum"
       style={{ backgroundColor: color.bg }}
     >
-      <div className="flex flex-col gap-[22px] px-5 pt-14">
+      {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
+      <div className="flex flex-col gap-[22px] px-5 pt-14 tiny:gap-2.5 tiny:pt-3">
         <div className="flex items-center justify-between">
           <IconButton onClick={onClose} aria-label="Chiudi">
             <svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -123,21 +131,29 @@ export default function ActiveExerciseScreen({
           <MuteButton variant="blob" />
         </div>
 
-        <SetProgressDots
-          total={progress.total}
-          current={progress.current}
-          activeState={progress.state}
-        />
+        {progress && (
+          <SetProgressDots
+            total={progress.total}
+            current={progress.current}
+            activeState={progress.state}
+          />
+        )}
 
-        <button
-          type="button"
-          onClick={onOpenInfo}
-          aria-label={`Info esercizio: ${exercise.name}`}
-          className="mx-auto min-h-11 max-w-[310px] cursor-pointer text-center font-poster text-[26px] leading-[1.3] [text-wrap:balance] underline decoration-plum decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
-          style={{ overflowWrap: 'anywhere' }}
-        >
-          {exercise.name}
-        </button>
+        {onOpenInfo ? (
+          <button
+            type="button"
+            onClick={onOpenInfo}
+            aria-label={`Info esercizio: ${title}`}
+            className={`${TITLE} cursor-pointer underline decoration-plum decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet`}
+            style={{ overflowWrap: 'anywhere' }}
+          >
+            {title}
+          </button>
+        ) : (
+          <h1 className={TITLE} style={{ overflowWrap: 'anywhere' }}>
+            {title}
+          </h1>
+        )}
       </div>
 
       <div
@@ -186,8 +202,13 @@ export default function ActiveExerciseScreen({
                     aria-live="off"
                     aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
                     className={`block font-poster leading-[0.9] tabular-nums ${
-                      // Three digits leave room for the "+30″" on the right; the row keeps its height
-                      timer.onExtend && timer.total >= 100 ? 'text-[80px]' : 'text-[96px]'
+                      // Three digits leave room for the "+30″" on the right; the row keeps its height.
+                      // At 320 the seconds beside it drop one more size (narrow wins over short).
+                      !timer.onExtend
+                        ? 'text-[96px]'
+                        : timer.total >= 100
+                          ? 'text-[80px] narrow:text-[60px]'
+                          : 'text-[96px] narrow:text-[72px]'
                     } ${timerLoadTag ? 'short:text-[72px]' : ''}`}
                     style={{
                       color: timerLook.color,
@@ -216,8 +237,12 @@ export default function ActiveExerciseScreen({
               <span
                 className={`font-poster leading-[0.9] text-poster-red tabular-nums ${
                   compact
-                    ? 'text-[120px] short:text-[80px]'
-                    : digits <= 2 ? 'text-[210px]' : digits === 3 ? 'text-[150px]' : 'text-[120px]'
+                    ? 'text-[120px] short:text-[80px] tiny:text-[72px]'
+                    : digits <= 2
+                      ? 'text-[210px] tiny:text-[160px]'
+                      : digits === 3
+                        ? 'text-[150px] tiny:text-[120px] narrow:text-[120px]'
+                        : 'text-[120px] tiny:text-[96px]'
                 }`}
                 style={{
                   WebkitTextStroke: `3px ${COLOR.plum}`,
@@ -238,7 +263,12 @@ export default function ActiveExerciseScreen({
                 {caption}
               </p>
             )}
-            {!timer && loadTag && <LoadTag tag={loadTag} size="sm" />}
+            {!timer && loadTag && (
+              // Long weights wrap inside the screen margins instead of running to its edges
+              <div className="flex max-w-full justify-center px-5">
+                <LoadTag tag={loadTag} size="sm" />
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
         {timerLoadTag && (
@@ -287,7 +317,7 @@ export default function ActiveExerciseScreen({
       </div>
 
       <div
-        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[calc(34px+env(safe-area-inset-bottom,0px))] ${
+        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[calc(34px+env(safe-area-inset-bottom,0px))] narrow:gap-2 tiny:pt-3 tiny:pb-[calc(14px+env(safe-area-inset-bottom,0px))] ${
           actionsHidden ? 'invisible' : ''
         }`}
       >
@@ -298,25 +328,16 @@ export default function ActiveExerciseScreen({
 }
 
 /**
- * "+30″" sticker on the right of the rest seconds: one tap, thirty more
- * seconds of rest. 56px tall (48px on short screens), the same blob, border
- * and press as the bar buttons.
+ * "+30″" on the right of the rest seconds; 56px tall (48px on short screens).
+ * Drawn above the side marker, which can reach this row when the hourglass is small.
  */
 function ExtendRestButton({ onClick }: { onClick: () => void }) {
   return (
-    <motion.button
-      type="button"
+    <PlusThirtyButton
       onClick={onClick}
       aria-label="Aggiungi 30 secondi di recupero"
-      className="absolute top-1/2 right-4 flex h-14 -translate-y-1/2 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-paper px-2.5 font-poster text-lg leading-none text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet short:h-12"
-      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
-      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-    >
-      +30″
-    </motion.button>
+      className="absolute top-1/2 right-4 z-20 h-14 -translate-y-1/2 short:h-12 narrow:right-2"
+    />
   )
 }
 
@@ -343,7 +364,8 @@ export function PrimaryBarButton({
   children: ReactNode
 }) {
   return (
-    <Button size="lg" onClick={onClick} aria-label={ariaLabel} className="h-[60px] min-w-0 flex-1">
+    // At 320 the bar holds four buttons: less padding keeps the icon whole
+    <Button size="lg" onClick={onClick} aria-label={ariaLabel} className="h-[60px] min-w-0 flex-1 narrow:px-3">
       {children}
     </Button>
   )

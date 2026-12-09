@@ -1,22 +1,62 @@
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
-import { useSettingsStore } from '../store/useSettingsStore'
+import {
+  isPtProgram,
+  MAX_COUNTDOWN_SECONDS,
+  ptModeProgram,
+  useSettingsStore,
+} from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import type {
+  AppSettings,
   Climb,
   CompletedWorkout,
   LoggedSet,
+  ProgramId,
   SetLogEntry,
+  TimerConfig,
+  TimerPreset,
   TrainingDay,
   TrainingProgram,
 } from '../types'
 import { validateDay, validateProgram } from './validateProgram'
 import { isFeeling } from './feelings'
+import { isBuiltInProgram } from './programLoader'
+import { presetName, TIMER_LIMITS } from './freeTimer'
 
-/** 2: adds logbook, edited sessions and the custom program. 3: adds the set log (kg × reps) */
-const BACKUP_VERSION = 3
+/**
+ * 2: adds logbook, edited sessions and the custom program. 3: adds the
+ * settings. 4: adds the set log (kg × reps) and PT mode to the settings
+ */
+const BACKUP_VERSION = 4
+
+/**
+ * The preferences a backup carries: program, week, countdown, audio, haptics,
+ * the free timer's last config and saved presets, PT mode.
+ * Not the custom program and edited sessions (they have their own section),
+ * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
+ * app picks the best Italian one the phone has.
+ */
+export type BackupSettings = Pick<
+  AppSettings,
+  | 'selectedProgram'
+  | 'currentWeek'
+  | 'countdownDuration'
+  | 'soundEnabled'
+  | 'voiceEnabled'
+  | 'muted'
+  | 'vibrationEnabled'
+  | 'volume'
+  | 'timerConfig'
+  | 'timerPresets'
+  | 'ptMode'
+  | 'programBeforePt'
+>
+
+/** No program is that long: a week beyond it is a broken file */
+const MAX_WEEK = 52
 
 function isObject(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -104,13 +144,150 @@ function sanitizeOverrides(raw: Record<string, unknown>): Record<string, Trainin
   return out
 }
 
+function isProgramId(x: unknown): x is ProgramId {
+  return typeof x === 'string' && (x === 'custom' || isBuiltInProgram(x))
+}
+
+/** A finite number clamped into [min, max], or undefined when it isn't a number */
+function inRange(x: unknown, min: number, max: number): number | undefined {
+  if (typeof x !== 'number' || !Number.isFinite(x)) return undefined
+  return Math.min(max, Math.max(min, x))
+}
+
+/** Reps and seconds when all three are numbers, rounded into the editors' range */
+function sanitizeTimerConfig(raw: unknown): TimerConfig | undefined {
+  if (!isObject(raw)) return undefined
+  const out: Partial<TimerConfig> = {}
+  for (const key of ['reps', 'workTime', 'restTime'] as const) {
+    const value = inRange(raw[key], TIMER_LIMITS[key].min, TIMER_LIMITS[key].max)
+    if (value === undefined) return undefined
+    out[key] = Math.round(value)
+  }
+  return out as TimerConfig
+}
+
+/** The presets that are a valid config, renamed from it ("6×10/50") and without doubles */
+function sanitizeTimerPresets(raw: unknown[]): TimerPreset[] {
+  const out: TimerPreset[] = []
+  for (const item of raw) {
+    const config = sanitizeTimerConfig(item)
+    if (!config) continue
+    const name = presetName(config)
+    if (!out.some((p) => p.name === name)) out.push({ name, ...config })
+  }
+  return out
+}
+
+/**
+ * The settings the file has and that make sense; the rest is left out, so
+ * the phone keeps its own. "custom" counts only when there is an uploaded
+ * program to select (`hasCustom`, after the program section is restored).
+ * The program always matches the mode: a coach's program only in PT mode
+ * (`current` is the phone's mode and program, for a file that has only one
+ * of the two).
+ */
+export function sanitizeSettings(
+  raw: unknown,
+  hasCustom: boolean,
+  current: Pick<AppSettings, 'ptMode' | 'selectedProgram' | 'programBeforePt'> = {
+    ptMode: false,
+    selectedProgram: 'lead_autumn_2026',
+    programBeforePt: null,
+  },
+): Partial<BackupSettings> {
+  const out: Partial<BackupSettings> = {}
+  if (!isObject(raw)) return out
+
+  if (isProgramId(raw.selectedProgram) && (raw.selectedProgram !== 'custom' || hasCustom)) {
+    out.selectedProgram = raw.selectedProgram
+  }
+  if (raw.currentWeek === null) {
+    out.currentWeek = null
+  } else if (typeof raw.currentWeek === 'number' && Number.isInteger(raw.currentWeek) && raw.currentWeek >= 1 && raw.currentWeek <= MAX_WEEK) {
+    out.currentWeek = raw.currentWeek
+  }
+  const countdown = inRange(raw.countdownDuration, 0, MAX_COUNTDOWN_SECONDS)
+  if (countdown !== undefined) out.countdownDuration = Math.round(countdown)
+  const volume = inRange(raw.volume, 0, 1)
+  if (volume !== undefined) out.volume = volume
+  for (const key of ['soundEnabled', 'voiceEnabled', 'muted', 'vibrationEnabled'] as const) {
+    if (typeof raw[key] === 'boolean') out[key] = raw[key]
+  }
+  const timerConfig = sanitizeTimerConfig(raw.timerConfig)
+  if (timerConfig) out.timerConfig = timerConfig
+  if (Array.isArray(raw.timerPresets)) out.timerPresets = sanitizeTimerPresets(raw.timerPresets)
+
+  if (typeof raw.ptMode === 'boolean') out.ptMode = raw.ptMode
+  if (raw.programBeforePt === null || (isProgramId(raw.programBeforePt) && !isPtProgram(raw.programBeforePt))) {
+    out.programBeforePt = raw.programBeforePt
+  }
+  const ptMode = out.ptMode ?? current.ptMode
+  if (out.selectedProgram && isPtProgram(out.selectedProgram) !== ptMode) delete out.selectedProgram
+  if (!out.selectedProgram && isPtProgram(current.selectedProgram) !== ptMode) {
+    out.selectedProgram = ptModeProgram(
+      {
+        selectedProgram: current.selectedProgram,
+        programBeforePt: out.programBeforePt !== undefined ? out.programBeforePt : current.programBeforePt,
+        hasCustom,
+      },
+      ptMode,
+    )
+  }
+  return out
+}
+
+/**
+ * The built-in program a backup will select, if any: Impostazioni loads it
+ * before restoring, or the page would make way for "Carico il programma…"
+ * (and lose the "Backup ripristinato" banner) while its chunk arrives.
+ */
+export function backupProgramToLoad(json: string): Exclude<ProgramId, 'custom'> | null {
+  try {
+    const data: unknown = JSON.parse(json)
+    if (!isObject(data) || !isObject(data.settings)) return null
+    const id = data.settings.selectedProgram
+    return typeof id === 'string' && isBuiltInProgram(id) ? id : null
+  } catch {
+    return null
+  }
+}
+
 /** Everything the user created, in a single JSON */
 export function buildBackup(): string {
   const { programStartDate, completedWorkouts, notes, exerciseNotes } =
     useWorkoutStore.getState()
   const { results, bodyweightKg } = useBenchmarkStore.getState()
   const { climbs } = useLogbookStore.getState()
-  const { customProgram, dayOverrides } = useSettingsStore.getState()
+  const {
+    customProgram,
+    dayOverrides,
+    selectedProgram,
+    currentWeek,
+    countdownDuration,
+    soundEnabled,
+    voiceEnabled,
+    muted,
+    vibrationEnabled,
+    volume,
+    timerConfig,
+    timerPresets,
+    ptMode,
+    programBeforePt,
+  } = useSettingsStore.getState()
+  const settings: BackupSettings = {
+    selectedProgram,
+    currentWeek,
+    countdownDuration,
+    soundEnabled,
+    voiceEnabled,
+    muted,
+    vibrationEnabled,
+    volume,
+    timerConfig,
+    timerPresets,
+    ptMode,
+    programBeforePt,
+  }
   const { entries } = useSetLogStore.getState()
   return JSON.stringify(
     {
@@ -122,6 +299,7 @@ export function buildBackup(): string {
       benchmarks: { results, bodyweightKg },
       logbook: { climbs },
       program: { customProgram, dayOverrides },
+      settings,
       setLog: { entries },
     },
     null,
@@ -133,8 +311,9 @@ export type RestoreResult = { ok: true } | { ok: false; error: string }
 
 /**
  * Restores a backup. Nothing is touched unless the file looks like a backup.
- * Sections added in later versions (tests, logbook, edited sessions) are only
- * replaced when the file contains them, so an old backup doesn't wipe them.
+ * Sections added in later versions (tests, logbook, edited sessions,
+ * settings) are only replaced when the file contains them, so an old backup
+ * doesn't wipe them; within the settings, each one only when it's there.
  */
 export function restoreBackup(json: string): RestoreResult {
   let data: unknown
@@ -184,6 +363,14 @@ export function restoreBackup(json: string): RestoreResult {
       if (result.ok) settings.setCustomProgram(result.program as TrainingProgram)
     }
   }
+
+  // After the program section: "custom" needs the uploaded program to be there
+  const settings = sanitizeSettings(
+    data.settings,
+    useSettingsStore.getState().customProgram != null,
+    useSettingsStore.getState(),
+  )
+  if (Object.keys(settings).length > 0) useSettingsStore.setState(settings)
 
   return { ok: true }
 }

@@ -1,32 +1,32 @@
-import homeProgram from '../data/training-program.json'
-import travelProgram from '../data/training-program-travel.json'
-import hypertrophyProgram from '../data/training-program-hypertrophy.json'
-import girlWorkoutProgram from '../data/training-program-girlfriend.json'
-import leadAutumnProgram from '../data/training-program-lead-autumn-2026.json'
-import margheritaProgram from '../data/training-program-margherita.json'
-import chiurazziOttobreProgram from '../data/training-program-chiurazzi-ottobre.json'
 import { dayOverrideKey, isPtProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { resolveProgramLoads } from './benchmarks'
+import { isBuiltInProgram, loadedProgram, loadProgram, type BuiltInProgramId } from './programLoader'
 import type { ProgramId, TrainingDay, TrainingProgram } from '../types'
 
-const builtInPrograms: Record<Exclude<ProgramId, 'custom'>, TrainingProgram> = {
-  home: homeProgram as unknown as TrainingProgram,
-  travel: travelProgram as unknown as TrainingProgram,
-  hypertrophy: hypertrophyProgram as unknown as TrainingProgram,
-  girl_workout: girlWorkoutProgram as unknown as TrainingProgram,
-  lead_autumn_2026: leadAutumnProgram as unknown as TrainingProgram,
-  margherita: margheritaProgram as unknown as TrainingProgram,
-  chiurazzi_ottobre: chiurazziOttobreProgram as unknown as TrainingProgram,
+/**
+ * The built-in program `id` reads, or null for the uploaded one. A custom
+ * selection without an upload, or an unknown id, reads the 4-week plan.
+ */
+export function programSource(id: ProgramId, hasCustom: boolean): BuiltInProgramId | null {
+  if (id === 'custom' && hasCustom) return null
+  return isBuiltInProgram(id) ? id : 'home'
+}
+
+/** Loads what getProgram(id) reads; resolves at once when it's there already. */
+export async function prepareProgram(id: ProgramId): Promise<void> {
+  const source = programSource(id, useSettingsStore.getState().customProgram != null)
+  if (source) await loadProgram(source)
 }
 
 function getBaseProgram(id: ProgramId): TrainingProgram {
-  if (id === 'custom') {
-    const custom = useSettingsStore.getState().customProgram
-    if (custom) return custom
-    return builtInPrograms.home
-  }
-  return builtInPrograms[id] ?? builtInPrograms.home
+  const custom = useSettingsStore.getState().customProgram
+  const source = programSource(id, custom != null)
+  if (source == null) return custom!
+  const program = loadedProgram(source)
+  // ProgramGate renders the app only once the program in use is loaded
+  if (!program) throw new Error(`Program "${source}" isn't loaded: await prepareProgram() first`)
+  return program
 }
 
 function withLoads(id: ProgramId, program: TrainingProgram): TrainingProgram {

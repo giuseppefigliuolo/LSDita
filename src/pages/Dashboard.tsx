@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
@@ -16,10 +15,13 @@ import {
 import { formatKg, getLatestResult } from '../utils/benchmarks'
 import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
+import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { SESSION_PASTEL } from '../styles/sessionColors'
 import PtWordmark from '../components/pt/PtWordmark'
+import { useSetLogStore } from '../store/useSetLogStore'
+import { setsThisWeek } from '../utils/setLog'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -43,6 +45,7 @@ export default function Dashboard() {
   const { selectedProgram, currentWeek: overrideWeek, lastBackupAt, ptMode } =
     useSettingsStore()
   const benchmarkResults = useBenchmarkStore((s) => s.results)
+  const setLogEntries = useSetLogStore((s) => s.entries)
   const program = getProgram(selectedProgram)
 
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
@@ -338,29 +341,35 @@ export default function Dashboard() {
       )}
 
       {!programStartDate && !program.startDate && (
-        <motion.div variants={fadeUp} className="mb-6">
-          <Card variant="primary" className="border-poster-red/30 bg-poster-red/5">
-            <div className="text-center py-2">
-              <p className="text-lg font-bold text-plum mb-1">
-                Pronto per iniziare?
-              </p>
-              <p className="text-sm text-brown mb-4">{program.name}</p>
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                onClick={handleStartProgram}
-              >
-                Inizia il Programma
-              </Button>
-            </div>
-          </Card>
-        </motion.div>
+        <motion.section
+          variants={fadeUp}
+          className="poster-card mb-6 rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-plum"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+            Si parte
+          </p>
+          <h2 className="mt-1 font-poster text-[26px] leading-tight">
+            Pronto per iniziare?
+          </h2>
+          <p className="mt-1 mb-4 text-[13px] font-semibold leading-snug text-plum-soft">
+            {program.name}
+          </p>
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            onClick={handleStartProgram}
+          >
+            Inizia il Programma
+          </Button>
+        </motion.section>
       )}
 
+      {/* Two by two: at 320px a row of four leaves ~70px a stat, too little for
+          "12′30″" or "COMPLETATI". The bottom row is this week. */}
       <motion.div
         variants={fadeUp}
-        className="poster-card mb-6 grid grid-cols-3 rounded-[20px] bg-paper py-3.5"
+        className="poster-card mb-6 grid grid-cols-2 rounded-[20px] bg-paper p-2.5"
       >
         <StatCard
           label="Completati"
@@ -373,6 +382,24 @@ export default function Dashboard() {
           value={`${weekNumber}/${program.durationWeeks}`}
           color="violet"
         />
+        {ptMode ? (
+          // In the gym nothing is hung: the sets logged this week instead
+          <StatCard
+            label="Serie"
+            srHint="questa settimana"
+            value={String(setsThisWeek(setLogEntries))}
+            color="secondary"
+            testId="week-sets"
+          />
+        ) : (
+          <StatCard
+            label="Appeso"
+            srHint="questa settimana"
+            value={formatWeekHang(hangSecondsThisWeek(completedWorkouts))}
+            color="secondary"
+            testId="week-hang"
+          />
+        )}
       </motion.div>
 
       {/* Content-sized widths, as in the mockup: the longer title gets more room */}
@@ -423,11 +450,16 @@ const SECTION_TITLE = 'mb-3 font-poster text-[22px] leading-tight text-plum'
 function StatCard({
   label,
   value,
-  color
+  color,
+  srHint,
+  testId
 }: {
   label: string
   value: string
   color: string
+  /** Read after the label by screen readers only */
+  srHint?: string
+  testId?: string
 }) {
   const colorClasses: Record<string, string> = {
     primary: 'text-poster-red',
@@ -436,9 +468,13 @@ function StatCard({
     violet: 'text-violet'
   }
   return (
-    <div className="px-2 text-center not-first:border-l-2 not-first:border-dashed not-first:border-sand">
+    // A dashed cross between the four: the right column gets the vertical line, the bottom row the horizontal one
+    <div
+      data-testid={testId}
+      className="min-w-0 border-dashed border-sand px-2 py-2.5 text-center even:border-l-2 nth-[n+3]:border-t-2"
+    >
       <p
-        className={`font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
+        className={`whitespace-nowrap font-poster text-[30px] leading-none ${colorClasses[color] ?? 'text-plum'}`}
         // Gold alone is 1.8:1 on paper: the plum outline makes it read, like the logo
         style={color === 'accent' ? { textShadow: posterOutline(1, 2) } : undefined}
       >
@@ -446,6 +482,7 @@ function StatCard({
       </p>
       <p className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-brown">
         {label}
+        {srHint && <span className="sr-only"> {srHint}</span>}
       </p>
     </div>
   )

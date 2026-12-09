@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { useSettingsStore } from '../../store/useSettingsStore'
-import { buildBackup, restoreBackup } from '../../utils/backup'
+import { useStorageProtectionStore } from '../../store/useStorageProtectionStore'
+import { backupProgramToLoad, buildBackup, restoreBackup } from '../../utils/backup'
+import { loadProgram } from '../../utils/programLoader'
 import { daysSince, toLocalISODate } from '../../utils/dateUtils'
 import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
@@ -22,6 +24,28 @@ function BackupStatus({ lastBackupAt }: { lastBackupAt: string | null }) {
   return (
     <p className="text-xs mt-0.5" style={{ color }}>
       Ultimo backup: {label}
+    </p>
+  )
+}
+
+/**
+ * One line on whether the browser keeps the data for good. Not kept (or no
+ * way to know) is normal on many browsers: the advice is the backup above.
+ */
+function StorageProtectionLine() {
+  const status = useStorageProtectionStore((s) => s.status)
+  if (status === null) return null
+  const kept = status === 'protected'
+  return (
+    <p
+      data-testid="storage-protection"
+      className="mt-2.5 flex items-start gap-1.5 border-t border-dashed border-plum/30 pt-2.5 text-xs font-medium"
+      style={{ color: kept ? COLOR.greenInk : COLOR.brown }}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px shrink-0">
+        <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />
+      </svg>
+      {kept ? 'Dati protetti ✓' : 'Non protetti dal browser: fai un backup ogni tanto'}
     </p>
   )
 }
@@ -71,7 +95,11 @@ export default function DataSection() {
 
     let result
     try {
-      result = restoreBackup(await readFileAsText(file))
+      const json = await readFileAsText(file)
+      // The program the backup selects is loaded first, so this page stays up
+      const program = backupProgramToLoad(json)
+      if (program) await loadProgram(program).catch(() => {})
+      result = restoreBackup(json)
     } catch {
       result = { ok: false as const, error: 'Impossibile leggere il file selezionato.' }
     }
@@ -89,7 +117,7 @@ export default function DataSection() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-plum">Esporta Progressi</p>
             <p className="text-xs text-brown">
-              Allenamenti, note, test, logbook e sessioni modificate
+              Allenamenti, note, test, logbook, sessioni modificate e impostazioni
             </p>
             <BackupStatus lastBackupAt={lastBackupAt} />
           </div>
@@ -97,6 +125,7 @@ export default function DataSection() {
             Esporta
           </Button>
         </div>
+        <StorageProtectionLine />
       </Card>
       <Card>
         <div className="flex items-center justify-between">

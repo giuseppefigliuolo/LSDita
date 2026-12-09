@@ -7,6 +7,7 @@ import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { useSpeech } from '../hooks/useSpeech'
 import { useVibration } from '../hooks/useVibration'
 import { fireConfetti } from '../utils/confetti'
+import { spokenGrade } from '../utils/spokenText'
 import {
   ASCENT_TONES,
   formatAscent,
@@ -24,11 +25,6 @@ export interface Celebration extends NewMax {
 const AUTO_CLOSE_MS = 3600
 /** Short-short-short-long, like a fanfare */
 const FANFARE: number[] = [60, 50, 60, 50, 60, 120, 320]
-
-/** "6c+" is read "6c più" instead of skipping the plus */
-function spokenGrade(grade: string): string {
-  return grade.replace('+', ' più')
-}
 
 /**
  * "Allez! Nuovo MAX": full-screen moment after a save that beats the hardest

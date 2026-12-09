@@ -1,17 +1,12 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import {
-  motion,
-  AnimatePresence,
-  useMotionValue,
-  useMotionValueEvent,
-  useTransform,
-  animate as motionAnimate,
-} from 'framer-motion'
+import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
 import type { Exercise, SetLogEntry } from '../../types'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseNotesModal from './ExerciseNotesModal'
 import ExerciseNotesButton from './ExerciseNotesButton'
+import LatestNoteSlip from './LatestNoteSlip'
+import LastTimeLine from './LastTimeLine'
 import Button from '../ui/Button'
 import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
@@ -25,6 +20,10 @@ import { getLoadTag } from '../../utils/loadTag'
 import { formatSets } from '../../utils/setLog'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import PlusThirtyButton from '../ui/PlusThirtyButton'
+import { useSpeech } from '../../hooks/useSpeech'
+import { autoStartAt, autoStartRemaining, extendAutoStart } from '../../utils/autoStart'
+import { REST_EXTENSION_SECONDS } from './useWorkoutFlow'
 
 function formatCountdown(seconds: number): string {
   const s = Math.max(0, Math.ceil(seconds))
@@ -76,35 +75,45 @@ export default function ExercisePreview({
   const [showNotes, setShowNotes] = useState(false)
   const [autoCancelled, setAutoCancelled] = useState(false)
 
-  const autoActive = !!autoStartSeconds && autoStartSeconds > 0 && !autoCancelled
+  // The "Inizia tra" countdown is a deadline on the clock: it began when the
+  // preview opened and ends at `endsAt` (what the rest left, plus every "+30″").
+  // The start hangs on that time, not on animation frames, so it doesn't stall
+  // while the screen is off or another app is in front.
+  const [startedAt] = useState(() => Date.now())
+  const [endsAt, setEndsAt] = useState(() => startedAt + (autoStartSeconds ?? 0) * 1000)
+  const autoActive = (autoStartSeconds ?? 0) > 0 && !autoCancelled
 
   const autoProgress = useMotionValue(0)
   const fillWidth = useTransform(autoProgress, (p) => `${p * 100}%`)
   const [remainingSecs, setRemainingSecs] = useState(autoStartSeconds ?? 0)
 
-  useMotionValueEvent(autoProgress, 'change', (v) => {
-    if (!autoStartSeconds) return
-    const r = Math.max(0, Math.ceil(autoStartSeconds * (1 - v)))
-    setRemainingSecs((prev) => (r !== prev ? r : prev))
-  })
+  // Display only: the bar and the seconds read the clock on every frame. A
+  // hidden page gets no frames; the first one back shows the real time left.
+  useEffect(() => {
+    if (!autoActive) return
+    let frame = requestAnimationFrame(function draw() {
+      const countdown = autoStartAt(startedAt, endsAt, Date.now())
+      autoProgress.set(countdown.progress)
+      setRemainingSecs(autoStartRemaining(countdown))
+      frame = requestAnimationFrame(draw)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [autoActive, startedAt, endsAt, autoProgress])
 
   const startRef = useRef<() => void>(() => {})
 
-  useEffect(() => {
-    if (!autoActive || !autoStartSeconds) return
-    autoProgress.set(0)
-    const controls = motionAnimate(autoProgress, 1, {
-      duration: autoStartSeconds,
-      ease: 'linear',
-      onComplete: () => startRef.current(),
-    })
-    return () => controls.stop()
-  }, [autoActive, autoStartSeconds, autoProgress])
+  const cancelAuto = useCallback(() => setAutoCancelled(true), [])
 
-  const cancelAuto = useCallback(() => {
-    setAutoCancelled(true)
-    autoProgress.stop()
-  }, [autoProgress])
+  const { speak } = useSpeech()
+
+  // Same seconds gone, the end 30″ later
+  const extendAuto = useCallback(() => {
+    const next = extendAutoStart(autoStartAt(startedAt, endsAt, Date.now()), REST_EXTENSION_SECONDS)
+    setEndsAt(startedAt + next.total * 1000)
+    autoProgress.set(next.progress)
+    setRemainingSecs(autoStartRemaining(next))
+    speak('Più trenta secondi')
+  }, [startedAt, endsAt, autoProgress, speak])
 
   function handleStart() {
     cancelAuto()
@@ -115,6 +124,28 @@ export default function ExercisePreview({
   useEffect(() => {
     startRef.current = handleStart
   })
+
+  // The start: a timeout to the deadline, checked again whenever the page comes
+  // back. If the deadline passes while the page is hidden it waits, and starts
+  // as soon as the page is visible again: the exercise's timers run on
+  // animation frames, which a hidden page doesn't get, so starting while away
+  // would let "Preparati" run out unseen and the hang begin the moment you're back.
+  useEffect(() => {
+    if (!autoActive) return
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    const check = () => {
+      clearTimeout(timeout)
+      const left = endsAt - Date.now()
+      if (left > 0) timeout = setTimeout(check, left)
+      else if (document.visibilityState === 'visible') startRef.current()
+    }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearTimeout(timeout)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [autoActive, endsAt])
 
   const toggleEditing = (field: 'sets' | 'reps' | 'time') => {
     cancelAuto()
@@ -211,6 +242,9 @@ export default function ExercisePreview({
                 {exercise.name}
               </h2>
               {loadTag && <LoadTag tag={loadTag} size="lg" />}
+              {/* A lift with its kg × reps log shows "Volta scorsa" below instead */}
+              {!lastTime && <LastTimeLine exercise={exercise} />}
+              <LatestNoteSlip exerciseId={exercise.id} onOpen={openNotes} className="mt-1" />
             </div>
           </header>
 
@@ -351,10 +385,27 @@ export default function ExercisePreview({
 
         {/* Fixed bottom action bar */}
         <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
-          <Button variant="ghost" size="lg" onClick={openSkipConfirm} className="h-[60px] flex-1">
+          <Button
+            variant="ghost"
+            size="lg"
+            onClick={openSkipConfirm}
+            className={`h-[60px] flex-1 ${autoActive ? 'min-w-0 !px-3' : ''}`}
+          >
             Salta
           </Button>
-          <Button size="lg" onClick={handleStart} className="relative h-[60px] flex-[2] overflow-hidden">
+          {autoActive && (
+            <PlusThirtyButton
+              onClick={extendAuto}
+              aria-label="Aggiungi 30 secondi prima di iniziare"
+              className="h-[60px]"
+            />
+          )}
+          <Button
+            size="lg"
+            onClick={handleStart}
+            aria-label={autoActive ? `Inizia tra ${formatCountdown(remainingSecs)}` : undefined}
+            className={`relative h-[60px] flex-[2] overflow-hidden whitespace-nowrap ${autoActive ? 'min-w-0 !px-3' : ''}`}
+          >
             {autoActive && (
               <motion.div
                 aria-hidden="true"
@@ -362,21 +413,29 @@ export default function ExercisePreview({
                 style={{ width: fillWidth }}
               />
             )}
-            <span className="relative z-10 inline-flex items-center gap-2">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <span className={`relative z-10 inline-flex items-center ${autoActive ? 'gap-1.5' : 'gap-2'}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${autoActive ? 'max-[359px]:hidden' : ''}`}>
                 <polygon points="5 3 19 12 5 21" />
               </svg>
-              {autoActive
-                ? `Inizia tra ${formatCountdown(remainingSecs)}`
-                : resumeFromSet
-                  ? `Riprendi · serie ${resumeFromSet}`
-                  : 'Inizia'}
+              {autoActive ? (
+                // Two lines so "+30″" fits beside it down to 320px
+                <span className="flex flex-col items-start leading-none" aria-hidden="true">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Inizia tra</span>
+                  <span className="mt-1 text-[22px] tabular-nums">{formatCountdown(remainingSecs)}</span>
+                </span>
+              ) : resumeFromSet ? (
+                `Riprendi · serie ${resumeFromSet}`
+              ) : (
+                'Inizia'
+              )}
             </span>
           </Button>
         </div>
       </motion.div>
 
+      {/* Keyed like the preview itself: a draft never follows another exercise */}
       <ExerciseNotesModal
+        key={exercise.id}
         open={showNotes}
         exerciseId={exercise.id}
         exerciseName={exercise.name}

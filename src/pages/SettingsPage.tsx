@@ -1,13 +1,14 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useSettingsStore } from '../store/useSettingsStore'
+import { ptModeProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useWorkoutStore } from '../store/useWorkoutStore'
-import { getProgram } from '../utils/getProgram'
+import { getProgram, prepareProgram } from '../utils/getProgram'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import SettingsSection from '../components/settings/SettingsSection'
 import ProgramSection from '../components/settings/ProgramSection'
 import ToggleRow from '../components/settings/ToggleRow'
+import VoiceLine from '../components/settings/VoiceLine'
 import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
 import VolumeSlider from '../components/settings/VolumeSlider'
@@ -27,6 +28,14 @@ export default function SettingsPage() {
   const program = getProgram(settings.selectedProgram)
   const taps = useRef<number[]>([])
   const [tourOpen, setTourOpen] = useState(false)
+
+  /** Loads the program the switch selects first, so Impostazioni stays on screen */
+  const togglePtMode = async () => {
+    const state = useSettingsStore.getState()
+    const on = !state.ptMode
+    await prepareProgram(ptModeProgram({ ...state, hasCustom: state.customProgram != null }, on)).catch(() => {})
+    useSettingsStore.getState().setPtMode(on)
+  }
 
   const tapPicasass = () => {
     const next = registerTap(taps.current, performance.now())
@@ -56,7 +65,7 @@ export default function SettingsPage() {
                 : 'Trasforma l\'app in quella del personal trainer: schede da sala pesi e log dei carichi'
             }
             enabled={settings.ptMode}
-            onToggle={() => settings.setPtMode(!settings.ptMode)}
+            onToggle={() => void togglePtMode()}
           />
         </SettingsSection>
 
@@ -77,7 +86,9 @@ export default function SettingsPage() {
               description="Annunci vocali in italiano"
               enabled={settings.voiceEnabled}
               onToggle={settings.toggleVoice}
-            />
+            >
+              <VoiceLine />
+            </ToggleRow>
             <ToggleRow
               label="Vibrazione"
               description="Feedback tattile alle transizioni"

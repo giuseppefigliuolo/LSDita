@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Exercise, WorkoutPhase } from '../../types'
+import type { CompletedExercise, Exercise, WorkoutPhase } from '../../types'
 import { useTimer } from '../../hooks/useTimer'
 import { useAudio } from '../../hooks/useAudio'
 import { useSpeech } from '../../hooks/useSpeech'
@@ -7,7 +7,9 @@ import { useVibration } from '../../hooks/useVibration'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { fireConfetti } from '../../utils/confetti'
-import { getGoCue, getRepRestCue } from '../../utils/sides'
+import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
+import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
+import { recordExercise } from '../../utils/lastTime'
 import {
   getIndexAfter,
   getJumpsetPartner,
@@ -36,6 +38,10 @@ export interface WorkoutResumeState {
   jumpsetDone?: Record<number, number>
   /** Indexes where the "oppure" exercise is done in place of the planned one */
   alternatives?: number[]
+  /** Seconds hung so far; missing on sessions saved before version 1.19.0 */
+  hangSeconds?: number
+  /** Exercises done so far; missing on sessions saved before version 1.22.0 */
+  exercises?: CompletedExercise[]
 }
 
 /** The set the session would restart from if it were interrupted now. */
@@ -75,7 +81,11 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const [completedExercises, setCompletedExercises] = useState(
     initialState?.completedExercises ?? 0,
   )
+  const [exerciseLog, setExerciseLog] = useState<CompletedExercise[]>(
+    initialState?.exercises ?? [],
+  )
   const [finalDuration, setFinalDuration] = useState(0)
+  const [finalHangSeconds, setFinalHangSeconds] = useState(0)
   const [pendingAutoStartSeconds, setPendingAutoStartSeconds] = useState<
     number | null
   >(null)
@@ -119,6 +129,20 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
 
   const initialElapsedRef = useRef(initialState?.elapsedSeconds ?? 0)
 
+  // Time under tension ("Appeso" on the final screen): what the hang timers
+  // actually ran. Each hang counts once, when it ends: in full when it runs
+  // out, up to the moment it was cut short when skipped or abandoned. The
+  // "Preparati!" countdown, rests, pauses and reps-counted sets never count.
+  const hangSecondsRef = useRef(initialState?.hangSeconds ?? 0)
+  /** A hang timer has started and isn't counted yet */
+  const hangOpenRef = useRef(false)
+  const closeHang = useCallback((seconds: number) => {
+    if (!hangOpenRef.current) return
+    hangOpenRef.current = false
+    hangSecondsRef.current += seconds
+  }, [])
+  const getHangSeconds = useCallback(() => Math.round(hangSecondsRef.current), [])
+
   // A resumed session keeps counting from where it stopped; the time spent
   // away is not included.
   useEffect(() => {
@@ -144,6 +168,16 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   }, [baseExercise, exerciseOverride])
 
   const isRepsExercise = exercise?.type === 'reps'
+
+  /** The current exercise is done: counted, and kept with its sets and load for "L'ultima volta" */
+  const completeExercise = useCallback(
+    (setsDone: number) => {
+      if (!exercise) return
+      setCompletedExercises((c) => c + 1)
+      setExerciseLog((log) => [...log, recordExercise(exercise, setsDone, baseExercise.sets)])
+    },
+    [exercise, baseExercise],
+  )
 
   // A set counts as done once its rest (or the exercise-complete screen)
   // begins; anything earlier restarts the set from its first rep.
@@ -192,12 +226,13 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     setFinalDuration(
       Math.floor((performance.now() - startTimeRef.current) / 1000),
     )
+    setFinalHangSeconds(getHangSeconds())
     setPhase('workout_complete')
     beepComplete()
     vibrateLong()
-    speak('Allenamento completato! Grande lavoro!')
+    speak(describeWorkoutComplete())
     wakeLockRelease()
-  }, [beepComplete, vibrateLong, speak, wakeLockRelease])
+  }, [getHangSeconds, beepComplete, vibrateLong, speak, wakeLockRelease])
 
   const goToNextExerciseOrFinish = useCallback(() => {
     if (completeWaitTimeoutRef.current) {
@@ -211,11 +246,30 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     setPhase('preview')
   }, [afterIndex])
 
-  /** The exercise (or the whole jumpset) is over: celebrate, then the next one */
-  const advanceToNextExercise = useCallback(() => {
-    const nextIndex = getIndexAfter(exercises, exerciseIndex)
-    if (nextIndex < exercises.length) {
-      const nextRest = exercises[nextIndex]?.restBetweenSets ?? 0
+  /**
+   * The exercise after the current one (after the whole jumpset), with the
+   * sets/reps/time edited for it on a resumed session
+   */
+  const getNext = useCallback(() => {
+    const index = getIndexAfter(exercises, exerciseIndex)
+    const next = exercises[index]
+    if (!next) return null
+    const nextOverride = overrides[index]
+    return { index, exercise: nextOverride ? { ...next, ...nextOverride } : next }
+  }, [exercises, exerciseIndex, overrides])
+
+  /**
+   * The current exercise (or the whole jumpset) is done. Says it and, in the
+   * same breath, what comes next ("Esercizio completato! Prossimo: …"), so
+   * the two never talk over each other; on the last exercise the workout
+   * ends instead.
+   */
+  const advanceToNextExercise = useCallback((doneCue = 'Esercizio completato!') => {
+    const next = getNext()
+    if (next) {
+      speak(`${doneCue} ${describeNextExercise(next.exercise)}`)
+      const nextIndex = next.index
+      const nextRest = next.exercise.restBetweenSets ?? 0
       setPendingAutoStartSeconds(nextRest > 0 ? nextRest : null)
       setAfterIndex(nextIndex)
       setPhase('exercise_complete')
@@ -230,7 +284,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     } else {
       finishWorkout()
     }
-  }, [exercises, exerciseIndex, finishWorkout])
+  }, [getNext, speak, finishWorkout])
 
   /**
    * A set of a jumpset exercise is done (or the exercise is over: skipped
@@ -245,16 +299,12 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       const next = getNextJumpsetStep(exercises, exerciseIndex, setsOf, done)
       if (next) {
         setPendingStep(next)
-        speak(
-          next.index === exerciseIndex
-            ? 'Riposo tra le serie'
-            : `Recupero. Poi ${exercises[next.index].name}`,
-        )
+        const rest = describeSetRest(exercise.restBetweenSets)
+        speak(next.index === exerciseIndex ? rest : `${rest}. Poi ${exercises[next.index].name}`)
         setPhase('set_rest')
       } else {
-        speak('Jumpset completato!')
         vibrateMedium()
-        advanceToNextExercise()
+        advanceToNextExercise('Jumpset completato!')
       }
     },
     [exercise, exercises, exerciseIndex, jumpsetDone, setsOf, speak, vibrateMedium, advanceToNextExercise],
@@ -293,6 +343,8 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     }
 
     if (phase === 'hanging') {
+      // Ran out: the whole hang counts (a skipped one was counted by skipTimer)
+      closeHang(exercise.hangTime)
       beepEnd()
       vibrateShort()
 
@@ -300,15 +352,14 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       const isLastSet = currentSet >= exercise.sets
 
       if (isLastRep && jumpsetPartner != null) {
-        if (isLastSet) setCompletedExercises((c) => c + 1)
+        if (isLastSet) completeExercise(exercise.sets)
         completeJumpsetSet(currentSet)
       } else if (isLastRep && isLastSet) {
-        setCompletedExercises((c) => c + 1)
-        speak('Esercizio completato!')
+        completeExercise(exercise.sets)
         vibrateMedium()
         advanceToNextExercise()
       } else if (isLastRep) {
-        speak('Riposo tra le serie')
+        speak(describeSetRest(exercise.restBetweenSets))
         setPhase('set_rest')
       } else if (exercise.restBetweenReps > 0) {
         speak(getRepRestCue(exercise, currentSet, currentRep))
@@ -364,7 +415,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
         enterActivePhase(goCue)
       } else {
         setPhase('hanging')
-        speak(phase === 'set_rest' ? `Serie ${currentSet + 1}. ${goCue}` : goCue)
+        speak(phase === 'set_rest' ? getSetStartCue(exercise, currentSet + 1) : goCue)
         beepStart()
         vibrateShort()
       }
@@ -381,7 +432,9 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     jumpsetPartner,
     completeJumpsetSet,
     advanceToNextExercise,
+    completeExercise,
     enterActivePhase,
+    closeHang,
     beepStart,
     beepEnd,
     speak,
@@ -392,7 +445,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   // A timer that runs out was never skipped
   const handleTimerEnd = useCallback(() => handleTimerComplete(false), [handleTimerComplete])
   const timer = useTimer(handleTimerEnd)
-  const { start: timerStart } = timer
+  const { start: timerStart, elapsed: timerElapsed } = timer
 
   useEffect(() => {
     if (!exercise) return
@@ -408,6 +461,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       lastCountdownRef.current = 0
     } else if (phase === 'hanging' && !isRepsExercise) {
       timerStart(exercise.hangTime)
+      hangOpenRef.current = true
       lastCountdownRef.current = 0
     } else if (phase === 'resting') {
       timerStart(exercise.restBetweenReps)
@@ -459,13 +513,16 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       setOverrides((prev) => ({ ...prev, [exerciseIndex]: params }))
       setPendingAutoStartSeconds(null)
       wakeLockRequest()
-      enterActivePhase(getGoCue(exercise ?? {}, currentSet, 1))
+      // The cue counts the sets just chosen in the preview, not the planned ones
+      enterActivePhase(getGoCue({ ...exercise, ...params }, currentSet, 1))
     },
     [exercise, exerciseIndex, currentSet, wakeLockRequest, enterActivePhase],
   )
 
   const skipExercise = useCallback(() => {
     if (!exercise) return
+    // Skipped mid-hang: the seconds already hung still count
+    closeHang(timerElapsed())
     setSkippedExercises((s) => [...s, exercise.id])
     setPendingAutoStartSeconds(null)
 
@@ -476,6 +533,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       setPendingStep(null)
       const partnerDone = done[jumpsetPartner] ?? 0
       if (partnerDone < setsOf(jumpsetPartner)) {
+        speak(`Poi ${exercises[jumpsetPartner].name}, serie ${partnerDone + 1}`)
         setExerciseIndex(jumpsetPartner)
         setCurrentSet(partnerDone + 1)
         setCurrentRep(1)
@@ -484,9 +542,10 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       }
     }
 
-    const nextIndex = getIndexAfter(exercises, exerciseIndex)
-    if (nextIndex < exercises.length) {
-      setExerciseIndex(nextIndex)
+    const next = getNext()
+    if (next) {
+      speak(describeNextExercise(next.exercise))
+      setExerciseIndex(next.index)
       setCurrentSet(1)
       setCurrentRep(1)
       setPhase('preview')
@@ -494,10 +553,24 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       setFinalDuration(
         Math.floor((performance.now() - startTimeRef.current) / 1000),
       )
+      setFinalHangSeconds(getHangSeconds())
       setPhase('workout_complete')
       wakeLockRelease()
     }
-  }, [exercise, exercises, exerciseIndex, jumpsetPartner, jumpsetDone, setsOf, wakeLockRelease])
+  }, [
+    exercise,
+    exercises,
+    exerciseIndex,
+    jumpsetPartner,
+    jumpsetDone,
+    setsOf,
+    closeHang,
+    timerElapsed,
+    getNext,
+    getHangSeconds,
+    speak,
+    wakeLockRelease,
+  ])
 
   const { stop: timerStop, pause: timerPause, resume: timerResume, addTime: timerAddTime } = timer
 
@@ -515,9 +588,12 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   }, [effectivePhase, timerAddTime, speak])
 
   const skipTimer = useCallback(() => {
+    // A hang cut short counts the seconds actually hung. Skipping while
+    // paused doesn't end the phase, so the hang stays open.
+    if (phase === 'hanging') closeHang(timerElapsed())
     timerStop()
     handleTimerComplete(true)
-  }, [timerStop, handleTimerComplete])
+  }, [phase, closeHang, timerElapsed, timerStop, handleTimerComplete])
 
   const pauseTimer = useCallback(() => {
     timerPause()
@@ -541,7 +617,9 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
 
     if (shouldReenterWithCountdown) {
       // Abandon the paused timer; enterActivePhase will trigger a fresh
-      // countdown via the phase-change effect.
+      // countdown via the phase-change effect. The seconds hung before the
+      // pause count; the hang that follows is a new one.
+      closeHang(timerElapsed())
       timerStop()
       enterActivePhase()
       return
@@ -554,6 +632,8 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     wasPausedPhase,
     isRepsExercise,
     countdownDuration,
+    closeHang,
+    timerElapsed,
     timerStop,
     enterActivePhase,
     timerResume,
@@ -562,24 +642,29 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   /** End the current exercise as completed, dropping the sets still to do. */
   const finishExerciseEarly = useCallback(() => {
     if (!exercise) return
+    closeHang(timerElapsed())
     timerStop()
     setWasPausedPhase(null)
-    setCompletedExercises((c) => c + 1)
+    // Offered between sets only: the set under way isn't done until its rest
+    completeExercise(effectivePhase === 'set_rest' ? currentSet : currentSet - 1)
     if (jumpsetPartner != null) {
       completeJumpsetSet(setsOf(exerciseIndex))
       return
     }
-    speak('Esercizio completato!')
     vibrateMedium()
     advanceToNextExercise()
   }, [
     exercise,
     exerciseIndex,
+    effectivePhase,
+    currentSet,
     jumpsetPartner,
     setsOf,
     completeJumpsetSet,
+    closeHang,
+    timerElapsed,
     timerStop,
-    speak,
+    completeExercise,
     vibrateMedium,
     advanceToNextExercise,
   ])
@@ -590,20 +675,19 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
 
     const isLastSet = currentSet >= exercise.sets
     if (jumpsetPartner != null) {
-      if (isLastSet) setCompletedExercises((c) => c + 1)
+      if (isLastSet) completeExercise(exercise.sets)
       completeJumpsetSet(currentSet)
       return
     }
     if (isLastSet) {
-      setCompletedExercises((c) => c + 1)
-      speak('Esercizio completato!')
+      completeExercise(exercise.sets)
       vibrateMedium()
       advanceToNextExercise()
     } else {
-      speak('Riposo tra le serie')
+      speak(describeSetRest(exercise.restBetweenSets))
       setPhase('set_rest')
     }
-  }, [exercise, currentSet, jumpsetPartner, completeJumpsetSet, speak, vibrateMedium, advanceToNextExercise])
+  }, [exercise, currentSet, jumpsetPartner, completeJumpsetSet, speak, completeExercise, vibrateMedium, advanceToNextExercise])
 
   /** Swaps the exercise in the preview with its "oppure" (and back) */
   const toggleAlternative = useCallback(() => {
@@ -679,8 +763,11 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     toggleAlternative,
     // workout summary helpers
     getElapsedSeconds,
+    getHangSeconds,
     completedExercises,
+    exerciseLog,
     finalDuration,
+    finalHangSeconds,
     skippedExercises,
   }
 }

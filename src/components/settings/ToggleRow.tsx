@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import Card from '../ui/Card'
 
@@ -5,26 +6,30 @@ export default function ToggleRow({
   label,
   description,
   enabled,
-  onToggle
+  onToggle,
+  children,
 }: {
   label: string
   description: string
   enabled: boolean
   onToggle: () => void
+  /** Extra small print under the description */
+  children?: ReactNode
 }) {
   return (
     <Card>
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-plum">{label}</p>
           <p className="text-xs text-brown">{description}</p>
+          {children}
         </div>
         <button
           onClick={onToggle}
           role="switch"
           aria-checked={enabled}
           aria-label={label}
-          className={`relative w-11 h-6 rounded-full transition-colors ${
+          className={`relative w-11 h-6 shrink-0 rounded-full transition-colors ${
             enabled ? 'bg-poster-red' : 'bg-plum'
           }`}
         >

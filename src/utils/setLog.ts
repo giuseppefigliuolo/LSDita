@@ -1,5 +1,6 @@
 import type { Exercise, LoggedSet, SetLogEntry } from '../types'
 import { formatKg } from './benchmarks'
+import { isInWeekOf } from './dateUtils'
 
 /** Default −/+ step of the kilos in the set log */
 export const DEFAULT_KG_STEP = 2.5
@@ -86,4 +87,9 @@ export function getBestSet(
 export function clampKg(kg: number): number {
   if (!Number.isFinite(kg)) return 0
   return Math.min(500, Math.max(0, Math.round(kg * 4) / 4))
+}
+
+/** Sets logged in the local Monday–Sunday week of `now` ("Serie" on Home in PT mode) */
+export function setsThisWeek(entries: readonly SetLogEntry[], now: Date = new Date()): number {
+  return entries.reduce((n, e) => (isInWeekOf(e.date, now) ? n + loggedSets(e).length : n), 0)
 }

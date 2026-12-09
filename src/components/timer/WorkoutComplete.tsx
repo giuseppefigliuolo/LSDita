@@ -4,8 +4,10 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import MuteButton from '../ui/MuteButton'
 import Sunburst from '../ui/Sunburst'
+import Snowfall from '../ui/Snowfall'
 import { ConfettiBurst } from '../ui/Confetti'
-import { formatSeconds } from '../../utils/dateUtils'
+import { formatPrimes, formatSeconds } from '../../utils/dateUtils'
+import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
 import { FEELINGS, type Feeling } from '../../utils/feelings'
 
@@ -15,12 +17,21 @@ interface WorkoutCompleteProps {
   exercisesCompleted: number
   exercisesTotal: number
   duration: number
+  /** Seconds spent hanging ("Appeso"): 0 on a day of reps only */
+  hangSeconds: number
+  /** Sets logged (kg × reps) in this run: shown in place of "Appeso" in the gym */
+  setsLogged?: number
   skippedExercises: string[]
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
 }
 
 const feelings = FEELINGS
+
+/** The check stamp is `size-28` */
+const STAMP_SIZE = 112
+/** How far the snow band reaches above the stamp: past the top of the tallest phone's screen */
+const SNOW_ABOVE_STAMP = 320
 
 /** Mustard check stamp, same ink-stamp pop as the Home "Fatto" stamp. */
 function CheckStamp() {
@@ -68,10 +79,14 @@ export default function WorkoutComplete({
   exercisesCompleted,
   exercisesTotal,
   duration,
+  hangSeconds,
+  setsLogged,
   skippedExercises,
   onSave,
   onClose,
 }: WorkoutCompleteProps) {
+  // Read once when the screen opens (e2e tests set the date with the page clock)
+  const [snowing] = useState(() => isChristmasTime())
   const [note, setNote] = useState('')
   const [feeling, setFeeling] = useState<Feeling>(3)
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -112,6 +127,9 @@ export default function WorkoutComplete({
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center gap-[22px] px-5 py-6">
           <div className="flex flex-col items-center gap-2.5 text-center">
             <div className="relative">
+              {/* Snow only behind the sunburst: from above the screen's top edge down to the
+                  stamp, faded out before the title, so nothing in front ever has a flake on it */}
+              {snowing && <Snowfall top={-SNOW_ABOVE_STAMP} height={SNOW_ABOVE_STAMP + STAMP_SIZE} />}
               <Sunburst ray={COLOR.sun} base={COLOR.cream} size={560} center={{ left: '50%', top: '50%' }} />
               <ConfettiBurst delay={0.4} className="left-1/2 top-1/2 -z-10" />
               <CheckStamp />
@@ -122,10 +140,17 @@ export default function WorkoutComplete({
             <p className="text-[15px] font-bold text-plum-muted">{dayTitle}</p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          {/* Two by two, the times on the right: at 320px a row of three already
+              cut "45:22", and four in a row leave a tile about 60px wide */}
+          <div className="grid grid-cols-2 gap-2.5">
             <StatTile value={`${exercisesCompleted}/${exercisesTotal}`} label="Esercizi" bg={COLOR.pastelPeach} tilt="-rotate-2" />
             <StatTile value={formatSeconds(duration)} label="Durata" bg={COLOR.pastelMint} tilt="rotate-1" />
-            <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-2" />
+            <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-1" />
+            {setsLogged != null ? (
+              <StatTile value={setsLogged} label="Serie" bg={COLOR.pastelLavender} tilt="-rotate-2" />
+            ) : (
+              <StatTile value={formatPrimes(hangSeconds)} label="Appeso" bg={COLOR.pastelLavender} tilt="-rotate-2" />
+            )}
           </div>
 
           <div className="flex flex-col gap-3">

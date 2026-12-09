@@ -64,7 +64,7 @@ test('five taps on "Picasass" open the tour poster, made of the user numbers', a
   await expect(dates.nth(2)).toContainText('6b+')
   // Lead Ott–Dic: best CR pre-filled in the program
   await expect(dates.nth(3)).toContainText('77 kg')
-  await expect.poll(() => page.evaluate(() => window.__spokenTexts)).toContain('Allez Picasass!')
+  await expect.poll(() => page.evaluate(() => window.__spokenTexts)).toContain('Alé Picasass!')
   const photo = poster.getByRole('img', { name: /gruppo Picasass/ })
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(900)
 
@@ -85,7 +85,7 @@ test('with the voice muted the poster stays silent', async ({ page }) => {
   await tapPicasass(page, 5)
   await expect(page.getByTestId('picasass-tour')).toBeVisible()
   await page.waitForTimeout(400)
-  expect(await page.evaluate(() => window.__spokenTexts)).not.toContain('Allez Picasass!')
+  expect(await page.evaluate(() => window.__spokenTexts)).not.toContain('Alé Picasass!')
 })
 
 for (const height of [812, 667]) {

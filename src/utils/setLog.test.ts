@@ -6,6 +6,7 @@ import {
   formatSets,
   getBestSet,
   getTrackHistory,
+  setsThisWeek,
   suggestSet,
 } from './setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
@@ -129,5 +130,25 @@ describe('useSetLogStore.logSet', () => {
     logSet(meta, 1, { kg: 80, reps: 8 })
     logSet({ ...meta, runId: '456' }, 1, { kg: 82.5, reps: 8 })
     expect(useSetLogStore.getState().entries.map((e) => e.id)).toEqual(['panca:123', 'panca:456'])
+  })
+})
+
+describe('setsThisWeek', () => {
+  it('counts the sets logged Monday to Sunday of this week, holes left out', () => {
+    const now = new Date(2026, 11, 9) // Wednesday
+    const at = (date: string, sets: SetLogEntry['sets']): SetLogEntry => ({
+      id: `p:${date}`, track: 'p', exerciseName: 'Panca', programId: 'chiurazzi_ottobre',
+      weekNumber: 1, date, runId: date, sets,
+    })
+    expect(
+      setsThisWeek(
+        [
+          at('2026-12-07', [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }]),
+          at('2026-12-13', [{ kg: 80, reps: 6 }]),
+          at('2026-12-06', [{ kg: 80, reps: 6 }]),
+        ],
+        now,
+      ),
+    ).toBe(3)
   })
 })

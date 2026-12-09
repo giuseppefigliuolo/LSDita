@@ -24,20 +24,20 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 
 | Feature | Details |
 |---|---|
-| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run |
+| **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso"), and Home shows this week's total (Monday–Sunday, finished sessions); each exercise's preview shows "L'ultima volta" (load, sets done, feeling, how long ago) from the sessions that recorded it |
 | **Programs** | Built-in plans (see below) plus your own, uploaded as JSON and validated before use |
 | **PT mode** | Settings → *Modalità*: the app becomes "Giovanni Chiurazzi PT", a gym app with the coach's programs, no logbook or climbing tests; off restores the climbing app |
 | **Set log** | Exercises with a `track` ask for kg × reps after each set (pre-filled with the planned load); "Volta scorsa" in the preview, history in the exercise sheet, *Carichi* in Progress |
 | **Jumpsets** | Two neighbouring exercises with the same `jumpset` key alternate set by set, each with its own rest; an `alternative` ("oppure") is picked in the preview |
 | **Benchmark loads** | Test results (e.g. Critical Force) turn `load: { test, percent }` into "60 kg tot · togli 8 kg" for the day |
-| **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase |
+| **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase, typed or, for load tests (kg), guided: set the load, 3″ "Preparati", the hang with voice, then "Tenuto?" (Sì saves the load, No offers less) |
 | **Session editing** | Change any session's exercises, sets and times; saved as an override you can revert |
 | **Free Timer** | Standalone repeaters timer (reps × work / rest) |
 | **Logbook** | Routes and boulders with grade, style, ascent type, attempts, rating |
 | **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history by plan week (theme, planned vs finished sessions; latest two weeks open, the rest behind "Mostra tutto") with feeling ratings (1–5); totals count finished sessions only |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
-| **Offline Ready** | Installable PWA with service worker — train without a signal |
-| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program |
+| **Offline Ready** | Installable PWA with service worker — train without a signal. Each built-in program is its own chunk: the app loads only the one in use, the service worker precaches them all |
+| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, set log (kg × reps), settings (program, week, countdown, audio, vibration, volume, PT mode). An older backup restores without touching the current settings or the set log |
 
 ---
 
@@ -100,7 +100,7 @@ npm run test:watch
 
 Tests live next to the code (`src/**/*.test.ts`) and cover the pure logic: dates, streak, benchmark loads, program validation (including every bundled program), backup/restore. They run in the `Europe/Rome` timezone so date bugs around local midnight show up.
 
-Browser tests (Playwright, `e2e/*.spec.ts`) run against the production build in the system Chrome: `npm run test:e2e`, or `npx playwright test` after a build. The run is silent: Chrome starts with `--mute-audio` (Web Audio beeps), and `e2e/fixtures.ts` replaces `speechSynthesis.speak`/`cancel` with no-ops, because on macOS speech goes through the system engine that `--mute-audio` doesn't reach. What would have been said is kept in `window.__spokenTexts`. Specs import `test`/`expect` from `./fixtures`, not `@playwright/test`; any other script that drives the app in a browser (screenshots etc.) should add the same init script.
+Browser tests (Playwright, `e2e/*.spec.ts`) run against the production build in the system Chrome: `npm run test:e2e`, or `npx playwright test` after a build. The run is silent: Chrome starts with `--mute-audio` (Web Audio beeps), and `e2e/fixtures.ts` replaces `speechSynthesis.speak`/`cancel` with no-ops, because on macOS speech goes through the system engine that `--mute-audio` doesn't reach. What would have been said is kept in `window.__spokenTexts`. Specs import `test`/`expect` from `./fixtures`, not `@playwright/test`; any other script that drives the app in a browser (screenshots etc.) should add the same init script. To hunt timing flakes locally, `E2E_CPU_THROTTLE=4 npx playwright test …` runs every page on a CPU four times slower, close to a busy CI runner.
 
 Every commit runs lint, tests and build (Husky pre-commit); CI runs the same before deploying.
 
@@ -110,7 +110,7 @@ Every commit runs lint, tests and build (Husky pre-commit); CI runs the same bef
 
 ```
 src/
-  data/          training programs (JSON), changelog.ts (the "Novità" notes)
+  data/          training programs (JSON, loaded on demand by utils/programLoader.ts), changelog.ts (the "Novità" notes)
   pages/         one component per route
   components/    UI; feature folders: settings/, workout-day/, edit-day/, timer/
   store/         Zustand stores, persisted to localStorage

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useSettingsStore } from '../../store/useSettingsStore'
-import { getProgramOptions } from '../../utils/getProgram'
+import { DEFAULT_PROGRAM, PT_DEFAULT_PROGRAM, useSettingsStore } from '../../store/useSettingsStore'
+import { getProgramOptions, prepareProgram } from '../../utils/getProgram'
 import { validateProgramJson } from '../../utils/validateProgram'
 import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
@@ -9,20 +9,24 @@ import Button from '../ui/Button'
 import FeedbackBanner, { type Feedback } from './FeedbackBanner'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import { TONES } from '../../styles/tones'
+import type { ProgramId } from '../../types'
 import type { ReactNode } from 'react'
 
 function RadioCard({
   selected,
+  loading = false,
   onSelect,
   children
 }: {
   selected: boolean
+  /** Its program is on its way: the current one stays selected until it's here */
+  loading?: boolean
   onSelect: () => void
   children: ReactNode
 }) {
   return (
     <Card onClick={onSelect} className={selected ? 'ring-2 ring-poster-red bg-poster-red/5' : ''}>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3" aria-busy={loading || undefined}>
         <div
           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
             selected ? 'border-poster-red' : 'border-plum'
@@ -31,6 +35,17 @@ function RadioCard({
           {selected && <div className="w-2.5 h-2.5 rounded-full bg-poster-red" />}
         </div>
         <div className="flex-1 min-w-0">{children}</div>
+        {loading && (
+          // Late, so a program that loads at once (they're precached) shows nothing
+          <motion.span
+            className="shrink-0 text-xs font-bold text-brown"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.25 }}
+          >
+            Carico…
+          </motion.span>
+        )}
       </div>
     </Card>
   )
@@ -56,6 +71,30 @@ export default function ProgramSection() {
   const setCurrentWeek = useSettingsStore((s) => s.setCurrentWeek)
   const inputRef = useRef<HTMLInputElement>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
+  const [loading, setLoading] = useState<ProgramId | null>(null)
+  /** The last program tapped: a slower one that arrives later doesn't win */
+  const requested = useRef<ProgramId | null>(null)
+
+  /** Each program is its own chunk: switch once it's loaded, so the current one stays on screen meanwhile */
+  async function selectProgram(id: ProgramId) {
+    requested.current = id
+    setLoading(id)
+    try {
+      await prepareProgram(id)
+    } catch {
+      if (requested.current !== id) return
+      setLoading(null)
+      setFeedback({
+        kind: 'error',
+        title: 'Programma non disponibile',
+        message: 'Non riesco a caricarlo: controlla la connessione e riprova.'
+      })
+      return
+    }
+    if (requested.current !== id) return
+    setLoading(null)
+    setSelectedProgram(id)
+  }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -74,6 +113,9 @@ export default function ProgramSection() {
       setFeedback({ kind: 'error', title: 'JSON non valido', message: result.error })
       return
     }
+    // Wins over a built-in program still loading
+    requested.current = 'custom'
+    setLoading(null)
     setCustomProgram(result.program)
     setSelectedProgram('custom')
     setCurrentWeek(null)
@@ -89,7 +131,11 @@ export default function ProgramSection() {
     })
   }
 
-  function handleRemove() {
+  async function handleRemove() {
+    // Without the upload the selection falls back to the default program: load it first
+    if (selectedProgram === 'custom') {
+      await prepareProgram(ptMode ? PT_DEFAULT_PROGRAM : DEFAULT_PROGRAM).catch(() => {})
+    }
     setCustomProgram(null)
     setFeedback(null)
   }
@@ -100,7 +146,8 @@ export default function ProgramSection() {
         <RadioCard
           key={opt.id}
           selected={selectedProgram === opt.id}
-          onSelect={() => setSelectedProgram(opt.id)}
+          loading={loading === opt.id}
+          onSelect={() => void selectProgram(opt.id)}
         >
           <p className="text-sm font-medium text-plum">{opt.label}</p>
           <p className="text-xs text-brown">{opt.description}</p>
@@ -110,7 +157,7 @@ export default function ProgramSection() {
       {customProgram && (
         <RadioCard
           selected={selectedProgram === 'custom'}
-          onSelect={() => setSelectedProgram('custom')}
+          onSelect={() => void selectProgram('custom')}
         >
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-medium text-plum truncate">{customProgram.name}</p>

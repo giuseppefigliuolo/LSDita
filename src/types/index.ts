@@ -216,6 +216,11 @@ export interface CompletedWorkout {
   dayTitle: string
   completedAt: string
   durationSeconds: number
+  /**
+   * Time under tension: seconds in the work phase of timed exercises (rests,
+   * countdowns and pauses left out). Missing on sessions saved before 1.19.0.
+   */
+  hangSeconds?: number
   exercisesCompleted: number
   exercisesTotal: number
   skippedExercises: string[]
@@ -226,6 +231,21 @@ export interface CompletedWorkout {
    * records only have it on their WorkoutNote: read it with getWorkoutFeeling.
    */
   feeling?: 1 | 2 | 3 | 4 | 5
+  /** The exercises done to the end, in order. Missing on sessions saved before 1.22.0. */
+  exercises?: CompletedExercise[]
+}
+
+/** One exercise of a session, as it went: "L'ultima volta" in the exercise preview */
+export interface CompletedExercise {
+  exerciseId: string
+  name: string
+  setsDone: number
+  /** Sets the program planned (the preview can change them) */
+  setsPlanned: number
+  /** CR load on the hangboard: total kilos and bodyweight − total (positive = taken off) */
+  load?: { total: number; offload: number }
+  /** Free-text weight of the program ("8 kg") */
+  weight?: string
 }
 
 export interface WorkoutNote {
@@ -299,6 +319,21 @@ export interface AppSettings {
   ptMode: boolean
   /** Program to go back to when PT mode is turned off */
   programBeforePt: ProgramId | null
+  /** The free timer's last reps and seconds, back on the next visit */
+  timerConfig: TimerConfig
+  /** Saved from the free timer, shown after the built-in presets */
+  timerPresets: TimerPreset[]
+}
+
+export interface TimerConfig {
+  reps: number
+  workTime: number
+  restTime: number
+}
+
+/** A free timer preset; its name ("6×10/50") is also its id */
+export interface TimerPreset extends TimerConfig {
+  name: string
 }
 
 /** One set as done: kilos on the bar (or the dumbbell, the stack) and reps */

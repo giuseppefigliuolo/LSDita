@@ -42,10 +42,39 @@ export function getRunnerSide(
   }
 }
 
-/** Spoken when the work starts: "Sinistra, vai!" on one-sided exercises. */
-export function getGoCue(exercise: Pick<Exercise, 'side'>, set: number, rep: number): string {
+type GoCueExercise = Pick<Exercise, 'side'> & Partial<Pick<Exercise, 'sets' | 'repsPerSet'>>
+
+/**
+ * Spoken when the work starts. Names the side on one-sided exercises
+ * ("Sinistra, vai!") and the last effort:
+ * - first rep of the last set: "Ultima serie, vai!"
+ * - last rep of a multi-rep set: "Ultima ripetizione, vai!"
+ * - last rep of the last set (several sets and reps): "Ultima, vai!"
+ * A single set of a single rep has nothing to count down: "Vai!".
+ */
+export function getGoCue(exercise: GoCueExercise, set: number, rep: number): string {
   const side = getSideAt(exercise, set, rep)
-  return side ? `${SIDE_LABEL[side]}, vai!` : 'Vai!'
+  const sets = exercise.sets ?? 1
+  const reps = exercise.repsPerSet ?? 1
+  const lastSet = sets > 1 && set >= sets
+  const lastRep = reps > 1 && rep >= reps
+
+  let cue = 'vai!'
+  if (lastSet && lastRep) cue = 'ultima, vai!'
+  else if (lastSet && rep === 1) cue = 'ultima serie, vai!'
+  else if (lastRep) cue = 'ultima ripetizione, vai!'
+
+  const text = side ? `${SIDE_LABEL[side]}, ${cue}` : cue
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * Spoken when a rest between sets runs out and the next set starts right
+ * away: "Serie 3. Vai!", or just "Ultima serie, vai!" on the last one.
+ */
+export function getSetStartCue(exercise: GoCueExercise, set: number): string {
+  const go = getGoCue(exercise, set, 1)
+  return go.startsWith('Ultima') ? go : `Serie ${set}. ${go}`
 }
 
 /** Spoken at the rest between reps: names the switch when the next rep changes side. */

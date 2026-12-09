@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import type { Exercise, LoggedSet } from '../../types'
+import type { CompletedExercise, Exercise, LoggedSet } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
 import RepsExerciseView from './RepsExerciseView'
@@ -10,6 +10,7 @@ import {
   DEFAULT_KG_STEP,
   formatSets,
   getTrackHistory,
+  loggedSets,
   setLogEntryId,
   suggestSet,
 } from '../../utils/setLog'
@@ -23,7 +24,11 @@ export interface WorkoutProgress {
   exercisesCompleted: number
   exercisesTotal: number
   duration: number
+  /** Seconds spent hanging: the work phase of timed exercises, as it really went */
+  hangSeconds: number
   skippedExercises: string[]
+  /** The exercises done to the end, with their sets and load */
+  exercises: CompletedExercise[]
 }
 
 /** Where to pick the session up again, or `null` when there is nothing to resume. */
@@ -98,8 +103,11 @@ export default function WorkoutRunner({
     pauseForInfo,
     resumeFromInfo,
     completedExercises,
+    exerciseLog,
     finalDuration,
+    finalHangSeconds,
     getElapsedSeconds,
+    getHangSeconds,
     skippedExercises,
     skipExerciseCompleteWait,
     resumePoint,
@@ -133,7 +141,9 @@ export default function WorkoutRunner({
         exercisesCompleted: completedExercises,
         exercisesTotal: exercises.length,
         duration: isWorkoutComplete ? finalDuration : getElapsedSeconds(),
+        hangSeconds: isWorkoutComplete ? finalHangSeconds : getHangSeconds(),
         skippedExercises,
+        exercises: exerciseLog,
       },
       isWorkoutComplete,
     )
@@ -160,6 +170,8 @@ export default function WorkoutRunner({
       elapsedSeconds: getElapsedSeconds(),
       jumpsetDone,
       alternatives,
+      hangSeconds: getHangSeconds(),
+      exercises: exerciseLog,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeExerciseIndex, resumeSet, processedExercises])
@@ -178,11 +190,20 @@ export default function WorkoutRunner({
     resumeFromInfo()
   }, [resumeFromInfo])
 
-  const [showNotes, setShowNotes] = useState(false)
-
-  // Notes are written mid-set, so the timer keeps running (unlike the info sheet).
-  const openNotes = useCallback(() => setShowNotes(true), [])
-  const closeNotes = useCallback(() => setShowNotes(false), [])
+  // The notes sheet belongs to the exercise it was opened on. Closed and reopened
+  // on the same exercise it keeps a half-written note; opened on another one it
+  // starts empty (keyed by id). Notes are written mid-set, so the timer keeps
+  // running (unlike the info sheet): when the exercise ends with the sheet open,
+  // the sheet stays up over the next screen and still saves to its own exercise.
+  const [notes, setNotes] = useState<{ open: boolean; exerciseId: string; exerciseName: string } | null>(null)
+  const showNotes = notes?.open ?? false
+  const exerciseId = exercise?.id
+  const exerciseName = exercise?.name
+  const openNotes = useCallback(() => {
+    if (exerciseId === undefined || exerciseName === undefined) return
+    setNotes({ open: true, exerciseId, exerciseName })
+  }, [exerciseId, exerciseName])
+  const closeNotes = useCallback(() => setNotes((n) => (n ? { ...n, open: false } : n)), [])
 
   const confirmSkip = useCallback(() => {
     setShowSkipConfirm(false)
@@ -200,7 +221,9 @@ export default function WorkoutRunner({
         exercisesCompleted: completedExercises,
         exercisesTotal: exercises.length,
         duration: finalDuration,
+        hangSeconds: finalHangSeconds,
         skippedExercises,
+        exercises: exerciseLog,
         note,
         feeling,
       })
@@ -210,8 +233,27 @@ export default function WorkoutRunner({
       completedExercises,
       exercises.length,
       finalDuration,
+      finalHangSeconds,
       skippedExercises,
+      exerciseLog,
     ],
+  )
+
+  const notesSheet = notes && (
+    <ExerciseNotesModal
+      key={notes.exerciseId}
+      open={notes.open}
+      exerciseId={notes.exerciseId}
+      exerciseName={notes.exerciseName}
+      onClose={closeNotes}
+    />
+  )
+  // Every screen gets the sheet as its second child, so React keeps it (and its draft) across phases
+  const withNotes = (screen: ReactNode) => (
+    <>
+      {screen}
+      {notesSheet}
+    </>
   )
 
   const shell = (content: ReactNode) => (
@@ -224,13 +266,21 @@ export default function WorkoutRunner({
   )
 
   if (phase === 'workout_complete') {
-    return (
+    return withNotes(
       <WorkoutComplete
         dayTitle={dayTitle}
         weekNumber={weekNumber}
         exercisesCompleted={completedExercises}
         exercisesTotal={exercises.length}
         duration={finalDuration}
+        hangSeconds={finalHangSeconds}
+        setsLogged={
+          setLog && exercises.some((e) => e.track)
+            ? logEntries
+                .filter((e) => e.runId === setLog.runId)
+                .reduce((n, e) => n + loggedSets(e).length, 0)
+            : undefined
+        }
         skippedExercises={skippedExercises}
         onSave={handleSave}
         onClose={onExit}
@@ -248,7 +298,7 @@ export default function WorkoutRunner({
         ? plannedHere
         : plannedHere.alternative
       : null
-    return (
+    return withNotes(
       <ExercisePreview
         key={exercise.id}
         lastTime={historyOf(exercise)[0]}
@@ -270,12 +320,12 @@ export default function WorkoutRunner({
     )
   }
 
-  if (!exercise) return shell(null)
+  if (!exercise) return withNotes(shell(null))
 
   const isRepsExercise = exercise.type === 'reps'
   const showRepsView = isRepsExercise && phase === 'hanging'
 
-  return (
+  return withNotes(
     <>
       {showRepsView && exercise.track && setLog ? (
         <LoggedRepsView
@@ -390,13 +440,8 @@ export default function WorkoutRunner({
         exercise={exercise}
         exerciseIndex={exerciseIndex}
         onClose={closeInfo}
-      />
-
-      <ExerciseNotesModal
-        open={showNotes}
-        exerciseId={exercise.id}
-        exerciseName={exercise.name}
-        onClose={closeNotes}
+        onOpenNotes={openNotes}
+        covered={showNotes}
       />
     </>
   )

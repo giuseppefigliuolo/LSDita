@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { extendTimer } from './useTimer'
+import { extendTimer, timerElapsed } from './useTimer'
+
+describe('timerElapsed', () => {
+  it('counts the seconds run since the start', () => {
+    expect(timerElapsed(1000, 4500, 10)).toBe(3.5)
+  })
+
+  it('never goes past the timer length, however late it is read', () => {
+    // A 7″ hang read a frame after it ran out
+    expect(timerElapsed(0, 7016, 7)).toBe(7)
+  })
+
+  it('never goes negative', () => {
+    expect(timerElapsed(2000, 1500, 10)).toBe(0)
+  })
+})
 
 describe('extendTimer', () => {
   it('adds the seconds to both the length and what is left', () => {

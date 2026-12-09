@@ -3,6 +3,8 @@ import { persist } from 'zustand/middleware'
 import type {
   AppSettings,
   ProgramId,
+  TimerConfig,
+  TimerPreset,
   TrainingDay,
   TrainingProgram,
 } from '../types'
@@ -11,11 +13,31 @@ import type {
 export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre']
 
 /** Program PT mode starts from */
-const PT_DEFAULT_PROGRAM: ProgramId = 'chiurazzi_ottobre'
-const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
+export const PT_DEFAULT_PROGRAM: ProgramId = 'chiurazzi_ottobre'
+
+/** Selected on a first install, and again when the uploaded program is removed */
+export const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
+
+/** Longest "Preparati!" countdown Impostazioni offers, in seconds */
+export const MAX_COUNTDOWN_SECONDS = 10
 
 export function isPtProgram(id: ProgramId): boolean {
   return PT_PROGRAMS.includes(id)
+}
+
+/**
+ * The program turning PT mode on or off selects: the coach's default (or the
+ * PT program already in use) when on, the one used before when off.
+ */
+export function ptModeProgram(
+  s: Pick<AppSettings, 'selectedProgram' | 'programBeforePt'> & { hasCustom: boolean },
+  on: boolean
+): ProgramId {
+  if (on) return isPtProgram(s.selectedProgram) ? s.selectedProgram : PT_DEFAULT_PROGRAM
+  const back = s.programBeforePt
+  return back && !isPtProgram(back) && (back !== 'custom' || s.hasCustom)
+    ? back
+    : DEFAULT_PROGRAM
 }
 
 export function dayOverrideKey(
@@ -50,6 +72,10 @@ interface SettingsStore extends AppSettings {
   markBackupDone: () => void
   /** Turns PT mode on (switching to the coach's program) or off (back to the previous one) */
   setPtMode: (on: boolean) => void
+  setTimerConfig: (patch: Partial<TimerConfig>) => void
+  /** Adds the preset unless one with its name is already saved */
+  saveTimerPreset: (preset: TimerPreset) => void
+  deleteTimerPreset: (name: string) => void
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -68,6 +94,8 @@ export const useSettingsStore = create<SettingsStore>()(
       lastBackupAt: null,
       ptMode: false,
       programBeforePt: null,
+      timerConfig: { reps: 8, workTime: 7, restTime: 3 },
+      timerPresets: [],
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -105,27 +133,23 @@ export const useSettingsStore = create<SettingsStore>()(
       setPtMode: (on) =>
         set((s) => {
           if (on === s.ptMode) return s
-          if (on) {
-            return {
-              ptMode: true,
-              programBeforePt: s.selectedProgram,
-              selectedProgram: isPtProgram(s.selectedProgram)
-                ? s.selectedProgram
-                : PT_DEFAULT_PROGRAM,
-              currentWeek: null
-            }
-          }
-          const back = s.programBeforePt
           return {
-            ptMode: false,
-            programBeforePt: null,
-            selectedProgram:
-              back && !isPtProgram(back) && (back !== 'custom' || s.customProgram)
-                ? back
-                : DEFAULT_PROGRAM,
+            ptMode: on,
+            programBeforePt: on ? s.selectedProgram : null,
+            selectedProgram: ptModeProgram({ ...s, hasCustom: s.customProgram != null }, on),
             currentWeek: null
           }
-        })
+        }),
+      setTimerConfig: (patch) =>
+        set((s) => ({ timerConfig: { ...s.timerConfig, ...patch } })),
+      saveTimerPreset: (preset) =>
+        set((s) =>
+          s.timerPresets.some((p) => p.name === preset.name)
+            ? s
+            : { timerPresets: [...s.timerPresets, preset] }
+        ),
+      deleteTimerPreset: (name) =>
+        set((s) => ({ timerPresets: s.timerPresets.filter((p) => p.name !== name) }))
     }),
     {
       name: 'LSDita-settings'

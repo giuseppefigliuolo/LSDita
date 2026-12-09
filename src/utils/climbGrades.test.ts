@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import { frenchGrade, gradeIndex, gradeTone, maxGrade, newMaxAfterSave } from './climbGrades'
+import { formatAscent, frenchGrade, gradeIndex, gradeTone, maxGrade, newMaxAfterSave } from './climbGrades'
 
 let n = 0
 function climb(grade: string, style: ClimbStyle, ascentType: AscentType = 'redpoint'): Climb {
@@ -169,5 +169,19 @@ describe('newMaxAfterSave', () => {
     const before = [climb('6b', 'sport'), sent]
     expect(newMaxAfterSave(before, { ...sent, grade: '7a' })).toBeNull()
     expect(newMaxAfterSave(before, { ...sent, ascentType: 'flash' })).toBeNull()
+  })
+})
+
+describe('formatAscent', () => {
+  it('shows attempts count for redpoints and projects when greater than 0', () => {
+    expect(formatAscent('redpoint', 4)).toBe('Lavorato 4T')
+    expect(formatAscent('project', 7)).toBe('Progetto 7T')
+    expect(formatAscent('redpoint', 0)).toBe('Lavorato')
+    expect(formatAscent('project')).toBe('Progetto')
+  })
+
+  it('ignores attempts for onsight and flash', () => {
+    expect(formatAscent('onsight', 1)).toBe('A vista')
+    expect(formatAscent('flash', 2)).toBe('Flash')
   })
 })

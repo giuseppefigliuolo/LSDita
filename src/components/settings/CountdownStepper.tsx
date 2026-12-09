@@ -1,6 +1,5 @@
 import Card from '../ui/Card'
-
-const MAX_COUNTDOWN = 10
+import { MAX_COUNTDOWN_SECONDS } from '../../store/useSettingsStore'
 
 const stepButtonClass =
   'w-8 h-8 rounded-full bg-cream border border-plum flex items-center justify-center text-sm font-bold text-plum disabled:opacity-30'
@@ -34,8 +33,8 @@ export default function CountdownStepper({
             {value}
           </span>
           <button
-            onClick={() => onChange(Math.min(MAX_COUNTDOWN, value + 1))}
-            disabled={value >= MAX_COUNTDOWN}
+            onClick={() => onChange(Math.min(MAX_COUNTDOWN_SECONDS, value + 1))}
+            disabled={value >= MAX_COUNTDOWN_SECONDS}
             aria-label="Aumenta countdown"
             className={stepButtonClass}
           >

@@ -5,7 +5,14 @@ import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import ProjectsInProgress from '../components/ProjectsInProgress'
 import { addAttempt, closeProjectInLogbook, pinnedProjects } from '../utils/projects'
-import { toLocalISODate } from '../utils/dateUtils'
+import {
+  formatDayMonthLongIT,
+  getMonthNameIT,
+  isInMonthOf,
+  shortDateLabel,
+  toLocalISODate,
+} from '../utils/dateUtils'
+import { cragKey, cragList, cragName, cragStats, isAtCrag, type Crag } from '../utils/crags'
 import type { AscentType, Climb, ClimbStyle } from '../types'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import {
@@ -21,17 +28,14 @@ import {
 type StyleFilter = 'all' | ClimbStyle
 type AscentFilter = 'all' | AscentType
 
-const MONTH_NAMES = [
-  'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
-  'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
-]
-
 export default function LogbookPage() {
   const climbs = useLogbookStore((s) => s.climbs)
   const updateClimb = useLogbookStore((s) => s.updateClimb)
   const reduceMotion = useReducedMotion()
   const [styleFilter, setStyleFilter] = useState<StyleFilter>('all')
   const [ascentFilter, setAscentFilter] = useState<AscentFilter>('all')
+  // The picked crag's key; null shows every climb ("Tutte")
+  const [cragFilter, setCragFilter] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [editing, setEditing] = useState<Climb | null>(null)
   const [celebration, setCelebration] = useState<Celebration | null>(null)
@@ -41,25 +45,27 @@ export default function LogbookPage() {
     [climbs],
   )
 
+  const crags = useMemo(() => cragList(climbs), [climbs])
+  // A crag whose climbs were all deleted or moved falls back to "Tutte"
+  const selectedCrag = crags.find((c) => c.key === cragFilter) ?? null
+  const cragKeyFilter = selectedCrag?.key ?? null
+  // The merged crag name ("Cerchiara") for a climb's location ("cerchiara - settore 1")
+  const cragNames = useMemo(() => new Map(crags.map((c) => [c.key, c.name])), [crags])
+
   const filtered = useMemo(
     () =>
       sorted.filter(
         (c) =>
+          isAtCrag(c, cragKeyFilter) &&
           (styleFilter === 'all' || c.style === styleFilter) &&
           (ascentFilter === 'all' || c.ascentType === ascentFilter),
       ),
-    [sorted, styleFilter, ascentFilter],
+    [sorted, cragKeyFilter, styleFilter, ascentFilter],
   )
 
   const stats = useMemo(() => {
     const now = new Date()
-    const monthCount = climbs.filter((c) => {
-      const d = new Date(c.date)
-      return (
-        d.getMonth() === now.getMonth() &&
-        d.getFullYear() === now.getFullYear()
-      )
-    }).length
+    const monthCount = climbs.filter((c) => isInMonthOf(c.date, now)).length
     const best = maxGrade(climbs) ?? '—'
     const flashCount = climbs.filter((c) => c.ascentType === 'flash').length
     const avg =
@@ -67,7 +73,7 @@ export default function LogbookPage() {
         ? 0
         : climbs.reduce((s, c) => s + c.rating, 0) / climbs.length
     return {
-      monthLabel: MONTH_NAMES[now.getMonth()].toUpperCase(),
+      monthLabel: getMonthNameIT(now.getMonth()).toUpperCase(),
       monthCount,
       best,
       flashCount,
@@ -153,6 +159,35 @@ export default function LogbookPage() {
         )}
       </AnimatePresence>
 
+      {crags.length > 0 && (
+        <section aria-label="Le mie falesie" className="mb-4">
+          <p className="mb-1.5 px-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-muted">
+            Le mie falesie
+          </p>
+          <div className="-mx-4 flex gap-2 overflow-x-auto no-scrollbar px-4 pb-1" data-testid="crag-filter">
+            <FilterChip
+              label="Tutte"
+              active={!selectedCrag}
+              onClick={() => setCragFilter(null)}
+              activeBg={COLOR.plum}
+              activeText={COLOR.paper}
+            />
+            {crags.map((crag) => (
+              <FilterChip
+                key={crag.key}
+                label={crag.name}
+                count={crag.count}
+                active={selectedCrag?.key === crag.key}
+                onClick={() => setCragFilter(crag.key)}
+                activeBg={COLOR.tealInk}
+                activeText={COLOR.paper}
+              />
+            ))}
+          </div>
+          {selectedCrag && <CragCard crag={selectedCrag} climbs={climbs} />}
+        </section>
+      )}
+
       <div className="flex gap-2 mb-3 overflow-x-auto no-scrollbar">
         <FilterChip
           label="Tutto"
@@ -201,10 +236,21 @@ export default function LogbookPage() {
       {groups.length === 0 && (
         <div className="text-center py-12">
           <MountainIcon size={40} />
-          <p className="text-brown mt-2">Nessuna scalata registrata</p>
-          <p className="text-xs text-plum-muted mt-1">
-            Aggiungi la tua prima via dal pulsante in alto
-          </p>
+          {climbs.length === 0 ? (
+            <>
+              <p className="text-brown mt-2">Nessuna scalata registrata</p>
+              <p className="text-xs text-plum-muted mt-1">
+                Aggiungi la tua prima via dal pulsante in alto
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-brown mt-2">Nessuna scalata con questi filtri</p>
+              <p className="text-xs text-plum-muted mt-1">
+                Prova un altro stile o tocca &quot;Tutte&quot; e &quot;Tutto&quot;
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -213,11 +259,11 @@ export default function LogbookPage() {
           <div key={g.date}>
             <div className="flex items-center gap-3 mb-2 px-1">
               <p className="text-sm font-bold text-plum">
-                {formatDateHeader(g.date)}
+                {formatDayMonthLongIT(g.date)}
               </p>
               <div className="flex-1 border-t-2 border-dashed border-plum/30" />
               <p className="text-xs text-plum-muted">
-                {g.climbs[0].location.split('·')[0].trim()}
+                {cragNames.get(cragKey(g.climbs[0].location)) ?? cragName(g.climbs[0].location)}
               </p>
             </div>
             <div className="space-y-3">
@@ -348,8 +394,98 @@ function StatCell({
   )
 }
 
+function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
+  const stats = useMemo(() => cragStats(climbs, crag.key), [climbs, crag.key])
+  const best = stats.best ? gradeTone(stats.best) : null
+  return (
+    <div
+      data-testid="crag-card"
+      className="mt-3 border-[3px] border-plum p-4"
+      style={{
+        backgroundColor: COLOR.pastelMint,
+        borderRadius: RADIUS.card,
+        boxShadow: SHADOW.md,
+      }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Falesia</p>
+          <h2
+            className="text-2xl leading-tight text-plum [overflow-wrap:anywhere]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            {crag.name}
+          </h2>
+          <p className="mt-0.5 text-xs text-brown" data-testid="crag-last-visit">
+            Ultima visita{' '}
+            <span className="font-bold text-plum">
+              {stats.lastVisit ? shortDateLabel(stats.lastVisit) || '—' : '—'}
+            </span>
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-center" data-testid="crag-best">
+          <span
+            className="flex h-12 min-w-14 items-center justify-center border-[2px] border-plum px-2 font-timer text-xl font-bold"
+            style={{
+              backgroundColor: best ? best.bg : COLOR.paper,
+              color: best ? best.text : COLOR.plumMuted,
+              textShadow: best ? posterOutline(1, 2) : undefined,
+              borderRadius: RADIUS.btnSm,
+              boxShadow: SHADOW.xs,
+            }}
+          >
+            {stats.best ?? '—'}
+          </span>
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-plum-muted">Max</span>
+        </div>
+      </div>
+
+      <div
+        className="mt-3 grid grid-cols-3 border-[2px] border-plum bg-paper py-2"
+        style={{ borderRadius: RADIUS.btnSm }}
+      >
+        <CragNumber value={stats.climbs} label={stats.climbs === 1 ? 'Salita' : 'Salite'} testId="crag-climbs" />
+        <CragNumber value={stats.sends} label={stats.sends === 1 ? 'Chiusa' : 'Chiuse'} testId="crag-sends" />
+        <CragNumber value={stats.projects} label={stats.projects === 1 ? 'Progetto' : 'Progetti'} testId="crag-projects" />
+      </div>
+
+      {stats.mix.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Come le hai salite" data-testid="crag-mix">
+          {stats.mix.map(({ type, count }) => {
+            const tone = ASCENT_TONES[type]
+            return (
+              <li
+                key={type}
+                className="text-[10px] font-bold uppercase tracking-wider border-[2px] px-2 py-0.5"
+                style={{
+                  backgroundColor: tone.bg,
+                  color: tone.text,
+                  borderColor: tone.border,
+                  borderRadius: RADIUS.pill,
+                }}
+              >
+                {formatAscent(type)} {count}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function CragNumber({ value, label, testId }: { value: number; label: string; testId: string }) {
+  return (
+    <div className="flex flex-col items-center" data-testid={testId}>
+      <p className="font-timer text-xl font-bold text-plum">{value}</p>
+      <p className="text-[10px] uppercase tracking-wider text-plum-muted">{label}</p>
+    </div>
+  )
+}
+
 function FilterChip({
   label,
+  count,
   active,
   onClick,
   activeBg,
@@ -358,6 +494,8 @@ function FilterChip({
   inactiveText = COLOR.plum,
 }: {
   label: string
+  /** Small number after the label, e.g. climbs at a crag */
+  count?: number
   active: boolean
   onClick: () => void
   activeBg: string
@@ -368,7 +506,8 @@ function FilterChip({
   return (
     <button
       onClick={onClick}
-      className="shrink-0 px-3 py-1.5 text-xs font-bold border-[2px] cursor-pointer"
+      aria-pressed={active}
+      className="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-bold border-[2px] cursor-pointer"
       style={{
         backgroundColor: active ? activeBg : 'transparent',
         color: active ? activeText : inactiveText,
@@ -379,6 +518,7 @@ function FilterChip({
       }}
     >
       {label}
+      {count != null && <span className="ml-1 font-mono text-[10px]">{count}</span>}
     </button>
   )
 }
@@ -411,11 +551,4 @@ function groupByDate(climbs: Climb[]): { date: string; climbs: Climb[] }[] {
   return Array.from(map.entries())
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([date, climbs]) => ({ date, climbs }))
-}
-
-function formatDateHeader(iso: string): string {
-  const d = new Date(iso)
-  const day = d.getDate()
-  const month = MONTH_NAMES[d.getMonth()]
-  return `${day} ${month}`
 }

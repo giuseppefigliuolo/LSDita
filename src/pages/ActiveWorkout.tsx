@@ -98,9 +98,11 @@ export default function ActiveWorkout() {
       dayTitle: day!.title,
       completedAt: now.toISOString(),
       durationSeconds: data.duration,
+      hangSeconds: data.hangSeconds,
       exercisesCompleted: data.exercisesCompleted,
       exercisesTotal: data.exercisesTotal,
       skippedExercises: data.skippedExercises,
+      exercises: data.exercises,
       partial: !finished,
     }
   }

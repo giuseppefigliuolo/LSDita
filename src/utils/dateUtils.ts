@@ -35,9 +35,30 @@ export function parseLocalDate(iso: string): Date {
   return new Date(y, m - 1, d)
 }
 
+/** Whether a "YYYY-MM-DD" day falls in the local month of `now` (read as a local day, not UTC) */
+export function isInMonthOf(iso: string, now: Date): boolean {
+  const d = parseLocalDate(iso)
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+}
+
+/** "1 dicembre" for "2026-12-01", read as a local day; empty for a broken date */
+export function formatDayMonthLongIT(iso: string): string {
+  const d = parseLocalDate(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${d.getDate()} ${MONTHS_IT[d.getMonth()].toLowerCase()}`
+}
+
 /** "12 ott" */
 export function formatDayMonthIT(date: Date): string {
   return `${date.getDate()} ${MONTHS_IT[date.getMonth()].slice(0, 3).toLowerCase()}`
+}
+
+/** "12 nov" for a day of `today`'s year, "12 nov 2025" before; empty for a broken date */
+export function shortDateLabel(iso: string, today: Date = new Date()): string {
+  const d = parseLocalDate(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const label = formatDayMonthIT(d)
+  return d.getFullYear() === today.getFullYear() ? label : `${label} ${d.getFullYear()}`
 }
 
 /**
@@ -73,11 +94,33 @@ export function formatSeconds(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+/** Time in minutes and seconds the climber's way: "45″", "4′10″", "1h 05′" */
+export function formatPrimes(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}′`
+  if (m === 0) return `${s}″`
+  return `${m}′${String(s).padStart(2, '0')}″`
+}
+
 /** Whole calendar days from a to b, immune to DST (23/25-hour days) */
 export function calendarDaysBetween(a: Date, b: Date): number {
   const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())
   const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())
   return Math.round((utcB - utcA) / 86400000)
+}
+
+/**
+ * Whether a "YYYY-MM-DD" day falls in the local calendar week of `now`,
+ * Monday to Sunday (read as a local day, not UTC; false for a broken date)
+ */
+export function isInWeekOf(iso: string, now: Date): boolean {
+  // getDay(): 0 is Sunday, so Sunday is 6 days after its Monday
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
+  const days = calendarDaysBetween(monday, parseLocalDate(iso))
+  return days >= 0 && days < 7
 }
 
 export function getWeekNumber(startDate: string, maxWeeks: number = 4, now: Date = new Date()): number {
