@@ -19,6 +19,8 @@ interface WorkoutCompleteProps {
   duration: number
   /** Seconds spent hanging ("Appeso"): 0 on a day of reps only */
   hangSeconds: number
+  /** Sets logged (kg × reps) in this run: shown in place of "Appeso" in the gym */
+  setsLogged?: number
   skippedExercises: string[]
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
@@ -78,6 +80,7 @@ export default function WorkoutComplete({
   exercisesTotal,
   duration,
   hangSeconds,
+  setsLogged,
   skippedExercises,
   onSave,
   onClose,
@@ -143,7 +146,11 @@ export default function WorkoutComplete({
             <StatTile value={`${exercisesCompleted}/${exercisesTotal}`} label="Esercizi" bg={COLOR.pastelPeach} tilt="-rotate-2" />
             <StatTile value={formatSeconds(duration)} label="Durata" bg={COLOR.pastelMint} tilt="rotate-1" />
             <StatTile value={skippedExercises.length} label="Saltati" bg={COLOR.pastelSage} tilt="rotate-1" />
-            <StatTile value={formatPrimes(hangSeconds)} label="Appeso" bg={COLOR.pastelLavender} tilt="-rotate-2" />
+            {setsLogged != null ? (
+              <StatTile value={setsLogged} label="Serie" bg={COLOR.pastelLavender} tilt="-rotate-2" />
+            ) : (
+              <StatTile value={formatPrimes(hangSeconds)} label="Appeso" bg={COLOR.pastelLavender} tilt="-rotate-2" />
+            )}
           </div>
 
           <div className="flex flex-col gap-3">

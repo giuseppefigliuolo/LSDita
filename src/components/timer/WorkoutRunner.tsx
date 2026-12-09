@@ -1,9 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import type { CompletedExercise, Exercise } from '../../types'
+import type { CompletedExercise, Exercise, LoggedSet } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
 import RepsExerciseView from './RepsExerciseView'
+import SetLogger from './SetLogger'
+import { useSetLogStore } from '../../store/useSetLogStore'
+import {
+  DEFAULT_KG_STEP,
+  formatSets,
+  getTrackHistory,
+  loggedSets,
+  setLogEntryId,
+  suggestSet,
+} from '../../utils/setLog'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
 import ExerciseInfoModal from './ExerciseInfoModal'
@@ -49,10 +59,18 @@ interface WorkoutRunnerProps {
     },
   ) => void
   onExit: () => void
+  /**
+   * Set log for exercises with a `track`: after each set you write kg and
+   * reps. `runId` names this run (its entries), `onLogSet` saves a set.
+   */
+  setLog?: {
+    runId: string
+    onLogSet: (exercise: Exercise, setNumber: number, set: LoggedSet) => void
+  }
 }
 
 export default function WorkoutRunner({
-  exercises,
+  exercises: planned,
   dayTitle,
   weekNumber,
   header,
@@ -61,8 +79,10 @@ export default function WorkoutRunner({
   onCheckpoint,
   onComplete,
   onExit,
+  setLog,
 }: WorkoutRunnerProps) {
-  const flow = useWorkoutFlow({ exercises, initialState })
+  const flow = useWorkoutFlow({ exercises: planned, initialState })
+  const logEntries = useSetLogStore((s) => s.entries)
   const {
     phase,
     exercise,
@@ -92,7 +112,15 @@ export default function WorkoutRunner({
     skipExerciseCompleteWait,
     resumePoint,
     overrides,
+    jumpsetDone,
+    jumpsetPartner,
+    pendingStep,
+    alternatives,
+    usingAlternative,
+    toggleAlternative,
   } = flow
+  // The session as it is run, with any "oppure" picked
+  const exercises = flow.exercises
 
   const onProgressRef = useRef(onProgress)
   const onCheckpointRef = useRef(onCheckpoint)
@@ -140,6 +168,8 @@ export default function WorkoutRunner({
       skippedExercises,
       completedExercises,
       elapsedSeconds: getElapsedSeconds(),
+      jumpsetDone,
+      alternatives,
       hangSeconds: getHangSeconds(),
       exercises: exerciseLog,
     })
@@ -244,6 +274,13 @@ export default function WorkoutRunner({
         exercisesTotal={exercises.length}
         duration={finalDuration}
         hangSeconds={finalHangSeconds}
+        setsLogged={
+          setLog && exercises.some((e) => e.track)
+            ? logEntries
+                .filter((e) => e.runId === setLog.runId)
+                .reduce((n, e) => n + loggedSets(e).length, 0)
+            : undefined
+        }
         skippedExercises={skippedExercises}
         onSave={handleSave}
         onClose={onExit}
@@ -251,10 +288,24 @@ export default function WorkoutRunner({
     )
   }
 
+  const historyOf = (ex: Exercise) =>
+    ex.track && setLog ? getTrackHistory(logEntries, ex.track, setLog.runId) : []
+
   if (phase === 'preview' && exercise) {
+    const plannedHere = planned[exerciseIndex]
+    const other = plannedHere?.alternative
+      ? usingAlternative
+        ? plannedHere
+        : plannedHere.alternative
+      : null
     return withNotes(
       <ExercisePreview
         key={exercise.id}
+        lastTime={historyOf(exercise)[0]}
+        jumpsetWith={jumpsetPartner != null ? exercises[jumpsetPartner] : undefined}
+        alternative={
+          other ? { name: other.name, active: usingAlternative, onToggle: toggleAlternative } : undefined
+        }
         exercise={exercise}
         exerciseIndex={exerciseIndex}
         totalExercises={exercises.length}
@@ -276,7 +327,30 @@ export default function WorkoutRunner({
 
   return withNotes(
     <>
-      {showRepsView ? (
+      {showRepsView && exercise.track && setLog ? (
+        <LoggedRepsView
+          key={`${exerciseIndex}-${currentSet}`}
+          initial={suggestSet(
+            exercise,
+            currentSet,
+            logEntries.find((e) => e.id === setLogEntryId(exercise.track!, setLog.runId)),
+            historyOf(exercise)[0],
+          )}
+          hint={lastTimeHint(historyOf(exercise)[0]?.sets, currentSet)}
+          kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
+          onLog={(set) => setLog.onLogSet(exercise, currentSet, set)}
+          exercise={exercise}
+          exerciseIndex={exerciseIndex}
+          weekNumber={weekNumber}
+          currentSet={currentSet}
+          onSetDone={repsSetDone}
+          onSkipExercise={() => setShowSkipConfirm(true)}
+          onOpenInfo={openInfo}
+          onOpenNotes={openNotes}
+          onClose={onExit}
+          actionsHidden={showInfo}
+        />
+      ) : showRepsView ? (
         <RepsExerciseView
           exercise={exercise}
           exerciseIndex={exerciseIndex}
@@ -310,6 +384,13 @@ export default function WorkoutRunner({
           onOpenNotes={openNotes}
           onClose={onExit}
           actionsHidden={showInfo}
+          nextUp={
+            pendingStep
+              ? pendingStep.index === exerciseIndex
+                ? `Poi: serie ${pendingStep.set}`
+                : `Poi: ${exercises[pendingStep.index].name} · serie ${pendingStep.set}`
+              : undefined
+          }
         />
       )}
 
@@ -363,5 +444,40 @@ export default function WorkoutRunner({
         covered={showNotes}
       />
     </>
+  )
+}
+
+/** "Volta scorsa 85 kg × 8": the same set last time, or the whole session when it had fewer */
+function lastTimeHint(sets: (LoggedSet | null)[] | undefined, setNumber: number): string | undefined {
+  if (!sets) return undefined
+  const same = sets[setNumber - 1]
+  return `Volta scorsa ${same ? formatSets([same]) : formatSets(sets)}`
+}
+
+/** Reps view with the set log: kg × reps start from the suggestion, "Fatto" saves them */
+function LoggedRepsView({
+  initial,
+  hint,
+  kgStep,
+  onLog,
+  onSetDone,
+  ...rest
+}: ComponentProps<typeof RepsExerciseView> & {
+  initial: LoggedSet
+  hint?: string
+  kgStep: number
+  onLog: (set: LoggedSet) => void
+}) {
+  const [value, setValue] = useState(initial)
+  return (
+    <RepsExerciseView
+      {...rest}
+      doneLabel="Fatto"
+      logger={<SetLogger value={value} onChange={setValue} kgStep={kgStep} hint={hint} />}
+      onSetDone={() => {
+        onLog(value)
+        onSetDone()
+      }}
+    />
   )
 }

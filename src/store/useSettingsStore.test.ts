@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import homeProgram from '../data/training-program.json'
 import type { TrainingDay, TrainingProgram } from '../types'
 import { dayOverrideKey, useSettingsStore } from './useSettingsStore'
+import { getProgramOptions } from '../utils/getProgram'
 
 const customProgram = { ...homeProgram, id: 'custom-1', name: 'Mio piano' } as unknown as TrainingProgram
 const sampleDay = homeProgram.weeks[0].days[0] as unknown as TrainingDay
@@ -92,5 +93,46 @@ describe('useSettingsStore', () => {
     useSettingsStore.getState().markBackupDone()
     expect(useSettingsStore.getState().lastBackupAt).toBe('2026-12-01T09:15:00.000Z')
     vi.useRealTimers()
+  })
+})
+
+describe('PT mode', () => {
+  beforeEach(() =>
+    useSettingsStore.setState({
+      ptMode: false,
+      programBeforePt: null,
+      selectedProgram: 'margherita',
+      currentWeek: 3,
+      customProgram: null,
+    }),
+  )
+
+  it('switches to the coach\'s program and back to the previous one', () => {
+    const { setPtMode } = useSettingsStore.getState()
+    setPtMode(true)
+    expect(useSettingsStore.getState()).toMatchObject({
+      ptMode: true,
+      selectedProgram: 'chiurazzi_ottobre',
+      programBeforePt: 'margherita',
+      currentWeek: null,
+    })
+    setPtMode(false)
+    expect(useSettingsStore.getState()).toMatchObject({
+      ptMode: false,
+      selectedProgram: 'margherita',
+      programBeforePt: null,
+    })
+  })
+
+  it('goes back to the default program when the previous one was a removed custom one', () => {
+    useSettingsStore.setState({ selectedProgram: 'custom' })
+    useSettingsStore.getState().setPtMode(true)
+    useSettingsStore.getState().setPtMode(false)
+    expect(useSettingsStore.getState().selectedProgram).toBe('lead_autumn_2026')
+  })
+
+  it('offers only the coach\'s programs in PT mode, and none of them otherwise', () => {
+    expect(getProgramOptions(true).map((o) => o.id)).toEqual(['chiurazzi_ottobre'])
+    expect(getProgramOptions(false).map((o) => o.id)).not.toContain('chiurazzi_ottobre')
   })
 })

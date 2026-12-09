@@ -16,6 +16,10 @@ export interface SessionSnapshot {
   skippedExercises: string[]
   completedExercises: number
   elapsedSeconds: number
+  /** Sets done per exercise index, for jumpsets */
+  jumpsetDone?: Record<number, number>
+  /** Indexes where the "oppure" exercise was picked */
+  alternatives?: number[]
   /** Seconds hung so far; missing on snapshots saved before 1.19.0 */
   hangSeconds?: number
   /** Exercises done so far; missing on snapshots saved before 1.22.0 */

@@ -29,6 +29,8 @@ interface TimedExerciseViewProps {
   onOpenNotes: () => void
   onClose: () => void
   actionsHidden?: boolean
+  /** During the rest between sets: what comes next ("Poi: Spinte · serie 2") */
+  nextUp?: string
 }
 
 /**
@@ -56,6 +58,7 @@ export default function TimedExerciseView({
   onOpenNotes,
   onClose,
   actionsHidden,
+  nextUp,
 }: TimedExerciseViewProps) {
   const activePhase = phase === 'paused' ? (wasPausedPhase ?? 'hanging') : phase
   const isRest = activePhase === 'resting' || activePhase === 'set_rest'
@@ -85,7 +88,9 @@ export default function TimedExerciseView({
       ? 'Posizionati!'
       : hasReps && (activePhase === 'hanging' || activePhase === 'resting')
         ? `Rep ${shownRep} di ${exercise.repsPerSet}`
-        : undefined
+        : activePhase === 'set_rest'
+          ? nextUp
+          : undefined
 
   return (
     <ActiveExerciseScreen

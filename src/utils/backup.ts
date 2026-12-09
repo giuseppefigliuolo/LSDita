@@ -1,13 +1,21 @@
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
-import { MAX_COUNTDOWN_SECONDS, useSettingsStore } from '../store/useSettingsStore'
+import {
+  isPtProgram,
+  MAX_COUNTDOWN_SECONDS,
+  ptModeProgram,
+  useSettingsStore,
+} from '../store/useSettingsStore'
+import { useSetLogStore } from '../store/useSetLogStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import type {
   AppSettings,
   Climb,
   CompletedWorkout,
+  LoggedSet,
   ProgramId,
+  SetLogEntry,
   TimerConfig,
   TimerPreset,
   TrainingDay,
@@ -18,12 +26,15 @@ import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
 import { presetName, TIMER_LIMITS } from './freeTimer'
 
-/** 2: adds logbook, edited sessions and the custom program. 3: adds the settings */
-const BACKUP_VERSION = 3
+/**
+ * 2: adds logbook, edited sessions and the custom program. 3: adds the
+ * settings. 4: adds the set log (kg × reps) and PT mode to the settings
+ */
+const BACKUP_VERSION = 4
 
 /**
  * The preferences a backup carries: program, week, countdown, audio, haptics,
- * and the free timer's last config and saved presets.
+ * the free timer's last config and saved presets, PT mode.
  * Not the custom program and edited sessions (they have their own section),
  * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
  * app picks the best Italian one the phone has.
@@ -40,6 +51,8 @@ export type BackupSettings = Pick<
   | 'volume'
   | 'timerConfig'
   | 'timerPresets'
+  | 'ptMode'
+  | 'programBeforePt'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -95,6 +108,34 @@ function sanitizeClimbs(raw: unknown[]): Climb[] {
     })
 }
 
+function isLoggedSet(x: unknown): x is LoggedSet {
+  return (
+    isObject(x) &&
+    typeof x.kg === 'number' &&
+    Number.isFinite(x.kg) &&
+    typeof x.reps === 'number' &&
+    Number.isFinite(x.reps)
+  )
+}
+
+/** Entries with their identity fields; sets that aren't kg × reps become holes */
+function sanitizeSetLog(raw: unknown[]): SetLogEntry[] {
+  return raw
+    .filter(
+      (e): e is Record<string, unknown> =>
+        isObject(e) &&
+        ['id', 'track', 'exerciseName', 'programId', 'date', 'runId'].every(
+          (k) => typeof e[k] === 'string',
+        ) &&
+        typeof e.weekNumber === 'number' &&
+        Array.isArray(e.sets),
+    )
+    .map((e) => ({
+      ...(e as unknown as SetLogEntry),
+      sets: (e.sets as unknown[]).map((s) => (isLoggedSet(s) ? { kg: s.kg, reps: s.reps } : null)),
+    }))
+}
+
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {
   const out: Record<string, TrainingDay> = {}
   for (const [key, day] of Object.entries(raw)) {
@@ -141,8 +182,19 @@ function sanitizeTimerPresets(raw: unknown[]): TimerPreset[] {
  * The settings the file has and that make sense; the rest is left out, so
  * the phone keeps its own. "custom" counts only when there is an uploaded
  * program to select (`hasCustom`, after the program section is restored).
+ * The program always matches the mode: a coach's program only in PT mode
+ * (`current` is the phone's mode and program, for a file that has only one
+ * of the two).
  */
-export function sanitizeSettings(raw: unknown, hasCustom: boolean): Partial<BackupSettings> {
+export function sanitizeSettings(
+  raw: unknown,
+  hasCustom: boolean,
+  current: Pick<AppSettings, 'ptMode' | 'selectedProgram' | 'programBeforePt'> = {
+    ptMode: false,
+    selectedProgram: 'lead_autumn_2026',
+    programBeforePt: null,
+  },
+): Partial<BackupSettings> {
   const out: Partial<BackupSettings> = {}
   if (!isObject(raw)) return out
 
@@ -164,6 +216,23 @@ export function sanitizeSettings(raw: unknown, hasCustom: boolean): Partial<Back
   const timerConfig = sanitizeTimerConfig(raw.timerConfig)
   if (timerConfig) out.timerConfig = timerConfig
   if (Array.isArray(raw.timerPresets)) out.timerPresets = sanitizeTimerPresets(raw.timerPresets)
+
+  if (typeof raw.ptMode === 'boolean') out.ptMode = raw.ptMode
+  if (raw.programBeforePt === null || (isProgramId(raw.programBeforePt) && !isPtProgram(raw.programBeforePt))) {
+    out.programBeforePt = raw.programBeforePt
+  }
+  const ptMode = out.ptMode ?? current.ptMode
+  if (out.selectedProgram && isPtProgram(out.selectedProgram) !== ptMode) delete out.selectedProgram
+  if (!out.selectedProgram && isPtProgram(current.selectedProgram) !== ptMode) {
+    out.selectedProgram = ptModeProgram(
+      {
+        selectedProgram: current.selectedProgram,
+        programBeforePt: out.programBeforePt !== undefined ? out.programBeforePt : current.programBeforePt,
+        hasCustom,
+      },
+      ptMode,
+    )
+  }
   return out
 }
 
@@ -202,6 +271,8 @@ export function buildBackup(): string {
     volume,
     timerConfig,
     timerPresets,
+    ptMode,
+    programBeforePt,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -214,7 +285,10 @@ export function buildBackup(): string {
     volume,
     timerConfig,
     timerPresets,
+    ptMode,
+    programBeforePt,
   }
+  const { entries } = useSetLogStore.getState()
   return JSON.stringify(
     {
       version: BACKUP_VERSION,
@@ -226,6 +300,7 @@ export function buildBackup(): string {
       logbook: { climbs },
       program: { customProgram, dayOverrides },
       settings,
+      setLog: { entries },
     },
     null,
     2,
@@ -271,6 +346,10 @@ export function restoreBackup(json: string): RestoreResult {
     useLogbookStore.setState({ climbs: sanitizeClimbs(data.logbook.climbs) })
   }
 
+  if (isObject(data.setLog) && Array.isArray(data.setLog.entries)) {
+    useSetLogStore.setState({ entries: sanitizeSetLog(data.setLog.entries) })
+  }
+
   if (isObject(data.program)) {
     const { customProgram, dayOverrides } = data.program
     const settings = useSettingsStore.getState()
@@ -286,7 +365,11 @@ export function restoreBackup(json: string): RestoreResult {
   }
 
   // After the program section: "custom" needs the uploaded program to be there
-  const settings = sanitizeSettings(data.settings, useSettingsStore.getState().customProgram != null)
+  const settings = sanitizeSettings(
+    data.settings,
+    useSettingsStore.getState().customProgram != null,
+    useSettingsStore.getState(),
+  )
   if (Object.keys(settings).length > 0) useSettingsStore.setState(settings)
 
   return { ok: true }

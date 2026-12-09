@@ -73,6 +73,8 @@ interface ActiveExerciseScreenProps {
   actions: ReactNode
   /** Hides the bar (keeping its space) while the info sheet's resume row sits on top of it */
   actionsHidden?: boolean
+  /** A smaller reps number, leaving room for a footer that fills in (the set log) */
+  compact?: boolean
   /** One-sided exercise: the side working now (or next, during a rest) */
   side?: Side | null
   limb?: Limb
@@ -95,6 +97,7 @@ export default function ActiveExerciseScreen({
   footer,
   actions,
   actionsHidden = false,
+  compact = false,
   side = null,
   limb = 'hand',
 }: ActiveExerciseScreenProps) {
@@ -233,11 +236,13 @@ export default function ActiveExerciseScreen({
             ) : (
               <span
                 className={`font-poster leading-[0.9] text-poster-red tabular-nums ${
-                  digits <= 2
-                    ? 'text-[210px] tiny:text-[160px]'
-                    : digits === 3
-                      ? 'text-[150px] tiny:text-[120px] narrow:text-[120px]'
-                      : 'text-[120px] tiny:text-[96px]'
+                  compact
+                    ? 'text-[120px] short:text-[80px] tiny:text-[72px]'
+                    : digits <= 2
+                      ? 'text-[210px] tiny:text-[160px]'
+                      : digits === 3
+                        ? 'text-[150px] tiny:text-[120px] narrow:text-[120px]'
+                        : 'text-[120px] tiny:text-[96px]'
                 }`}
                 style={{
                   WebkitTextStroke: `3px ${COLOR.plum}`,

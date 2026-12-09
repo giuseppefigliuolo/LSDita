@@ -30,6 +30,9 @@ import {
 } from '../utils/programUtils'
 import { getTodayString, toLocalISODate } from '../utils/dateUtils'
 import { getDayStatus } from '../utils/dayStatus'
+import { getJumpsetPartner } from '../utils/jumpset'
+import { formatSets, getTrackHistory } from '../utils/setLog'
+import { useSetLogStore } from '../store/useSetLogStore'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -64,6 +67,7 @@ export default function WorkoutDay() {
   // Exercise loads are resolved from the benchmark results: re-render when they change
   useBenchmarkStore((s) => s.results)
   useBenchmarkStore((s) => s.bodyweightKg)
+  const logEntries = useSetLogStore((s) => s.entries)
   const program = getProgram(selectedProgram)
 
   const week = Number(weekNumber)
@@ -227,6 +231,16 @@ export default function WorkoutDay() {
                     <ExerciseRow
                       exercise={exercise}
                       index={index}
+                      jumpsetWith={(() => {
+                        const p = getJumpsetPartner(day.exercises, index)
+                        return p == null ? undefined : day.exercises[p].name
+                      })()}
+                      lastTime={(() => {
+                        const last = exercise.track
+                          ? getTrackHistory(logEntries, exercise.track)[0]
+                          : undefined
+                        return last ? formatSets(last.sets) : undefined
+                      })()}
                       onTap={() => setSelectedExercise(exercise)}
                     />
                   </motion.li>

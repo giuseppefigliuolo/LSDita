@@ -18,7 +18,7 @@ const selectedProgram = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-settings') ?? 'null')?.state.selectedProgram)
 
 test('the service worker precaches every program chunk', () => {
-  expect(CHUNKS).toHaveLength(6)
+  expect(CHUNKS).toHaveLength(7)
   const sw = readFileSync(new URL('sw.js', DIST), 'utf8')
   for (const name of CHUNKS) expect(sw, name).toContain(`"assets/${name}"`)
 })

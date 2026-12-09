@@ -127,10 +127,14 @@ function LegendSwatch({ style }: { style: CSSProperties }) {
   return <span aria-hidden="true" className="size-4 shrink-0 rounded-[5px]" style={style} />
 }
 
-export default function TrainingCalendar() {
+const NO_CLIMBS: never[] = []
+
+/** `showClimbs` off (PT mode): sessions only, no logbook climbs */
+export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: boolean }) {
   const completedWorkouts = useWorkoutStore((s) => s.completedWorkouts)
   const notes = useWorkoutStore((s) => s.notes)
-  const climbs = useLogbookStore((s) => s.climbs)
+  const logbookClimbs = useLogbookStore((s) => s.climbs)
+  const climbs = showClimbs ? logbookClimbs : NO_CLIMBS
   const reduceMotion = useReducedMotion()
 
   const today = getTodayString()
@@ -215,12 +219,14 @@ export default function TrainingCalendar() {
           {quiet ? (
             <div data-testid="calendar-empty" className="w-full text-center">
               <p className="font-poster text-[18px] leading-tight">Mese tranquillo</p>
-              <p className="text-[13px] text-brown">Nessuna sessione né scalata in questo mese.</p>
+              <p className="text-[13px] text-brown">
+                {showClimbs ? 'Nessuna sessione né scalata in questo mese.' : 'Nessuna sessione in questo mese.'}
+              </p>
             </div>
           ) : (
-            <div className="grid w-full grid-cols-3">
+            <div className={`grid w-full ${showClimbs ? 'grid-cols-3' : 'grid-cols-2'}`}>
               <SummaryStat value={cal.summary.sessions} label="Sessioni" />
-              <SummaryStat value={cal.summary.climbDays} label="Giorni scalata" />
+              {showClimbs && <SummaryStat value={cal.summary.climbDays} label="Giorni scalata" />}
               <SummaryStat value={cal.summary.restDays} label="Riposo" />
             </div>
           )}
@@ -284,10 +290,12 @@ export default function TrainingCalendar() {
               Interrotta
             </li>
           )}
-          <li className="flex items-center gap-1.5">
-            <GradeChip grade="6c" />
-            Scalata · grado max
-          </li>
+          {showClimbs && (
+            <li className="flex items-center gap-1.5">
+              <GradeChip grade="6c" />
+              Scalata · grado max
+            </li>
+          )}
           <li className="flex items-center gap-1.5">
             <span aria-hidden="true" className="w-4 text-center font-mono text-[11px] text-plum-muted">7</span>
             Riposo

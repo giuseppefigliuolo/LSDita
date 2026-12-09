@@ -9,11 +9,36 @@ import type {
   TrainingProgram,
 } from '../types'
 
+/** The coach's programs, offered (and only them) in PT mode */
+export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre']
+
+/** Program PT mode starts from */
+export const PT_DEFAULT_PROGRAM: ProgramId = 'chiurazzi_ottobre'
+
 /** Selected on a first install, and again when the uploaded program is removed */
 export const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
 
 /** Longest "Preparati!" countdown Impostazioni offers, in seconds */
 export const MAX_COUNTDOWN_SECONDS = 10
+
+export function isPtProgram(id: ProgramId): boolean {
+  return PT_PROGRAMS.includes(id)
+}
+
+/**
+ * The program turning PT mode on or off selects: the coach's default (or the
+ * PT program already in use) when on, the one used before when off.
+ */
+export function ptModeProgram(
+  s: Pick<AppSettings, 'selectedProgram' | 'programBeforePt'> & { hasCustom: boolean },
+  on: boolean
+): ProgramId {
+  if (on) return isPtProgram(s.selectedProgram) ? s.selectedProgram : PT_DEFAULT_PROGRAM
+  const back = s.programBeforePt
+  return back && !isPtProgram(back) && (back !== 'custom' || s.hasCustom)
+    ? back
+    : DEFAULT_PROGRAM
+}
 
 export function dayOverrideKey(
   programId: ProgramId,
@@ -45,6 +70,8 @@ interface SettingsStore extends AppSettings {
     dayOfWeek: string
   ) => void
   markBackupDone: () => void
+  /** Turns PT mode on (switching to the coach's program) or off (back to the previous one) */
+  setPtMode: (on: boolean) => void
   setTimerConfig: (patch: Partial<TimerConfig>) => void
   /** Adds the preset unless one with its name is already saved */
   saveTimerPreset: (preset: TimerPreset) => void
@@ -65,6 +92,8 @@ export const useSettingsStore = create<SettingsStore>()(
       customProgram: null,
       dayOverrides: {},
       lastBackupAt: null,
+      ptMode: false,
+      programBeforePt: null,
       timerConfig: { reps: 8, workTime: 7, restTime: 3 },
       timerPresets: [],
 
@@ -82,7 +111,9 @@ export const useSettingsStore = create<SettingsStore>()(
           customProgram: program,
           selectedProgram:
             program == null && s.selectedProgram === 'custom'
-              ? DEFAULT_PROGRAM
+              ? s.ptMode
+                ? PT_DEFAULT_PROGRAM
+                : DEFAULT_PROGRAM
               : s.selectedProgram
         })),
       setDayOverride: (programId, weekNumber, dayOfWeek, day) =>
@@ -99,6 +130,16 @@ export const useSettingsStore = create<SettingsStore>()(
           return { dayOverrides: next }
         }),
       markBackupDone: () => set({ lastBackupAt: new Date().toISOString() }),
+      setPtMode: (on) =>
+        set((s) => {
+          if (on === s.ptMode) return s
+          return {
+            ptMode: on,
+            programBeforePt: on ? s.selectedProgram : null,
+            selectedProgram: ptModeProgram({ ...s, hasCustom: s.customProgram != null }, on),
+            currentWeek: null
+          }
+        }),
       setTimerConfig: (patch) =>
         set((s) => ({ timerConfig: { ...s.timerConfig, ...patch } })),
       saveTimerPreset: (preset) =>

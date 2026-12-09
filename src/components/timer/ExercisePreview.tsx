@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
-import type { Exercise } from '../../types'
+import type { Exercise, SetLogEntry } from '../../types'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseNotesModal from './ExerciseNotesModal'
@@ -17,6 +17,8 @@ import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
+import { formatSets } from '../../utils/setLog'
+import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import PlusThirtyButton from '../ui/PlusThirtyButton'
 import { useSpeech } from '../../hooks/useSpeech'
@@ -42,6 +44,12 @@ interface ExercisePreviewProps {
   autoStartSeconds?: number
   weekNumber?: number
   onClose: () => void
+  /** Last logged session of this lift */
+  lastTime?: SetLogEntry
+  /** The other exercise of the jumpset */
+  jumpsetWith?: Exercise
+  /** "Oppure": the exercise that can be done instead, and a switch to it */
+  alternative?: { name: string; active: boolean; onToggle: () => void }
 }
 
 export default function ExercisePreview({
@@ -55,6 +63,9 @@ export default function ExercisePreview({
   autoStartSeconds,
   weekNumber,
   onClose,
+  lastTime,
+  jumpsetWith,
+  alternative,
 }: ExercisePreviewProps) {
   const [sets, setSets] = useState(exercise.sets)
   const [reps, setReps] = useState(exercise.repsPerSet)
@@ -231,7 +242,8 @@ export default function ExercisePreview({
                 {exercise.name}
               </h2>
               {loadTag && <LoadTag tag={loadTag} size="lg" />}
-              <LastTimeLine exercise={exercise} />
+              {/* A lift with its kg × reps log shows "Volta scorsa" below instead */}
+              {!lastTime && <LastTimeLine exercise={exercise} />}
               <LatestNoteSlip exerciseId={exercise.id} onOpen={openNotes} className="mt-1" />
             </div>
           </header>
@@ -248,7 +260,7 @@ export default function ExercisePreview({
                 onClick={() => toggleEditing('sets')}
               />
               <StatTile
-                value={reps}
+                value={reps === exercise.repsPerSet && exercise.repsTarget ? exercise.repsTarget : reps}
                 label="Rep"
                 bg={COLOR.pastelMint}
                 rotate="rotate-2"
@@ -279,6 +291,45 @@ export default function ExercisePreview({
                 <SecondsRuler key="time" label="Tempo" value={time} onChange={setTime} min={3} max={120} color="accent" className="mb-4" />
               )}
             </AnimatePresence>
+
+            {(lastTime || jumpsetWith || alternative) && (
+              <div className="mt-5 space-y-3">
+                {lastTime && (
+                  <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
+                    <span className="font-mono text-[15px] font-bold">{formatSets(lastTime.sets)}</span>
+                    <span className="mt-0.5 block text-xs text-plum-soft">
+                      {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
+                    </span>
+                  </InfoCard>
+                )}
+                {jumpsetWith && (
+                  <InfoCard eyebrow="Jumpset ⇄" className="bg-pastel-lavender">
+                    In coppia con <b>{jumpsetWith.name}</b>: una serie di ciascuno a turno, ognuna col
+                    suo recupero.
+                  </InfoCard>
+                )}
+                {alternative && (
+                  <div className="flex items-center gap-3 rounded-[20px] border-2 border-dashed border-plum bg-paper px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">
+                        {alternative.active ? 'Al posto di' : 'Oppure'}
+                      </p>
+                      <p className="text-[15px] font-extrabold leading-tight">{alternative.name}</p>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        cancelAuto()
+                        alternative.onToggle()
+                      }}
+                    >
+                      {alternative.active ? 'Torna' : 'Fai questo'}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Execution + notes */}
             <div className="mt-6 flex items-center justify-between">
@@ -438,7 +489,7 @@ export default function ExercisePreview({
 }
 
 function StatTile({ value, suffix, label, bg, rotate = '', className = '', active, onClick }: {
-  value: number
+  value: number | string
   suffix?: string
   label: string
   bg: string
@@ -458,7 +509,10 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
       } ${className}`}
       style={{ backgroundColor: bg }}
     >
-      <span className="font-poster text-[44px] leading-none" aria-hidden="true">
+      <span
+        className={`font-poster leading-none ${String(value).length > 3 ? 'text-[30px]' : 'text-[44px]'}`}
+        aria-hidden="true"
+      >
         {value}{suffix}
       </span>
       <span className="font-mono text-xs font-bold uppercase" aria-hidden="true">{label}</span>
@@ -478,5 +532,27 @@ function UpcomingCard({ exercise, number }: { exercise: Exercise; number: number
       </div>
       <p className="text-sm font-extrabold leading-tight">{exercise.name}</p>
     </li>
+  )
+}
+
+function InfoCard({
+  eyebrow,
+  className,
+  testId,
+  children,
+}: {
+  eyebrow: string
+  className: string
+  testId?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      data-testid={testId}
+      className={`rounded-[20px] border-2 border-plum px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-plum)] ${className}`}
+    >
+      <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{eyebrow}</p>
+      {children}
+    </div>
   )
 }

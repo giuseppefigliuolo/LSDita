@@ -1,8 +1,8 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useSettingsStore } from '../store/useSettingsStore'
+import { ptModeProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useWorkoutStore } from '../store/useWorkoutStore'
-import { getProgram } from '../utils/getProgram'
+import { getProgram, prepareProgram } from '../utils/getProgram'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import SettingsSection from '../components/settings/SettingsSection'
@@ -15,6 +15,8 @@ import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
 import VersionCard from '../components/settings/VersionCard'
 import { registerTap } from '../utils/picasass'
+import { useSetLogStore } from '../store/useSetLogStore'
+import { PT_NAME } from '../components/pt/brand'
 
 // Loaded (with its photo) only when someone finds it
 const PicasassTour = lazy(() => import('../components/PicasassTour'))
@@ -22,9 +24,18 @@ const PicasassTour = lazy(() => import('../components/PicasassTour'))
 export default function SettingsPage() {
   const settings = useSettingsStore()
   const resetAll = useWorkoutStore((s) => s.resetAll)
+  const clearSetLog = useSetLogStore((s) => s.clearAll)
   const program = getProgram(settings.selectedProgram)
   const taps = useRef<number[]>([])
   const [tourOpen, setTourOpen] = useState(false)
+
+  /** Loads the program the switch selects first, so Impostazioni stays on screen */
+  const togglePtMode = async () => {
+    const state = useSettingsStore.getState()
+    const on = !state.ptMode
+    await prepareProgram(ptModeProgram({ ...state, hasCustom: state.customProgram != null }, on)).catch(() => {})
+    useSettingsStore.getState().setPtMode(on)
+  }
 
   const tapPicasass = () => {
     const next = registerTap(taps.current, performance.now())
@@ -45,6 +56,19 @@ export default function SettingsPage() {
       <p className="text-brown text-sm mb-6">Personalizza la tua esperienza</p>
 
       <div className="space-y-6">
+        <SettingsSection title="Modalità">
+          <ToggleRow
+            label={`${PT_NAME} PT`}
+            description={
+              settings.ptMode
+                ? 'App da sala pesi: schede del PT, log di kg e ripetizioni. Spegni per tornare all\'arrampicata.'
+                : 'Trasforma l\'app in quella del personal trainer: schede da sala pesi e log dei carichi'
+            }
+            enabled={settings.ptMode}
+            onToggle={() => void togglePtMode()}
+          />
+        </SettingsSection>
+
         <SettingsSection title="Programma Attivo">
           <ProgramSection />
         </SettingsSection>
@@ -110,6 +134,7 @@ export default function SettingsPage() {
                 onClick={() => {
                   if (confirm('Sei sicuro? Tutti i progressi verranno cancellati.')) {
                     resetAll()
+                    clearSetLog()
                   }
                 }}
               >
@@ -125,7 +150,9 @@ export default function SettingsPage() {
 
         <div className="text-center pt-4">
           <p className="text-xs text-plum-muted">
-            LSDita — Fatto con ❤️ per l'arrampicata
+            {settings.ptMode
+              ? `${PT_NAME} · Personal Trainer — powered by LSDita`
+              : "LSDita — Fatto con ❤️ per l'arrampicata"}
           </p>
           <p className="text-xs text-plum-muted mt-2">
             Gruppo{' '}

@@ -65,6 +65,7 @@ export function getDayTypeColor(type: string): string {
     case 'boulder': return 'accent'
     case 'antagonists': return 'violet'
     case 'test': return 'primary'
+    case 'weights': return 'primary'
     case 'rest': return 'muted'
     default: return 'muted'
   }
@@ -90,6 +91,7 @@ export function getDayTypeLabel(type: string): string {
     case 'boulder': return 'Boulder'
     case 'antagonists': return 'Antagonisti'
     case 'test': return 'Test'
+    case 'weights': return 'Sala pesi'
     case 'rest': return 'Riposo'
     default: return type
   }

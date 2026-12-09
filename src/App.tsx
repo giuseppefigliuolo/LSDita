@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import Layout from './components/layout/Layout'
@@ -14,12 +14,21 @@ import TestsPage from './pages/TestsPage'
 import AppUpdater from './components/ui/AppUpdater'
 import WhatsNew from './components/ui/WhatsNew'
 import { ConfettiLayer } from './components/ui/Confetti'
+import { useSettingsStore } from './store/useSettingsStore'
+import { PT_TITLE } from './components/pt/brand'
 import ProgramGate from './components/layout/ProgramGate'
+
+const DEFAULT_TITLE = document.title
 
 /** Pages that read the program wait for it; the free timer and the logbook don't need one */
 const withProgram = (page: ReactNode) => <ProgramGate>{page}</ProgramGate>
 
 export default function App() {
+  const ptMode = useSettingsStore((s) => s.ptMode)
+  useEffect(() => {
+    document.title = ptMode ? PT_TITLE : DEFAULT_TITLE
+  }, [ptMode])
+
   return (
     <>
       <AnimatePresence mode="wait">

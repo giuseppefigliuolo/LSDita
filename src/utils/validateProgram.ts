@@ -21,6 +21,10 @@ const EQUIPMENT_VALUES: Equipment[] = [
   'fitness_band',
   'yoga_mat',
   'bodyweight',
+  'barbell',
+  'machine',
+  'cable',
+  'smith_machine',
 ]
 
 const EXERCISE_TYPE_VALUES: ExerciseType[] = [
@@ -43,6 +47,7 @@ const DAY_TYPE_VALUES: DayType[] = [
   'boulder',
   'antagonists',
   'test',
+  'weights',
 ]
 
 const GRIP_VALUES: GripType[] = [
@@ -200,6 +205,25 @@ function validateExercise(ex: unknown, ctx: string): string | null {
   }
   if (ex.limb !== undefined && !isOneOf(ex.limb, LIMB_VALUES)) {
     return `${ctx}.limb "${String(ex.limb)}" non valido. Valori ammessi: ${LIMB_VALUES.join(', ')}.`
+  }
+  for (const key of ['repsTarget', 'track', 'jumpset'] as const) {
+    if (ex[key] !== undefined && (typeof ex[key] !== 'string' || ex[key] === '')) {
+      return `${ctx}.${key} deve essere una stringa non vuota.`
+    }
+  }
+  for (const key of ['targetKg', 'kgStep'] as const) {
+    const v = ex[key]
+    if (v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v < 0)) {
+      return `${ctx}.${key} deve essere un numero non negativo.`
+    }
+  }
+  if (ex.kgStep === 0) return `${ctx}.kgStep deve essere maggiore di zero.`
+  if (ex.alternative !== undefined) {
+    if (isObject(ex.alternative) && ex.alternative.alternative !== undefined) {
+      return `${ctx}.alternative non può avere a sua volta un'alternativa.`
+    }
+    const err = validateExercise(ex.alternative, `${ctx}.alternative`)
+    if (err) return err
   }
   return null
 }

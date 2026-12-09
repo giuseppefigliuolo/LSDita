@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Exercise } from '../../types'
 import ExerciseNotesButton from './ExerciseNotesButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
@@ -15,6 +16,10 @@ interface RepsExerciseViewProps {
   onOpenNotes: () => void
   onClose: () => void
   actionsHidden?: boolean
+  /** Set log (kg × reps) shown under the reps, saved by the main button */
+  logger?: ReactNode
+  /** Main button label (default "Allez") */
+  doneLabel?: string
 }
 
 /** View for `reps`-type exercises (no timer, just a tap-to-complete button). */
@@ -29,6 +34,8 @@ export default function RepsExerciseView({
   onOpenNotes,
   onClose,
   actionsHidden,
+  logger,
+  doneLabel = 'Allez',
 }: RepsExerciseViewProps) {
   return (
     <ActiveExerciseScreen
@@ -44,7 +51,19 @@ export default function RepsExerciseView({
       contentKey={`${exerciseIndex}-reps-${currentSet}`}
       value={exercise.repsPerSet}
       label="Ripetizioni"
-      loadTag={getLoadTag(exercise)}
+      // With the set log the kilos are in it: the plan goes in the caption, not in a load tag
+      caption={
+        logger
+          ? [`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight]
+              .filter(Boolean)
+              .join(' · ')
+          : exercise.repsTarget
+            ? `Obiettivo ${exercise.repsTarget}`
+            : undefined
+      }
+      loadTag={logger ? null : getLoadTag(exercise)}
+      compact={Boolean(logger)}
+      footer={logger}
       actions={
         <>
           <SkipExerciseButton onClick={onSkipExercise} />
@@ -52,7 +71,7 @@ export default function RepsExerciseView({
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12" />
             </svg>
-            Allez
+            {doneLabel}
           </PrimaryBarButton>
           <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
         </>

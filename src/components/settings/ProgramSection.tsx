@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { DEFAULT_PROGRAM, useSettingsStore } from '../../store/useSettingsStore'
-import { prepareProgram, programOptions } from '../../utils/getProgram'
+import { DEFAULT_PROGRAM, PT_DEFAULT_PROGRAM, useSettingsStore } from '../../store/useSettingsStore'
+import { getProgramOptions, prepareProgram } from '../../utils/getProgram'
 import { validateProgramJson } from '../../utils/validateProgram'
 import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
@@ -64,6 +64,7 @@ function UploadIcon() {
 /** Built-in programs, the uploaded custom one, and the JSON upload box */
 export default function ProgramSection() {
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
+  const ptMode = useSettingsStore((s) => s.ptMode)
   const customProgram = useSettingsStore((s) => s.customProgram)
   const setSelectedProgram = useSettingsStore((s) => s.setSelectedProgram)
   const setCustomProgram = useSettingsStore((s) => s.setCustomProgram)
@@ -132,14 +133,16 @@ export default function ProgramSection() {
 
   async function handleRemove() {
     // Without the upload the selection falls back to the default program: load it first
-    if (selectedProgram === 'custom') await prepareProgram(DEFAULT_PROGRAM).catch(() => {})
+    if (selectedProgram === 'custom') {
+      await prepareProgram(ptMode ? PT_DEFAULT_PROGRAM : DEFAULT_PROGRAM).catch(() => {})
+    }
     setCustomProgram(null)
     setFeedback(null)
   }
 
   return (
     <div className="space-y-2">
-      {programOptions.map((opt) => (
+      {getProgramOptions(ptMode).map((opt) => (
         <RadioCard
           key={opt.id}
           selected={selectedProgram === opt.id}

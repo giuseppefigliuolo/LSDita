@@ -25,7 +25,10 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | Feature | Details |
 |---|---|
 | **Timer Workouts** | Countdown-driven sessions: hangs, repeaters, reps, stretches, per-side exercises; resume an interrupted run; the end screen adds up the time actually hung ("Appeso"), and Home shows this week's total (Monday–Sunday, finished sessions); each exercise's preview shows "L'ultima volta" (load, sets done, feeling, how long ago) from the sessions that recorded it |
-| **Programs** | Five built-in plans (see below) plus your own, uploaded as JSON and validated before use |
+| **Programs** | Built-in plans (see below) plus your own, uploaded as JSON and validated before use |
+| **PT mode** | Settings → *Modalità*: the app becomes "Giovanni Chiurazzi PT", a gym app with the coach's programs, no logbook or climbing tests; off restores the climbing app |
+| **Set log** | Exercises with a `track` ask for kg × reps after each set (pre-filled with the planned load); "Volta scorsa" in the preview, history in the exercise sheet, *Carichi* in Progress |
+| **Jumpsets** | Two neighbouring exercises with the same `jumpset` key alternate set by set, each with its own rest; an `alternative` ("oppure") is picked in the preview |
 | **Benchmark loads** | Test results (e.g. Critical Force) turn `load: { test, percent }` into "60 kg tot · togli 8 kg" for the day |
 | **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase, typed or, for load tests (kg), guided: set the load, 3″ "Preparati", the hang with voice, then "Tenuto?" (Sì saves the load, No offers less) |
 | **Session editing** | Change any session's exercises, sets and times; saved as an override you can revert |
@@ -34,7 +37,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history by plan week (theme, planned vs finished sessions; latest two weeks open, the rest behind "Mostra tutto") with feeling ratings (1–5); totals count finished sessions only |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
 | **Offline Ready** | Installable PWA with service worker — train without a signal. Each built-in program is its own chunk: the app loads only the one in use, the service worker precaches them all |
-| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, settings (program, week, countdown, audio, vibration, volume). An older backup restores without touching the current settings |
+| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, set log (kg × reps), settings (program, week, countdown, audio, vibration, volume, PT mode). An older backup restores without touching the current settings or the set log |
 
 ---
 
@@ -153,6 +156,8 @@ After an update the app shows the entries between the last version the user saw 
 | **Trasferta** | 2 weeks | Travel kit only: Metolius Simulator 3D + 8 kg dumbbell |
 | **Ipertrofia** | 2 weeks | Full body without finger load (A2 pulley recovery) |
 | **Girl Workout** | 6 weeks | Full body + climbing + athletics (bar, rings, backpack) |
+| **Margherita** | 4 weeks | Strength and boulder, endurance, technique + crag at the weekend |
+| **Scheda Ottobre · Giovanni Chiurazzi PT** (PT mode only) | 6 weeks | Gym A/B/C whenever you want, jumpsets, double progression; each week is one step of the coach's progression |
 
 A custom program is any JSON matching `TrainingProgram` in `src/types/index.ts`; Settings → *Carica un programma* checks it field by field and points at the first error.
 

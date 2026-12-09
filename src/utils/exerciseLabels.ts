@@ -8,6 +8,10 @@ export const equipmentLabels: Record<Equipment, string> = {
   fitness_band: 'Elastico',
   yoga_mat: 'Tappetino',
   bodyweight: 'Corpo libero',
+  barbell: 'Bilanciere',
+  machine: 'Macchina',
+  cable: 'Cavi',
+  smith_machine: 'Multipower',
 }
 
 export const gripLabels: Record<GripType, string> = {
@@ -28,13 +32,15 @@ export function getGripLabel(grip: GripType | string): string {
   return gripLabels[grip as GripType] ?? grip
 }
 
-/** Compact sets × work label shown in pills: "3×10" or "3×30s" for timed work. */
+/** Compact sets × work label shown in pills: "3×10", "3×8–10" or "3×30s" for timed work. */
 export function getExerciseVolume(ex: {
   type: string
   sets: number
   repsPerSet: number
   hangTime: number
+  repsTarget?: string
 }): string {
+  if (ex.type === 'reps' && ex.repsTarget) return `${ex.sets}×${ex.repsTarget}`
   return ex.type === 'repeaters' || ex.type === 'reps'
     ? `${ex.sets}×${ex.repsPerSet}`
     : `${ex.sets}×${ex.hangTime}s`

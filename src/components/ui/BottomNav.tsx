@@ -2,10 +2,11 @@ import { useRef, useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { useSettingsStore } from '../../store/useSettingsStore'
 
 const INACTIVE_COLOR = COLOR.plumMuted
 
-const tabs = [
+const ALL_TABS = [
   { path: '/', label: 'Home', icon: HomeIcon },
   { path: '/timer', label: 'Timer', icon: TimerIcon },
   { path: '/logbook', label: 'Logbook', icon: MountainIcon },
@@ -16,6 +17,9 @@ const tabs = [
 export default function BottomNav() {
   const location = useLocation()
   const navigate = useNavigate()
+  const ptMode = useSettingsStore((s) => s.ptMode)
+  // PT mode is a gym app: no climbing logbook
+  const tabs = ptMode ? ALL_TABS.filter((t) => t.path !== '/logbook') : ALL_TABS
   const activeIndex = tabs.findIndex(t => t.path === location.pathname)
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
   // Tabs are as wide as their label (plus an even share of the spare room),
@@ -33,7 +37,8 @@ export default function BottomNav() {
     const observer = new ResizeObserver(measure)
     buttonRefs.current.forEach((btn) => btn && observer.observe(btn))
     return () => observer.disconnect()
-  }, [activeIndex])
+    // ptMode: the Logbook tab comes and goes, so the tabs move
+  }, [activeIndex, ptMode])
 
   return (
     <nav className="fixed bottom-3 left-3 right-3 z-50 safe-bottom">
