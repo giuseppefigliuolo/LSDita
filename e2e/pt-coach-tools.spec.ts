@@ -2,31 +2,32 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures'
 
 const FIXED_NOW = '2026-12-09T10:00:00+01:00'
+const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 const CHIURAZZI = JSON.parse(readFileSync(new URL('../src/data/training-program-chiurazzi-ottobre.json', import.meta.url), 'utf8'))
 
 async function seedPt(page: import('@playwright/test').Page) {
   await page.clock.install({ time: new Date(FIXED_NOW) })
-  await page.addInitScript(() => {
+  await page.addInitScript((version) => {
     localStorage.clear()
-    localStorage.setItem('LSDita-seen-version', '1.24.0')
+    localStorage.setItem('LSDita-seen-version', version)
     localStorage.setItem(
       'LSDita-settings',
       JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre', barKg: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] }, version: 0 }),
     )
-  })
+  }, VERSION)
 }
 
 async function seedExtraProgram(page: import('@playwright/test').Page, extra: Record<string, unknown>) {
   await page.clock.install({ time: new Date(FIXED_NOW) })
   const program = structuredClone(CHIURAZZI)
   Object.assign(program.weeks[0].days[0].exercises[0], extra)
-  await page.addInitScript((customProgram) => {
+  await page.addInitScript(({ customProgram, version }) => {
     localStorage.clear()
-    localStorage.setItem('LSDita-seen-version', '1.24.0')
+    localStorage.setItem('LSDita-seen-version', version)
     localStorage.setItem('LSDita-settings', JSON.stringify({
       state: { ptMode: true, selectedProgram: 'custom', customProgram }, version: 0,
     }))
-  }, program)
+  }, { customProgram: program, version: VERSION })
 }
 
 test('PT progress saves a dated body measurement and shows its trend', async ({ page }) => {
