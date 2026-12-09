@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { CompletedExercise, Exercise, LoggedSet } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
 import RepsExerciseView from './RepsExerciseView'
-import SetLogger from './SetLogger'
+import LoggedRepsView from './LoggedRepsView'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import {
   DEFAULT_KG_STEP,
@@ -13,6 +13,7 @@ import {
   loggedSets,
   setLogEntryId,
   suggestSet,
+  trackSets,
 } from '../../utils/setLog'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
@@ -63,9 +64,13 @@ interface WorkoutRunnerProps {
    * Set log for exercises with a `track`: after each set you write kg and
    * reps. `runId` names this run (its entries), `onLogSet` saves a set.
    */
+  /** Shown on the final screen (the last session of the week in PT mode: "Condividi settimana") */
+  completeExtra?: ReactNode
   setLog?: {
     runId: string
     onLogSet: (exercise: Exercise, setNumber: number, set: LoggedSet) => void
+    /** Saves a drop or rest-pause mini-set (`index`, 1-based) done after set `setNumber` */
+    onLogExtra: (exercise: Exercise, setNumber: number, index: number, set: LoggedSet) => void
   }
 }
 
@@ -79,6 +84,7 @@ export default function WorkoutRunner({
   onCheckpoint,
   onComplete,
   onExit,
+  completeExtra,
   setLog,
 }: WorkoutRunnerProps) {
   const flow = useWorkoutFlow({ exercises: planned, initialState })
@@ -274,6 +280,7 @@ export default function WorkoutRunner({
         exercisesTotal={exercises.length}
         duration={finalDuration}
         hangSeconds={finalHangSeconds}
+        weekDone={completeExtra}
         setsLogged={
           setLog && exercises.some((e) => e.track)
             ? logEntries
@@ -338,7 +345,9 @@ export default function WorkoutRunner({
           )}
           hint={lastTimeHint(historyOf(exercise)[0]?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
+          history={trackSets(logEntries, exercise.track)}
           onLog={(set) => setLog.onLogSet(exercise, currentSet, set)}
+          onLogExtra={(index, set) => setLog.onLogExtra(exercise, currentSet, index, set)}
           exercise={exercise}
           exerciseIndex={exerciseIndex}
           weekNumber={weekNumber}
@@ -452,32 +461,4 @@ function lastTimeHint(sets: (LoggedSet | null)[] | undefined, setNumber: number)
   if (!sets) return undefined
   const same = sets[setNumber - 1]
   return `Volta scorsa ${same ? formatSets([same]) : formatSets(sets)}`
-}
-
-/** Reps view with the set log: kg × reps start from the suggestion, "Fatto" saves them */
-function LoggedRepsView({
-  initial,
-  hint,
-  kgStep,
-  onLog,
-  onSetDone,
-  ...rest
-}: ComponentProps<typeof RepsExerciseView> & {
-  initial: LoggedSet
-  hint?: string
-  kgStep: number
-  onLog: (set: LoggedSet) => void
-}) {
-  const [value, setValue] = useState(initial)
-  return (
-    <RepsExerciseView
-      {...rest}
-      doneLabel="Fatto"
-      logger={<SetLogger value={value} onChange={setValue} kgStep={kgStep} hint={hint} />}
-      onSetDone={() => {
-        onLog(value)
-        onSetDone()
-      }}
-    />
-  )
 }

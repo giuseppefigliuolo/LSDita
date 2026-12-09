@@ -20,6 +20,8 @@ interface RepsExerciseViewProps {
   logger?: ReactNode
   /** Main button label (default "Allez") */
   doneLabel?: string
+  /** Added to the caption with the set log, e.g. "poi dropset" */
+  captionExtra?: string
 }
 
 /** View for `reps`-type exercises (no timer, just a tap-to-complete button). */
@@ -36,6 +38,7 @@ export default function RepsExerciseView({
   actionsHidden,
   logger,
   doneLabel = 'Allez',
+  captionExtra,
 }: RepsExerciseViewProps) {
   return (
     <ActiveExerciseScreen
@@ -54,7 +57,7 @@ export default function RepsExerciseView({
       // With the set log the kilos are in it: the plan goes in the caption, not in a load tag
       caption={
         logger
-          ? [`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight]
+          ? [`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight, captionExtra]
               .filter(Boolean)
               .join(' · ')
           : exercise.repsTarget

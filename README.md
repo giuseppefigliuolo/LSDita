@@ -28,6 +28,9 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Programs** | Built-in plans (see below) plus your own, uploaded as JSON and validated before use |
 | **PT mode** | Settings → *Modalità*: the app becomes "Giovanni Chiurazzi PT", a gym app with the coach's programs, no logbook or climbing tests; off restores the climbing app |
 | **Set log** | Exercises with a `track` ask for kg × reps after each set (pre-filled with the planned load); "Volta scorsa" in the preview, history in the exercise sheet, *Carichi* in Progress |
+| **Records & body (PT mode)** | A logged set that beats the lift's best estimated max (Epley) or the most kilos at those reps gets "Nuovo record!" (voice, confetti), listed in *Carichi*; *Corpo* in Progress: weight, five circumferences with sparklines, optional progress photo (shrunk, kept in IndexedDB) |
+| **Week report (PT mode)** | "Condividi settimana" (Progress, and at the end of the week's last session) draws a poster PNG: sessions, each lift's best set vs last week, records, bodyweight change; shared with the system share sheet, else downloaded |
+| **Plates & extras (PT mode)** | "Dischi" on barbell lifts: plates per side for the kilos in the log (bar and plates set in Settings). `dropset` / `restPause` on an exercise: after the (last) set, a short timer then a log for each drop or mini-set |
 | **Jumpsets** | Two neighbouring exercises with the same `jumpset` key alternate set by set, each with its own rest; an `alternative` ("oppure") is picked in the preview |
 | **Benchmark loads** | Test results (e.g. Critical Force) turn `load: { test, percent }` into "60 kg tot · togli 8 kg" for the day |
 | **Warm-up & Tests** | Program warm-up with a finger ramp computed from the day's loads; a page to record each test phase, typed or, for load tests (kg), guided: set the load, 3″ "Preparati", the hang with voice, then "Tenuto?" (Sì saves the load, No offers less) |
@@ -37,7 +40,7 @@ timer-based workouts, multi-week programs with benchmark-driven loads, a climbin
 | **Progress** | Stats and streak; a training calendar (Monday-first month grid, swipe or arrows between months) with every session coloured by day type, interrupted ones hatched, climbing days with the day's hardest send, and a day sheet with sessions (duration, exercises, feeling, note) and climbs; history by plan week (theme, planned vs finished sessions; latest two weeks open, the rest behind "Mostra tutto") with feeling ratings (1–5); totals count finished sessions only |
 | **Voice & Haptics** | Italian Web Speech cues, beeps, vibration; screen kept awake during workouts |
 | **Offline Ready** | Installable PWA with service worker — train without a signal. Each built-in program is its own chunk: the app loads only the one in use, the service worker precaches them all |
-| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, set log (kg × reps), settings (program, week, countdown, audio, vibration, volume, PT mode). An older backup restores without touching the current settings or the set log |
+| **Backup** | One JSON with everything: workouts, notes, tests, logbook, edited sessions, custom program, set log (kg × reps, drops and mini-sets), body measurements (and the progress photos that fit in about 3 MB), settings (program, week, countdown, audio, vibration, volume, PT mode, bar and plates). An older backup restores without touching the current settings or the set log |
 
 ---
 

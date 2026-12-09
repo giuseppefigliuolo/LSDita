@@ -4,9 +4,18 @@ import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useBodyStore } from '../store/useBodyStore'
 import homeProgram from '../data/training-program.json'
-import type { Climb, CompletedWorkout, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
-import { backupProgramToLoad, buildBackup, restoreBackup, sanitizeSettings, type BackupSettings } from './backup'
+import type { BodyEntry, Climb, CompletedWorkout, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
+import {
+  addPhotosToBackup,
+  backupPhotos,
+  backupProgramToLoad,
+  buildBackup,
+  restoreBackup,
+  sanitizeSettings,
+  type BackupSettings,
+} from './backup'
 import { maxGrade } from './climbGrades'
 import { getWorkoutFeeling } from './feelings'
 
@@ -45,6 +54,8 @@ const logEntry: SetLogEntry = {
   sets: [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }],
 }
 
+const bodyEntry: BodyEntry = { id: 'b1', date: '2026-12-07', weightKg: 78.2, vita: 84, photoId: 'p1' }
+
 const editedDay = homeProgram.weeks[0].days[0] as unknown as TrainingDay
 const customProgram = { ...homeProgram, name: 'Mio' } as unknown as TrainingProgram
 
@@ -58,6 +69,7 @@ function seed() {
   useBenchmarkStore.setState({ results: { lead_autumn_2026: { mid: { cr: '84' } } }, bodyweightKg: 67 })
   useLogbookStore.setState({ climbs: [climb] })
   useSetLogStore.setState({ entries: [logEntry] })
+  useBodyStore.setState({ entries: [bodyEntry] })
   useSettingsStore.setState({
     customProgram,
     dayOverrides: { 'home:1:monday': editedDay },
@@ -78,6 +90,8 @@ const DEFAULT_SETTINGS: BackupSettings = {
   timerPresets: [],
   ptMode: false,
   programBeforePt: null,
+  barKg: 20,
+  plates: [25, 20, 15, 10, 5, 2.5, 1.25],
 }
 
 /** Everything a user could have changed in Impostazioni */
@@ -94,6 +108,8 @@ const MY_SETTINGS: BackupSettings = {
   timerPresets: [{ name: '4×20/40', reps: 4, workTime: 20, restTime: 40 }],
   ptMode: false,
   programBeforePt: null,
+  barKg: 15,
+  plates: [20, 10, 5, 2.5],
 }
 
 function wipe() {
@@ -101,6 +117,7 @@ function wipe() {
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
   useLogbookStore.setState({ climbs: [] })
   useSetLogStore.setState({ entries: [] })
+  useBodyStore.setState({ entries: [] })
   useSettingsStore.setState({ customProgram: null, dayOverrides: {}, ...DEFAULT_SETTINGS })
 }
 
@@ -129,10 +146,11 @@ describe('backup round trip', () => {
     expect(useSettingsStore.getState().dayOverrides).toEqual({ 'home:1:monday': editedDay })
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
     expect(useSetLogStore.getState().entries).toEqual([logEntry])
+    expect(useBodyStore.getState().entries).toEqual([bodyEntry])
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(4)
+    expect(JSON.parse(buildBackup()).version).toBe(5)
   })
 
   it('keeps the set log when the backup predates it, and cleans malformed sets', () => {
@@ -451,5 +469,57 @@ describe('sanitizing', () => {
       customProgram: null,
       selectedProgram: 'lead_autumn_2026',
     })
+  })
+})
+
+describe('version 5: body, drops, plates, photos', () => {
+  it('keeps the drops of a set and cleans the broken ones', () => {
+    const withDrops = { ...logEntry, extras: { 3: [{ kg: 65, reps: 8 }, { kg: 52.5, reps: 6 }] } }
+    useSetLogStore.setState({ entries: [withDrops] })
+    const backup = JSON.parse(buildBackup())
+    wipe()
+    restoreBackup(JSON.stringify(backup))
+    expect(useSetLogStore.getState().entries).toEqual([withDrops])
+
+    backup.setLog.entries[0].extras = { 3: [{ kg: 'x' }, { kg: 50, reps: 5 }], zero: [{ kg: 1, reps: 1 }], 2: 'no' }
+    restoreBackup(JSON.stringify(backup))
+    expect(useSetLogStore.getState().entries[0].extras).toEqual({ 3: [{ kg: 50, reps: 5 }] })
+  })
+
+  it('keeps the body measurements when the backup predates them, and cleans odd values', () => {
+    const backup = JSON.parse(buildBackup())
+    delete backup.body
+    restoreBackup(JSON.stringify(backup))
+    expect(useBodyStore.getState().entries).toEqual([bodyEntry])
+
+    backup.body = {
+      entries: [
+        { id: 'b2', date: '2026-12-09', weightKg: 'heavy', vita: 83, braccio: -2 },
+        { id: 'b3', date: 'ieri', weightKg: 80 },
+      ],
+    }
+    restoreBackup(JSON.stringify(backup))
+    expect(useBodyStore.getState().entries).toEqual([{ id: 'b2', date: '2026-12-09', vita: 83 }])
+  })
+
+  it('checks the bar and keeps only plate sizes the app offers', () => {
+    expect(sanitizeSettings({ barKg: 'twenty', plates: [20, 7, '5', 2.5] }, false)).toEqual({ plates: [20, 2.5] })
+    expect(sanitizeSettings({ barKg: 99 }, false)).toEqual({ barKg: 50 })
+  })
+
+  it('carries the photos that fit, newest first, and reads them back', () => {
+    const photo = (id: string, date: string, size: number) => ({ id, date, dataUrl: `data:image/jpeg;base64,${'A'.repeat(size)}` })
+    const photos = [photo('old', '2026-11-01', 60), photo('new', '2026-12-01', 60), photo('mid', '2026-11-15', 60)]
+    const { json, included, excluded } = addPhotosToBackup(buildBackup(), photos, 200)
+    expect({ included, excluded }).toEqual({ included: 2, excluded: 1 })
+    expect(backupPhotos(json).map((p) => p.id)).toEqual(['new', 'mid'])
+    expect(JSON.parse(json).body.entries).toEqual([bodyEntry])
+  })
+
+  it('reads no photos from an old, broken or odd file', () => {
+    expect(backupPhotos(buildBackup())).toEqual([])
+    expect(backupPhotos('{oops')).toEqual([])
+    const odd = JSON.stringify({ body: { photos: [{ id: 'x', date: '2026-12-01', dataUrl: 'javascript:alert(1)' }] } })
+    expect(backupPhotos(odd)).toEqual([])
   })
 })

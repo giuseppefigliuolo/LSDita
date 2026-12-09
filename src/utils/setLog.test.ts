@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { SetLogEntry } from '../types'
 import {
   clampKg,
+  describeRecord,
+  detectRecord,
   estimateOneRepMax,
   formatSets,
   getBestSet,
   getTrackHistory,
+  listRecords,
   setsThisWeek,
   suggestSet,
 } from './setLog'
@@ -150,5 +153,70 @@ describe('setsThisWeek', () => {
         now,
       ),
     ).toBe(3)
+  })
+})
+
+describe('detectRecord', () => {
+  const history = [
+    { kg: 80, reps: 6 },
+    { kg: 80, reps: 5 },
+    { kg: 70, reps: 10 },
+  ]
+
+  it('is a max record when the estimated max beats every earlier set', () => {
+    // 80 × 6 → 96; 82.5 × 6 → 99
+    expect(detectRecord(history, { kg: 82.5, reps: 6 })).toEqual({
+      kind: 'max',
+      set: { kg: 82.5, reps: 6 },
+      previous: { kg: 80, reps: 6 },
+    })
+  })
+
+  it('is a reps record with more kilos than ever at those reps, below the best max', () => {
+    // 72.5 × 10 → 96.7: below 100 × 5 (116.7), but the most ever at 10 reps
+    expect(detectRecord([...history, { kg: 100, reps: 5 }], { kg: 72.5, reps: 10 })).toEqual({
+      kind: 'reps',
+      set: { kg: 72.5, reps: 10 },
+      previous: { kg: 70, reps: 10 },
+    })
+    // A rep count never done before is no record of its own
+    expect(detectRecord([...history, { kg: 100, reps: 5 }], { kg: 60, reps: 12 })).toBeNull()
+  })
+
+  it('is no record when equal, lighter, the first time, or without kilos', () => {
+    expect(detectRecord(history, { kg: 80, reps: 6 })).toBeNull()
+    expect(detectRecord(history, { kg: 60, reps: 12 })).toBeNull()
+    expect(detectRecord([], { kg: 100, reps: 5 })).toBeNull()
+    expect(detectRecord(history, { kg: 0, reps: 20 })).toBeNull()
+  })
+})
+
+describe('listRecords', () => {
+  it('replays the log in order and lists the records newest first', () => {
+    const entries = [
+      entry({ runId: '3', date: '2026-12-08', sets: [{ kg: 85, reps: 6 }, { kg: 85, reps: 7 }] }),
+      entry({ runId: '1', date: '2026-12-01', sets: [{ kg: 80, reps: 6 }] }),
+      entry({ runId: '2', date: '2026-12-04', sets: [{ kg: 80, reps: 6 }, null, { kg: 82.5, reps: 6 }] }),
+    ]
+    expect(listRecords(entries).map((r) => [r.date, r.set.kg, r.set.reps, r.kind])).toEqual([
+      ['2026-12-08', 85, 7, 'max'],
+      ['2026-12-08', 85, 6, 'max'],
+      ['2026-12-04', 82.5, 6, 'max'],
+    ])
+  })
+
+  it('keeps each lift apart', () => {
+    const entries = [
+      entry({ track: 'panca', runId: '1', sets: [{ kg: 80, reps: 6 }] }),
+      entry({ track: 'stacchi', runId: '2', sets: [{ kg: 100, reps: 6 }] }),
+    ]
+    expect(listRecords(entries)).toEqual([])
+  })
+})
+
+describe('describeRecord', () => {
+  it('says the estimated max to the half kilo, or the reps', () => {
+    expect(describeRecord({ kind: 'max', set: { kg: 85, reps: 8 } })).toBe('massimale stimato 107,5 kg')
+    expect(describeRecord({ kind: 'reps', set: { kg: 72.5, reps: 10 } })).toBe('record a 10 rep')
   })
 })

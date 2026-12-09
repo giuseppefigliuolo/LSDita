@@ -8,9 +8,11 @@ import {
   useSettingsStore,
 } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useBodyStore } from '../store/useBodyStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import type {
   AppSettings,
+  BodyEntry,
   Climb,
   CompletedWorkout,
   LoggedSet,
@@ -25,12 +27,21 @@ import { validateDay, validateProgram } from './validateProgram'
 import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
 import { presetName, TIMER_LIMITS } from './freeTimer'
+import { PLATE_CHOICES } from './plates'
 
 /**
  * 2: adds logbook, edited sessions and the custom program. 3: adds the
- * settings. 4: adds the set log (kg × reps) and PT mode to the settings
+ * settings. 4: adds the set log (kg × reps) and PT mode to the settings.
+ * 5: adds the body measurements (with the photos that fit), the drops and
+ * mini-sets of the set log, and the bar and plates to the settings
  */
-const BACKUP_VERSION = 4
+const BACKUP_VERSION = 5
+
+/**
+ * Progress photos go in the file while they fit in this many characters
+ * (about 3 MB of photos), newest first; the rest stay on the phone only.
+ */
+export const PHOTO_BACKUP_BUDGET = 4_000_000
 
 /**
  * The preferences a backup carries: program, week, countdown, audio, haptics,
@@ -53,6 +64,8 @@ export type BackupSettings = Pick<
   | 'timerPresets'
   | 'ptMode'
   | 'programBeforePt'
+  | 'barKg'
+  | 'plates'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -130,10 +143,49 @@ function sanitizeSetLog(raw: unknown[]): SetLogEntry[] {
         typeof e.weekNumber === 'number' &&
         Array.isArray(e.sets),
     )
-    .map((e) => ({
-      ...(e as unknown as SetLogEntry),
-      sets: (e.sets as unknown[]).map((s) => (isLoggedSet(s) ? { kg: s.kg, reps: s.reps } : null)),
-    }))
+    .map((e) => {
+      const entry: SetLogEntry = {
+        ...(e as unknown as SetLogEntry),
+        sets: (e.sets as unknown[]).map((s) => (isLoggedSet(s) ? { kg: s.kg, reps: s.reps } : null)),
+      }
+      delete entry.extras
+      const extras = sanitizeExtras(e.extras)
+      return extras ? { ...entry, extras } : entry
+    })
+}
+
+/** Drops and mini-sets by set number; anything else is dropped */
+function sanitizeExtras(raw: unknown): SetLogEntry['extras'] | undefined {
+  if (!isObject(raw)) return undefined
+  const out: Record<number, LoggedSet[]> = {}
+  for (const [key, list] of Object.entries(raw)) {
+    const setNumber = Number(key)
+    if (!Number.isInteger(setNumber) || setNumber < 1 || !Array.isArray(list)) continue
+    const sets = list.filter(isLoggedSet).map((s) => ({ kg: s.kg, reps: s.reps }))
+    if (sets.length > 0) out[setNumber] = sets
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+const BODY_FIELDS = ['weightKg', 'braccio', 'petto', 'vita', 'fianchi', 'coscia'] as const
+
+/** Measurements with an id and a date; a value that isn't a sensible number is left out */
+function sanitizeBody(raw: unknown[]): BodyEntry[] {
+  return raw
+    .filter(
+      (e): e is Record<string, unknown> =>
+        isObject(e) && typeof e.id === 'string' && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date),
+    )
+    .map((e) => {
+      const entry: BodyEntry = { id: e.id as string, date: e.date as string }
+      for (const field of BODY_FIELDS) {
+        const value = e[field]
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 500) entry[field] = value
+      }
+      if (typeof e.photoId === 'string') entry.photoId = e.photoId
+      return entry
+    })
+    .sort((a, b) => a.date.localeCompare(b.date))
 }
 
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {
@@ -216,6 +268,11 @@ export function sanitizeSettings(
   const timerConfig = sanitizeTimerConfig(raw.timerConfig)
   if (timerConfig) out.timerConfig = timerConfig
   if (Array.isArray(raw.timerPresets)) out.timerPresets = sanitizeTimerPresets(raw.timerPresets)
+  const barKg = inRange(raw.barKg, 0, 50)
+  if (barKg !== undefined) out.barKg = barKg
+  if (Array.isArray(raw.plates)) {
+    out.plates = PLATE_CHOICES.filter((p) => (raw.plates as unknown[]).includes(p))
+  }
 
   if (typeof raw.ptMode === 'boolean') out.ptMode = raw.ptMode
   if (raw.programBeforePt === null || (isProgramId(raw.programBeforePt) && !isPtProgram(raw.programBeforePt))) {
@@ -273,6 +330,8 @@ export function buildBackup(): string {
     timerPresets,
     ptMode,
     programBeforePt,
+    barKg,
+    plates,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -287,8 +346,11 @@ export function buildBackup(): string {
     timerPresets,
     ptMode,
     programBeforePt,
+    barKg,
+    plates,
   }
   const { entries } = useSetLogStore.getState()
+  const body = useBodyStore.getState().entries
   return JSON.stringify(
     {
       version: BACKUP_VERSION,
@@ -301,6 +363,7 @@ export function buildBackup(): string {
       program: { customProgram, dayOverrides },
       settings,
       setLog: { entries },
+      body: { entries: body },
     },
     null,
     2,
@@ -350,6 +413,10 @@ export function restoreBackup(json: string): RestoreResult {
     useSetLogStore.setState({ entries: sanitizeSetLog(data.setLog.entries) })
   }
 
+  if (isObject(data.body) && Array.isArray(data.body.entries)) {
+    useBodyStore.setState({ entries: sanitizeBody(data.body.entries) })
+  }
+
   if (isObject(data.program)) {
     const { customProgram, dayOverrides } = data.program
     const settings = useSettingsStore.getState()
@@ -373,4 +440,52 @@ export function restoreBackup(json: string): RestoreResult {
   if (Object.keys(settings).length > 0) useSettingsStore.setState(settings)
 
   return { ok: true }
+}
+
+/** A progress photo as it travels in the backup */
+export interface BackupPhoto {
+  id: string
+  date: string
+  /** data:image/jpeg;base64,… */
+  dataUrl: string
+}
+
+/**
+ * Adds the photos to a backup while they fit in `budget` characters, newest
+ * first; says how many stayed out (they remain on the phone).
+ */
+export function addPhotosToBackup(
+  json: string,
+  photos: BackupPhoto[],
+  budget = PHOTO_BACKUP_BUDGET,
+): { json: string; included: number; excluded: number } {
+  const data = JSON.parse(json) as Record<string, unknown>
+  const kept: BackupPhoto[] = []
+  let used = 0
+  for (const photo of [...photos].sort((a, b) => b.date.localeCompare(a.date))) {
+    if (used + photo.dataUrl.length > budget) continue
+    used += photo.dataUrl.length
+    kept.push(photo)
+  }
+  const body = isObject(data.body) ? data.body : { entries: [] }
+  data.body = { ...body, photos: kept }
+  return { json: JSON.stringify(data, null, 2), included: kept.length, excluded: photos.length - kept.length }
+}
+
+/** The photos a backup carries (images only; anything else is left out) */
+export function backupPhotos(json: string): BackupPhoto[] {
+  try {
+    const data: unknown = JSON.parse(json)
+    if (!isObject(data) || !isObject(data.body) || !Array.isArray(data.body.photos)) return []
+    return data.body.photos.filter(
+      (p): p is BackupPhoto =>
+        isObject(p) &&
+        typeof p.id === 'string' &&
+        typeof p.date === 'string' &&
+        typeof p.dataUrl === 'string' &&
+        p.dataUrl.startsWith('data:image/'),
+    )
+  } catch {
+    return []
+  }
 }

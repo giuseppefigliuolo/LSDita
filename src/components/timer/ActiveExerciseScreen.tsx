@@ -308,7 +308,7 @@ export default function ActiveExerciseScreen({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className={`shrink-0 pb-5 pt-3 ${actionsHidden ? 'invisible' : ''}`}
+              className={`flex w-full shrink-0 justify-center pb-5 pt-3 ${actionsHidden ? 'invisible' : ''}`}
             >
               {footer}
             </motion.div>

@@ -18,6 +18,7 @@ import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
 import { formatSets } from '../../utils/setLog'
+import { describeExtras } from '../../utils/extraSets'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
 import PlusThirtyButton from '../ui/PlusThirtyButton'
@@ -169,6 +170,7 @@ export default function ExercisePreview({
   const refLabel = refUrl ? refUrl.replace(/^https?:\/\//i, '') : null
 
   const equipmentLabel = getEquipmentLabel(exercise.equipment)
+  const extrasLine = describeExtras(exercise)
   const loadTag = getLoadTag(exercise)
   const color = getExerciseColor(exerciseIndex)
 
@@ -292,7 +294,7 @@ export default function ExercisePreview({
               )}
             </AnimatePresence>
 
-            {(lastTime || jumpsetWith || alternative) && (
+            {(lastTime || jumpsetWith || alternative || extrasLine) && (
               <div className="mt-5 space-y-3">
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
@@ -300,6 +302,12 @@ export default function ExercisePreview({
                     <span className="mt-0.5 block text-xs text-plum-soft">
                       {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
                     </span>
+                  </InfoCard>
+                )}
+                {extrasLine && (
+                  <InfoCard eyebrow={exercise.dropset ? 'Dropset ↓' : 'Rest-pause ⏱'} className="bg-pastel-butter" testId="extras-plan">
+                    {extrasLine}: dopo la serie l&apos;app ti guida con un timer breve e segni ogni{' '}
+                    {exercise.dropset ? 'drop' : 'mini-serie'}.
                   </InfoCard>
                 )}
                 {jumpsetWith && (

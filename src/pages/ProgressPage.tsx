@@ -4,16 +4,22 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import HistoryList from '../components/progress/HistoryList'
 import LiftsProgress from '../components/progress/LiftsProgress'
+import BodyProgress from '../components/progress/BodyProgress'
+import ShareWeekButton from '../components/pt/ShareWeekButton'
+import { getActiveWeekNumber } from '../utils/programUtils'
 import { formatSeconds } from '../utils/dateUtils'
 import { getProgram } from '../utils/getProgram'
 import { progressTotals } from '../utils/history'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 
 export default function ProgressPage() {
-  const { completedWorkouts, notes, getStreak } = useWorkoutStore()
+  const { completedWorkouts, notes, getStreak, programStartDate } = useWorkoutStore()
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
   const ptMode = useSettingsStore((s) => s.ptMode)
+  const overrideWeek = useSettingsStore((s) => s.currentWeek)
   const program = getProgram(selectedProgram)
+  const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
+  const sessionsPlanned = program.weeks.find((w) => w.weekNumber === weekNumber)?.days.length ?? 0
   const totals = progressTotals(completedWorkouts)
 
   return (
@@ -33,11 +39,20 @@ export default function ProgressPage() {
         <StatBlock label="Esercizi" value={String(totals.exercises)} color="text-violet" />
       </div>
 
+      {ptMode && (
+        <div className="mb-6">
+          <ShareWeekButton sessionsPlanned={sessionsPlanned} />
+          <p className="mt-2 text-center text-xs text-brown">Un&apos;immagine della settimana da mandare al tuo PT</p>
+        </div>
+      )}
+
       <div className="mb-8">
         <TrainingCalendar showClimbs={!ptMode} />
       </div>
 
       <LiftsProgress />
+
+      {ptMode && <BodyProgress />}
 
       {completedWorkouts.length > 0 && (
         <HistoryList workouts={completedWorkouts} notes={notes} program={program} />

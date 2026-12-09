@@ -8,6 +8,7 @@ import type {
   TrainingDay,
   TrainingProgram,
 } from '../types'
+import { DEFAULT_BAR_KG, DEFAULT_PLATES } from '../utils/plates'
 
 /** The coach's programs, offered (and only them) in PT mode */
 export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre']
@@ -76,6 +77,9 @@ interface SettingsStore extends AppSettings {
   /** Adds the preset unless one with its name is already saved */
   saveTimerPreset: (preset: TimerPreset) => void
   deleteTimerPreset: (name: string) => void
+  setBarKg: (kg: number) => void
+  /** Adds the plate size to the gym's plates, or takes it away */
+  togglePlate: (kg: number) => void
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -96,6 +100,8 @@ export const useSettingsStore = create<SettingsStore>()(
       programBeforePt: null,
       timerConfig: { reps: 8, workTime: 7, restTime: 3 },
       timerPresets: [],
+      barKg: DEFAULT_BAR_KG,
+      plates: DEFAULT_PLATES,
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -149,7 +155,14 @@ export const useSettingsStore = create<SettingsStore>()(
             : { timerPresets: [...s.timerPresets, preset] }
         ),
       deleteTimerPreset: (name) =>
-        set((s) => ({ timerPresets: s.timerPresets.filter((p) => p.name !== name) }))
+        set((s) => ({ timerPresets: s.timerPresets.filter((p) => p.name !== name) })),
+      setBarKg: (kg) => set({ barKg: kg }),
+      togglePlate: (kg) =>
+        set((s) => ({
+          plates: s.plates.includes(kg)
+            ? s.plates.filter((p) => p !== kg)
+            : [...s.plates, kg].sort((a, b) => b - a)
+        }))
     }),
     {
       name: 'LSDita-settings'

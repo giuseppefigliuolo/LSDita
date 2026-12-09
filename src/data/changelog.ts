@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.24.0',
+    date: '2026-12-09',
+    title: 'Record, misure, dischi e la settimana da mandare al PT',
+    items: [
+      'Quando una serie batte il tuo meglio (massimale stimato o più chili a quelle ripetizioni) parte "Nuovo record!". In Progressi › Carichi trovi tutti i tuoi record.',
+      'In Progressi c\'è "Corpo": segna peso, braccio, petto, vita, fianchi e coscia, con una foto se vuoi, e vedi come cambiano. "Condividi settimana" crea un\'immagine con sessioni, miglior serie, record e peso da mandare a Giovanni.',
+      'Su panca e stacchi il tasto "Dischi" ti dice quali dischi mettere per lato. Bilanciere e dischi della tua palestra si scelgono in Impostazioni.',
+      'Dropset e rest-pause: dopo la serie l\'app ti guida con un timer breve e segni chili e ripetizioni di ogni drop o mini-serie.',
+    ],
+  },
+  {
     version: '1.23.0',
     date: '2026-12-09',
     title: 'Modalità Giovanni Chiurazzi PT: la sala pesi con il log dei carichi',
