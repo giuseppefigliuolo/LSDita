@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CompletedWorkout, ExerciseNote, WorkoutNote } from '../types'
-import { useWorkoutStore } from './useWorkoutStore'
+import { migrateWorkoutStore, useWorkoutStore } from './useWorkoutStore'
 
 const makeWorkout = (overrides: Partial<CompletedWorkout> = {}): CompletedWorkout => ({
   id: 'w1',
@@ -34,14 +34,35 @@ describe('useWorkoutStore', () => {
     vi.useRealTimers()
   })
 
-  it('sets programStartDate and records completed workouts', () => {
+  it('sets a start date per program and records completed workouts', () => {
     const store = useWorkoutStore.getState()
-    store.setProgramStartDate('2026-10-05')
+    store.setProgramStartDate('margherita', '2026-10-05')
+    store.setProgramStartDate('chiurazzi_ottobre', '2026-12-02')
     store.markComplete(makeWorkout())
 
     const state = useWorkoutStore.getState()
-    expect(state.programStartDate).toBe('2026-10-05')
+    expect(state.programStartDates).toEqual({ margherita: '2026-10-05', chiurazzi_ottobre: '2026-12-02' })
     expect(state.completedWorkouts).toHaveLength(1)
+  })
+
+  it('moves the one start date of version 0 to the program selected on the phone', () => {
+    const saved = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+      removeItem: (key: string) => saved.delete(key),
+    })
+    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { selectedProgram: 'travel' }, version: 0 }))
+    expect(migrateWorkoutStore({ programStartDate: '2026-11-02', completedWorkouts: [] }, 0)).toEqual({
+      programStartDates: { travel: '2026-11-02' },
+      completedWorkouts: [],
+    })
+    expect(migrateWorkoutStore({ programStartDate: null }, 0)).toEqual({ programStartDates: {} })
+    localStorage.removeItem('LSDita-settings')
+    expect(migrateWorkoutStore({ programStartDate: '2026-11-02' }, 0)).toEqual({
+      programStartDates: { lead_autumn_2026: '2026-11-02' },
+    })
+    vi.unstubAllGlobals()
   })
 
   it('upsertWorkout inserts new records and updates matching id in place', () => {
@@ -103,7 +124,7 @@ describe('useWorkoutStore', () => {
 
   it('resetAll clears all progress, dates and notes', () => {
     const store = useWorkoutStore.getState()
-    store.setProgramStartDate('2026-10-05')
+    store.setProgramStartDate('chiurazzi_ottobre', '2026-10-05')
     store.markComplete(makeWorkout())
     store.addNote({ id: 'n1', workoutId: 'w1', date: '2026-11-24', text: 'ok', feeling: 3 })
     store.addExerciseNote(makeExerciseNote())
@@ -111,7 +132,7 @@ describe('useWorkoutStore', () => {
     store.resetAll()
 
     expect(useWorkoutStore.getState()).toMatchObject({
-      programStartDate: null,
+      programStartDates: {},
       completedWorkouts: [],
       notes: [],
       exerciseNotes: [],

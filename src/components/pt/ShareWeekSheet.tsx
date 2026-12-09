@@ -8,13 +8,23 @@ import { buildWeekReport, formatWeekRange } from '../../utils/weekReport'
 import { downloadFile, shareOrDownload } from '../../utils/shareFile'
 import { renderWeekReport, REPORT_HEIGHT, REPORT_WIDTH } from './weekReportImage'
 import { PT_TITLE } from './brand'
+import type { ProgramId, TrainingDay } from '../../types'
+
+/** The week of the program to send: the one the app calls "Settimana N" */
+export interface WeekToShare {
+  programId: ProgramId
+  weekNumber: number
+  days: TrainingDay[]
+  /** Day week 1 began, when the weeks follow it */
+  startDate: string | null
+}
 
 /**
  * "Condividi settimana": the week as a poster image for the coach, with
  * the share sheet (WhatsApp, Instagram…) where the phone has one, else a PNG
  * download.
  */
-export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsPlanned: number; onClose: () => void }) {
+export default function ShareWeekSheet({ week, onClose }: { week: WeekToShare; onClose: () => void }) {
   const entries = useSetLogStore((s) => s.entries)
   const workouts = useWorkoutStore((s) => s.completedWorkouts)
   const body = useBodyStore((s) => s.entries)
@@ -23,7 +33,7 @@ export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsP
   const [status, setStatus] = useState<'making' | 'ready' | 'shared' | 'downloaded' | 'error'>('making')
 
   // Built once, when the sheet opens: the week as it is now
-  const [report] = useState(() => buildWeekReport({ entries, workouts, body, sessionsPlanned }))
+  const [report] = useState(() => buildWeekReport({ entries, workouts, body, ...week }))
 
   useEffect(() => {
     let alive = true
@@ -46,8 +56,8 @@ export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsP
   async function share() {
     if (!file) return
     const result = await shareOrDownload(file, {
-      title: `${PT_TITLE} · settimana ${formatWeekRange(report.start, report.end)}`,
-      text: `La mia settimana: ${report.sessionsDone}/${report.sessionsPlanned} sessioni`,
+      title: `${PT_TITLE} · settimana ${report.weekNumber} (${formatWeekRange(report.start, report.end)})`,
+      text: `La mia settimana ${report.weekNumber}: ${report.sessionsDone}/${report.sessionsPlanned} sessioni`,
     })
     if (result !== 'cancelled') setStatus(result)
   }
@@ -58,7 +68,7 @@ export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsP
         <div className="px-5 pb-safe-[24px] text-plum" data-testid="share-week-sheet">
           <h2 className="font-poster text-[28px] leading-tight">La tua settimana</h2>
           <p className="mb-3 text-sm text-brown">
-            {formatWeekRange(report.start, report.end)} · per {PT_TITLE}
+            Settimana {report.weekNumber} · {formatWeekRange(report.start, report.end)} · per {PT_TITLE}
           </p>
 
           <div
@@ -67,7 +77,7 @@ export default function ShareWeekSheet({ sessionsPlanned, onClose }: { sessionsP
             style={{ aspectRatio: `${REPORT_WIDTH} / ${REPORT_HEIGHT}` }}
           >
             {url ? (
-              <img src={url} alt={`Riepilogo della settimana ${formatWeekRange(report.start, report.end)}`} className="size-full" data-testid="share-week-image" />
+              <img src={url} alt={`Riepilogo della settimana ${report.weekNumber}, ${formatWeekRange(report.start, report.end)}`} className="size-full" data-testid="share-week-image" />
             ) : (
               <p role="status" className="flex size-full items-center justify-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-plum-muted">
                 {status === 'error' ? 'Immagine non riuscita' : 'Preparo l’immagine…'}

@@ -5,7 +5,7 @@ import { BodyweightStepper } from '../components/LoadCard'
 import Button from '../components/ui/Button'
 import GuidedTest from '../components/tests/GuidedTest'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
 import { getActiveWeekNumber } from '../utils/programUtils'
@@ -43,7 +43,7 @@ const fadeUp = {
 
 export default function TestsPage() {
   const { selectedProgram, currentWeek: overrideWeek } = useSettingsStore()
-  const programStartDate = useWorkoutStore((s) => s.programStartDate)
+  const programStartDate = useProgramStartDate(selectedProgram)
   const { results, bodyweightKg, setResult, setBodyweight } = useBenchmarkStore()
   const program = getProgram(selectedProgram)
   const config = program.benchmarks

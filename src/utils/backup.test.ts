@@ -61,14 +61,14 @@ const customProgram = { ...homeProgram, name: 'Mio' } as unknown as TrainingProg
 
 function seed() {
   useWorkoutStore.setState({
-    programStartDate: '2026-10-12',
+    programStartDates: { lead_autumn_2026: '2026-10-12', chiurazzi_ottobre: '2026-12-02' },
     completedWorkouts: [workout],
     notes: [{ id: 'n1', workoutId: 'w1', date: '2026-11-24', text: 'ok', feeling: 4 }],
     exerciseNotes: [],
   })
   useBenchmarkStore.setState({ results: { lead_autumn_2026: { mid: { cr: '84' } } }, bodyweightKg: 67 })
   useLogbookStore.setState({ climbs: [climb] })
-  useSetLogStore.setState({ entries: [logEntry] })
+  useSetLogStore.setState({ entries: [logEntry], kgSteps: { 'gc-trazioni': 1.25 } })
   useBodyStore.setState({ entries: [bodyEntry] })
   useSettingsStore.setState({
     customProgram,
@@ -116,7 +116,7 @@ function wipe() {
   useWorkoutStore.getState().resetAll()
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
   useLogbookStore.setState({ climbs: [] })
-  useSetLogStore.setState({ entries: [] })
+  useSetLogStore.setState({ entries: [], kgSteps: {} })
   useBodyStore.setState({ entries: [] })
   useSettingsStore.setState({ customProgram: null, dayOverrides: {}, ...DEFAULT_SETTINGS })
 }
@@ -134,7 +134,7 @@ describe('backup round trip', () => {
     expect(restoreBackup(backup)).toEqual({ ok: true })
 
     expect(useWorkoutStore.getState()).toMatchObject({
-      programStartDate: '2026-10-12',
+      programStartDates: { lead_autumn_2026: '2026-10-12', chiurazzi_ottobre: '2026-12-02' },
       completedWorkouts: [workout],
       notes: [{ id: 'n1' }],
     })
@@ -147,10 +147,11 @@ describe('backup round trip', () => {
     expect(useSettingsStore.getState().customProgram?.name).toBe('Mio')
     expect(useSetLogStore.getState().entries).toEqual([logEntry])
     expect(useBodyStore.getState().entries).toEqual([bodyEntry])
+    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-trazioni': 1.25 })
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(5)
+    expect(JSON.parse(buildBackup()).version).toBe(6)
   })
 
   it('keeps the set log when the backup predates it, and cleans malformed sets', () => {
@@ -469,6 +470,42 @@ describe('sanitizing', () => {
       customProgram: null,
       selectedProgram: 'lead_autumn_2026',
     })
+  })
+})
+
+describe('version 6: a start date per program, kilo steps', () => {
+  it('writes the selected program\'s start date also on its own, for older versions of the app', () => {
+    const file = JSON.parse(buildBackup())
+    expect(file.programStartDates).toEqual({ lead_autumn_2026: '2026-10-12', chiurazzi_ottobre: '2026-12-02' })
+    expect(file.programStartDate).toBe('2026-10-12')
+  })
+
+  it('gives the one start date of an older file to the program that file selects', () => {
+    const old = { programStartDate: '2026-11-02', completedWorkouts: [], settings: { selectedProgram: 'margherita' } }
+    restoreBackup(JSON.stringify(old))
+    expect(useWorkoutStore.getState().programStartDates).toEqual({ margherita: '2026-11-02' })
+  })
+
+  it('gives it to the program selected on the phone when the file has no settings', () => {
+    useSettingsStore.setState({ selectedProgram: 'travel' })
+    restoreBackup(JSON.stringify({ programStartDate: '2026-11-02', completedWorkouts: [] }))
+    expect(useWorkoutStore.getState().programStartDates).toEqual({ travel: '2026-11-02' })
+  })
+
+  it('drops unknown programs, broken dates and kilo steps the app does not offer', () => {
+    const file = JSON.parse(buildBackup())
+    file.programStartDates = { chiurazzi_ottobre: '2026-12-02', nope: '2026-12-02', margherita: 'ieri' }
+    file.setLog.kgSteps = { 'gc-panca': 2.5, 'gc-spinte': 3, 'gc-pulley': 'x' }
+    restoreBackup(JSON.stringify(file))
+    expect(useWorkoutStore.getState().programStartDates).toEqual({ chiurazzi_ottobre: '2026-12-02' })
+    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-panca': 2.5 })
+  })
+
+  it('keeps the kilo steps when the file predates them', () => {
+    const file = JSON.parse(buildBackup())
+    delete file.setLog.kgSteps
+    restoreBackup(JSON.stringify(file))
+    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-trazioni': 1.25 })
   })
 })
 

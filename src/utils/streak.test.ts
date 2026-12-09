@@ -16,8 +16,13 @@ describe('computeStreak', () => {
     expect(computeStreak(['2026-11-23'], now)).toBe(1)
   })
 
-  it('is 0 when the last workout is two days old', () => {
-    expect(computeStreak(['2026-11-22'], now)).toBe(0)
+  it('survives one rest day up to today: the next session can be today', () => {
+    // A Fri, B Sun, then Monday off: on Tuesday morning the run is still on
+    expect(computeStreak(['2026-11-20', '2026-11-22'], now)).toBe(2)
+  })
+
+  it('is 0 after two rest days up to today', () => {
+    expect(computeStreak(['2026-11-21'], now)).toBe(0)
   })
 
   it('tolerates one rest day between sessions', () => {

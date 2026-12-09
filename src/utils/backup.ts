@@ -28,14 +28,18 @@ import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
 import { presetName, TIMER_LIMITS } from './freeTimer'
 import { PLATE_CHOICES } from './plates'
+import { KG_STEPS } from './setLog'
 
 /**
  * 2: adds logbook, edited sessions and the custom program. 3: adds the
  * settings. 4: adds the set log (kg × reps) and PT mode to the settings.
  * 5: adds the body measurements (with the photos that fit), the drops and
- * mini-sets of the set log, and the bar and plates to the settings
+ * mini-sets of the set log, and the bar and plates to the settings.
+ * 6: a start date per program (`programStartDates`; `programStartDate`
+ * stays, the selected program's, for older versions of the app) and the
+ * kilo steps picked per lift
  */
-const BACKUP_VERSION = 5
+const BACKUP_VERSION = 6
 
 /**
  * Progress photos go in the file while they fit in this many characters
@@ -188,6 +192,39 @@ function sanitizeBody(raw: unknown[]): BodyEntry[] {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
+/** Kilo steps by lift, only the steps the set log offers */
+function sanitizeKgSteps(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (!isObject(raw)) return out
+  for (const [track, step] of Object.entries(raw)) {
+    if (typeof step === 'number' && (KG_STEPS as readonly number[]).includes(step)) out[track] = step
+  }
+  return out
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * Start dates by program. A file from before version 6 has one date: it
+ * belonged to the program that file selects (or, without settings, to the
+ * one selected on this phone)
+ */
+function sanitizeStartDates(data: Record<string, unknown>): Partial<Record<ProgramId, string>> {
+  const out: Partial<Record<ProgramId, string>> = {}
+  if (isObject(data.programStartDates)) {
+    for (const [id, date] of Object.entries(data.programStartDates)) {
+      if (isProgramId(id) && typeof date === 'string' && ISO_DAY.test(date)) out[id] = date
+    }
+    return out
+  }
+  if (typeof data.programStartDate === 'string' && ISO_DAY.test(data.programStartDate)) {
+    const fileProgram = isObject(data.settings) ? data.settings.selectedProgram : undefined
+    const owner = isProgramId(fileProgram) ? fileProgram : useSettingsStore.getState().selectedProgram
+    out[owner] = data.programStartDate
+  }
+  return out
+}
+
 function sanitizeOverrides(raw: Record<string, unknown>): Record<string, TrainingDay> {
   const out: Record<string, TrainingDay> = {}
   for (const [key, day] of Object.entries(raw)) {
@@ -311,7 +348,7 @@ export function backupProgramToLoad(json: string): Exclude<ProgramId, 'custom'> 
 
 /** Everything the user created, in a single JSON */
 export function buildBackup(): string {
-  const { programStartDate, completedWorkouts, notes, exerciseNotes } =
+  const { programStartDates, completedWorkouts, notes, exerciseNotes } =
     useWorkoutStore.getState()
   const { results, bodyweightKg } = useBenchmarkStore.getState()
   const { climbs } = useLogbookStore.getState()
@@ -349,12 +386,14 @@ export function buildBackup(): string {
     barKg,
     plates,
   }
-  const { entries } = useSetLogStore.getState()
+  const { entries, kgSteps } = useSetLogStore.getState()
   const body = useBodyStore.getState().entries
   return JSON.stringify(
     {
       version: BACKUP_VERSION,
-      programStartDate,
+      programStartDates,
+      // For the app before version 6, which knows one start date only
+      programStartDate: programStartDates[selectedProgram] ?? null,
       completedWorkouts,
       notes,
       exerciseNotes,
@@ -362,7 +401,7 @@ export function buildBackup(): string {
       logbook: { climbs },
       program: { customProgram, dayOverrides },
       settings,
-      setLog: { entries },
+      setLog: { entries, kgSteps },
       body: { entries: body },
     },
     null,
@@ -390,7 +429,7 @@ export function restoreBackup(json: string): RestoreResult {
   }
 
   useWorkoutStore.setState({
-    programStartDate: typeof data.programStartDate === 'string' ? data.programStartDate : null,
+    programStartDates: sanitizeStartDates(data),
     completedWorkouts: sanitizeWorkouts(data.completedWorkouts),
     notes: Array.isArray(data.notes) ? data.notes : [],
     exerciseNotes: Array.isArray(data.exerciseNotes) ? data.exerciseNotes : [],
@@ -411,6 +450,9 @@ export function restoreBackup(json: string): RestoreResult {
 
   if (isObject(data.setLog) && Array.isArray(data.setLog.entries)) {
     useSetLogStore.setState({ entries: sanitizeSetLog(data.setLog.entries) })
+  }
+  if (isObject(data.setLog) && isObject(data.setLog.kgSteps)) {
+    useSetLogStore.setState({ kgSteps: sanitizeKgSteps(data.setLog.kgSteps) })
   }
 
   if (isObject(data.body) && Array.isArray(data.body.entries)) {

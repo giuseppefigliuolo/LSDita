@@ -704,9 +704,14 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     }
   }, [exercise, currentSet, jumpsetPartner, completeJumpsetSet, speak, completeExercise, vibrateMedium, advanceToNextExercise])
 
-  /** Swaps the exercise in the preview with its "oppure" (and back) */
+  /**
+   * Swaps the exercise in the preview with its "oppure" (and back). Picking
+   * is a choice made by hand: the preview of the other exercise opens without
+   * the auto-start, as a tap anywhere else in the preview stops it.
+   */
   const toggleAlternative = useCallback(() => {
     if (!planned[exerciseIndex]?.alternative) return
+    setPendingAutoStartSeconds(null)
     setOverrides((prev) => {
       const next = { ...prev }
       delete next[exerciseIndex]

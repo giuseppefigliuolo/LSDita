@@ -25,7 +25,9 @@ const GRIP_OPTIONS = [
 export default function ExerciseEditCard({
   exercise,
   index,
-  total,
+  canMoveUp,
+  canMoveDown,
+  jumpsetWith,
   tone,
   expanded,
   onToggle,
@@ -35,7 +37,11 @@ export default function ExerciseEditCard({
 }: {
   exercise: Exercise
   index: number
-  total: number
+  /** False at the top, or for a jumpset already at the top (the pair moves together) */
+  canMoveUp: boolean
+  canMoveDown: boolean
+  /** The other exercise of its jumpset, moved along with it */
+  jumpsetWith?: string
   tone: Tone
   expanded: boolean
   onToggle: () => void
@@ -60,11 +66,12 @@ export default function ExerciseEditCard({
           className="flex flex-col justify-center gap-1 p-2 border-r-[2px] border-plum"
           style={{ backgroundColor: alpha(t.ring, 20) }}
         >
-          <ArrowButton disabled={index === 0} onClick={onMoveUp} direction="up" />
+          <ArrowButton disabled={!canMoveUp} onClick={onMoveUp} direction="up" label={`Sposta su ${exercise.name}`} />
           <ArrowButton
-            disabled={index === total - 1}
+            disabled={!canMoveDown}
             onClick={onMoveDown}
             direction="down"
+            label={`Sposta giù ${exercise.name}`}
           />
         </div>
         <button
@@ -87,6 +94,11 @@ export default function ExerciseEditCard({
             <p className="text-[11px] truncate" style={{ color: t.label }}>
               {exercise.sets} set · {exercise.hangTime}s
             </p>
+            {jumpsetWith && (
+              <p className="text-[11px] font-bold truncate text-plum" data-testid="edit-jumpset">
+                ⇄ Jumpset con {jumpsetWith}: si spostano insieme
+              </p>
+            )}
           </div>
           <svg
             width="18"
@@ -229,13 +241,17 @@ function ArrowButton({
   direction,
   onClick,
   disabled,
+  label,
 }: {
   direction: 'up' | 'down'
   onClick: () => void
   disabled: boolean
+  label: string
 }) {
   return (
     <motion.button
+      type="button"
+      aria-label={label}
       onClick={onClick}
       disabled={disabled}
       className="flex items-center justify-center w-8 h-8 border-[2px] border-plum cursor-pointer"

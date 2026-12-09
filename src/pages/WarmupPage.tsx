@@ -2,7 +2,7 @@ import { motion } from 'framer-motion'
 import PageHeader from '../components/ui/PageHeader'
 import GuideSectionCard from '../components/ui/GuideSectionCard'
 import { useSettingsStore } from '../store/useSettingsStore'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
 import { getActiveWeekNumber } from '../utils/programUtils'
@@ -28,7 +28,7 @@ const fadeUp = {
 
 export default function WarmupPage() {
   const { selectedProgram, currentWeek: overrideWeek } = useSettingsStore()
-  const programStartDate = useWorkoutStore((s) => s.programStartDate)
+  const programStartDate = useProgramStartDate(selectedProgram)
   const results = useBenchmarkStore((s) => s.results)
   const storedBodyweight = useBenchmarkStore((s) => s.bodyweightKg)
   const program = getProgram(selectedProgram)

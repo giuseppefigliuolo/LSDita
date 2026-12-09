@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseDescription from '../ui/ExerciseDescription'
 import type { Exercise } from '../../types'
@@ -9,6 +9,7 @@ import { useSetLogStore } from '../../store/useSetLogStore'
 import { formatSets, getBestSet, getTrackHistory } from '../../utils/setLog'
 import { formatKg } from '../../utils/benchmarks'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
+import LiftHistorySheet from '../progress/LiftHistorySheet'
 
 const difficultyConfig: Record<
   NonNullable<Exercise['difficulty']>,
@@ -163,7 +164,7 @@ export default function ExerciseDetailBody({
         </>
       )}
 
-      {exercise.track && <TrackHistory track={exercise.track} />}
+      {exercise.track && <TrackHistory track={exercise.track} name={exercise.name} />}
 
       {/* Note pill */}
       {exercise.notes && (
@@ -264,11 +265,14 @@ function SideCard({
   )
 }
 
-/** The lift's last sessions and its best set, from the set log */
-function TrackHistory({ track }: { track: string }) {
+/** The lift's last sessions and its best set, from the set log; "Correggi" opens them all */
+function TrackHistory({ track, name }: { track: string; name: string }) {
   const entries = useSetLogStore((s) => s.entries)
+  const [editing, setEditing] = useState(false)
   const history = getTrackHistory(entries, track)
-  if (history.length === 0) return null
+  const sheet = editing && <LiftHistorySheet track={track} name={name} onClose={() => setEditing(false)} />
+  // The last session deleted: the sheet stays until closed
+  if (history.length === 0) return sheet || null
   const best = getBestSet(history)
   return (
     <div className="mb-5" data-testid="track-history">
@@ -295,6 +299,14 @@ function TrackHistory({ track }: { track: string }) {
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        className="mt-2 cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 text-xs font-bold text-plum shadow-[2px_2px_0_var(--color-plum)]"
+      >
+        Correggi una serie
+      </button>
+      {sheet}
     </div>
   )
 }

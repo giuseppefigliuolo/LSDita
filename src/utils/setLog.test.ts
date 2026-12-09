@@ -9,11 +9,12 @@ import {
   getBestSet,
   getTrackHistory,
   listRecords,
-  RECORD_WARMUP_DAYS,
+  RECORD_WARMUP_SESSIONS,
+  recordHistory,
   recordsOpen,
-  trackFirstDate,
+  repsForSet,
   nextKgStep,
-  setsThisWeek,
+  setsInWeek,
   suggestSet,
 } from './setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
@@ -82,6 +83,12 @@ describe('suggestSet', () => {
     expect(suggestSet(exercise, 2, run, undefined)).toEqual({ kg: 82.5, reps: 8 })
   })
 
+  it('aims at each set\'s own reps when the coach lists them ("8 · 8 · 6")', () => {
+    const panca = { targetKg: 85, repsPerSet: 8, repsTarget: '8 · 8 · 6' }
+    expect(suggestSet(panca, 1, undefined, undefined)).toEqual({ kg: 85, reps: 8 })
+    expect(suggestSet(panca, 3, undefined, undefined)).toEqual({ kg: 85, reps: 6 })
+  })
+
   it('falls back to last time when the program has no load', () => {
     const last = entry({ sets: [{ kg: 20, reps: 10 }, { kg: 22.5, reps: 8 }] })
     expect(suggestSet({ repsPerSet: 10 }, 2, undefined, last)).toEqual({ kg: 22.5, reps: 10 })
@@ -123,6 +130,46 @@ describe('nextKgStep', () => {
   })
 })
 
+describe('useSetLogStore corrections', () => {
+  beforeEach(() =>
+    useSetLogStore.setState({
+      entries: [
+        entry({ runId: '1', sets: [{ kg: 80, reps: 6 }, { kg: 80, reps: 88 }, { kg: 80, reps: 5 }], extras: { 3: [{ kg: 60, reps: 6 }] } }),
+        entry({ runId: '2', date: '2026-12-08', sets: [{ kg: 82.5, reps: 6 }] }),
+      ],
+    }),
+  )
+
+  it('fixes a typo: the set is no record any more', () => {
+    useSetLogStore.getState().editSet('panca:1', 2, { kg: 80, reps: 8 })
+    expect(useSetLogStore.getState().entries[0].sets).toEqual([{ kg: 80, reps: 6 }, { kg: 80, reps: 8 }, { kg: 80, reps: 5 }])
+  })
+
+  it('takes a set out: a hole in the middle, the end shortened with its drops', () => {
+    const { editSet } = useSetLogStore.getState()
+    editSet('panca:1', 2, null)
+    expect(useSetLogStore.getState().entries[0].sets).toEqual([{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }])
+    editSet('panca:1', 3, null)
+    expect(useSetLogStore.getState().entries[0].sets).toEqual([{ kg: 80, reps: 6 }])
+    expect(useSetLogStore.getState().entries[0].extras).toBeUndefined()
+  })
+
+  it('drops an entry left with no set, and a whole session on request', () => {
+    const { editSet, deleteEntry } = useSetLogStore.getState()
+    editSet('panca:2', 1, null)
+    expect(useSetLogStore.getState().entries.map((e) => e.id)).toEqual(['panca:1'])
+    deleteEntry('panca:1')
+    expect(useSetLogStore.getState().entries).toEqual([])
+  })
+
+  it('ignores a set or entry that is not there', () => {
+    const before = useSetLogStore.getState().entries
+    useSetLogStore.getState().editSet('panca:9', 1, null)
+    useSetLogStore.getState().editSet('panca:2', 5, { kg: 1, reps: 1 })
+    expect(useSetLogStore.getState().entries).toBe(before)
+  })
+})
+
 describe('useSetLogStore.logSet', () => {
   beforeEach(() => useSetLogStore.setState({ entries: [] }))
 
@@ -154,21 +201,35 @@ describe('useSetLogStore.logSet', () => {
   })
 })
 
-describe('setsThisWeek', () => {
-  it('counts the sets logged Monday to Sunday of this week, holes left out', () => {
-    const now = new Date(2026, 11, 9) // Wednesday
-    const at = (date: string, sets: SetLogEntry['sets']): SetLogEntry => ({
-      id: `p:${date}`, track: 'p', exerciseName: 'Panca', programId: 'chiurazzi_ottobre',
-      weekNumber: 1, date, runId: date, sets,
+describe('repsForSet', () => {
+  it('reads per-set reps from the target, the last one for any set after', () => {
+    const ex = { repsPerSet: 8, repsTarget: '8 · 8 · 6' }
+    expect([1, 2, 3, 4].map((set) => repsForSet(ex, set))).toEqual([8, 8, 6, 6])
+  })
+
+  it('keeps repsPerSet for a range or no target', () => {
+    expect(repsForSet({ repsPerSet: 10, repsTarget: '8–10' }, 3)).toBe(10)
+    expect(repsForSet({ repsPerSet: 6 }, 2)).toBe(6)
+  })
+})
+
+describe('setsInWeek', () => {
+  it('counts the sets logged in that week of that program, holes left out, whatever the calendar days', () => {
+    const at = (date: string, weekNumber: number, sets: SetLogEntry['sets'], programId = 'chiurazzi_ottobre'): SetLogEntry => ({
+      id: `p:${date}`, track: 'p', exerciseName: 'Panca', programId: programId as SetLogEntry['programId'],
+      weekNumber, date, runId: date, sets,
     })
     expect(
-      setsThisWeek(
+      setsInWeek(
         [
-          at('2026-12-07', [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }]),
-          at('2026-12-13', [{ kg: 80, reps: 6 }]),
-          at('2026-12-06', [{ kg: 80, reps: 6 }]),
+          // Week 1 started on a Wednesday: its sessions straddle the weekend
+          at('2026-12-02', 1, [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }]),
+          at('2026-12-07', 1, [{ kg: 80, reps: 6 }]),
+          at('2026-12-09', 2, [{ kg: 80, reps: 6 }]),
+          at('2026-12-03', 1, [{ kg: 80, reps: 6 }], 'custom'),
         ],
-        now,
+        'chiurazzi_ottobre',
+        1,
       ),
     ).toBe(3)
   })
@@ -215,6 +276,9 @@ describe('listRecords', () => {
       entry({ runId: '3', date: '2026-12-08', sets: [{ kg: 85, reps: 6 }, { kg: 85, reps: 7 }] }),
       entry({ runId: '1', date: '2026-11-01', sets: [{ kg: 80, reps: 6 }] }),
       entry({ runId: '2', date: '2026-12-04', sets: [{ kg: 80, reps: 6 }, null, { kg: 82.5, reps: 6 }] }),
+      // Two more days of history before: records are open from 4 Dec
+      entry({ runId: '0a', date: '2026-10-20', sets: [{ kg: 75, reps: 6 }] }),
+      entry({ runId: '0b', date: '2026-10-27', sets: [{ kg: 77.5, reps: 6 }] }),
     ]
     expect(listRecords(entries).map((r) => [r.date, r.set.kg, r.set.reps, r.kind])).toEqual([
       ['2026-12-08', 85, 7, 'max'],
@@ -223,15 +287,33 @@ describe('listRecords', () => {
     ])
   })
 
-  it('lists no record in the first 3 weeks of a lift: the loads are still being found', () => {
+  it('lists no record in the first 3 days of a lift: the loads are still being found', () => {
     const entries = [
       entry({ runId: '1', date: '2026-11-01', sets: [{ kg: 60, reps: 8 }] }),
-      entry({ runId: '2', date: '2026-11-15', sets: [{ kg: 70, reps: 8 }] }), // day 14: too soon
-      entry({ runId: '3', date: '2026-11-21', sets: [{ kg: 75, reps: 8 }] }), // day 20: too soon
-      entry({ runId: '4', date: '2026-11-22', sets: [{ kg: 75, reps: 8 }, { kg: 77.5, reps: 8 }] }), // day 21
+      entry({ runId: '2', date: '2026-11-08', sets: [{ kg: 70, reps: 8 }] }), // 2nd day: too soon
+      entry({ runId: '3', date: '2026-11-15', sets: [{ kg: 75, reps: 8 }] }), // 3rd day: too soon
+      entry({ runId: '4', date: '2026-11-22', sets: [{ kg: 75, reps: 8 }, { kg: 77.5, reps: 8 }] }), // 4th day
     ]
     // The early sets still count as the best to beat
     expect(listRecords(entries).map((r) => [r.date, r.set.kg, r.previous.kg])).toEqual([['2026-11-22', 77.5, 75]])
+  })
+
+  it('counts days, not weeks: a try-out session and a month off is still one day', () => {
+    const entries = [
+      entry({ runId: '1', date: '2026-12-08', sets: [{ kg: 40, reps: 6 }] }), // trying the app
+      entry({ runId: '2', date: '2027-01-12', sets: [{ kg: 80, reps: 6 }] }),
+      // Started over the same day: still the 3rd day
+      entry({ runId: '3', date: '2027-01-19', sets: [{ kg: 82.5, reps: 6 }] }),
+      entry({ runId: '4', date: '2027-01-19', sets: [{ kg: 85, reps: 6 }] }),
+    ]
+    expect(listRecords(entries)).toEqual([])
+  })
+
+  it('tells each record\'s program and week', () => {
+    const entries = [1, 2, 3, 4].map((n) =>
+      entry({ runId: String(n), date: `2026-11-0${n}`, weekNumber: n, sets: [{ kg: 70 + n, reps: 8 }] }),
+    )
+    expect(listRecords(entries).map((r) => [r.programId, r.weekNumber])).toEqual([['chiurazzi_ottobre', 4]])
   })
 
   it('keeps each lift apart', () => {
@@ -244,22 +326,36 @@ describe('listRecords', () => {
 })
 
 describe('recordsOpen', () => {
-  it('opens 21 days after the first logged set, never for a lift never logged', () => {
-    expect(RECORD_WARMUP_DAYS).toBe(21)
-    expect(recordsOpen('2026-11-01', '2026-11-21')).toBe(false)
-    expect(recordsOpen('2026-11-01', '2026-11-22')).toBe(true)
-    // Across the DST change at the end of October
-    expect(recordsOpen('2026-10-20', '2026-11-10')).toBe(true)
-    expect(recordsOpen(undefined, '2026-11-22')).toBe(false)
+  const days = (...dates: string[]) => dates.map((date, i) => entry({ runId: String(i), date, sets: [{ kg: 60, reps: 8 }] }))
+
+  it('opens on the 4th day the lift is logged, whatever the weeks between', () => {
+    expect(RECORD_WARMUP_SESSIONS).toBe(3)
+    const log = days('2026-11-01', '2026-11-08', '2026-11-15')
+    expect(recordsOpen(log, 'panca', '2026-11-15')).toBe(false) // a 2nd run on the 3rd day
+    expect(recordsOpen(log, 'panca', '2026-11-16')).toBe(true)
+    expect(recordsOpen(log, 'stacchi', '2026-11-16')).toBe(false)
   })
 
-  it('takes the first day a lift has a logged set', () => {
-    const entries = [
-      entry({ runId: '2', date: '2026-11-05', sets: [{ kg: 60, reps: 8 }] }),
-      entry({ runId: '1', date: '2026-11-01', sets: [null] }), // opened, nothing logged
+  it('starting from week 4 of a card is day one: no records for anything yet', () => {
+    expect(recordsOpen(days('2026-12-09'), 'panca', '2026-12-16')).toBe(false)
+  })
+
+  it('leaves out runs with nothing logged', () => {
+    const log = [...days('2026-11-01', '2026-11-08'), entry({ runId: 'x', date: '2026-11-10', sets: [null] })]
+    expect(recordsOpen(log, 'panca', '2026-11-16')).toBe(false)
+  })
+})
+
+describe('recordHistory', () => {
+  it('is the other runs and this run\'s sets before this one, never this set\'s own first try', () => {
+    const log = [
+      entry({ runId: '1', date: '2026-11-01', sets: [{ kg: 80, reps: 6 }] }),
+      // Set 2 logged, then the app closed during "Nuovo record!": set 2 is done again
+      entry({ runId: '2', date: '2026-12-01', sets: [{ kg: 82.5, reps: 6 }, { kg: 85, reps: 6 }] }),
+      entry({ track: 'stacchi', runId: '2', date: '2026-12-01', sets: [{ kg: 120, reps: 6 }] }),
     ]
-    expect(trackFirstDate(entries, 'panca')).toBe('2026-11-05')
-    expect(trackFirstDate(entries, 'stacchi')).toBeUndefined()
+    expect(recordHistory(log, 'panca', '2', 2)).toEqual([{ kg: 80, reps: 6 }, { kg: 82.5, reps: 6 }])
+    expect(detectRecord(recordHistory(log, 'panca', '2', 2), { kg: 85, reps: 6 })?.kind).toBe('max')
   })
 })
 

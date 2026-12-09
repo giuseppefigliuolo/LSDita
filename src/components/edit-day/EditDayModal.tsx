@@ -3,6 +3,7 @@ import Button from '../ui/Button'
 import BottomSheet from '../ui/BottomSheet'
 import { FieldBlock, TextArea, TextInput } from '../ui/FormFields'
 import ExerciseEditCard from './ExerciseEditCard'
+import { getBlock, getJumpsetPartner, moveBlock } from '../../utils/jumpset'
 import type { Exercise, ProgramId, TrainingDay } from '../../types'
 import type { Tone } from '../../styles/tones'
 import { dayOverrideKey, useSettingsStore } from '../../store/useSettingsStore'
@@ -44,14 +45,9 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
     }))
   }
 
+  // A jumpset moves as a pair (see moveBlock)
   const moveExercise = (index: number, direction: -1 | 1) => {
-    setEdited((d) => {
-      const next = [...d.exercises]
-      const target = index + direction
-      if (target < 0 || target >= next.length) return d
-      ;[next[index], next[target]] = [next[target], next[index]]
-      return { ...d, exercises: next }
-    })
+    setEdited((d) => ({ ...d, exercises: moveBlock(d.exercises, index, direction) }))
   }
 
   const handleSave = (dismiss: () => void) => {
@@ -101,20 +97,26 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
           </p>
 
           <div className="space-y-3 mb-6">
-            {edited.exercises.map((ex, index) => (
-              <ExerciseEditCard
-                key={ex.id}
-                exercise={ex}
-                index={index}
-                total={edited.exercises.length}
-                tone={CARD_TONES[index % CARD_TONES.length]}
-                expanded={expandedId === ex.id}
-                onToggle={() => setExpandedId((id) => (id === ex.id ? null : ex.id))}
-                onMoveUp={() => moveExercise(index, -1)}
-                onMoveDown={() => moveExercise(index, 1)}
-                onChange={(patch) => updateExercise(index, patch)}
-              />
-            ))}
+            {edited.exercises.map((ex, index) => {
+              const [blockStart, blockEnd] = getBlock(edited.exercises, index)
+              const partner = getJumpsetPartner(edited.exercises, index)
+              return (
+                <ExerciseEditCard
+                  key={ex.id}
+                  exercise={ex}
+                  index={index}
+                  canMoveUp={blockStart > 0}
+                  canMoveDown={blockEnd < edited.exercises.length - 1}
+                  jumpsetWith={partner == null ? undefined : edited.exercises[partner].name}
+                  tone={CARD_TONES[index % CARD_TONES.length]}
+                  expanded={expandedId === ex.id}
+                  onToggle={() => setExpandedId((id) => (id === ex.id ? null : ex.id))}
+                  onMoveUp={() => moveExercise(index, -1)}
+                  onMoveDown={() => moveExercise(index, 1)}
+                  onChange={(patch) => updateExercise(index, patch)}
+                />
+              )
+            })}
           </div>
 
           <div className="flex flex-col gap-2">

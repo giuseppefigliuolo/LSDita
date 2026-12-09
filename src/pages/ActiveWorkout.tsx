@@ -5,7 +5,7 @@ import WorkoutRunner, {
   type WorkoutCheckpoint,
   type WorkoutProgress,
 } from '../components/timer/WorkoutRunner'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { dayOverrideKey, useSettingsStore } from '../store/useSettingsStore'
 import {
   resumableSession,
@@ -28,7 +28,8 @@ export default function ActiveWorkout() {
   const location = useLocation()
   const { upsertWorkout, addNote, completedWorkouts } = useWorkoutStore()
   const { sessions, saveSession, clearSession } = useSessionProgressStore()
-  const { selectedProgram, ptMode } = useSettingsStore()
+  const { selectedProgram, ptMode, currentWeek: overrideWeek } = useSettingsStore()
+  const programStartDate = useProgramStartDate(selectedProgram)
   const logSet = useSetLogStore((s) => s.logSet)
   const logExtra = useSetLogStore((s) => s.logExtra)
   const program = getProgram(selectedProgram)
@@ -205,14 +206,25 @@ export default function ActiveWorkout() {
               className="rounded-[22px] border-2 border-plum bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-plum)]"
               data-testid="week-complete"
             >
-              <p className="font-poster text-[20px] leading-tight">Settimana completata!</p>
+              <p className="font-poster text-[20px] leading-tight">
+                {week >= program.durationWeeks ? 'Scheda finita!' : 'Settimana completata!'}
+              </p>
               <p className="mb-3 text-sm text-plum-soft">Manda il riepilogo al tuo PT</p>
-              <ShareWeekButton sessionsPlanned={weekDays.length} variant="primary" />
+              <ShareWeekButton
+                week={{
+                  programId: selectedProgram,
+                  weekNumber: week,
+                  days: weekDays,
+                  startDate: overrideWeek == null ? (program.startDate ?? programStartDate) : null,
+                }}
+                variant="primary"
+              />
             </div>
           ) : undefined
         }
         setLog={{
           runId: String(run.startedAt),
+          date: run.dateStr,
           onLogSet: (exercise, setNumber, set) => {
             if (exercise.track) logSet(setLogMeta(exercise.track, exercise.name), setNumber, set)
           },

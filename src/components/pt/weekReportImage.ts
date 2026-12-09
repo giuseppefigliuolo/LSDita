@@ -143,7 +143,7 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
   ctx.fillText(pill, REPORT_WIDTH / 2, 338)
 
   ctx.font = `bold 32px ${FONTS.mono}`
-  const week = `SETTIMANA ${formatWeekRange(report.start, report.end).toUpperCase()}`
+  const week = `SETTIMANA ${report.weekNumber} · ${formatWeekRange(report.start, report.end).toUpperCase()}`
   const ww = ctx.measureText(week).width + 64
   ctx.fillStyle = c.plum
   roundRect(ctx, (REPORT_WIDTH - ww) / 2, 384, ww, 64, 32)

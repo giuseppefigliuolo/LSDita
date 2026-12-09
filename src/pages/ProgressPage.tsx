@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import HistoryList from '../components/progress/HistoryList'
@@ -13,13 +13,14 @@ import { progressTotals } from '../utils/history'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 
 export default function ProgressPage() {
-  const { completedWorkouts, notes, getStreak, programStartDate } = useWorkoutStore()
+  const { completedWorkouts, notes, getStreak } = useWorkoutStore()
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
+  const programStartDate = useProgramStartDate(selectedProgram)
   const ptMode = useSettingsStore((s) => s.ptMode)
   const overrideWeek = useSettingsStore((s) => s.currentWeek)
   const program = getProgram(selectedProgram)
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
-  const sessionsPlanned = program.weeks.find((w) => w.weekNumber === weekNumber)?.days.length ?? 0
+  const weekDays = program.weeks.find((w) => w.weekNumber === weekNumber)?.days ?? []
   const totals = progressTotals(completedWorkouts)
 
   return (
@@ -41,7 +42,15 @@ export default function ProgressPage() {
 
       {ptMode && (
         <div className="mb-6">
-          <ShareWeekButton sessionsPlanned={sessionsPlanned} />
+          <ShareWeekButton
+            week={{
+              programId: selectedProgram,
+              weekNumber,
+              days: weekDays,
+              // The days of the week follow the start only while it sets the week
+              startDate: overrideWeek == null ? (program.startDate ?? programStartDate) : null,
+            }}
+          />
           <p className="mt-2 text-center text-xs text-brown">Un&apos;immagine della settimana da mandare al tuo PT</p>
         </div>
       )}

@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.26.0',
+    date: '2026-12-09',
+    title: 'Serie da correggere, settimane giuste, scheda che finisce',
+    items: [
+      'Una serie segnata male si corregge: in Progressi tocca un esercizio in "Carichi", poi la serie. Un errore (88 ripetizioni invece di 8) non resta più un record imbattibile.',
+      '"Condividi settimana" e "Serie" contano la settimana della scheda, la stessa di "Settimana completata!": se hai iniziato di mercoledì, il riepilogo non perde più le sessioni del weekend.',
+      'Scegliere la settimana in Impostazioni ora fa ripartire la scheda da lì, e la settimana dopo avanza da sola. Ogni programma ha la sua data di inizio, e dopo l\'ultima settimana arriva "Scheda finita!".',
+      '"Nuovo record!" parte dal quarto giorno di un esercizio, non dopo 3 settimane: una prova di tanto tempo fa non basta più. E poi: la streak sopravvive a un giorno di riposo, i jumpset si spostano in coppia, "Fai questo" non fa più partire l\'esercizio da solo.',
+    ],
+  },
+  {
     version: '1.25.3',
     date: '2026-12-09',
     title: 'Bottoni al loro posto su Android e nitidi su iPhone',
