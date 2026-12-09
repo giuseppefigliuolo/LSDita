@@ -78,7 +78,7 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
   return (
     <BottomSheet onClose={onClose} showCloseButton>
       {(dismiss) => (
-        <div className="px-5 pb-[max(24px,calc(env(safe-area-inset-bottom,0px)-12px))] text-plum" data-testid="body-entry-sheet">
+        <div className="px-5 pb-safe-[24px] text-plum" data-testid="body-entry-sheet">
           <h2 className="mb-1 font-poster text-[28px] leading-tight">Nuova misura</h2>
           <p className="mb-4 text-sm text-brown">Scrivi solo quello che hai misurato: il resto lo lasci vuoto.</p>
 

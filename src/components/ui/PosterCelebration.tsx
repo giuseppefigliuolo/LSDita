@@ -195,7 +195,7 @@ export default function PosterCelebration({
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-center gap-2 pt-4 pb-[max(32px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+      <div className="flex shrink-0 flex-col items-center gap-2 pt-4 pb-safe-[32px]">
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-brown">
           Tocca per chiudere
         </p>

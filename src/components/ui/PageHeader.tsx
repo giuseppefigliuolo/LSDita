@@ -16,7 +16,7 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
   return (
     <motion.header
       // Sticks under the status bar, not behind its cover (index.css body::before)
-      className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b-[3px] border-plum"
+      className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b-[3px] border-plum ios-app:pt-5"
       style={{
         backgroundColor: `color-mix(in srgb, ${COLOR.cream} 92%, transparent)`,
         backdropFilter: 'blur(16px)',
@@ -31,6 +31,7 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
           {backButton && (
             <motion.button
               onClick={() => navigate(-1)}
+              aria-label="Indietro"
               className="flex items-center justify-center w-9 h-9 border-[2.5px] border-plum cursor-pointer"
               style={{
                 backgroundColor: COLOR.cream,

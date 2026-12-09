@@ -90,7 +90,7 @@ export default function CalendarDaySheet({ day, notes, onClose }: Props) {
   return (
     <BottomSheet onClose={onClose} dragFrom="sheet" showCloseButton>
       {() => (
-        <div data-testid="calendar-day-sheet" className="px-5 pb-[max(28px,calc(env(safe-area-inset-bottom,0px)-12px))]">
+        <div data-testid="calendar-day-sheet" className="px-5 pb-safe-[28px]">
           <header className="mb-4 pr-12">
             <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-plum-muted">
               {weekday}

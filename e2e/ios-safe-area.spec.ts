@@ -13,19 +13,39 @@ import { expect, test } from './fixtures'
  *    under it (62px on top), the home indicator takes 34px at the bottom
  *  - iPhone from iOS 26.1: iOS paints its own bar above the page and reports 0
  *    on top (WebKit bug 301994), still 34px at the bottom
- *  - Android: no insets
+ *  - Android with a 3-button bar: no insets
+ *  - Android drawn edge to edge: the gesture bar is a 24px inset at the bottom
+ * The two platforms spend the bottom inset differently, and a fix for one
+ * must not move the other: on iPhone content sits 12px into the 34px inset
+ * (the home indicator is a thin bar), on Android it stays its design on top
+ * of the whole inset (the gesture bar is a strip to keep clear).
  * The screen is the iPhone 16 Pro / 17 one, 402×874.
  */
 
 const SCREEN = { width: 402, height: 874 }
 
 const PHONES = [
-  { name: 'iPhone, page under the status bar (iOS ≤ 26.0)', top: 62, bottom: 34 },
-  { name: 'iPhone, status bar painted by iOS (iOS 26.1+)', top: 0, bottom: 34 },
-  { name: 'Android', top: 0, bottom: 0 },
+  { name: 'iPhone, page under the status bar (iOS ≤ 26.0)', ios: true, top: 62, bottom: 34 },
+  { name: 'iPhone, status bar painted by iOS (iOS 26.1+)', ios: true, top: 0, bottom: 34 },
+  { name: 'Android', ios: false, top: 0, bottom: 0 },
+  { name: 'Android, edge to edge over the gesture bar', ios: false, top: 0, bottom: 24 },
 ] as const
 
 type Phone = (typeof PHONES)[number]
+
+/**
+ * Where a bottom button may sit, in px from the screen edge, for a bar that
+ * keeps it `design` px off the edge with no inset. iPhone: clear of the home
+ * indicator (~13px), 12px into the inset, never the inset on top. Android:
+ * the design on top of the whole gesture-bar inset, as before the iPhone
+ * fixes. A few px of slack: buttons are centred in their bars, a sheet's
+ * border can sit them a little lower.
+ */
+function bottomRange(phone: Phone, design: number) {
+  return phone.ios
+    ? { min: 12, max: Math.max(design, phone.bottom - 12) + 6 }
+    : { min: design + phone.bottom - 4, max: design + phone.bottom + 6 }
+}
 
 test.use({ viewport: SCREEN })
 
@@ -33,7 +53,9 @@ test.use({ viewport: SCREEN })
 const CREAM_BLUE = 0xc5
 const RAY_BLUE = 0x8a
 
+/** Opens the app as on each phone: on iPhone, as added to the Home screen */
 async function open(page: Page, phone: Phone, path: string, { pt = false } = {}) {
+  if (phone.ios) await asIOSApp(page)
   const cdp = await page.context().newCDPSession(page)
   // Not in Playwright's protocol types yet
   await (cdp as unknown as { send(method: string, params: object): Promise<unknown> }).send(
@@ -151,11 +173,11 @@ for (const phone of PHONES) {
         await expect(page.getByRole('button', { name: tab, exact: true })).toHaveAttribute('aria-current', 'page')
         await settled(page.getByRole('navigation').locator('> div'))
 
+        // iPhone: 12 + the whole 34px inset left the nav 46px up. Android: 12px over the gesture bar
         const gap = await navGap(page)
-        // Clear of the home indicator (its bar sits in the bottom ~13px)…
-        expect(gap, `${tab}: nav over the home indicator`).toBeGreaterThanOrEqual(12)
-        // …but not floating: 12 + the whole 34px inset left the iPhone nav 46px up
-        expect(gap, `${tab}: nav floating above the screen edge`).toBeLessThanOrEqual(24)
+        const { min, max } = bottomRange(phone, 12)
+        expect(gap, `${tab}: nav over the home indicator / gesture bar`).toBeGreaterThanOrEqual(min)
+        expect(gap, `${tab}: nav floating above the screen edge`).toBeLessThanOrEqual(max)
 
         expect(await endClearance(page), `${tab}: the end of the page under the nav`).toBeGreaterThanOrEqual(12)
       }
@@ -191,8 +213,9 @@ for (const phone of PHONES) {
     const expectLow = async (button: Locator, design: number) => {
       const gap = await buttonGap(button)
       const name = (await button.textContent())?.trim()
-      expect(gap, `${name} over the home indicator`).toBeGreaterThanOrEqual(12)
-      expect(gap, `${name} floating`).toBeLessThanOrEqual(Math.max(design, phone.bottom - 12) + 6)
+      const { min, max } = bottomRange(phone, design)
+      expect(gap, `${name} over the home indicator / gesture bar`).toBeGreaterThanOrEqual(min)
+      expect(gap, `${name} floating`).toBeLessThanOrEqual(max)
     }
 
     await open(page, phone, '#/workout/1/a', { pt: true })
@@ -225,8 +248,7 @@ async function asIOSApp(page: Page) {
 
 for (const phone of PHONES) {
   test(`${phone.name}: the runner's top buttons sit close under the status bar`, async ({ page }) => {
-    const iPhone = phone.bottom > 0
-    if (iPhone) await asIOSApp(page)
+    const iPhone = phone.ios
     await open(page, phone, '#/workout/1/a/active', { pt: true })
     await page.getByRole('button', { name: /^Inizia/ }).click()
     const close = page.getByRole('button', { name: 'Chiudi' }).first()
@@ -275,26 +297,25 @@ async function edgeButtons(page: Page, statusBar: number) {
  * - `topRoom`: the screen keeps its top buttons that many px under Android's
  *   status bar; on iPhone the status bar is already empty room, so ≤ 24px
  * - `bottomRoom`: the bottom bar keeps its buttons that many px off the edge
- *   on Android; on iPhone 12px into the 34px inset, not the inset on top
+ *   on Android, on top of the gesture bar; on iPhone 12px into the 34px inset
+ *   (bottomRange)
  */
 async function expectSpacing(page: Page, phone: Phone, screen: string, { topRoom, bottomRoom }: { topRoom?: number; bottomRoom?: number }) {
-  const iPhone = phone.bottom > 0
+  const iPhone = phone.ios
   const { top, low } = await edgeButtons(page, phone.top)
   expect(top.top - phone.top, `${screen}: "${top.name}" under the status bar`).toBeGreaterThanOrEqual(0)
-  expect(low.gap, `${screen}: "${low.name}" over the home indicator`).toBeGreaterThanOrEqual(iPhone ? 12 : 0)
+  expect(low.gap, `${screen}: "${low.name}" over the home indicator / gesture bar`).toBeGreaterThanOrEqual(iPhone ? 12 : phone.bottom)
   if (topRoom != null) {
     expect(top.top - phone.top, `${screen}: room above "${top.name}"`).toBeLessThanOrEqual(iPhone ? 24 : topRoom + 2)
   }
   if (bottomRoom != null) {
-    expect(low.gap, `${screen}: "${low.name}" floating`).toBeLessThanOrEqual(Math.max(bottomRoom, phone.bottom - 12) + 6)
+    const { min, max } = bottomRange(phone, bottomRoom)
+    expect(low.gap, `${screen}: "${low.name}" off its place`).toBeGreaterThanOrEqual(min)
+    expect(low.gap, `${screen}: "${low.name}" floating`).toBeLessThanOrEqual(max)
   }
 }
 
-/** Opens the app as on each phone: on iPhone, as added to the Home screen */
-async function openOn(page: Page, phone: Phone, path: string, opts?: { pt?: boolean }) {
-  if (phone.bottom > 0) await asIOSApp(page)
-  await open(page, phone, path, opts)
-}
+const openOn = open
 
 /** One lift, one set: "Serie fatta" ends the session */
 const ONE_SET_DAY = {
@@ -390,5 +411,35 @@ for (const phone of PHONES) {
       await page.waitForTimeout(900) // slid up and settled
       await expectSpacing(page, phone, 'Novità', { bottomRoom: 16 })
     })
+  })
+}
+
+/**
+ * Pages that scroll: since iOS 26 the system blurs scrolling content right
+ * under the status bar (the scroll edge effect), so their first button keeps
+ * 28px under it or it shows soft. Screens that don't scroll (runner, test)
+ * aren't blurred and sit closer.
+ */
+const SCROLLING_PAGES = [
+  ['day plan', '#/workout/1/monday'],
+  ['Riscaldamento', '#/warmup'],
+  ['Test', '#/tests'],
+  ['Home', ''],
+  ['Timer', '#/timer'],
+  ['Logbook', '#/logbook'],
+  ['Progressi', '#/progress'],
+  ['Impostazioni', '#/settings'],
+] as const
+
+for (const phone of PHONES.filter((p) => p.ios)) {
+  test(`${phone.name}: on pages that scroll, the first button is clear of the status bar's blur`, async ({ page }) => {
+    await openOn(page, phone, '')
+    for (const [name, path] of SCROLLING_PAGES) {
+      await page.goto(path)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.waitForTimeout(700) // entrance animations
+      const { top } = await edgeButtons(page, phone.top)
+      expect(top.top - phone.top, `${name}: "${top.name}" in the blur under the status bar`).toBeGreaterThanOrEqual(28)
+    }
   })
 }

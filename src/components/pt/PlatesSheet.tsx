@@ -51,7 +51,7 @@ export default function PlatesSheet({ kg, onClose }: { kg: number; onClose: () =
   return (
     <BottomSheet onClose={onClose} showCloseButton>
       {(dismiss) => (
-        <div className="px-5 pb-[max(24px,calc(env(safe-area-inset-bottom,0px)-12px))] text-plum" data-testid="plates-sheet">
+        <div className="px-5 pb-safe-[24px] text-plum" data-testid="plates-sheet">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-soft">Dischi per lato</p>
           <h2 className="font-poster text-[34px] leading-tight">{kgText(kg)} kg</h2>
           <p className="text-sm text-brown">Bilanciere {kgText(barKg)} kg</p>
