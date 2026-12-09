@@ -11,6 +11,7 @@ const setLog = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-set-log') ?? '{"state":{"entries":[]}}').state.entries)
 
 test('turning PT mode on brands the app and hides the logbook', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T10:00:00+01:00') })
   await page.goto('#/settings')
   await page.getByRole('switch', { name: 'Giovanni Chiurazzi PT' }).click()
 
@@ -36,8 +37,9 @@ test('turning PT mode on brands the app and hides the logbook', async ({ page })
 })
 
 test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T10:00:00+01:00') })
   await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
+    localStorage.clear()
     localStorage.setItem(
       'LSDita-settings',
       JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
@@ -99,8 +101,9 @@ test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', asy
 })
 
 test('"oppure" swaps the exercise in the preview, and last time shows up next time', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T10:00:00+01:00') })
   await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
+    localStorage.clear()
     localStorage.setItem(
       'LSDita-settings',
       JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
