@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
-import { installIOSViewportFix } from './utils/iosViewportFix'
+import { installIOSViewportFix, markIOSApp } from './utils/iosViewportFix'
 import { watchStorageProtection } from './store/useStorageProtectionStore'
 import { useSettingsStore } from './store/useSettingsStore'
 import { prepareProgram } from './utils/getProgram'
 
+markIOSApp()
 installIOSViewportFix()
 watchStorageProtection()
 

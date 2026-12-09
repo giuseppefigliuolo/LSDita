@@ -13,6 +13,8 @@ import {
   loggedSets,
   setLogEntryId,
   suggestSet,
+  recordsOpen,
+  trackFirstDate,
   trackSets,
 } from '../../utils/setLog'
 import TimedExerciseView from './TimedExerciseView'
@@ -345,7 +347,10 @@ export default function WorkoutRunner({
           )}
           hint={lastTimeHint(historyOf(exercise)[0]?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
-          history={trackSets(logEntries, exercise.track)}
+          history={
+            // No records yet in a lift's first weeks: an empty history beats nothing
+            recordsOpen(trackFirstDate(logEntries, exercise.track)) ? trackSets(logEntries, exercise.track) : []
+          }
           onLog={(set) => setLog.onLogSet(exercise, currentSet, set)}
           onLogExtra={(index, set) => setLog.onLogExtra(exercise, currentSet, index, set)}
           then={

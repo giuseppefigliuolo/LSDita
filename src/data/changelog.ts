@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.25.2',
+    date: '2026-12-09',
+    title: 'Bottoni in basso al loro posto su iPhone, record più chiari',
+    items: [
+      'Su iPhone i bottoni in fondo all\'allenamento ("Serie fatta", "Inizia", la fine della sessione e i test) non restano più sospesi a metà: stanno appena sopra la barra della Home, come su Android.',
+      'Lo stesso per i fogli che salgono dal basso, come il calendario, le misure e i dischi. E in alto, durante l\'allenamento, i bottoni salgono sotto l\'orologio senza la fascia vuota.',
+      '"Nuovo record!" scrive i chili con l\'unità (44kg×14) e arriva dopo 3 settimane che fai quell\'esercizio: all\'inizio i carichi si stanno ancora trovando e ogni serie sarebbe un record.',
+    ],
+  },
+  {
     version: '1.25.1',
     date: '2026-12-09',
     title: 'Su iPhone la barra in basso e l\'intestazione tornano al loro posto',

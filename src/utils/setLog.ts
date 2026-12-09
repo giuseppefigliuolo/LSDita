@@ -1,7 +1,7 @@
 import type { Exercise, LoggedSet, SetLogEntry } from '../types'
 import { formatKg } from './benchmarks'
 import { kgText } from './plates'
-import { isInWeekOf } from './dateUtils'
+import { isInWeekOf, parseLocalDate, toLocalISODate } from './dateUtils'
 
 /** Default −/+ step of the kilos in the set log */
 export const DEFAULT_KG_STEP = 2.5
@@ -152,6 +152,29 @@ export function trackSets(entries: readonly SetLogEntry[], track: string): Logge
   return chronological(entries.filter((e) => e.track === track)).flatMap(loggedSets)
 }
 
+/**
+ * Records start once a lift has 3 weeks of history: in the first weeks the
+ * loads are still being found and nearly every set would be "Nuovo record!".
+ */
+export const RECORD_WARMUP_DAYS = 21
+
+/** The day records open for a lift first logged on `firstDate` (YYYY-MM-DD) */
+function recordsOpenFrom(firstDate: string): string {
+  const day = parseLocalDate(firstDate)
+  day.setDate(day.getDate() + RECORD_WARMUP_DAYS)
+  return toLocalISODate(day)
+}
+
+/** Whether a set logged on `date` can be a record, for a lift first logged on `firstDate` */
+export function recordsOpen(firstDate: string | undefined, date: string = toLocalISODate()): boolean {
+  return firstDate != null && date >= recordsOpenFrom(firstDate)
+}
+
+/** The day a lift was first logged, if ever */
+export function trackFirstDate(entries: readonly SetLogEntry[], track: string): string | undefined {
+  return chronological(entries.filter((e) => e.track === track && loggedSets(e).length > 0))[0]?.date
+}
+
 export interface RecordEvent extends SetRecord {
   track: string
   exerciseName: string
@@ -159,14 +182,18 @@ export interface RecordEvent extends SetRecord {
   weekNumber: number
 }
 
-/** Every record set so far, replaying the log in order; newest first */
+/** Every record set so far, replaying the log in order; newest first (none in a lift's first RECORD_WARMUP_DAYS) */
 export function listRecords(entries: readonly SetLogEntry[]): RecordEvent[] {
   const history = new Map<string, LoggedSet[]>()
   const events: RecordEvent[] = []
+  const firstDates = new Map<string, string>()
   for (const entry of chronological(entries)) {
     const sets = history.get(entry.track) ?? []
-    for (const set of loggedSets(entry)) {
-      const record = detectRecord(sets, set)
+    const loggedNow = loggedSets(entry)
+    if (loggedNow.length > 0 && !firstDates.has(entry.track)) firstDates.set(entry.track, entry.date)
+    const open = recordsOpen(firstDates.get(entry.track), entry.date)
+    for (const set of loggedNow) {
+      const record = open ? detectRecord(sets, set) : null
       if (record) {
         events.push({
           ...record,

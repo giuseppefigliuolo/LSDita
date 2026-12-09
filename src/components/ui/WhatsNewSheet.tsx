@@ -95,7 +95,7 @@ export default function WhatsNewSheet({ entries, current, mode, onClose }: Props
             ))}
           </ol>
 
-          <div className="sticky bottom-0 z-10 border-t-2 border-dashed border-sand bg-cream px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
+          <div className="sticky bottom-0 z-10 border-t-2 border-dashed border-sand bg-cream px-5 pt-3 pb-[max(1rem,calc(env(safe-area-inset-bottom,0px)-12px))]">
             <Button size="lg" fullWidth onClick={dismiss}>
               Allez!
             </Button>

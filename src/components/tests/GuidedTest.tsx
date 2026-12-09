@@ -202,7 +202,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
   } else {
     screen = (
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-14 pb-6 tiny:pt-3">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-14 ios-app:pt-5 pb-6 tiny:pt-3">
           <Header onClose={close} />
           <h1 className="mt-5 font-poster text-[30px] leading-[1.1] [text-wrap:balance]">{test.label}</h1>
           <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-plum-muted">{phaseLabel}</p>
@@ -224,7 +224,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
             unit="un secondo"
           />
         </div>
-        <div className="shrink-0 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+        <div className="shrink-0 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
           <Button size="lg" fullWidth onClick={begin} className="h-[60px]">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon points="5 3 19 12 5 21" />
@@ -271,7 +271,7 @@ function Verdict({ title, detail, onClose, children }: { title: string; detail: 
   const color = getExerciseColor(0)
   return (
     <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: color.bg }}>
-      <div className="px-5 pt-14 tiny:pt-3">
+      <div className="px-5 pt-14 ios-app:pt-5 tiny:pt-3">
         <Header onClose={onClose} />
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-5 text-center">
@@ -286,7 +286,7 @@ function Verdict({ title, detail, onClose, children }: { title: string; detail: 
           {detail}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[calc(34px+env(safe-area-inset-bottom,0px))] tiny:pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-[max(34px,calc(env(safe-area-inset-bottom,0px)-12px))] tiny:pb-[max(14px,calc(env(safe-area-inset-bottom,0px)-12px))]">
         {children}
       </div>
     </div>

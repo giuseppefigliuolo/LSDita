@@ -44,6 +44,16 @@ function isEditing(el: Element | null = document.activeElement): boolean {
   return el instanceof HTMLElement && el.isContentEditable
 }
 
+/**
+ * Marks <html data-ios-app> in the app added to an iPhone's Home screen. The
+ * status bar there is already empty room above the page, so screens drop the
+ * top padding they keep on Android (`ios-app:` in index.css). The safe-area
+ * inset can't tell: since iOS 26.1 it reads 0 on top (WebKit bug 301994).
+ */
+export function markIOSApp(): void {
+  if (isIOS() && isStandalone()) document.documentElement.setAttribute('data-ios-app', '')
+}
+
 export function installIOSViewportFix(): void {
   if (installed || !isIOS() || !isStandalone()) return
   installed = true
