@@ -15,7 +15,8 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
 
   return (
     <motion.header
-      className="sticky top-0 z-40 border-b-[3px] border-plum"
+      // Sticks under the status bar, not behind its cover (index.css body::before)
+      className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b-[3px] border-plum"
       style={{
         backgroundColor: `color-mix(in srgb, ${COLOR.cream} 92%, transparent)`,
         backdropFilter: 'blur(16px)',

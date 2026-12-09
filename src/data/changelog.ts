@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.25.1',
+    date: '2026-12-09',
+    title: 'Su iPhone la barra in basso e l\'intestazione tornano al loro posto',
+    items: [
+      'Su iPhone, con l\'app aggiunta alla schermata Home, la barra in basso scende vicino al bordo come su Android e non resta più sospesa a metà.',
+      'Il sole dell\'intestazione sfuma sotto l\'orologio e la batteria invece di sembrare tagliato.',
+      'Su iPhone, nel Riscaldamento e nei Test il titolo in alto non finisce più sotto l\'orologio mentre scorri.',
+    ],
+  },
+  {
     version: '1.25.0',
     date: '2026-12-09',
     title: 'Jumpset veri, chili al grammo e una home da palestra',
