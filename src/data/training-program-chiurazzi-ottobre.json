@@ -1,8 +1,9 @@
 {
   "id": "chiurazzi_ottobre",
   "name": "Scheda Ottobre · Giovanni Chiurazzi PT",
-  "description": "Scheda di sala pesi di Giovanni Chiurazzi, personal trainer (dal 20.10.2026). Tre sessioni, A, B e C, da fare quando vuoi nella settimana, lasciando almeno un giorno tra due sessioni. Come si legge: \"3×8–10\" = 3 serie da 8 a 10 ripetizioni; quando le chiudi tutte al massimo, la volta dopo sali di peso. Jumpset (JS): due esercizi alternati, una serie di ciascuno a turno, ognuna seguita dal suo recupero. Recuperi: 3–4 minuti su panca e sugli esercizi pesanti, 2 minuti su tutto il resto (+30\" con un tocco se serve). Ogni settimana è un passo della progressione della scheda; dopo ogni serie segna kg e ripetizioni fatte.",
+  "description": "Scheda di sala pesi di Giovanni Chiurazzi, personal trainer (dal 20.10.2026). Tre sessioni, A, B e C, da fare quando vuoi nella settimana, lasciando almeno un giorno tra due sessioni. Come si legge: \"3×8–10\" = 3 serie da 8 a 10 ripetizioni; quando le chiudi tutte al massimo, la volta dopo sali di peso. Jumpset (JS): due esercizi alternati, una serie di ciascuno a turno, ognuna seguita dal suo recupero. Recuperi: 3–4 minuti su panca e sugli esercizi pesanti, 2 minuti su tutto il resto (+30\" con un tocco se serve). Ogni settimana è un passo della progressione della scheda; dopo la sesta si ripete l'ultima, finché non arriva la scheda nuova. Dopo ogni serie segna kg e ripetizioni fatte.",
   "durationWeeks": 6,
+  "openEnded": true,
   "warmup": {
     "title": "Riscaldamento veloce",
     "summary": "5–7'",
@@ -2043,7 +2044,7 @@
     },
     {
       "weekNumber": 6,
-      "theme": "Chiusura scheda",
+      "theme": "Ultimo passo",
       "description": "Cosa cambia: Panca piana 85 kg 3×8.",
       "volumeMultiplier": 1,
       "days": [

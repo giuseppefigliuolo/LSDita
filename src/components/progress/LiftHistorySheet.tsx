@@ -2,6 +2,7 @@ import { useState } from 'react'
 import BottomSheet from '../ui/BottomSheet'
 import Button from '../ui/Button'
 import SetLogger from '../timer/SetLogger'
+import LiftChart from './LiftChart'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import type { LoggedSet } from '../../types'
 import { DEFAULT_KG_STEP, getTrackHistory, listRecords } from '../../utils/setLog'
@@ -61,8 +62,19 @@ export default function LiftHistorySheet({
     <BottomSheet onClose={onClose} showCloseButton dragFrom="handle">
       {() => (
         <div className="px-5 pb-safe-[24px] text-plum" data-testid="lift-history-sheet">
-          <h2 className="font-poster text-[26px] leading-tight pr-10">{name}</h2>
-          <p className="mb-4 text-sm text-brown">Tocca una serie per correggerla o toglierla.</p>
+          <h2 className="mb-4 pr-10 font-poster text-[26px] leading-tight">{name}</h2>
+
+          {history.length > 0 && (
+            <section aria-labelledby="lift-trend-title" className="mb-6">
+              <h3 id="lift-trend-title" className="mb-2 font-poster text-[19px] leading-tight">
+                Andamento
+              </h3>
+              <LiftChart history={history} />
+            </section>
+          )}
+
+          <h3 className="font-poster text-[19px] leading-tight">Sessioni</h3>
+          <p className="mb-3 text-sm text-brown">Tocca una serie per correggerla o toglierla.</p>
 
           {history.length === 0 && <p className="py-6 text-center text-sm text-brown">Nessuna serie salvata.</p>}
 

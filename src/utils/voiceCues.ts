@@ -1,6 +1,7 @@
 import type { Exercise } from '../types'
 import { getLoadTag } from './loadTag'
 import { countWord, numberToItalian } from './spokenText'
+import { parseRepsRange } from './setLog'
 import { CHRISTMAS_GREETING, isChristmasTime } from './christmas'
 
 /**
@@ -20,9 +21,16 @@ function reps(n: number): string {
   return n === 1 ? 'una ripetizione' : `${numberToItalian(n)} ripetizioni`
 }
 
-/** "Cinque serie da dieci secondi", "Tre serie da otto ripetizioni", "Sei serie, sei ripetizioni da sette secondi" */
-export function describeVolume(ex: Pick<Exercise, 'type' | 'sets' | 'repsPerSet' | 'hangTime'>): string {
+/**
+ * "Cinque serie da dieci secondi", "Tre serie da otto ripetizioni", "Tre serie
+ * da dieci a dodici ripetizioni", "Sei serie, sei ripetizioni da sette secondi"
+ */
+export function describeVolume(
+  ex: Pick<Exercise, 'type' | 'sets' | 'repsPerSet' | 'hangTime'> & Partial<Pick<Exercise, 'repsTarget'>>,
+): string {
   const sets = `${countWord(ex.sets, true)} serie`
+  const range = ex.type === 'reps' ? parseRepsRange(ex.repsTarget) : null
+  if (range) return capitalize(`${sets} da ${numberToItalian(range[0])} a ${reps(range[1])}`)
   if (ex.type === 'reps') return capitalize(`${sets} da ${reps(ex.repsPerSet)}`)
   if (ex.repsPerSet > 1) return capitalize(`${sets}, ${reps(ex.repsPerSet)} da ${seconds(ex.hangTime)}`)
   return capitalize(`${sets} da ${seconds(ex.hangTime)}`)
@@ -52,7 +60,8 @@ export function describeLoad(ex: Pick<Exercise, 'load' | 'resolvedLoad' | 'weigh
  * "Prossimo: Trave semi-arcuata 20 mm. Togli 1,5 kg. Cinque serie da dieci secondi."
  */
 export function describeNextExercise(
-  ex: Pick<Exercise, 'name' | 'type' | 'sets' | 'repsPerSet' | 'hangTime' | 'load' | 'resolvedLoad' | 'weight'>,
+  ex: Pick<Exercise, 'name' | 'type' | 'sets' | 'repsPerSet' | 'hangTime' | 'load' | 'resolvedLoad' | 'weight'> &
+    Partial<Pick<Exercise, 'repsTarget'>>,
 ): string {
   const parts = [`Prossimo: ${ex.name.trim()}`]
   const load = describeLoad(ex)

@@ -36,6 +36,15 @@ describe('describeVolume', () => {
     expect(describeVolume({ type: 'reps', sets: 3, repsPerSet: 8, hangTime: 0 })).toBe('Tre serie da otto ripetizioni')
     expect(describeVolume({ type: 'reps', sets: 1, repsPerSet: 1, hangTime: 0 })).toBe('Una serie da una ripetizione')
   })
+  it('says a range of reps from one end to the other', () => {
+    expect(describeVolume({ type: 'reps', sets: 3, repsPerSet: 12, hangTime: 0, repsTarget: '10–12' })).toBe(
+      'Tre serie da dieci a dodici ripetizioni',
+    )
+    // A list of per-set reps keeps the number to aim for
+    expect(describeVolume({ type: 'reps', sets: 3, repsPerSet: 8, hangTime: 0, repsTarget: '8 · 8 · 6' })).toBe(
+      'Tre serie da otto ripetizioni',
+    )
+  })
   it('names reps and time for repeaters', () => {
     expect(describeVolume({ type: 'repeaters', sets: 6, repsPerSet: 6, hangTime: 7 })).toBe(
       'Sei serie, sei ripetizioni da sette secondi',

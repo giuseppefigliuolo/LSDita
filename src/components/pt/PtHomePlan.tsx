@@ -6,23 +6,19 @@ import { getJumpsetPartner } from '../../utils/jumpset'
 import Button from '../ui/Button'
 import DoneStamp from '../ui/DoneStamp'
 import { PT_NAME } from './brand'
-
-/** One pastel per card of the week, in order: A, B and C never look alike */
-const DAY_PASTEL = [
-  'bg-pastel-coral',
-  'bg-pastel-mint',
-  'bg-pastel-lavender',
-  'bg-pastel-butter',
-  'bg-pastel-sage',
-]
-
-const dayPastel = (index: number) => DAY_PASTEL[index % DAY_PASTEL.length]
+import { dayPastel } from './dayPastel'
 
 interface PtHomePlanProps {
   /** The week's sessions (A, B, C…), all "quando vuoi" */
   days: TrainingDay[]
-  /** The card's last week: once it's all done, the card is over (not "see you next week") */
-  lastWeek?: boolean
+  /**
+   * The card's last week, once it's all done: `card` the card is over (not
+   * "see you next week"); `steps` its progression is, and the weeks after
+   * repeat the last one (an open-ended card)
+   */
+  closing?: 'card' | 'steps'
+  /** Weeks of progression in the card, for `closing: 'steps'` */
+  steps?: number
   statusOf: (day: TrainingDay) => DayStatus
   onOpenDay: (day: TrainingDay) => void
   /** e.g. "5–7'"; absent, no warm-up link */
@@ -35,7 +31,7 @@ interface PtHomePlanProps {
  * (a jumpset as "A ⇄ B") and the warm-up; then the week as one row of
  * cards, each with its own colour, stamped when done.
  */
-export default function PtHomePlan({ days, lastWeek = false, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
+export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
   const nextIndex = days.findIndex((d) => statusOf(d) !== 'done')
   const next = nextIndex >= 0 ? days[nextIndex] : null
 
@@ -55,13 +51,22 @@ export default function PtHomePlan({ days, lastWeek = false, statusOf, onOpenDay
           data-testid="pt-next"
           className="poster-card relative mb-6 rounded-[26px] bg-pastel-butter px-5 pt-5 pb-6 text-plum"
         >
-          {lastWeek ? (
+          {closing === 'card' ? (
             <>
               <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Ultima settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Scheda finita!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
                 Hai chiuso l&apos;ultima settimana. Chiedi a {PT_NAME} la prossima scheda: intanto puoi rifare
                 le sessioni che vuoi.
+              </p>
+            </>
+          ) : closing === 'steps' ? (
+            <>
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Ultimo passo della scheda</p>
+              <h2 className="mt-1 font-poster text-[30px] leading-tight">Progressione completata!</h2>
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+                Hai fatto {steps ? `tutte e ${steps} le settimane` : 'tutte le settimane'} della scheda. Dalla
+                prossima si ripete l&apos;ultima, finché {PT_NAME} non ti dà la scheda nuova.
               </p>
             </>
           ) : (

@@ -1,7 +1,7 @@
 import type { CompletedWorkout, TrainingProgram } from '../types'
 import { formatDayMonthIT, parseLocalDate } from './dateUtils'
 import { isRunOfDay } from './dayStatus'
-import { getWeekDateRange } from './programUtils'
+import { findProgramWeek, getWeekDateRange } from './programUtils'
 import { workoutDate } from './trainingCalendar'
 
 /** One week of the Progressi "Storico": its sessions, newest first */
@@ -43,7 +43,7 @@ export function groupHistoryByWeek(
   }
 
   return [...byWeek.entries()].map(([weekNumber, list]) => {
-    const week = program?.weeks.find((pw) => pw.weekNumber === weekNumber)
+    const week = program ? findProgramWeek(program, weekNumber) : undefined
     const plannedDays = week?.days.filter((d) => !d.daily) ?? []
     const finished = list.filter((w) => !w.partial)
     return {

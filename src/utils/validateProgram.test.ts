@@ -63,6 +63,15 @@ describe('validateProgramJson', () => {
   it('rejects a non-object', () => {
     expect(validateProgramJson('[]').ok).toBe(false)
   })
+
+  it('takes openEnded only as true or false', () => {
+    const program = clone(homeProgram) as Record<string, unknown>
+    expect(validateProgramJson(JSON.stringify({ ...program, openEnded: true })).ok).toBe(true)
+    expect(validateProgramJson(JSON.stringify({ ...program, openEnded: 'sì' }))).toEqual({
+      ok: false,
+      error: 'Campo "openEnded" deve essere true o false.',
+    })
+  })
 })
 
 describe('validateProgram errors point at the field', () => {

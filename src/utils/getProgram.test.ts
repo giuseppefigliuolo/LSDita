@@ -5,6 +5,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import type { Exercise, TrainingDay, TrainingProgram } from '../types'
 import { getOriginalDay, getProgram, programSource } from './getProgram'
 import { BUILT_IN_PROGRAM_IDS, loadProgram } from './programLoader'
+import { getWorkoutForDay } from './programUtils'
 
 describe('programSource', () => {
   it('reads a built-in program from itself', () => {
@@ -159,6 +160,32 @@ describe('getProgram', () => {
     expect(loaded.resolvedLoad?.total).toBe(68)
     expect(loaded.resolvedLoad?.offload).toBe(2)
     expect(loaded.weight).toBe('68 kg tot · togli 2 kg')
+  })
+})
+
+describe('getProgram past the end of an open-ended card', () => {
+  beforeAll(async () => {
+    await loadProgram('chiurazzi_ottobre')
+  })
+  beforeEach(() => {
+    useSettingsStore.setState({ dayOverrides: {}, customProgram: null })
+  })
+
+  it('repeats the last week, and a day edited in week 8 stays in week 8', () => {
+    const card = getProgram('chiurazzi_ottobre')
+    expect(card.openEnded).toBe(true)
+    const lastA = getWorkoutForDay(card, card.durationWeeks, 'a')!
+    expect(getWorkoutForDay(card, 8, 'a')?.exercises.map((e) => e.id)).toEqual(lastA.exercises.map((e) => e.id))
+
+    useSettingsStore.getState().setDayOverride('chiurazzi_ottobre', 8, 'a', { ...lastA, title: 'A accorciata' })
+    const edited = getProgram('chiurazzi_ottobre')
+    expect(getWorkoutForDay(edited, 8, 'a')?.title).toBe('A accorciata')
+    // The other days of week 8, and the weeks around it, are the last week as it is
+    expect(getWorkoutForDay(edited, 8, 'b')?.title).toBe(getWorkoutForDay(card, 6, 'b')?.title)
+    expect(getWorkoutForDay(edited, 7, 'a')?.title).toBe(lastA.title)
+    expect(getWorkoutForDay(edited, 9, 'a')?.title).toBe(lastA.title)
+    // "Ripristina" in week 8 goes back to the last week's day
+    expect(getOriginalDay('chiurazzi_ottobre', 8, 'a')?.title).toBe(lastA.title)
   })
 })
 

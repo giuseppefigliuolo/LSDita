@@ -10,6 +10,9 @@ import { formatPrimes, formatSeconds } from '../../utils/dateUtils'
 import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
 import { FEELINGS, type Feeling } from '../../utils/feelings'
+import { kgText } from '../../utils/plates'
+import type { SessionLift } from '../../utils/sessionReport'
+import ChangePill from '../pt/ChangePill'
 
 interface WorkoutCompleteProps {
   dayTitle: string
@@ -23,6 +26,8 @@ interface WorkoutCompleteProps {
   setsLogged?: number
   /** The last session of the week in PT mode: "Condividi settimana" */
   weekDone?: ReactNode
+  /** The lifts logged in this run against the last time (the gym): shown when there is one */
+  lifts?: SessionLift[]
   skippedExercises: string[]
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
@@ -84,6 +89,7 @@ export default function WorkoutComplete({
   hangSeconds,
   setsLogged,
   weekDone,
+  lifts = [],
   skippedExercises,
   onSave,
   onClose,
@@ -156,6 +162,8 @@ export default function WorkoutComplete({
             )}
           </div>
 
+          {lifts.length > 0 && <SessionLifts lifts={lifts} />}
+
           {weekDone}
 
           <div className="flex flex-col gap-3">
@@ -211,5 +219,61 @@ export default function WorkoutComplete({
         </Button>
       </div>
     </motion.div>
+  )
+}
+
+/** A set as the log writes it: "85 kg × 8" */
+const setText = (set: { kg: number; reps: number }) => `${kgText(set.kg)} kg × ${set.reps}`
+
+/**
+ * "Com'è andata": every lift of the session with today's best
+ * set, the last time's and how it changed; a 🏆 on the lifts with a record.
+ */
+function SessionLifts({ lifts }: { lifts: SessionLift[] }) {
+  const records = lifts.reduce((n, l) => n + l.records.length, 0)
+  return (
+    <section
+      aria-labelledby="session-lifts-title"
+      data-testid="session-lifts"
+      className="rounded-[22px] border-2 border-plum bg-paper px-4 pt-3.5 pb-1.5 shadow-[3px_3px_0_var(--color-plum)]"
+    >
+      {/* The title stays whole: on a narrow phone the badge goes under it */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <h3 id="session-lifts-title" className="whitespace-nowrap font-poster text-[20px] leading-tight">
+          Com&apos;è andata
+        </h3>
+        {records > 0 && (
+          <span
+            data-testid="session-records"
+            className="shrink-0 whitespace-nowrap rounded-full border-2 border-plum bg-mustard px-2 py-0.5 font-mono text-[11px] font-bold shadow-[2px_2px_0_var(--color-plum)]"
+          >
+            🏆 {records} record
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-brown">La serie migliore di oggi, e quella dell&apos;ultima volta.</p>
+      <ul className="mt-1.5 divide-y-2 divide-dashed divide-sand">
+        {lifts.map((lift) => (
+          <li key={lift.track} className="flex items-center gap-3 py-2.5" data-testid="session-lift">
+            <div className="min-w-0 flex-1">
+              <p className="text-[14px] font-extrabold leading-tight [overflow-wrap:anywhere]">
+                {lift.records.length > 0 && (
+                  <span role="img" aria-label="Record" className="mr-1">
+                    🏆
+                  </span>
+                )}
+                {lift.name}
+              </p>
+              <p className="mt-0.5 font-mono text-[12px] font-bold leading-snug">{setText(lift.best)}</p>
+              {/* Its own line: on a 320px phone "prima 85 kg × 6" never breaks in the middle */}
+              {lift.previous && (
+                <p className="font-mono text-[11px] leading-snug text-plum-muted">prima {setText(lift.previous)}</p>
+              )}
+            </div>
+            <ChangePill change={lift.change} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

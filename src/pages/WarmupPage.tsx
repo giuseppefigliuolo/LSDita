@@ -5,7 +5,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import { useProgramStartDate } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
-import { getActiveWeekNumber } from '../utils/programUtils'
+import { findProgramWeek, getActiveWeekNumber } from '../utils/programUtils'
 import {
   describeOffload,
   formatKg,
@@ -46,7 +46,7 @@ export default function WarmupPage() {
   }
 
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
-  const week = program.weeks.find((w) => w.weekNumber === weekNumber)
+  const week = findProgramWeek(program, weekNumber)
   const config = program.benchmarks
   // Daily low-load routines need no ramp: only the sessions' working loads count
   const weekLoads = week

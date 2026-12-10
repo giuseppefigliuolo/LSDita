@@ -95,7 +95,6 @@ export function getBestSet(
   return best
 }
 
-/** Kilos within 0–500, rounded to 0.25 (a typo or a cleared field never becomes a record) */
 /**
  * The −/+ steps for the kilos, picked by tapping the step: fine for small
  * jumps (a +1 or +1,25 on weighted pull-ups), big to climb fast
@@ -108,6 +107,7 @@ export function nextKgStep(step: number): number {
   return KG_STEPS[(i + 1) % KG_STEPS.length]
 }
 
+/** Kilos within 0–500, rounded to 0.25 (a typo or a cleared field never becomes a record) */
 export function clampKg(kg: number): number {
   if (!Number.isFinite(kg)) return 0
   return Math.min(500, Math.max(0, Math.round(kg * 4) / 4))
@@ -119,6 +119,27 @@ export function setsInWeek(entries: readonly SetLogEntry[], programId: string, w
     (n, e) => (e.programId === programId && e.weekNumber === weekNumber ? n + loggedSets(e).length : n),
     0,
   )
+}
+
+/**
+ * Everything in the log: the sets (drops and mini-sets left out, like
+ * "Serie" everywhere) and the volume, kilos × reps of every set, drops and
+ * mini-sets included (all work done)
+ */
+export function setLogTotals(entries: readonly SetLogEntry[]): { sets: number; volumeKg: number } {
+  let sets = 0
+  let volumeKg = 0
+  for (const entry of entries) {
+    const main = loggedSets(entry)
+    sets += main.length
+    for (const set of [...main, ...Object.values(entry.extras ?? {}).flat()]) volumeKg += set.kg * set.reps
+  }
+  return { sets, volumeKg }
+}
+
+/** "850 kg" up to a ton, then "12,4 t" */
+export function formatVolume(kg: number): string {
+  return kg < 1000 ? `${Math.round(kg)} kg` : `${formatKg(kg / 1000)} t`
 }
 
 /** How a set beat the lift's history */
@@ -133,6 +154,27 @@ export interface SetRecord {
 }
 
 /** Estimated maxes this close count as equal (rounding in the kilos) */
+/** "10–12" (or "10-12") as the coach writes a range of reps: its two ends, else null */
+export function parseRepsRange(target: string | undefined): [number, number] | null {
+  const match = target?.match(/^\s*(\d+)\s*[–-]\s*(\d+)\s*$/)
+  return match ? [Number(match[1]), Number(match[2])] : null
+}
+
+/**
+ * The reps to show for set `set` (1-based) while you do it: the coach's range
+ * as written ("10–12": anywhere in it is right), else that set's reps
+ * ("8 · 8 · 6" → 8, 8, 6), else `repsPerSet`
+ */
+export function repsGoal(exercise: Pick<Exercise, 'repsPerSet' | 'repsTarget'>, set: number): string {
+  const range = parseRepsRange(exercise.repsTarget)
+  return range ? `${range[0]}–${range[1]}` : String(repsForSet(exercise, set))
+}
+
+/** Whether the target lists each set's reps ("8 · 8 · 6") */
+export function hasRepsPerSet(exercise: Pick<Exercise, 'repsTarget'>): boolean {
+  return (exercise.repsTarget?.split('·').length ?? 0) > 1
+}
+
 const MAX_EPSILON = 0.01
 
 /**
@@ -209,6 +251,8 @@ export interface RecordEvent extends SetRecord {
   programId: string
   date: string
   weekNumber: number
+  /** The run the record set was done in */
+  runId: string
 }
 
 /** Every record set so far, replaying the log in order; newest first (none in a lift's first RECORD_WARMUP_SESSIONS days) */
@@ -231,6 +275,7 @@ export function listRecords(entries: readonly SetLogEntry[]): RecordEvent[] {
           programId: entry.programId,
           date: entry.date,
           weekNumber: entry.weekNumber,
+          runId: entry.runId,
         })
       }
       sets.push(set)

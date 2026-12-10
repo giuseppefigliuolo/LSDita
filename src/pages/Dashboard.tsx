@@ -9,9 +9,11 @@ import { getProgram } from '../utils/getProgram'
 import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
 import type { TrainingDay } from '../types'
 import {
+  findProgramWeek,
   getActiveWeekNumber,
   getDayDurationLabel,
-  getWeekDateRange
+  getWeekDateRange,
+  isPastEnd
 } from '../utils/programUtils'
 import { formatKg, getLatestResult } from '../utils/benchmarks'
 import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
@@ -51,7 +53,7 @@ export default function Dashboard() {
   const program = getProgram(selectedProgram)
 
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
-  const currentWeek = program.weeks.find((w) => w.weekNumber === weekNumber)
+  const currentWeek = findProgramWeek(program, weekNumber)
   const weekRange = getWeekDateRange(program, weekNumber)
   const usesCR = Boolean(
     program.benchmarks?.tests.some((t) => t.percentOfBodyweight)
@@ -373,7 +375,8 @@ export default function Dashboard() {
         <motion.div variants={fadeUp}>
           <PtHomePlan
             days={weekDays}
-            lastWeek={weekNumber >= program.durationWeeks}
+            closing={weekNumber === program.durationWeeks ? (program.openEnded ? 'steps' : 'card') : undefined}
+            steps={program.durationWeeks}
             statusOf={statusOf}
             onOpenDay={openDay}
             warmupSummary={program.warmup?.summary}
@@ -396,7 +399,8 @@ export default function Dashboard() {
         <StatCard label="Streak" value={`${getStreak()}g`} color="accent" />
         <StatCard
           label="Settimana"
-          value={`${weekNumber}/${program.durationWeeks}`}
+          // Past the end of an open-ended card the weeks just count on
+          value={isPastEnd(program, weekNumber) ? String(weekNumber) : `${weekNumber}/${program.durationWeeks}`}
           color="violet"
         />
         {ptMode ? (

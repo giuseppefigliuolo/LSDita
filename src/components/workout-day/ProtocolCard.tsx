@@ -24,7 +24,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
       </div>
       <div className="flex items-stretch px-2 pb-2">
         <ProtocolStat
-          value={`${exercise.sets}×${exercise.repsPerSet}`}
+          value={`${exercise.sets}×${(isReps && exercise.repsTarget) || exercise.repsPerSet}`}
           label={isReps ? 'Set × Rep' : 'Serie × Rep'}
           color={COLOR.posterRed}
         />

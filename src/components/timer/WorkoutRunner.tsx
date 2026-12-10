@@ -16,6 +16,7 @@ import {
   recordHistory,
   recordsOpen,
 } from '../../utils/setLog'
+import { buildSessionReport } from '../../utils/sessionReport'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
 import ExerciseInfoModal from './ExerciseInfoModal'
@@ -284,6 +285,15 @@ export default function WorkoutRunner({
         duration={finalDuration}
         hangSeconds={finalHangSeconds}
         weekDone={completeExtra}
+        lifts={
+          setLog
+            ? buildSessionReport(
+                logEntries,
+                setLog.runId,
+                exercises.flatMap((e) => [e.track, e.alternative?.track]).filter((t): t is string => t != null),
+              )
+            : undefined
+        }
         setsLogged={
           setLog && exercises.some((e) => e.track)
             ? logEntries

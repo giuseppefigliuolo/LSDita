@@ -23,6 +23,7 @@ import { useElementHeight } from '../hooks/useElementHeight'
 import { getProgram } from '../utils/getProgram'
 import { getDistinctLoads } from '../utils/benchmarks'
 import {
+  findProgramWeek,
   getWorkoutForDay,
   getDayTypeLabel,
   getTotalExerciseDuration,
@@ -81,7 +82,7 @@ export default function WorkoutDay() {
     )
   }
 
-  const weekData = program.weeks.find((w) => w.weekNumber === week)
+  const weekData = findProgramWeek(program, week)
   const sessionLabel = weekData
     ? getSessionLabel(weekData.days, day.dayOfWeek)
     : ''

@@ -16,7 +16,7 @@ import { useSetLogStore } from '../store/useSetLogStore'
 import type { CompletedWorkout } from '../types'
 import type { Feeling } from '../utils/feelings'
 import { finishWorkoutRecords } from '../utils/workoutRecords'
-import { getWorkoutForDay } from '../utils/programUtils'
+import { findProgramWeek, getWorkoutForDay } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
@@ -91,7 +91,7 @@ export default function ActiveWorkout() {
 
   // PT mode: this run closed the week (every session of it done, this one
   // included: the final screen has already saved it as finished)
-  const weekDays = program.weeks.find((w) => w.weekNumber === week)?.days ?? []
+  const weekDays = findProgramWeek(program, week)?.days ?? []
   const today = toLocalISODate()
   const weekComplete =
     ptMode &&
@@ -207,7 +207,11 @@ export default function ActiveWorkout() {
               data-testid="week-complete"
             >
               <p className="font-poster text-[20px] leading-tight">
-                {week >= program.durationWeeks ? 'Scheda finita!' : 'Settimana completata!'}
+                {week !== program.durationWeeks
+                  ? 'Settimana completata!'
+                  : program.openEnded
+                    ? 'Progressione completata!'
+                    : 'Scheda finita!'}
               </p>
               <p className="mb-3 text-sm text-plum-soft">Manda il riepilogo al tuo PT</p>
               <ShareWeekButton

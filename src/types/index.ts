@@ -186,6 +186,12 @@ export interface TrainingProgram {
   weeks: TrainingWeek[]
   /** Fixed calendar start (ISO date of week 1's Monday); overrides the user's start date */
   startDate?: string
+  /**
+   * The program goes on after its last week (a coach's card, until the next
+   * one comes): the weeks keep counting, 7, 8…, and each repeats the last one.
+   * Without it the last week is the program's last, however long you stay.
+   */
+  openEnded?: boolean
   warmup?: WarmupProtocol
   benchmarks?: BenchmarkConfig
 }
