@@ -22,7 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '1.28.0',
     date: '2026-12-10',
-    title: 'Carichi dall\'ultima volta e tante correzioni in palestra',
+    title: 'Il logo di Giovanni, i carichi dall\'ultima volta e tante correzioni in palestra',
     items: [
       'I chili partono da quelli dell\'ultima volta (24 kg la settimana scorsa? 24 kg oggi). Se il PT ha alzato il carico nella scheda si parte dal nuovo, a meno che tu non fossi già oltre. Il passo da 2 kg dei manubri torna nel giro dei passi.',
       'Le barre in basso non vanno più a capo: "Riprendi · 2/7" perde il "2/7" se non c\'è spazio. Sistemati anche il correttore delle serie, il record che usciva dal riquadro, le ripetizioni "6–8" che andavano a capo e altri testi sui telefoni piccoli.',

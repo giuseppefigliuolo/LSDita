@@ -280,12 +280,17 @@ export default function Dashboard() {
         className="relative flex flex-col items-center pt-12 pb-20 text-center"
       >
         {/* Full-bleed band from the page top; rays centred on the logo
-            (24px page padding + 48px header padding + 41.75px half logo) */}
+            (24px page padding + 48px header padding + half the logo: 41.75px,
+            64px for the coach's) */}
         <div
           className="poster-sunburst-frame pointer-events-none absolute -top-6 bottom-0 left-1/2 w-screen -translate-x-1/2"
           aria-hidden
         >
-          <div className="poster-sunburst absolute left-1/2 top-[114px] size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2" />
+          <div
+            className={`poster-sunburst absolute left-1/2 size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2 ${
+              ptMode ? 'top-[136px]' : 'top-[114px]'
+            }`}
+          />
         </div>
         {ptMode ? (
           <h1 className="relative">
