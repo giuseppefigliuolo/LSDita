@@ -40,6 +40,18 @@ function palette() {
 type Palette = ReturnType<typeof palette>
 
 /** The web fonts, so the canvas doesn't fall back to the system ones */
+/** The coach's logo (public/icons, precached for the gym offline), or null if it can't load */
+async function loadLogo(): Promise<HTMLImageElement | null> {
+  try {
+    const img = new Image(444, 444)
+    img.src = `${import.meta.env.BASE_URL}icons/gc-logo.svg`
+    await img.decode()
+    return img
+  } catch {
+    return null
+  }
+}
+
 async function loadFonts() {
   if (!document.fonts?.load) return
   await Promise.all(
@@ -111,7 +123,7 @@ const CHANGE_FILL: Record<WeekChange['tone'], keyof Palette> = {
 }
 
 /**
- * The week as a poster PNG for the coach: the PT's name, the week, sessions,
+ * The week as a poster PNG for the coach: the PT's logo and name, the week, sessions,
  * bodyweight change and records in three tiles, then each lift's best set
  * and its change from last week.
  */
@@ -126,18 +138,25 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
 
   ctx.fillStyle = c.cream
   ctx.fillRect(0, 0, REPORT_WIDTH, REPORT_HEIGHT)
-  sunburst(ctx, c, REPORT_WIDTH / 2, 230)
+  const logo = await loadLogo()
+  // The rays turn around the logo, as on the Home
+  sunburst(ctx, c, REPORT_WIDTH / 2, logo ? 150 : 230)
 
-  // Wordmark
-  const [first, ...rest] = PT_NAME.split(' ')
   ctx.textAlign = 'center'
-  ctx.font = `104px ${FONTS.poster}`
-  posterText(ctx, c, first, REPORT_WIDTH / 2, 160, c.red)
-  posterText(ctx, c, rest.join(' '), REPORT_WIDTH / 2, 270, c.red)
+  if (logo) {
+    // The coach's logo, then his name in a pill (as on the Home)
+    ctx.drawImage(logo, (REPORT_WIDTH - 240) / 2, 30, 240, 240)
+  } else {
+    // No logo (it didn't load): the name as a wordmark, as before
+    const [first, ...rest] = PT_NAME.split(' ')
+    ctx.font = `104px ${FONTS.poster}`
+    posterText(ctx, c, first, REPORT_WIDTH / 2, 160, c.red)
+    posterText(ctx, c, rest.join(' '), REPORT_WIDTH / 2, 270, c.red)
+  }
 
-  // "Personal trainer" pill and the week
+  // The name (with the logo) or "Personal trainer" pill, and the week
   ctx.font = `bold 28px ${FONTS.mono}`
-  const pill = 'PERSONAL TRAINER'
+  const pill = logo ? PT_NAME.toUpperCase() : 'PERSONAL TRAINER'
   const pw = ctx.measureText(pill).width + 56
   posterBox(ctx, c, (REPORT_WIDTH - pw) / 2, 300, pw, 56, 28, c.mustard, 5)
   ctx.fillStyle = c.plum
