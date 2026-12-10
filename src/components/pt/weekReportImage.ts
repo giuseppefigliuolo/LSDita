@@ -1,6 +1,7 @@
 import type { WeekReport, WeekChange } from '../../utils/weekReport'
 import { formatKgChange, formatWeekRange } from '../../utils/weekReport'
 import { formatKg } from '../../utils/benchmarks'
+import { kgText } from '../../utils/plates'
 import { PT_NAME } from './brand'
 
 /** Instagram portrait (4:5): what a phone shows whole in a chat or a story */
@@ -230,7 +231,7 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
     // Best set
     ctx.textAlign = 'right'
     ctx.font = `bold 30px ${FONTS.mono}`
-    const best = `${formatKg(lift.best.kg)}kg×${lift.best.reps}`
+    const best = `${kgText(lift.best.kg)}kg×${lift.best.reps}`
     ctx.fillText(best, cx - 20, y)
     const bw = ctx.measureText(best).width
 

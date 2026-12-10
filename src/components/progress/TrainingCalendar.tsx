@@ -4,6 +4,7 @@ import IconButton from '../ui/IconButton'
 import CalendarDaySheet from './CalendarDaySheet'
 import GradeChip from './GradeChip'
 import { useWorkoutStore } from '../../store/useWorkoutStore'
+import { useModeWorkouts } from '../../hooks/useModeWorkouts'
 import { useLogbookStore } from '../../store/useLogbookStore'
 import { buildCalendarMonth, shiftMonth, type CalendarDay } from '../../utils/trainingCalendar'
 import { formatWeekdayDateIT, getMonthNameIT, getTodayString, parseLocalDate } from '../../utils/dateUtils'
@@ -131,7 +132,8 @@ const NO_CLIMBS: never[] = []
 
 /** `showClimbs` off (PT mode): sessions only, no logbook climbs */
 export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: boolean }) {
-  const completedWorkouts = useWorkoutStore((s) => s.completedWorkouts)
+  // In PT mode the gym's sessions only
+  const completedWorkouts = useModeWorkouts()
   const notes = useWorkoutStore((s) => s.notes)
   const logbookClimbs = useLogbookStore((s) => s.climbs)
   const climbs = showClimbs ? logbookClimbs : NO_CLIMBS

@@ -59,20 +59,31 @@ export function repsForSet(exercise: Pick<Exercise, 'repsPerSet' | 'repsTarget'>
 }
 
 /**
- * What the set log starts from for set `set` (1-based): the kilos of the
- * previous set of this run, else the planned load, else the same set last
- * time; the reps the program asks for that set.
+ * What the set log starts from for set `set` (1-based), with the reps the
+ * program asks for that set. The kilos:
+ * - the previous set of this run;
+ * - else what you lifted last time (the same set, else its last one), unless
+ *   the card changed the load since then (`plannedThen`: the load planned in
+ *   the week of last time). Then the card's new load, unless you already went
+ *   that far: a coach's +5 starts you 5 up, but never below what you lifted;
+ * - else the planned load, else 0.
  */
 export function suggestSet(
   exercise: Pick<Exercise, 'targetKg' | 'repsPerSet' | 'repsTarget'>,
   set: number,
   thisRun: SetLogEntry | undefined,
   last: SetLogEntry | undefined,
+  plannedThen?: number,
 ): LoggedSet {
+  const reps = repsForSet(exercise, set)
   const previous = thisRun?.sets.slice(0, set - 1).filter((s): s is LoggedSet => s != null).pop()
+  if (previous) return { kg: previous.kg, reps }
   const lastSame = last?.sets[set - 1] ?? (last ? loggedSets(last).pop() : undefined)
-  const kg = previous?.kg ?? exercise.targetKg ?? lastSame?.kg ?? 0
-  return { kg, reps: repsForSet(exercise, set) }
+  const planned = exercise.targetKg
+  if (!lastSame) return { kg: planned ?? 0, reps }
+  if (planned == null || plannedThen == null || planned === plannedThen) return { kg: lastSame.kg, reps }
+  const kg = planned > plannedThen ? Math.max(lastSame.kg, planned) : Math.min(lastSame.kg, planned)
+  return { kg, reps }
 }
 
 /** Estimated one-rep max (Epley), to compare sets of different reps */
@@ -82,17 +93,46 @@ export function estimateOneRepMax(set: LoggedSet): number {
   return set.kg * (1 + set.reps / 30)
 }
 
-/** The heaviest set by estimated max over a history, with the entry it comes from */
+/**
+ * The heaviest set by estimated max over a history, with the entry it comes
+ * from. Even maxes (bodyweight pull-ups at 0 kg are all 0) go to more kilos,
+ * then more reps.
+ */
 export function getBestSet(
   entries: SetLogEntry[],
 ): { set: LoggedSet; entry: SetLogEntry } | null {
   let best: { set: LoggedSet; entry: SetLogEntry } | null = null
   for (const entry of entries) {
     for (const set of loggedSets(entry)) {
-      if (!best || estimateOneRepMax(set) > estimateOneRepMax(best.set)) best = { set, entry }
+      if (!best) {
+        best = { set, entry }
+        continue
+      }
+      const max = estimateOneRepMax(set)
+      const bestMax = estimateOneRepMax(best.set)
+      if (max > bestMax || (max === bestMax && heavier(set, best.set))) best = { set, entry }
     }
   }
   return best
+}
+
+/** Kilos first, then reps: how the coach reads a set against another */
+function heavier(a: LoggedSet, b: LoggedSet): boolean {
+  return a.kg > b.kg || (a.kg === b.kg && a.reps > b.reps)
+}
+
+/**
+ * The top set of some sessions: the most kilos, then the most reps. What a
+ * session is compared by against the last one ("+2,5 kg", "−1 rep"), so the
+ * change reads on the load: a lighter set with many reps (a record by
+ * estimated max) doesn't make it "−10 kg".
+ */
+export function topSet(entries: readonly SetLogEntry[]): LoggedSet | null {
+  let top: LoggedSet | null = null
+  for (const set of entries.flatMap(loggedSets)) {
+    if (!top || heavier(set, top)) top = set
+  }
+  return top
 }
 
 /**
@@ -101,10 +141,15 @@ export function getBestSet(
  */
 export const KG_STEPS = [0.5, 1, 1.25, 2.5, 5] as const
 
-/** The step after `step` in KG_STEPS, round the clock (any other value starts over) */
-export function nextKgStep(step: number): number {
-  const i = KG_STEPS.findIndex((s) => s === step)
-  return KG_STEPS[(i + 1) % KG_STEPS.length]
+/**
+ * The step after `step`, round the clock, in KG_STEPS plus the lift's own
+ * step from the card (`own`: the dumbbells' 2 kg comes round again). Any
+ * other value starts over.
+ */
+export function nextKgStep(step: number, own?: number): number {
+  const steps = own == null || KG_STEPS.some((s) => s === own) ? [...KG_STEPS] : [...KG_STEPS, own].sort((a, b) => a - b)
+  const i = steps.findIndex((s) => s === step)
+  return steps[(i + 1) % steps.length]
 }
 
 /** Kilos within 0–500, rounded to 0.25 (a typo or a cleared field never becomes a record) */
@@ -139,7 +184,8 @@ export function setLogTotals(entries: readonly SetLogEntry[]): { sets: number; v
 
 /** "850 kg" up to a ton, then "12,4 t" */
 export function formatVolume(kg: number): string {
-  return kg < 1000 ? `${Math.round(kg)} kg` : `${formatKg(kg / 1000)} t`
+  // Rounded first: 999,6 kg is "1 t", not "1000 kg"
+  return Math.round(kg) < 1000 ? `${Math.round(kg)} kg` : `${formatKg(kg / 1000)} t`
 }
 
 /** How a set beat the lift's history */

@@ -48,8 +48,9 @@ export function formatDayMonthLongIT(iso: string): string {
   return `${d.getDate()} ${MONTHS_IT[d.getMonth()].toLowerCase()}`
 }
 
-/** "12 ott" */
+/** "12 ott"; empty for a broken date (a saved entry with no date must not break a page) */
 export function formatDayMonthIT(date: Date): string {
+  if (Number.isNaN(date.getTime())) return ''
   return `${date.getDate()} ${MONTHS_IT[date.getMonth()].slice(0, 3).toLowerCase()}`
 }
 

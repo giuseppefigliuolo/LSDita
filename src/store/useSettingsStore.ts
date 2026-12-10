@@ -98,6 +98,7 @@ export const useSettingsStore = create<SettingsStore>()(
       lastBackupAt: null,
       ptMode: false,
       programBeforePt: null,
+      weekBeforePt: null,
       timerConfig: { reps: 8, workTime: 7, restTime: 3 },
       timerPresets: [],
       barKg: DEFAULT_BAR_KG,
@@ -143,7 +144,10 @@ export const useSettingsStore = create<SettingsStore>()(
             ptMode: on,
             programBeforePt: on ? s.selectedProgram : null,
             selectedProgram: ptModeProgram({ ...s, hasCustom: s.customProgram != null }, on),
-            currentWeek: null
+            // The gym goes by its start date; the climbing week picked by
+            // hand waits for PT mode to go off
+            currentWeek: on ? null : (s.weekBeforePt ?? null),
+            weekBeforePt: on ? s.currentWeek : null
           }
         }),
       setTimerConfig: (patch) =>

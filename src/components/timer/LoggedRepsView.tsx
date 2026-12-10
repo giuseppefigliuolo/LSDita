@@ -210,6 +210,7 @@ export default function LoggedRepsView({
               onChange={setExtra}
               kgStep={liftStep}
               onKgStepChange={changeStep}
+              ownKgStep={kgStep}
               hint={plan.kind === 'drop' ? 'Peso più basso, stesse rep' : 'Stesso peso'}
               onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
             />
@@ -217,7 +218,13 @@ export default function LoggedRepsView({
           actions={
             <>
               <SkipExerciseButton onClick={onSkipExercise} />
-              <PrimaryBarButton onClick={() => doneExtra(step.index)} aria-label={`${extraLabel(plan.kind, step.index, plan.count)} fatto`}>
+              <PrimaryBarButton
+                // A new button per drop: each one settles when it shows
+                key={`extra-${step.index}`}
+                onClick={() => doneExtra(step.index)}
+                aria-label={`${extraLabel(plan.kind, step.index, plan.count)} fatto`}
+                settle
+              >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
@@ -245,6 +252,7 @@ export default function LoggedRepsView({
             onChange={setValue}
             kgStep={liftStep}
             onKgStepChange={changeStep}
+            ownKgStep={kgStep}
             hint={hint}
             onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
           />

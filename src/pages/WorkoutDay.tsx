@@ -29,7 +29,8 @@ import {
   getTotalExerciseDuration,
   getSessionLabel
 } from '../utils/programUtils'
-import { getTodayString, toLocalISODate } from '../utils/dateUtils'
+import { toLocalISODate } from '../utils/dateUtils'
+import { useToday } from '../hooks/useToday'
 import { getDayStatus } from '../utils/dayStatus'
 import { getJumpsetPartner } from '../utils/jumpset'
 import { formatSets, getTrackHistory } from '../utils/setLog'
@@ -70,6 +71,7 @@ export default function WorkoutDay() {
   useBenchmarkStore((s) => s.bodyweightKg)
   const logEntries = useSetLogStore((s) => s.entries)
   const program = getProgram(selectedProgram)
+  const today = useToday()
 
   const week = Number(weekNumber)
   const day = getWorkoutForDay(program, week, dayOfWeek ?? '')
@@ -98,7 +100,7 @@ export default function WorkoutDay() {
     day.exercises.map((e) => e.id)
   )
   const activePath = `/workout/${weekNumber}/${dayOfWeek}/active`
-  const isDone = getDayStatus(completedWorkouts, week, day, getTodayString()) === 'done'
+  const isDone = getDayStatus(completedWorkouts, week, day, today) === 'done'
 
   function handleMarkDone() {
     if (!day || isDone) return
@@ -108,6 +110,7 @@ export default function WorkoutDay() {
       id: `${week}-${day.dayOfWeek}-${dateStr}`,
       date: dateStr,
       weekNumber: week,
+      programId: selectedProgram,
       dayType: day.type,
       dayTitle: day.title,
       completedAt: now.toISOString(),
@@ -128,7 +131,8 @@ export default function WorkoutDay() {
         </IconButton>
         <div className="min-w-0 flex-1 text-center">
           <h1 className="font-poster text-[22px] leading-[1.1]">{sessionLabel}</h1>
-          <p className="text-[13px] font-semibold text-plum-muted">{headerSubtitle}</p>
+          {/* One line: "Settimana 12 · Oltre la scheda" must not grow the header at 320 */}
+          <p className="truncate text-[13px] font-semibold text-plum-muted">{headerSubtitle}</p>
         </div>
         <IconButton onClick={() => setEditing(true)} aria-label="Modifica sessione">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

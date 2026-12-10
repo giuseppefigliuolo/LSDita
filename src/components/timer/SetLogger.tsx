@@ -11,10 +11,18 @@ interface SetLoggerProps {
   kgStep: number
   /** Given, the step shows under the kilos and a tap moves to the next one */
   onKgStepChange?: (step: number) => void
+  /** The lift's step on the card, kept in the round of steps (2 kg dumbbells) */
+  ownKgStep?: number
   /** Small line above the steppers, e.g. "La volta scorsa 85 kg × 8" */
   hint?: string
   /** Barbell lifts: opens the plates for the kilos in the log */
   onShowPlates?: () => void
+  /**
+   * Kilos above reps, each a whole row: for a narrow box (the set editor in a
+   * lift's history, inside a sheet and a card), where side by side the −/+
+   * would cover the value and its step
+   */
+  stacked?: boolean
 }
 
 /**
@@ -22,9 +30,9 @@ interface SetLoggerProps {
  * and typeable. The kilos' step is picked by tapping it (0,5 · 1 · 1,25 ·
  * 2,5 · 5). Starts from the suggested set; "Fatto" in the action bar saves it.
  */
-export default function SetLogger({ value, onChange, kgStep, onKgStepChange, hint, onShowPlates }: SetLoggerProps) {
+export default function SetLogger({ value, onChange, kgStep, onKgStepChange, ownKgStep, hint, onShowPlates, stacked = false }: SetLoggerProps) {
   return (
-    <div className="flex w-full flex-col items-center gap-2 px-5 narrow:px-3" data-testid="set-logger">
+    <div className={`flex w-full flex-col items-center gap-2 ${stacked ? '' : 'px-5 narrow:px-3'}`} data-testid="set-logger">
       {(hint || onShowPlates) && (
         <div className="flex max-w-[360px] flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {hint && (
@@ -48,18 +56,20 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, hin
           )}
         </div>
       )}
-      <div className="flex w-full max-w-[360px] gap-3 narrow:gap-2">
+      <div className={`flex w-full gap-3 narrow:gap-2 ${stacked ? 'max-w-[300px] flex-col' : 'max-w-[360px]'}`}>
         <Stepper
           label={
             onKgStepChange ? (
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.9 }}
-                onClick={() => onKgStepChange(nextKgStep(kgStep))}
+                onClick={() => onKgStepChange(nextKgStep(kgStep, ownKgStep))}
                 aria-label={`Passo dei chili: ${kgText(kgStep)}. Tocca per cambiarlo`}
                 className="-my-0.5 cursor-pointer whitespace-nowrap rounded-full border-[1.5px] border-plum bg-cream px-1.5 py-px font-mono text-[10px] font-bold uppercase tracking-[0.02em] text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
               >
-                ±{kgText(kgStep)} kg
+                {/* "kg" goes on the narrowest phones: "±1,25 kg" would run under − and + */}
+                ±{kgText(kgStep)}
+                <span className="narrow:hidden"> kg</span>
               </motion.button>
             ) : (
               'kg'
@@ -68,7 +78,11 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, hin
           name="Chili"
           value={value.kg}
           format={kgText}
-          parse={(raw) => clampKg(Number(raw.replace(',', '.')))}
+          parse={(raw) => {
+            // "80kg", "82,5", "82.5": the number in it; nothing to read keeps the kilos
+            const number = raw.replace(',', '.').match(/-?\d+(?:\.\d+)?/)
+            return number ? clampKg(Number(number[0])) : null
+          }}
           onChange={(kg) => onChange({ ...value, kg })}
           step={kgStep}
           min={0}
@@ -80,7 +94,11 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, hin
           name="Ripetizioni"
           value={value.reps}
           format={String}
-          parse={(raw) => Math.min(99, Math.max(0, Math.round(Number(raw) || 0)))}
+          parse={(raw) => {
+            // The whole reps typed ("8,5" is 8); nothing to read keeps them
+            const number = raw.match(/\d+/)
+            return number ? Math.min(99, Number(number[0])) : null
+          }}
           onChange={(reps) => onChange({ ...value, reps })}
           step={1}
           min={0}
@@ -115,15 +133,29 @@ function Stepper({
   name: string
   value: number
   format: (n: number) => string
-  parse: (raw: string) => number
+  /** The value typed in, or null when there's no number in it (the value stays) */
+  parse: (raw: string) => number | null
   onChange: (n: number) => void
   step: number
   min: number
   max: number
   decimal?: boolean
 }) {
-  // While typing, the field holds the raw text; it settles on blur
-  const [draft, setDraft] = useState<string | null>(null)
+  // While typing, the field holds the raw text; it settles on blur, or
+  // when −/+ is tapped (the step goes on top of what was typed). The ref
+  // is what the handlers read: a tap on −/+ blurs the field after it stepped.
+  const [draft, setDraftState] = useState<string | null>(null)
+  const draftRef = useRef<string | null>(null)
+  const setDraft = (next: string | null) => {
+    draftRef.current = next
+    setDraftState(next)
+  }
+  /** The typed text as a value (null if there's none to read), the field back to showing the value */
+  const settle = (): number | null => {
+    const typed = draftRef.current
+    setDraft(null)
+    return typed != null && typed.trim() !== '' ? parse(typed) : null
+  }
   const round = (n: number) => Math.round(n * 100) / 100
   const text = draft ?? format(value)
   const button =
@@ -135,7 +167,9 @@ function Stepper({
     latest.current = { value, step, onChange }
   })
   const bump = (sign: 1 | -1) => {
-    const { value: v, step: s, onChange: change } = latest.current
+    const typed = settle()
+    const { value: current, step: s, onChange: change } = latest.current
+    const v = typed ?? current
     const next = Math.min(max, Math.max(min, round(v + sign * s)))
     latest.current.value = next
     change(next)
@@ -163,8 +197,8 @@ function Stepper({
           }}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={() => {
-            if (draft != null && draft.trim() !== '') onChange(parse(draft))
-            setDraft(null)
+            const typed = settle()
+            if (typed != null) onChange(typed)
           }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur()

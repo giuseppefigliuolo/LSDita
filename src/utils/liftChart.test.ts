@@ -29,6 +29,14 @@ describe('niceTicks', () => {
     expect(niceTicks(7.5, 10)).toEqual([7, 8, 9, 10])
   })
 
+  it('keeps a few ticks however wide the values run (a typo of 500 × 99)', () => {
+    const ticks = niceTicks(80, 2150)
+    expect(ticks.length).toBeLessThanOrEqual(6)
+    expect(ticks[0]).toBeLessThanOrEqual(80)
+    expect(ticks[ticks.length - 1]).toBeGreaterThanOrEqual(2150)
+    expect(niceTicks(0, 1000)).toEqual([0, 500, 1000])
+  })
+
   it('gives a flat line room above and below, never under 0', () => {
     expect(niceTicks(80, 80)).toEqual([78, 80, 82])
     expect(niceTicks(0, 0)).toEqual([0, 2])

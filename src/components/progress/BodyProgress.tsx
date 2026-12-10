@@ -87,10 +87,15 @@ function PhotoThumb({ entry, onOpen }: { entry: BodyEntry; onOpen: (url: string)
   )
 }
 
-/** One line per entry: what was measured that day */
+/**
+ * What was measured that day; each measure stays whole on its line (no-break
+ * spaces: never "112,5" here and "cm" on the next line)
+ */
 function summary(entry: BodyEntry): string {
   const parts = BODY_MEASURES.flatMap(({ field, label, unit }) =>
-    typeof entry[field] === 'number' ? [`${field === 'weightKg' ? '' : `${label.toLowerCase()} `}${formatKg(entry[field] as number)} ${unit}`] : [],
+    typeof entry[field] === 'number'
+      ? [`${field === 'weightKg' ? '' : `${label.toLowerCase()}\u00a0`}${formatKg(entry[field] as number)}\u00a0${unit}`]
+      : [],
   )
   if (entry.photoId) parts.push('foto')
   return parts.join(' · ')
@@ -167,7 +172,8 @@ export default function BodyProgress() {
                 <li key={e.id} className="flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-extrabold text-plum">{dayLabel(e.date)}</p>
-                    <p className="truncate text-xs text-plum-soft">{summary(e)}</p>
+                    {/* Every measure of the day, on as many lines as it takes */}
+                    <p className="text-xs text-plum-soft">{summary(e)}</p>
                   </div>
                   <button
                     type="button"

@@ -25,16 +25,19 @@ interface Editing {
 export default function LiftHistorySheet({
   track,
   name,
+  ownKgStep,
   onClose,
 }: {
   track: string
   name: string
+  /** The lift's −/+ step on the card (2 kg dumbbells), as in the runner */
+  ownKgStep?: number
   onClose: () => void
 }) {
   const entries = useSetLogStore((s) => s.entries)
   const editSet = useSetLogStore((s) => s.editSet)
   const deleteEntry = useSetLogStore((s) => s.deleteEntry)
-  const kgStep = useSetLogStore((s) => s.kgSteps?.[track]) ?? DEFAULT_KG_STEP
+  const kgStep = useSetLogStore((s) => s.kgSteps?.[track]) ?? ownKgStep ?? DEFAULT_KG_STEP
   const setKgStep = useSetLogStore((s) => s.setKgStep)
   const history = getTrackHistory(entries, track)
   const recordSets = new Set(listRecords(entries).filter((r) => r.track === track).map((r) => r.set))
@@ -132,6 +135,8 @@ export default function LiftHistorySheet({
                         onChange={(value) => setEditing({ ...open, value })}
                         kgStep={kgStep}
                         onKgStepChange={(step) => setKgStep(track, step)}
+                        ownKgStep={ownKgStep}
+                        stacked
                       />
                       <div className="flex gap-2">
                         <Button variant="ghost" size="sm" className="flex-1" onClick={removeSet}>

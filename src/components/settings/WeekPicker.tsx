@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import Card from '../ui/Card'
 import Button from '../ui/Button'
 
@@ -23,12 +24,35 @@ export default function WeekPicker({
   const movesStart = activeWeek != null && currentWeek == null
   // Past the end of an open-ended card the week under way gets its own button
   const shown = openEnded && movesStart ? Math.max(durationWeeks, activeWeek) : durationWeeks
+  // Many weeks (an open-ended card far past its end) make a long grid: it
+  // closes to one line with the week under way, and opens with a tap
+  const collapsible = shown > 12
+  const [open, setOpen] = useState(!collapsible)
+  const expanded = !collapsible || open
+  const active = movesStart ? activeWeek : currentWeek
   return (
     <Card>
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <p className="text-sm font-medium text-plum">Settimana attiva</p>
-          <p className="text-xs text-brown">
+      <div className={`flex items-center justify-between ${expanded ? 'mb-3' : ''}`}>
+        <div className="min-w-0 flex-1">
+          {collapsible ? (
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls="week-picker-grid"
+              className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+            >
+              <span className="text-sm font-medium text-plum">
+                Settimana attiva{active != null && <span className="font-timer font-bold text-poster-red-ink"> · {active}</span>}
+              </span>
+              <span className="shrink-0 text-xs font-bold text-plum underline underline-offset-2">
+                {open ? 'Chiudi' : `Mostra tutte (${shown})`}
+              </span>
+            </button>
+          ) : (
+            <p className="text-sm font-medium text-plum">Settimana attiva</p>
+          )}
+          <p className={`text-xs text-brown ${expanded ? '' : 'hidden'}`}>
             {movesStart
               ? 'Tocca una settimana per ripartire da lì: poi avanza da sola ogni 7 giorni'
               : currentWeek == null
@@ -42,7 +66,7 @@ export default function WeekPicker({
           </Button>
         )}
       </div>
-      <div className="grid grid-cols-4 gap-2" data-testid="week-picker">
+      <div id="week-picker-grid" className={`grid grid-cols-4 gap-2 ${expanded ? '' : 'hidden'}`} data-testid="week-picker">
         {Array.from({ length: shown }, (_, i) => i + 1).map((week) => {
           const isActive = movesStart ? activeWeek === week : currentWeek === week
           return (
@@ -61,7 +85,7 @@ export default function WeekPicker({
           )
         })}
       </div>
-      {openEnded && (
+      {openEnded && expanded && (
         <p className="mt-3 text-xs text-brown">
           Dopo la settimana {durationWeeks} la scheda continua: ogni settimana ripete l&apos;ultima, finché non arriva
           quella nuova.

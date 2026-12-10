@@ -66,14 +66,16 @@ export default function ShareWeekSheet({ week, onClose }: { week: WeekToShare; o
     <BottomSheet onClose={onClose} showCloseButton dragFrom="sheet">
       {() => (
         <div className="px-5 pb-safe-[24px] text-plum" data-testid="share-week-sheet">
-          <h2 className="font-poster text-[28px] leading-tight">La tua settimana</h2>
+          {/* Clear of the × in the corner, on one line down to 320 */}
+          <h2 className="pr-10 font-poster text-[28px] leading-tight narrow:text-[24px]">La tua settimana</h2>
           <p className="mb-3 text-sm text-brown">
             Settimana {report.weekNumber} · {formatWeekRange(report.start, report.end)} · per {PT_TITLE}
           </p>
 
           <div
-            className="mx-auto h-[min(375px,calc(90dvh-270px))] max-w-full overflow-hidden rounded-[22px] border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]"
-            // The sheet's height sets the image's: on a short phone the buttons stay in view
+            className="mx-auto h-[min(375px,calc(90dvh-310px))] max-w-full overflow-hidden rounded-[22px] border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]"
+            // The sheet's height sets the image's: on a short phone the buttons,
+            // and the line under them once the image is saved, stay in view
             style={{ aspectRatio: `${REPORT_WIDTH} / ${REPORT_HEIGHT}` }}
           >
             {url ? (

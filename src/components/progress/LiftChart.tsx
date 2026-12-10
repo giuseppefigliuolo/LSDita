@@ -38,7 +38,8 @@ function useWidth(initial: number) {
  */
 export default function LiftChart({ history }: { history: SetLogEntry[] }) {
   const sessions = liftChartSessions(history)
-  const [picked, setPicked] = useState<number | null>(null)
+  // The session picked, by its entry: a session deleted before it doesn't move it
+  const [picked, setPicked] = useState<string | null>(null)
   const [ref, width] = useWidth(320)
 
   // One element measured in both states: the chart takes the width it's given
@@ -52,7 +53,9 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
     )
   }
 
-  const index = picked != null && picked < sessions.length ? picked : sessions.length - 1
+  const pickedIndex = sessions.findIndex((s) => s.entryId === picked)
+  const index = pickedIndex >= 0 ? pickedIndex : sessions.length - 1
+  const pick = (i: number) => setPicked(sessions[Math.min(sessions.length - 1, Math.max(0, i))].entryId)
   const current = sessions[index]
   const values = sessions.flatMap((s) => [s.top.kg, s.max])
   const ticks = niceTicks(Math.min(...values), Math.max(...values))
@@ -64,17 +67,17 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
   const y = (kg: number) => PAD.top + plotH - ((kg - lo) / (hi - lo || 1)) * plotH
   const line = (pick: (s: ChartSession) => number) => sessions.map((s, i) => `${x(i)},${y(pick(s))}`).join(' ')
 
-  // The session under the finger: the nearest point across the width
+  // The session under the finger: the nearest point, measured on the plot
+  // (the hit area runs a little past both ends of it)
   const pickAt = (e: PointerEvent<SVGRectElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    const rel = ((e.clientX - box.left) / box.width) * (sessions.length - 1)
-    setPicked(Math.min(sessions.length - 1, Math.max(0, Math.round(rel))))
+    const left = e.currentTarget.ownerSVGElement!.getBoundingClientRect().left
+    pick(Math.round(((e.clientX - left - PAD.left) / plotW) * (sessions.length - 1)))
   }
   const onKey = (e: KeyboardEvent<SVGSVGElement>) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     e.preventDefault()
-    setPicked(Math.min(sessions.length - 1, Math.max(0, index + step)))
+    pick(index + step)
   }
 
   const last = sessions[sessions.length - 1]

@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.28.0',
+    date: '2026-12-10',
+    title: 'Carichi dall\'ultima volta e tante correzioni in palestra',
+    items: [
+      'I chili partono da quelli dell\'ultima volta (24 kg la settimana scorsa? 24 kg oggi). Se il PT ha alzato il carico nella scheda si parte dal nuovo, a meno che tu non fossi già oltre. Il passo da 2 kg dei manubri torna nel giro dei passi.',
+      'Le barre in basso non vanno più a capo: "Riprendi · 2/7" perde il "2/7" se non c\'è spazio. Sistemati anche il correttore delle serie, il record che usciva dal riquadro, le ripetizioni "6–8" che andavano a capo e altri testi sui telefoni piccoli.',
+      'Durante la serie aprire Info non cancella più chili e ripetizioni, saltare un esercizio durante il recupero non fa più partire un "Vai!" nel successivo, e un doppio tocco su "Fatto" non segna anche la serie dopo.',
+      'In modalità PT contano solo le sessioni in palestra, non quelle di arrampicata, e la Home passa alla settimana nuova anche se resta aperta di notte. La scheda finita per errore alla settimana 38 (aveva preso la data dell\'arrampicata) riparte dalla tua prima sessione; con tante settimane il riquadro in Impostazioni si chiude.',
+    ],
+  },
+  {
     version: '1.27.0',
     date: '2026-12-10',
     title: 'Range di ripetizioni, la scheda che continua e i progressi da palestra',

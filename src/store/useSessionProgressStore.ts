@@ -34,6 +34,8 @@ interface SessionProgressStore {
   sessions: Record<string, SessionSnapshot>
   saveSession: (key: string, snapshot: SessionSnapshot) => void
   clearSession: (key: string) => void
+  /** Every interrupted session gone ("Reset Programma") */
+  clearAll: () => void
 }
 
 export const useSessionProgressStore = create<SessionProgressStore>()(
@@ -50,7 +52,9 @@ export const useSessionProgressStore = create<SessionProgressStore>()(
           const sessions = { ...state.sessions }
           delete sessions[key]
           return { sessions }
-        })
+        }),
+
+      clearAll: () => set({ sessions: {} })
     }),
     {
       name: 'LSDita-session-progress'

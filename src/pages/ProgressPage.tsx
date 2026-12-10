@@ -11,17 +11,24 @@ import { formatSeconds } from '../utils/dateUtils'
 import { getProgram } from '../utils/getProgram'
 import { progressTotals } from '../utils/history'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useModeWorkouts } from '../hooks/useModeWorkouts'
+import { useToday } from '../hooks/useToday'
+import { computeStreak } from '../utils/streak'
 import { formatVolume, listRecords, setLogTotals } from '../utils/setLog'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import type { SetLogEntry } from '../types'
 
 export default function ProgressPage() {
-  const { completedWorkouts, notes, getStreak } = useWorkoutStore()
+  const notes = useWorkoutStore((s) => s.notes)
+  // In PT mode the gym's sessions only: no climbing in its totals and history
+  const completedWorkouts = useModeWorkouts()
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
   const programStartDate = useProgramStartDate(selectedProgram)
   const ptMode = useSettingsStore((s) => s.ptMode)
   const overrideWeek = useSettingsStore((s) => s.currentWeek)
   const program = getProgram(selectedProgram)
+  // The week to share follows the clock on a page left open
+  useToday()
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
   const weekDays = findProgramWeek(program, weekNumber)?.days ?? []
   const totals = progressTotals(completedWorkouts)
@@ -42,7 +49,7 @@ export default function ProgressPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 mb-6">
           <StatBlock label="Allenamenti" value={String(totals.sessions)} color="text-poster-red" />
-          <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
+          <StatBlock label="Streak" value={`${computeStreak(completedWorkouts.map((w) => w.date))} giorni`} color="text-mustard" outlined />
           <StatBlock label="Tempo totale" value={formatSeconds(totals.seconds)} color="text-teal-ink" />
           <StatBlock label="Esercizi" value={String(totals.exercises)} color="text-violet" />
         </div>

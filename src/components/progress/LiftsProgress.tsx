@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import type { SetLogEntry, TrainingProgram } from '../../types'
 import { trackPlaces, type LiftGroup, type TrackPlace } from '../../utils/liftGroups'
+import { liftKgStep } from '../../utils/programUtils'
 import { describeChange } from '../../utils/weekReport'
 import ChangePill from '../pt/ChangePill'
 import { dayPastel } from '../pt/dayPastel'
@@ -12,6 +13,7 @@ import {
   estimateOneRepMax,
   formatSets,
   getBestSet,
+  topSet,
   listRecords,
   loggedSets,
   sortEntries,
@@ -78,7 +80,14 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
   // A chip whose lifts are all gone (sessions deleted) shows them all again
   const active = chips && (filter === OTHERS ? hasOthers : groups.some((g) => g.key === filter)) ? filter : null
   const shown = active == null ? lifts : lifts.filter((l) => (l.place?.group.key ?? OTHERS) === active)
-  const sheet = open && <LiftHistorySheet track={open.track} name={open.name} onClose={() => setOpen(null)} />
+  const sheet = open && (
+    <LiftHistorySheet
+      track={open.track}
+      name={open.name}
+      ownKgStep={liftKgStep(program, open.track)}
+      onClose={() => setOpen(null)}
+    />
+  )
   // The last session deleted: the sheet stays until closed
   if (lifts.length === 0) return sheet || null
 
@@ -178,7 +187,7 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
           <li key={`${r.track}-${r.date}-${i}`} className="flex items-center gap-3 py-2.5">
             <span aria-hidden="true" className="text-xl leading-none">🏆</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-extrabold leading-tight text-plum">{r.exerciseName}</p>
+              <p className="line-clamp-2 text-sm font-extrabold leading-tight text-plum">{r.exerciseName}</p>
               <p className="text-[11px] text-plum-muted">
                 {formatDayMonthIT(parseLocalDate(r.date))} · {describeRecord(r)}
               </p>
@@ -205,10 +214,10 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
 function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
   const last = lift.history[0]
   const best = getBestSet(lift.history)
-  // The last session's best set against the one before's (none the first time)
-  const lastBest = getBestSet([last])
-  const beforeBest = lift.history[1] ? getBestSet([lift.history[1]]) : null
-  const change = lastBest && beforeBest ? describeChange(beforeBest.set, lastBest.set) : null
+  // The last session's top set against the one before's (none the first time)
+  const lastTop = topSet([last])
+  const beforeTop = lift.history[1] ? topSet([lift.history[1]]) : null
+  const change = lastTop && beforeTop ? describeChange(beforeTop, lastTop) : null
   // Oldest → newest, one point per session: its best estimated max
   const points = [...lift.history]
     .reverse()
@@ -224,7 +233,7 @@ function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-extrabold leading-tight text-plum">{lift.name}</p>
+          <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-plum">{lift.name}</p>
           <p className="mt-0.5 font-mono text-[13px] font-bold text-plum">{formatSets(last.sets)}</p>
           <p className="mt-0.5 text-[11px] text-plum-muted">
             {formatDayMonthIT(parseLocalDate(last.date))}

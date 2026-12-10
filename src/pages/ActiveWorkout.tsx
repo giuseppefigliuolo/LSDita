@@ -16,7 +16,7 @@ import { useSetLogStore } from '../store/useSetLogStore'
 import type { CompletedWorkout } from '../types'
 import type { Feeling } from '../utils/feelings'
 import { finishWorkoutRecords } from '../utils/workoutRecords'
-import { findProgramWeek, getWorkoutForDay } from '../utils/programUtils'
+import { findProgramWeek, getWorkoutForDay, plannedKgFor } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
@@ -53,6 +53,18 @@ export default function ActiveWorkout() {
       : null
   })
 
+  // A reload on the final screen: the run is already saved as finished and
+  // has no resume point left. Back to the day, not a new run from the start.
+  const [finishedRun] = useState(
+    () =>
+      !resumed &&
+      navState?.resume === true &&
+      navState.startedAt != null &&
+      completedWorkouts.some(
+        (w) => !w.partial && w.id.startsWith(`${week}-${dayOfWeek}-`) && w.id.endsWith(`-${navState.startedAt}`),
+      ),
+  )
+
   // One record per run: repeating the same session on the same day adds a new
   // entry instead of overwriting the previous one. A resumed run keeps its
   // original identity so it keeps updating the same record.
@@ -73,6 +85,10 @@ export default function ActiveWorkout() {
   // Its startedAt keeps the reload from picking up an older interrupted run of
   // the same session while this one has no checkpoint yet.
   useEffect(() => {
+    if (finishedRun) {
+      navigate(`/workout/${week}/${dayOfWeek}`, { replace: true })
+      return
+    }
     navigate(location.pathname, {
       replace: true,
       state: { resume: true, startedAt: run.startedAt },
@@ -80,6 +96,8 @@ export default function ActiveWorkout() {
     // Once, on entering the session
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  if (finishedRun) return null
 
   if (!day) {
     return (
@@ -107,6 +125,7 @@ export default function ActiveWorkout() {
       id: workoutId,
       date: dateStr,
       weekNumber: week,
+      programId: selectedProgram,
       dayType: day!.type,
       dayTitle: day!.title,
       completedAt: now.toISOString(),
@@ -235,6 +254,8 @@ export default function ActiveWorkout() {
           onLogExtra: (exercise, setNumber, index, set) => {
             if (exercise.track) logExtra(setLogMeta(exercise.track, exercise.name), setNumber, index, set)
           },
+          plannedKg: (entry) =>
+            entry.programId === selectedProgram ? plannedKgFor(program, entry.track, entry.weekNumber) : undefined,
         }}
       />
     </motion.div>

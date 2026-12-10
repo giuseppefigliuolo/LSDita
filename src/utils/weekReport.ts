@@ -1,16 +1,17 @@
 import type { BodyEntry, CompletedWorkout, LoggedSet, SetLogEntry, TrainingDay } from '../types'
 import { formatKg } from './benchmarks'
+import { kgText } from './plates'
 import { parseLocalDate, toLocalISODate } from './dateUtils'
 import { getDayStatus } from './dayStatus'
-import { estimateOneRepMax, listRecords, loggedSets, type RecordEvent } from './setLog'
+import { listRecords, loggedSets, topSet, type RecordEvent } from './setLog'
 
 /** How a lift went this week against the last time */
 export interface LiftWeek {
   track: string
   name: string
-  /** This week's best set (by estimated max) */
+  /** This week's top set: the most kilos, then the most reps (see topSet) */
   best: LoggedSet
-  /** Last week's best set, else the lift's latest session before; null the first time ever */
+  /** Last week's top set, else the lift's latest session's; null the first time ever */
   previous: LoggedSet | null
   change: WeekChange
 }
@@ -52,19 +53,11 @@ function mondayOf(day: Date): string {
   return toLocalISODate(new Date(day.getFullYear(), day.getMonth(), day.getDate() - ((day.getDay() + 6) % 7)))
 }
 
-function bestOf(entries: SetLogEntry[]): LoggedSet | null {
-  let best: LoggedSet | null = null
-  for (const set of entries.flatMap(loggedSets)) {
-    if (!best || estimateOneRepMax(set) > estimateOneRepMax(best)) best = set
-  }
-  return best
-}
-
-/** This week's best set against last week's: kilos first, then reps */
+/** This week's top set against last week's (see topSet): kilos first, then reps */
 export function describeChange(previous: LoggedSet | null, best: LoggedSet): WeekChange {
   if (!previous) return { label: 'nuovo', tone: 'new' }
   const kg = Math.round((best.kg - previous.kg) * 100) / 100
-  if (kg !== 0) return { label: `${kg > 0 ? '+' : '−'}${formatKg(Math.abs(kg))} kg`, tone: kg > 0 ? 'up' : 'down' }
+  if (kg !== 0) return { label: `${kg > 0 ? '+' : '−'}${kgText(Math.abs(kg))} kg`, tone: kg > 0 ? 'up' : 'down' }
   const reps = best.reps - previous.reps
   if (reps !== 0) return { label: `${reps > 0 ? '+' : '−'}${Math.abs(reps)} rep`, tone: reps > 0 ? 'up' : 'down' }
   return { label: '=', tone: 'same' }
@@ -115,7 +108,7 @@ export function buildWeekReport({
   const tracks = [...new Set(thisWeek.map((e) => e.track))]
   const lifts = tracks.map((track): LiftWeek => {
     const mine = thisWeek.filter((e) => e.track === track)
-    const best = bestOf(mine)!
+    const best = topSet(mine)!
     const earlier = chronological(
       entries.filter((e) => e.track === track && !inThisWeek(e) && loggedSets(e).length > 0),
     )
@@ -125,7 +118,7 @@ export function buildWeekReport({
     const latestBefore = earlier
       .filter((e) => e.date < first.date || (e.date === first.date && Number(e.runId) < Number(first.runId)))
       .slice(-1)
-    const previous = bestOf(lastWeek.length > 0 ? lastWeek : latestBefore)
+    const previous = topSet(lastWeek.length > 0 ? lastWeek : latestBefore)
     return { track, name: mine[mine.length - 1].exerciseName, best, previous, change: describeChange(previous, best) }
   })
 

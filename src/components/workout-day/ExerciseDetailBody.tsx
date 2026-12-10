@@ -7,7 +7,7 @@ import ProtocolCard from './ProtocolCard'
 import { getEquipmentLabel, getGripLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import { formatSets, getBestSet, getTrackHistory } from '../../utils/setLog'
-import { formatKg } from '../../utils/benchmarks'
+import { kgText } from '../../utils/plates'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import LiftHistorySheet from '../progress/LiftHistorySheet'
 
@@ -164,7 +164,7 @@ export default function ExerciseDetailBody({
         </>
       )}
 
-      {exercise.track && <TrackHistory track={exercise.track} name={exercise.name} />}
+      {exercise.track && <TrackHistory track={exercise.track} name={exercise.name} kgStep={exercise.kgStep} />}
 
       {/* Note pill */}
       {exercise.notes && (
@@ -266,11 +266,13 @@ function SideCard({
 }
 
 /** The lift's last sessions and its best set, from the set log; "Correggi" opens them all */
-function TrackHistory({ track, name }: { track: string; name: string }) {
+function TrackHistory({ track, name, kgStep }: { track: string; name: string; kgStep?: number }) {
   const entries = useSetLogStore((s) => s.entries)
   const [editing, setEditing] = useState(false)
   const history = getTrackHistory(entries, track)
-  const sheet = editing && <LiftHistorySheet track={track} name={name} onClose={() => setEditing(false)} />
+  const sheet = editing && (
+    <LiftHistorySheet track={track} name={name} ownKgStep={kgStep} onClose={() => setEditing(false)} />
+  )
   // The last session deleted: the sheet stays until closed
   if (history.length === 0) return sheet || null
   const best = getBestSet(history)
@@ -280,7 +282,7 @@ function TrackHistory({ track, name }: { track: string; name: string }) {
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">Storico</p>
         {best && (
           <p className="font-mono text-[11px] font-bold text-plum">
-            Migliore: {formatKg(best.set.kg)} kg × {best.set.reps}
+            Migliore: {kgText(best.set.kg)} kg × {best.set.reps}
           </p>
         )}
       </div>

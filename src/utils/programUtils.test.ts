@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { TrainingDay, TrainingProgram } from '../types'
+import type { Exercise, TrainingDay, TrainingProgram } from '../types'
 import {
   findProgramWeek,
   getActiveWeekNumber,
@@ -12,6 +12,9 @@ import {
   getWorkoutForDay,
   isPastEnd,
   PAST_END_THEME,
+  liftKgStep,
+  plannedKgFor,
+  repairedStartDate,
 } from './programUtils'
 
 const day = (dayOfWeek: string, extra: Partial<TrainingDay> = {}): TrainingDay => ({
@@ -95,6 +98,78 @@ describe('an open-ended program past its last week', () => {
     expect(findProgramWeek(steps(), 2)?.theme).toBe('Passo 2')
     expect(findProgramWeek(program(), 7)).toBeUndefined()
     expect(getWorkoutForDay(program(), 7, 'monday')).toBeNull()
+  })
+
+  it('finds the load a week plans for a lift, its "oppure" too, past the end as well', () => {
+    const lift = (track: string, targetKg?: number): Exercise => ({
+      id: track,
+      name: track,
+      description: '',
+      equipment: 'bodyweight',
+      type: 'reps',
+      illustration: '',
+      sets: 3,
+      repsPerSet: 10,
+      hangTime: 0,
+      restBetweenReps: 0,
+      restBetweenSets: 90,
+      track,
+      targetKg,
+    })
+    const card = program({
+      openEnded: true,
+      weeks: [10, 15].map((kg, i) => ({
+        weekNumber: i + 1,
+        theme: '',
+        description: '',
+        volumeMultiplier: 1,
+        days: [day('a', { exercises: [{ ...lift('trazioni', kg), alternative: lift('rematore', kg + 20) }, lift('plank')] })],
+      })),
+      durationWeeks: 2,
+    })
+    expect(plannedKgFor(card, 'trazioni', 1)).toBe(10)
+    expect(plannedKgFor(card, 'trazioni', 2)).toBe(15)
+    expect(plannedKgFor(card, 'rematore', 2)).toBe(35)
+    expect(plannedKgFor(card, 'trazioni', 9)).toBe(15)
+    expect(plannedKgFor(card, 'plank', 1)).toBeUndefined()
+    expect(plannedKgFor(card, 'panca', 1)).toBeUndefined()
+  })
+
+  it("finds a lift's −/+ step on the card, the \"oppure\" too", () => {
+    const lift = (track: string, kgStep?: number): Exercise => ({
+      id: track,
+      name: track,
+      description: '',
+      equipment: 'dumbbells',
+      type: 'reps',
+      illustration: '',
+      sets: 3,
+      repsPerSet: 10,
+      hangTime: 0,
+      restBetweenReps: 0,
+      restBetweenSets: 90,
+      track,
+      kgStep,
+    })
+    const card = program({
+      weeks: [
+        { weekNumber: 1, theme: '', description: '', volumeMultiplier: 1, days: [day('a', { exercises: [{ ...lift('spinte', 2), alternative: lift('croci', 1) }, lift('panca')] })] },
+      ],
+    })
+    expect(liftKgStep(card, 'spinte')).toBe(2)
+    expect(liftKgStep(card, 'croci')).toBe(1)
+    expect(liftKgStep(card, 'panca')).toBeUndefined()
+  })
+
+  it("puts a card's start back on its first session when it's dated before the card was written", () => {
+    const card = { issuedDate: '2026-10-20' }
+    // The climbing app's March date: from the first gym set, else today
+    expect(repairedStartDate(card, '2026-03-19', ['2026-12-03', '2026-11-26', '2026-02-01'], '2026-12-10')).toBe('2026-11-26')
+    expect(repairedStartDate(card, '2026-03-19', [], '2026-12-10')).toBe('2026-12-10')
+    // A sound date, no date, or a card with no issue date: nothing to repair
+    expect(repairedStartDate(card, '2026-11-04', ['2026-11-05'], '2026-12-10')).toBeNull()
+    expect(repairedStartDate(card, null, [], '2026-12-10')).toBeNull()
+    expect(repairedStartDate({}, '2026-03-19', [], '2026-12-10')).toBeNull()
   })
 
   it('still clamps a week pinned by hand to the program', () => {

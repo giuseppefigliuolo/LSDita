@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 import Button from '../ui/Button'
+import OneLineLabel from '../ui/OneLineLabel'
 
 interface Props {
   ref?: Ref<HTMLDivElement>
@@ -40,20 +41,29 @@ export default function SessionActionBar({
     >
       <div className="mx-auto max-w-lg">
         {hasExercises && resumeIndex != null ? (
+          // Two buttons side by side, with less padding than one alone: both
+          // labels stay whole down to 320px, "· 2/7" shows from ~375
           <div className="flex gap-3">
-            <Button variant="ghost" size="lg" className="flex-1" onClick={onRestart}>
+            <Button variant="ghost" size="lg" className="flex-1 whitespace-nowrap px-4!" onClick={onRestart}>
               Ricomincia
             </Button>
-            <Button variant="primary" size="lg" className="flex-[2]" onClick={onResume}>
-              ▶ Riprendi · {resumeIndex + 1}/{exerciseCount}
+            <Button variant="primary" size="lg" className="flex-[2] px-4!" onClick={onResume}>
+              <OneLineLabel main="▶ Riprendi" extra={`· ${resumeIndex + 1}/${exerciseCount}`} />
             </Button>
           </div>
         ) : hasExercises ? (
           <Button variant="primary" size="lg" fullWidth onClick={onStart}>
-            ▶ {hasGuide ? 'Avvia esercizi' : 'Inizia allenamento'} · {totalMin} min
+            <OneLineLabel main={`▶ ${hasGuide ? 'Avvia esercizi' : 'Inizia allenamento'}`} extra={`· ${totalMin} min`} />
           </Button>
         ) : (
-          <Button variant="primary" size="lg" fullWidth disabled={isDone} onClick={onMarkDone}>
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={isDone}
+            onClick={onMarkDone}
+            className="whitespace-nowrap narrow:px-4"
+          >
             {isDone ? '✓ Sessione completata' : '✓ Segna come completata'}
           </Button>
         )}
