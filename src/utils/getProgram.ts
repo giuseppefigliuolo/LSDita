@@ -2,7 +2,8 @@ import { dayOverrideKey, isPtProgram, useSettingsStore } from '../store/useSetti
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { resolveProgramLoads } from './benchmarks'
 import { isBuiltInProgram, loadedProgram, loadProgram, type BuiltInProgramId } from './programLoader'
-import type { ProgramId, TrainingDay, TrainingProgram } from '../types'
+import { findProgramWeek, isPastEnd } from './programUtils'
+import type { ProgramId, TrainingDay, TrainingProgram, TrainingWeek } from '../types'
 
 /**
  * The built-in program `id` reads, or null for the uploaded one. A custom
@@ -39,16 +40,31 @@ export function getProgram(id: ProgramId): TrainingProgram {
   const overrides = useSettingsStore.getState().dayOverrides
   if (Object.keys(overrides).length === 0) return withLoads(id, base)
 
-  return withLoads(id, {
-    ...base,
-    weeks: base.weeks.map((week) => ({
-      ...week,
-      days: week.days.map((day) => {
-        const override = overrides[dayOverrideKey(id, week.weekNumber, day.dayOfWeek)]
-        return override ? withSides(override, day) : day
-      }),
-    })),
+  const withOverrides = (week: TrainingWeek): TrainingWeek => ({
+    ...week,
+    days: week.days.map((day) => {
+      const override = overrides[dayOverrideKey(id, week.weekNumber, day.dayOfWeek)]
+      return override ? withSides(override, day) : day
+    }),
   })
+  const edited: TrainingProgram = { ...base, weeks: base.weeks.map(withOverrides) }
+  // Past the end of an open-ended program, the weeks with an edited day get
+  // their own copy of the last week to carry it; the others repeat it as it is
+  const editedWeeksPastEnd = base.openEnded
+    ? [...new Set(Object.keys(overrides).map((key) => pastEndWeekOf(key, id, base)).filter((n) => n != null))]
+    : []
+  for (const weekNumber of editedWeeksPastEnd.sort((a, b) => a - b)) {
+    const repeated = findProgramWeek(edited, weekNumber)
+    if (repeated) edited.weeks = [...edited.weeks, withOverrides(repeated)]
+  }
+  return withLoads(id, edited)
+}
+
+/** The week of an edited day's key (`program:week:day`) when it is past the end of `program`, else null */
+function pastEndWeekOf(key: string, id: ProgramId, program: TrainingProgram): number | null {
+  const [programId, week] = key.split(':')
+  const weekNumber = Number(week)
+  return programId === id && Number.isInteger(weekNumber) && isPastEnd(program, weekNumber) ? weekNumber : null
 }
 
 /**
@@ -75,7 +91,7 @@ export function getOriginalDay(
   dayOfWeek: string
 ): TrainingDay | null {
   const base = withLoads(id, getBaseProgram(id))
-  const week = base.weeks.find((w) => w.weekNumber === weekNumber)
+  const week = findProgramWeek(base, weekNumber)
   if (!week) return null
   return week.days.find((d) => d.dayOfWeek === dayOfWeek) ?? null
 }
@@ -87,7 +103,7 @@ export const programOptions: { id: ProgramId; label: string; description: string
   { id: 'girl_workout', label: 'Girl Workout 6 Settimane', description: 'Full body + climbing + atletismo (sbarra, anelli, zaino)' },
   { id: 'lead_autumn_2026', label: 'Lead Ott–Dic 2026', description: 'Test + 10 settimane: volo, resistenza su via, forza dita (CR)' },
   { id: 'margherita', label: 'Margherita · 4 settimane', description: 'Forza e boulder, resistenza, tecnica + falesia nel weekend' },
-  { id: 'chiurazzi_ottobre', label: 'Scheda Ottobre · 6 settimane', description: 'Sala pesi A/B/C con jumpset e doppia progressione' },
+  { id: 'chiurazzi_ottobre', label: 'Scheda Ottobre', description: 'Sala pesi A/B/C con jumpset: 6 settimane di progressione, poi si ripete l\'ultima' },
 ]
 
 /** The programs offered in Impostazioni: the coach's ones in PT mode, the climbing ones otherwise */

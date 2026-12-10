@@ -1,4 +1,4 @@
-import type { TrainingDay, TrainingProgram } from '../types'
+import type { TrainingDay, TrainingProgram, TrainingWeek } from '../types'
 import {
   formatDayMonthIT,
   formatSeconds,
@@ -18,7 +18,34 @@ export function getActiveWeekNumber(
     return Math.min(Math.max(1, overrideWeek), program.durationWeeks)
   }
   const start = program.startDate ?? userStartDate
-  return start ? Math.max(1, getWeekNumber(start, program.durationWeeks)) : 1
+  const lastWeek = program.openEnded ? Number.POSITIVE_INFINITY : program.durationWeeks
+  return start ? Math.max(1, getWeekNumber(start, lastWeek)) : 1
+}
+
+/** Past the program's last week: only an open-ended program gets there */
+export function isPastEnd(program: Pick<TrainingProgram, 'durationWeeks'>, weekNumber: number): boolean {
+  return weekNumber > program.durationWeeks
+}
+
+/** Theme of a week past the end of an open-ended program */
+export const PAST_END_THEME = 'Oltre la scheda'
+
+/**
+ * The week `weekNumber` of the program. Past the end of an open-ended one
+ * it is the last week again, numbered `weekNumber` (the sessions and loads
+ * of the last step, as a card is followed until the next one comes).
+ */
+export function findProgramWeek(program: TrainingProgram, weekNumber: number): TrainingWeek | undefined {
+  const week = program.weeks.find((w) => w.weekNumber === weekNumber)
+  if (week || !program.openEnded || !isPastEnd(program, weekNumber)) return week
+  const last = program.weeks.find((w) => w.weekNumber === program.durationWeeks)
+  if (!last) return undefined
+  return {
+    ...last,
+    weekNumber,
+    theme: PAST_END_THEME,
+    description: `La progressione della scheda si ferma alla settimana ${program.durationWeeks}: da qui ogni settimana ripete l'ultima, finché non arriva la scheda nuova.`,
+  }
 }
 
 /**
@@ -47,7 +74,7 @@ export function getDayDurationLabel(day: TrainingDay): string {
 }
 
 export function getWorkoutForDay(program: TrainingProgram, weekNumber: number, dayOfWeek: string): TrainingDay | null {
-  const week = program.weeks.find((w) => w.weekNumber === weekNumber)
+  const week = findProgramWeek(program, weekNumber)
   if (!week) return null
 
   return week.days.find((d) => d.dayOfWeek === dayOfWeek) ?? null

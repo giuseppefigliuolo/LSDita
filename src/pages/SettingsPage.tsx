@@ -120,6 +120,7 @@ export default function SettingsPage() {
         <SettingsSection title="Settimana Corrente">
           <WeekPicker
             durationWeeks={program.durationWeeks}
+            openEnded={program.openEnded}
             currentWeek={settings.currentWeek}
             activeWeek={
               weekMovesStart

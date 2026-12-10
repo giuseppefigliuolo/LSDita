@@ -181,7 +181,7 @@ export default function ExerciseInfoModal({
                   {exercise.sets} serie
                 </PosterPill>
                 <PosterPill size="md" bg={COLOR.pastelMint}>
-                  {exercise.repsPerSet} rep
+                  {(isReps && exercise.repsTarget) || exercise.repsPerSet} rep
                 </PosterPill>
                 {!isReps && (
                   <PosterPill size="md" bg={COLOR.pastelLavender}>

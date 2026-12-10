@@ -56,8 +56,8 @@ interface ActiveExerciseScreenProps {
   contentKey: string
   /** Running timer: drawn as an hourglass with the seconds left, in place of `value` and `label` */
   timer?: ActiveTimer
-  /** Big number (reps); null shows a check instead */
-  value?: number | null
+  /** Big number (reps), or a range of them ("10–12"); null shows a check instead */
+  value?: number | string | null
   label?: string
   caption?: ReactNode
   /**
@@ -102,8 +102,10 @@ export default function ActiveExerciseScreen({
   limb = 'hand',
 }: ActiveExerciseScreenProps) {
   const color = getExerciseColor(exerciseIndex)
+  // "10–12": the coach's range of reps, drawn with a smaller dash
+  const range = typeof value === 'string' ? value.match(/^(\d+)–(\d+)$/) : null
   // A side marker takes ~90px on each edge: two digits drop a size so they don't run into it
-  const digits = value == null ? 0 : String(value).length + (side && value != null && value >= 10 ? 1 : 0)
+  const digits = value == null ? 0 : String(value).length + (side && Number(value) >= 10 ? 1 : 0)
   const timerLook = timer ? TIMER_LOOK[timer.kind] : null
   const seconds = timer ? Math.ceil(timer.remaining) : 0
   // The load slot under the hourglass: its height never changes between phases,
@@ -232,6 +234,33 @@ export default function ActiveExerciseScreen({
                 <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
+              </span>
+            ) : range ? (
+              <span
+                data-testid="reps-range"
+                className={`whitespace-nowrap font-poster leading-[0.9] text-poster-red tabular-nums ${
+                  // Shrikhand: "10–12" is ~2.75em wide with the small dash, ~2.4 times "12".
+                  // Sized to fit 402px less the margins, and 320px (narrow wins over tiny);
+                  // a side marker (~90px each edge) takes a size more
+                  side
+                    ? 'text-[64px] tiny:text-[56px]'
+                    : compact
+                      ? 'text-[96px] short:text-[72px] tiny:text-[64px] narrow:text-[72px]'
+                      : 'text-[120px] tiny:text-[96px] narrow:text-[92px]'
+                }`}
+                style={{
+                  WebkitTextStroke: `3px ${COLOR.plum}`,
+                  textShadow: `6px 6px 0 ${COLOR.plum}`,
+                }}
+              >
+                <span aria-hidden="true">
+                  {range[1]}
+                  <span className="mx-[0.06em] inline-block align-[0.18em] text-[0.55em]">–</span>
+                  {range[2]}
+                </span>
+                <span className="sr-only">
+                  da {range[1]} a {range[2]}
+                </span>
               </span>
             ) : (
               <span

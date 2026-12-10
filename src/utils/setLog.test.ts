@@ -6,7 +6,12 @@ import {
   detectRecord,
   estimateOneRepMax,
   formatSets,
+  formatVolume,
   getBestSet,
+  hasRepsPerSet,
+  parseRepsRange,
+  repsGoal,
+  setLogTotals,
   getTrackHistory,
   listRecords,
   RECORD_WARMUP_SESSIONS,
@@ -213,6 +218,50 @@ describe('repsForSet', () => {
   })
 })
 
+describe('repsGoal', () => {
+  it('shows a range as the coach writes it, whatever the set', () => {
+    expect(repsGoal({ repsPerSet: 12, repsTarget: '10–12' }, 1)).toBe('10–12')
+    expect(repsGoal({ repsPerSet: 12, repsTarget: '10–12' }, 3)).toBe('10–12')
+    // A hyphen typed in an uploaded program reads the same
+    expect(repsGoal({ repsPerSet: 15, repsTarget: '12 - 15' }, 2)).toBe('12–15')
+  })
+
+  it('shows the set\'s own reps for a list, else repsPerSet', () => {
+    const ex = { repsPerSet: 8, repsTarget: '8 · 8 · 6' }
+    expect([1, 2, 3].map((set) => repsGoal(ex, set))).toEqual(['8', '8', '6'])
+    expect(repsGoal({ repsPerSet: 6 }, 1)).toBe('6')
+  })
+
+  it('reads the two ends of a range, nothing else', () => {
+    expect(parseRepsRange('6–8')).toEqual([6, 8])
+    expect(parseRepsRange('8 · 8 · 6')).toBeNull()
+    expect(parseRepsRange('10')).toBeNull()
+    expect(parseRepsRange(undefined)).toBeNull()
+  })
+
+  it('tells a list of per-set reps from a range', () => {
+    expect(hasRepsPerSet({ repsTarget: '8 · 8 · 6' })).toBe(true)
+    expect(hasRepsPerSet({ repsTarget: '10–12' })).toBe(false)
+    expect(hasRepsPerSet({})).toBe(false)
+  })
+})
+
+describe('setLogTotals', () => {
+  it('counts the sets without drops, the volume with them', () => {
+    const totals = setLogTotals([
+      entry({ runId: '1', sets: [{ kg: 80, reps: 6 }, null, { kg: 80, reps: 5 }] }),
+      entry({ runId: '2', track: 'curl', sets: [{ kg: 20, reps: 10 }], extras: { 1: [{ kg: 15, reps: 8 }, { kg: 10, reps: 6 }] } }),
+    ])
+    expect(totals).toEqual({ sets: 3, volumeKg: 80 * 11 + 200 + 120 + 60 })
+  })
+
+  it('writes the volume in kilos up to a ton, then in tons', () => {
+    expect(formatVolume(0)).toBe('0 kg')
+    expect(formatVolume(849.6)).toBe('850 kg')
+    expect(formatVolume(12_440)).toBe('12,4 t')
+  })
+})
+
 describe('setsInWeek', () => {
   it('counts the sets logged in that week of that program, holes left out, whatever the calendar days', () => {
     const at = (date: string, weekNumber: number, sets: SetLogEntry['sets'], programId = 'chiurazzi_ottobre'): SetLogEntry => ({
@@ -314,6 +363,13 @@ describe('listRecords', () => {
       entry({ runId: String(n), date: `2026-11-0${n}`, weekNumber: n, sets: [{ kg: 70 + n, reps: 8 }] }),
     )
     expect(listRecords(entries).map((r) => [r.programId, r.weekNumber])).toEqual([['chiurazzi_ottobre', 4]])
+  })
+
+  it('tells the run each record was set in', () => {
+    const entries = [1, 2, 3, 4].map((n) =>
+      entry({ runId: String(n), date: `2026-11-0${n}`, sets: [{ kg: 70 + n, reps: 8 }] }),
+    )
+    expect(listRecords(entries).map((r) => r.runId)).toEqual(['4'])
   })
 
   it('keeps each lift apart', () => {

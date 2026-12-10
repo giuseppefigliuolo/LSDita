@@ -6,11 +6,14 @@ import HistoryList from '../components/progress/HistoryList'
 import LiftsProgress from '../components/progress/LiftsProgress'
 import BodyProgress from '../components/progress/BodyProgress'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
-import { getActiveWeekNumber } from '../utils/programUtils'
+import { findProgramWeek, getActiveWeekNumber } from '../utils/programUtils'
 import { formatSeconds } from '../utils/dateUtils'
 import { getProgram } from '../utils/getProgram'
 import { progressTotals } from '../utils/history'
+import { useSetLogStore } from '../store/useSetLogStore'
+import { formatVolume, listRecords, setLogTotals } from '../utils/setLog'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
+import type { SetLogEntry } from '../types'
 
 export default function ProgressPage() {
   const { completedWorkouts, notes, getStreak } = useWorkoutStore()
@@ -20,8 +23,9 @@ export default function ProgressPage() {
   const overrideWeek = useSettingsStore((s) => s.currentWeek)
   const program = getProgram(selectedProgram)
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
-  const weekDays = program.weeks.find((w) => w.weekNumber === weekNumber)?.days ?? []
+  const weekDays = findProgramWeek(program, weekNumber)?.days ?? []
   const totals = progressTotals(completedWorkouts)
+  const setLogEntries = useSetLogStore((s) => s.entries)
 
   return (
     <motion.div
@@ -33,12 +37,16 @@ export default function ProgressPage() {
       <h1 className="text-3xl mb-1" style={{ fontFamily: 'var(--font-display)' }}>Progressi</h1>
       <p className="text-brown text-sm mb-6">Il tuo percorso di allenamento</p>
 
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <StatBlock label="Allenamenti" value={String(totals.sessions)} color="text-poster-red" />
-        <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
-        <StatBlock label="Tempo totale" value={formatSeconds(totals.seconds)} color="text-teal-ink" />
-        <StatBlock label="Esercizi" value={String(totals.exercises)} color="text-violet" />
-      </div>
+      {ptMode ? (
+        <GymTotals sessions={totals.sessions} entries={setLogEntries} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <StatBlock label="Allenamenti" value={String(totals.sessions)} color="text-poster-red" />
+          <StatBlock label="Streak" value={`${getStreak()} giorni`} color="text-mustard" outlined />
+          <StatBlock label="Tempo totale" value={formatSeconds(totals.seconds)} color="text-teal-ink" />
+          <StatBlock label="Esercizi" value={String(totals.exercises)} color="text-violet" />
+        </div>
+      )}
 
       {ptMode && (
         <div className="mb-6">
@@ -59,7 +67,7 @@ export default function ProgressPage() {
         <TrainingCalendar showClimbs={!ptMode} />
       </div>
 
-      <LiftsProgress />
+      <LiftsProgress program={program} />
 
       {ptMode && <BodyProgress />}
 
@@ -79,6 +87,22 @@ export default function ProgressPage() {
         </div>
       )}
     </motion.div>
+  )
+}
+
+/** The gym's totals: sessions, sets, volume lifted and records, all time */
+function GymTotals({ sessions, entries }: { sessions: number; entries: SetLogEntry[] }) {
+  const { sets, volumeKg } = setLogTotals(entries)
+  return (
+    <div className="mb-6" data-testid="gym-totals">
+      <div className="grid grid-cols-2 gap-3">
+        <StatBlock label="Sessioni" value={String(sessions)} color="text-poster-red" />
+        <StatBlock label="Serie" value={String(sets)} color="text-mustard" outlined />
+        <StatBlock label="Volume" value={formatVolume(volumeKg)} color="text-teal-ink" />
+        <StatBlock label="Record" value={String(listRecords(entries).length)} color="text-violet" />
+      </div>
+      <p className="mt-2 text-xs text-brown">Volume: chili × ripetizioni di tutte le serie che hai segnato.</p>
+    </div>
   )
 }
 

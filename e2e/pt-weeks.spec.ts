@@ -3,9 +3,10 @@ import { expect, test } from './fixtures'
 
 /**
  * The weeks of the coach's card: picked by hand they go on by themselves,
- * every program keeps its own start, the last week ends the card, and
- * "Serie" and "Condividi settimana" count the card's week (not Monday to
- * Sunday: a card started on a Wednesday has weeks from Wednesday).
+ * every program keeps its own start, and "Serie" and "Condividi settimana"
+ * count the card's week (not Monday to Sunday: a card started on a
+ * Wednesday has weeks from Wednesday). Past its last week: see
+ * pt-gym-progress.spec.ts.
  */
 
 const PT_SETTINGS = { state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }
@@ -81,28 +82,6 @@ test('every program keeps its own start: the card starts at week 1 after another
   await page.getByRole('button', { name: 'Home' }).click()
   await expect(page.getByText(/Settimana 4/).first()).toBeVisible()
   await expect(page.getByText('Pronto per iniziare?')).toHaveCount(0)
-})
-
-test('the last week done ends the card instead of "see you next week"', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-09T10:00:00') })
-  await seed(page, {
-    'LSDita-settings': PT_SETTINGS,
-    'LSDita-workout-store': {
-      state: {
-        // Started 6 weeks ago: past the end, the card stays on week 6
-        programStartDates: { chiurazzi_ottobre: '2026-10-28' },
-        completedWorkouts: [workout('a', '2026-12-02', 6), workout('b', '2026-12-04', 6), workout('c', '2026-12-07', 6)],
-        notes: [],
-        exerciseNotes: [],
-      },
-      version: 1,
-    },
-  })
-  await page.goto('#/')
-  const next = page.getByTestId('pt-next')
-  await expect(next).toContainText('Scheda finita!')
-  await expect(next).toContainText('Chiedi a Giovanni Chiurazzi la prossima scheda')
-  await expect(next).not.toContainText('settimana prossima')
 })
 
 test('"Serie" and "Condividi settimana" count the week of the card, across the weekend', async ({ page }) => {

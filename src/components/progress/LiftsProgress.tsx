@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { useSetLogStore } from '../../store/useSetLogStore'
-import type { SetLogEntry } from '../../types'
+import type { SetLogEntry, TrainingProgram } from '../../types'
+import { trackPlaces, type LiftGroup, type TrackPlace } from '../../utils/liftGroups'
+import { describeChange } from '../../utils/weekReport'
+import ChangePill from '../pt/ChangePill'
+import { dayPastel } from '../pt/dayPastel'
 import { kgText } from '../../utils/plates'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import {
@@ -22,30 +26,58 @@ interface Lift {
   name: string
   /** Newest first */
   history: SetLogEntry[]
+  /** Where the program does it (A, B, C…); none for a lift it doesn't have */
+  place?: TrackPlace
 }
 
-/** Lifts with at least one logged set, the most recently trained first */
-function groupLifts(entries: SetLogEntry[]): Lift[] {
+/**
+ * Lifts with at least one logged set: the program's in its order (A's in A's
+ * order, then B's…), then the others, the most recently trained first
+ */
+function groupLifts(entries: SetLogEntry[], places: Map<string, TrackPlace>): Lift[] {
   const byTrack = new Map<string, SetLogEntry[]>()
   for (const e of sortEntries(entries)) {
     if (loggedSets(e).length === 0) continue
     byTrack.set(e.track, [...(byTrack.get(e.track) ?? []), e])
   }
-  return [...byTrack.entries()].map(([track, history]) => ({
+  const lifts = [...byTrack.entries()].map(([track, history]): Lift => ({
     track,
     name: history[0].exerciseName,
     history,
+    place: places.get(track),
   }))
+  const rank = (l: Lift) => (l.place ? l.place.group.index * 1000 + l.place.order : Number.POSITIVE_INFINITY)
+  // A stable sort: the others keep their most-recent-first order
+  return lifts.sort((a, b) => rank(a) - rank(b) || 0)
 }
 
+/** The program's sessions that have a lift in the log, in the week's order */
+function groupsOf(lifts: Lift[]): LiftGroup[] {
+  const groups = new Map<string, LiftGroup>()
+  for (const lift of lifts) if (lift.place) groups.set(lift.place.group.key, lift.place.group)
+  return [...groups.values()].sort((a, b) => a.index - b.index)
+}
+
+/** "Altri": lifts of another program, under their own chip */
+const OTHERS = 'altri'
+
 /**
- * "Carichi": every tracked lift with its last session, its best set and,
- * from two sessions on, the trend of the session's best estimated max.
+ * "Carichi": every tracked lift with its last session, how it changed from
+ * the one before, its best set and, from two sessions on, the trend of the
+ * session's best estimated max. With two sessions of the card or more (A,
+ * B, C) a row of chips shows one at a time.
  */
-export default function LiftsProgress() {
+export default function LiftsProgress({ program }: { program: TrainingProgram }) {
   const entries = useSetLogStore((s) => s.entries)
   const [open, setOpen] = useState<Lift | null>(null)
-  const lifts = groupLifts(entries)
+  const [filter, setFilter] = useState<string | null>(null)
+  const lifts = groupLifts(entries, trackPlaces(program))
+  const groups = groupsOf(lifts)
+  const hasOthers = lifts.some((l) => !l.place)
+  const chips = groups.length + (hasOthers ? 1 : 0) >= 2
+  // A chip whose lifts are all gone (sessions deleted) shows them all again
+  const active = chips && (filter === OTHERS ? hasOthers : groups.some((g) => g.key === filter)) ? filter : null
+  const shown = active == null ? lifts : lifts.filter((l) => (l.place?.group.key ?? OTHERS) === active)
   const sheet = open && <LiftHistorySheet track={open.track} name={open.name} onClose={() => setOpen(null)} />
   // The last session deleted: the sheet stays until closed
   if (lifts.length === 0) return sheet || null
@@ -54,17 +86,71 @@ export default function LiftsProgress() {
     <section className="mb-8" data-testid="lifts-progress">
       <h2 className="mb-1 font-poster text-[22px] leading-tight text-plum">Carichi</h2>
       <p className="mb-3 text-xs text-brown">
-        Ultima sessione e miglior serie di ogni esercizio. La linea segue il massimale stimato. Tocca un
-        esercizio per vedere tutte le serie e correggerle.
+        Ultima sessione di ogni esercizio e come è cambiata dalla volta prima. La linea segue il massimale
+        stimato. Tocca un esercizio per il grafico, tutte le serie e le correzioni.
       </p>
+      {chips && (
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Mostra gli esercizi della scheda" data-testid="lift-filters">
+          <FilterChip label="Tutti" pressed={active == null} onClick={() => setFilter(null)} />
+          {groups.map((g) => (
+            <FilterChip
+              key={g.key}
+              label={g.label}
+              title={g.title}
+              pastel={dayPastel(g.index)}
+              pressed={active === g.key}
+              onClick={() => setFilter(g.key)}
+            />
+          ))}
+          {hasOthers && <FilterChip label="Altri" pressed={active === OTHERS} onClick={() => setFilter(OTHERS)} />}
+        </div>
+      )}
+      {active != null && active !== OTHERS && (
+        <p className="mb-2 text-sm font-bold text-plum-soft" data-testid="lift-filter-title">
+          {groups.find((g) => g.key === active)?.title}
+        </p>
+      )}
       <ul className="space-y-2.5">
-        {lifts.map((lift) => (
+        {shown.map((lift) => (
           <LiftRow key={lift.track} lift={lift} onOpen={() => setOpen(lift)} />
         ))}
       </ul>
       <RecordsList records={listRecords(entries)} />
       {sheet}
     </section>
+  )
+}
+
+/** One of "Tutti · A · B · C": the letter on its session's colour, pressed when shown */
+function FilterChip({
+  label,
+  title,
+  pastel = 'bg-paper',
+  pressed,
+  onClick,
+}: {
+  label: string
+  /** The session's name, for the screen reader */
+  title?: string
+  pastel?: string
+  pressed: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-label={title ? `${label}: ${title}` : undefined}
+      onClick={onClick}
+      className={`min-h-9 min-w-11 cursor-pointer rounded-full border-2 border-plum px-3.5 text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+        // Pressed: ink-filled and pushed in, so the one shown never rests on colour alone
+        pressed
+          ? 'translate-x-[2px] translate-y-[2px] bg-plum text-cream'
+          : `${pastel} text-plum shadow-[2px_2px_0_var(--color-plum)]`
+      }`}
+    >
+      {label}
+    </button>
   )
 }
 
@@ -119,6 +205,10 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
 function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
   const last = lift.history[0]
   const best = getBestSet(lift.history)
+  // The last session's best set against the one before's (none the first time)
+  const lastBest = getBestSet([last])
+  const beforeBest = lift.history[1] ? getBestSet([lift.history[1]]) : null
+  const change = lastBest && beforeBest ? describeChange(beforeBest.set, lastBest.set) : null
   // Oldest → newest, one point per session: its best estimated max
   const points = [...lift.history]
     .reverse()
@@ -145,7 +235,12 @@ function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
             )}
           </p>
         </div>
-        {points.length >= 2 && <Sparkline points={points} />}
+        {(points.length >= 2 || change) && (
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
+            {points.length >= 2 && <Sparkline points={points} />}
+            {change && <ChangePill change={change} />}
+          </div>
+        )}
       </button>
     </li>
   )

@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TrainingDay, TrainingProgram } from '../types'
 import {
+  findProgramWeek,
   getActiveWeekNumber,
   getDayDurationLabel,
   getDayTypeColor,
@@ -9,6 +10,8 @@ import {
   getTotalExerciseDuration,
   getWeekDateRange,
   getWorkoutForDay,
+  isPastEnd,
+  PAST_END_THEME,
 } from './programUtils'
 
 const day = (dayOfWeek: string, extra: Partial<TrainingDay> = {}): TrainingDay => ({
@@ -49,6 +52,53 @@ describe('getActiveWeekNumber', () => {
 
   it('is at least week 1 before a future start date', () => {
     expect(getActiveWeekNumber(program(), '2999-01-01', null)).toBe(1)
+  })
+})
+
+describe('an open-ended program past its last week', () => {
+  // Week 1 began 9 weeks before 2 Dec 2026
+  const start = '2026-09-30'
+  const steps = () =>
+    program({
+      openEnded: true,
+      weeks: [1, 2, 3, 4].map((n) => ({
+        weekNumber: n,
+        theme: `Passo ${n}`,
+        description: '',
+        volumeMultiplier: 1,
+        days: [day('a', { title: `A${n}` }), day('b', { title: `B${n}` })],
+      })),
+    })
+
+  it('keeps counting the weeks instead of stopping at the last one', () => {
+    vi.setSystemTime(new Date(2026, 11, 2, 10))
+    try {
+      expect(getActiveWeekNumber(steps(), start, null)).toBe(10)
+      // Without openEnded the last week is where it stays
+      expect(getActiveWeekNumber(program(), start, null)).toBe(4)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('repeats the last week under its own number', () => {
+    const week = findProgramWeek(steps(), 7)!
+    expect(week.weekNumber).toBe(7)
+    expect(week.theme).toBe(PAST_END_THEME)
+    expect(week.days.map((d) => d.title)).toEqual(['A4', 'B4'])
+    expect(getWorkoutForDay(steps(), 7, 'b')?.title).toBe('B4')
+    expect(isPastEnd(steps(), 7)).toBe(true)
+    expect(isPastEnd(steps(), 4)).toBe(false)
+  })
+
+  it('finds the weeks inside the program as they are, and nothing past the end of a closed one', () => {
+    expect(findProgramWeek(steps(), 2)?.theme).toBe('Passo 2')
+    expect(findProgramWeek(program(), 7)).toBeUndefined()
+    expect(getWorkoutForDay(program(), 7, 'monday')).toBeNull()
+  })
+
+  it('still clamps a week pinned by hand to the program', () => {
+    expect(getActiveWeekNumber(steps(), null, 9)).toBe(4)
   })
 })
 

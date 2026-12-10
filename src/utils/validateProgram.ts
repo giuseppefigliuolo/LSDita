@@ -89,6 +89,10 @@ export function validateProgram(data: unknown): ValidationResult {
     return fail('Campo "durationWeeks" deve essere un numero positivo.')
   }
 
+  if (data.openEnded !== undefined && typeof data.openEnded !== 'boolean') {
+    return fail('Campo "openEnded" deve essere true o false.')
+  }
+
   if (!Array.isArray(data.weeks) || data.weeks.length === 0) {
     return fail('Campo "weeks" deve essere un array non vuoto.')
   }

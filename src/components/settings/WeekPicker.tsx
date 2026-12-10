@@ -3,11 +3,14 @@ import Button from '../ui/Button'
 
 export default function WeekPicker({
   durationWeeks,
+  openEnded = false,
   currentWeek,
   activeWeek,
   onChange
 }: {
   durationWeeks: number
+  /** The program goes on after its last week: the weeks past it show up as they come */
+  openEnded?: boolean
   /** null = computed from the start date */
   currentWeek: number | null
   /**
@@ -18,6 +21,8 @@ export default function WeekPicker({
   onChange: (week: number | null) => void
 }) {
   const movesStart = activeWeek != null && currentWeek == null
+  // Past the end of an open-ended card the week under way gets its own button
+  const shown = openEnded && movesStart ? Math.max(durationWeeks, activeWeek) : durationWeeks
   return (
     <Card>
       <div className="flex items-center justify-between mb-3">
@@ -38,7 +43,7 @@ export default function WeekPicker({
         )}
       </div>
       <div className="grid grid-cols-4 gap-2" data-testid="week-picker">
-        {Array.from({ length: durationWeeks }, (_, i) => i + 1).map((week) => {
+        {Array.from({ length: shown }, (_, i) => i + 1).map((week) => {
           const isActive = movesStart ? activeWeek === week : currentWeek === week
           return (
             <button
@@ -56,6 +61,12 @@ export default function WeekPicker({
           )
         })}
       </div>
+      {openEnded && (
+        <p className="mt-3 text-xs text-brown">
+          Dopo la settimana {durationWeeks} la scheda continua: ogni settimana ripete l&apos;ultima, finché non arriva
+          quella nuova.
+        </p>
+      )}
     </Card>
   )
 }

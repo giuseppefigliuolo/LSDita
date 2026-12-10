@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.27.0',
+    date: '2026-12-10',
+    title: 'Range di ripetizioni, la scheda che continua e i progressi da palestra',
+    items: [
+      'Durante la serie il numero grande mostra il range della scheda, come lo scrive il PT (10–12): va bene qualsiasi numero di ripetizioni nel range. Anche la voce lo dice, "da dieci a dodici".',
+      'Dopo la sesta settimana la scheda non si ferma più: le settimane continuano (7, 8…) e ripetono l\'ultima, finché non arriva quella nuova. Chiusa la sesta arriva "Progressione completata!".',
+      'A fine allenamento, "Com\'è andata": per ogni esercizio la serie migliore di oggi, quella dell\'ultima volta, quanto è cambiata e i record.',
+      'In Progressi: sessioni, serie, volume e record; i Carichi nell\'ordine della scheda, con A, B e C da scegliere. Tocca un esercizio per il grafico "Andamento": carico e massimale stimato, spiegati.',
+    ],
+  },
+  {
     version: '1.26.0',
     date: '2026-12-09',
     title: 'Serie da correggere, settimane giuste, scheda che finisce',

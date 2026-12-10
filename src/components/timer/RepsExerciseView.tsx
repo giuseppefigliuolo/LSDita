@@ -4,7 +4,7 @@ import ExerciseNotesButton from './ExerciseNotesButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
 import { getLimb, getSideAt } from '../../utils/sides'
 import { getLoadTag } from '../../utils/loadTag'
-import { repsForSet } from '../../utils/setLog'
+import { hasRepsPerSet, repsGoal } from '../../utils/setLog'
 
 interface RepsExerciseViewProps {
   exercise: Exercise
@@ -56,13 +56,15 @@ export default function RepsExerciseView({
       side={getSideAt(exercise, currentSet, 1)}
       limb={getLimb(exercise)}
       contentKey={`${exerciseIndex}-reps-${currentSet}`}
-      value={repsForSet(exercise, currentSet)}
+      // A range shows as the coach writes it ("10–12"), not one of its ends
+      value={repsGoal(exercise, currentSet)}
       label="Ripetizioni"
-      // With the set log the kilos are in it: the plan goes in the caption, not in a load tag
+      // With the set log the kilos are in it: the plan goes in the caption, not in a load tag.
+      // The big number already says the reps; the caption repeats only a list of them ("8 · 8 · 6")
       caption={
         logger ? (
           <>
-            {[`Obiettivo ${exercise.repsTarget ?? exercise.repsPerSet}`, exercise.weight, captionExtra]
+            {[hasRepsPerSet(exercise) && `Obiettivo ${exercise.repsTarget}`, exercise.weight, captionExtra]
               .filter(Boolean)
               .join(' · ')}
             {thenUp && (
@@ -71,7 +73,7 @@ export default function RepsExerciseView({
               </span>
             )}
           </>
-        ) : exercise.repsTarget
+        ) : hasRepsPerSet(exercise)
             ? `Obiettivo ${exercise.repsTarget}`
             : undefined
       }
