@@ -18,9 +18,9 @@ test('turning PT mode on brands the app and hides the logbook', async ({ page })
   await expect(page.getByTestId('pt-wordmark')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Logbook' })).toHaveCount(0)
   await expect(page).toHaveTitle('Giovanni Chiurazzi PT')
-  // The next card big (A), then A, B, C as one row
+  // The next session as a scaletta (A), then A, B, C as one row
   await expect(page.getByTestId('pt-next')).toContainText('Oggi tocca a')
-  await expect(page.getByTestId('pt-next')).toContainText('Trazioni zavorrate ⇄ Spinte con manubri')
+  await expect(page.getByTestId('pt-next')).toContainText('Jumpset 1: Trazioni zavorrate e Spinte con manubri')
   const week = page.getByTestId('pt-week')
   for (const name of ['A: Dorso, spalle e braccia', 'B: Petto, dorsali e femorali', 'C: Braccia, petto alto e gambe']) {
     await expect(week.getByRole('button', { name })).toBeVisible()

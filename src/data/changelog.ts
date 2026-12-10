@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.29.0',
+    date: '2026-12-10',
+    title: 'La Home del PT diventa una scaletta',
+    items: [
+      'In alto il logo e il nome del tuo PT, con la settimana della scheda accanto.',
+      '"Oggi tocca a" mostra la sessione come una scaletta: prima il riscaldamento, poi una riga per ogni jumpset (J1, J2…) con i due esercizi, poi gli esercizi singoli. Sotto, il bottone "Allenati".',
+      'In "La settimana" la sessione di oggi ha l\'etichetta "Oggi". In fondo, in un solo riquadro, completati, streak e serie della settimana.',
+    ],
+  },
+  {
     version: '1.28.0',
     date: '2026-12-10',
     title: 'Il logo di Giovanni, i carichi dall\'ultima volta e tante correzioni in palestra',
