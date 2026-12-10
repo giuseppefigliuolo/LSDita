@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion'
 import type { TrainingDay } from '../../types'
 import type { DayStatus } from '../../utils/dayStatus'
 import { getDayDurationLabel } from '../../utils/programUtils'
 import { getJumpsetPartner } from '../../utils/jumpset'
 import Button from '../ui/Button'
 import DoneStamp from '../ui/DoneStamp'
+import { ArrowLeftRightIcon, FlameIcon, PlayIcon } from '../ui/LucideIcons'
 import { PT_NAME } from './brand'
 import { dayPastel } from './dayPastel'
 
@@ -27,16 +27,16 @@ interface PtHomePlanProps {
 }
 
 /**
- * Home of the gym app: the card that comes next, big, with its exercises
- * (a jumpset as "A ⇄ B") and the warm-up; then the week as one row of
- * cards, each with its own colour, stamped when done.
+ * Home of the gym app: the session that comes next as a "scaletta" (the
+ * warm-up, then one line per jumpset or lone exercise) with its button; then
+ * the week as one row of tiles, each with its own colour, stamped when done.
  */
 export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
   const nextIndex = days.findIndex((d) => statusOf(d) !== 'done')
   const next = nextIndex >= 0 ? days[nextIndex] : null
 
   return (
-    <>
+    <div className="flex flex-col gap-6">
       {next ? (
         <NextSession
           day={next}
@@ -47,13 +47,10 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
           onOpenWarmup={onOpenWarmup}
         />
       ) : (
-        <section
-          data-testid="pt-next"
-          className="poster-card relative mb-6 rounded-[26px] bg-pastel-butter px-5 pt-5 pb-6 text-plum"
-        >
+        <section data-testid="pt-next" className={`relative px-5 pt-5 pb-6 ${CARD}`}>
           {closing === 'card' ? (
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Ultima settimana</p>
+              <p className={EYEBROW}>Ultima settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Scheda finita!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
                 Hai chiuso l&apos;ultima settimana. Chiedi a {PT_NAME} la prossima scheda: intanto puoi rifare
@@ -62,7 +59,7 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
             </>
           ) : closing === 'steps' ? (
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Ultimo passo della scheda</p>
+              <p className={EYEBROW}>Ultimo passo della scheda</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Progressione completata!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
                 Hai fatto {steps ? `tutte e ${steps} le settimane` : 'tutte le settimane'} della scheda. Dalla
@@ -71,7 +68,7 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
             </>
           ) : (
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em]">Questa settimana</p>
+              <p className={EYEBROW}>Questa settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Tutto fatto!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
                 {days.length === 1 ? 'La scheda è fatta' : `Tutte e ${days.length} le schede sono fatte`}. Ci vediamo
@@ -83,9 +80,9 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
         </section>
       )}
 
-      <section className="mb-6" data-testid="pt-week">
-        <h2 className="mb-3 font-poster text-[22px] leading-tight text-plum">La settimana</h2>
-        <div className="grid grid-cols-3 gap-3 narrow:gap-2">
+      <section className="flex flex-col gap-3" data-testid="pt-week">
+        <h2 className="font-poster text-[24px] leading-tight text-plum">La settimana</h2>
+        <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5">
           {days.map((day, i) => (
             <DayTile
               key={day.dayOfWeek}
@@ -98,23 +95,41 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
           ))}
         </div>
       </section>
-    </>
+    </div>
   )
 }
+
+/** The paper card of the Home: ink border, flat shadow */
+const CARD = 'rounded-[28px] border-2 border-plum bg-paper text-plum shadow-[4px_4px_0_var(--color-plum)]'
+const EYEBROW = 'font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-muted'
+const FOCUS = 'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet'
 
 function dayLetter(day: TrainingDay, index: number): string {
   return day.label ?? String.fromCharCode(65 + index)
 }
 
-/** The day's exercises in order, a jumpset's two on one line */
-function exerciseLines(day: TrainingDay): string[] {
-  const lines: string[] = []
+type Step =
+  | { kind: 'jumpset'; key: string; number: number; first: string; second: string }
+  | { kind: 'single'; key: string; position: number; name: string }
+
+/**
+ * The day's exercises in order as the program groups them: a jumpset's two
+ * on one step (J1, J2…), a lone exercise on its own with its place in the
+ * session (07)
+ */
+function scaletta(day: TrainingDay): Step[] {
+  const steps: Step[] = []
   day.exercises.forEach((e, i) => {
     const partner = getJumpsetPartner(day.exercises, i)
     if (partner != null && partner < i) return
-    lines.push(partner != null ? `${e.name} ⇄ ${day.exercises[partner].name}` : e.name)
+    if (partner != null) {
+      const number = steps.filter((s) => s.kind === 'jumpset').length + 1
+      steps.push({ kind: 'jumpset', key: e.id, number, first: e.name, second: day.exercises[partner].name })
+    } else {
+      steps.push({ kind: 'single', key: e.id, position: i + 1, name: e.name })
+    }
   })
-  return lines
+  return steps
 }
 
 function NextSession({
@@ -132,67 +147,84 @@ function NextSession({
   warmupSummary?: string
   onOpenWarmup: () => void
 }) {
-  const lines = exerciseLines(day)
-  const jumpsets = day.exercises.length - lines.length
+  const steps = scaletta(day)
   const letter = dayLetter(day, index)
 
   return (
     <section
       data-testid="pt-next"
       aria-label={`${resume ? 'Da finire' : 'Oggi tocca a'} ${letter}: ${day.title}`}
-      className={`poster-card relative mb-7 rounded-[26px] px-4 pt-4 pb-4 text-plum ${dayPastel(index)}`}
+      className={`flex flex-col gap-4 p-[18px] narrow:p-3.5 ${CARD}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">
-          {resume ? 'Da finire' : 'Oggi tocca a'}
-        </p>
-        <span className="shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-plum bg-paper px-2 py-0.5 font-mono text-[11px]">
-          {getDayDurationLabel(day)}
-        </span>
-      </div>
-
-      <div className="mt-1 flex items-end gap-3">
-        <span className="font-poster text-[92px] leading-[0.8] narrow:text-[76px]" aria-hidden>
+      <div className="flex items-center gap-3.5 narrow:gap-3">
+        <span
+          aria-hidden
+          className={`flex h-20 w-[72px] shrink-0 -rotate-4 items-center justify-center rounded-[18px] border-2 border-plum font-poster text-[52px] leading-none shadow-[3px_3px_0_var(--color-plum)] ${dayPastel(index)}`}
+        >
           {letter}
         </span>
-        <div className="min-w-0 pb-1">
-          <h2 className="font-poster text-[23px] leading-[1.1] narrow:text-[20px]">{day.title}</h2>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-plum-soft">
-            {day.exercises.length} esercizi
-            {jumpsets > 0 && ` · ${jumpsets} jumpset`}
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className={EYEBROW}>{resume ? 'Da finire' : 'Oggi tocca a'}</p>
+          <h2 className="font-poster text-[23px] leading-[1.1] text-balance narrow:text-[20px]">{day.title}</h2>
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+            {day.exercises.length} esercizi · <span className="whitespace-nowrap">{getDayDurationLabel(day)}</span>
           </p>
         </div>
       </div>
 
-      <ol className="mt-4 space-y-1.5 rounded-[18px] border-2 border-plum bg-paper px-3 py-2.5">
-        {lines.map((line, i) => (
-          <li key={line} className="flex gap-2.5 text-[14px] font-semibold leading-snug">
-            <span className="w-5 shrink-0 pt-px font-mono text-[11px] text-plum-soft" aria-hidden>
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="min-w-0">{line}</span>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-4 flex items-stretch gap-2.5">
+      <div className="flex flex-col">
         {warmupSummary && (
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.95 }}
             onClick={onOpenWarmup}
-            className="flex min-h-[48px] min-w-0 flex-1 cursor-pointer flex-col items-start justify-center rounded-[16px] border-2 border-plum bg-paper px-3 text-left shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] border-2 border-dashed border-plum px-3 py-2.5 text-left transition-colors active:bg-cream ${FOCUS}`}
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-plum-soft">Prima</span>
-            <span className="text-[13px] font-extrabold leading-tight">Riscaldamento <span className="whitespace-nowrap">{warmupSummary}</span></span>
-          </motion.button>
+            <FlameIcon className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1 text-[15px] font-bold leading-tight">Riscaldamento</span>
+            <span className="shrink-0 whitespace-nowrap font-mono text-[12px] font-bold">{warmupSummary}</span>
+          </button>
         )}
-        <div className="min-w-0 flex-[1.3]">
-          <Button variant="primary" size="lg" fullWidth onClick={onOpen}>
-            {resume ? 'Riprendi' : 'Allenati'}
-          </Button>
-        </div>
+        <ul role="list">
+          {steps.map((step, i) => (
+            <li
+              key={step.key}
+              className={`flex items-center gap-3 ${i === 0 ? 'pt-3.5 pb-3' : 'py-3'} ${
+                i < steps.length - 1 ? 'border-b-2 border-dashed border-sand' : ''
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] border-2 border-plum font-mono text-[12px] font-bold ${
+                  step.kind === 'jumpset' ? 'bg-pastel-peach' : 'bg-paper'
+                }`}
+              >
+                {step.kind === 'jumpset' ? `J${step.number}` : String(step.position).padStart(2, '0')}
+              </span>
+              {step.kind === 'jumpset' ? (
+                <>
+                  <span aria-hidden className="min-w-0 text-[15px] leading-[1.3]">
+                    <span className="block font-bold">{step.first}</span>
+                    <span className="flex items-start gap-1.5">
+                      <ArrowLeftRightIcon className="mt-[3px] size-3.5 shrink-0 text-poster-red" />
+                      <span className="min-w-0">{step.second}</span>
+                    </span>
+                  </span>
+                  <span className="sr-only">
+                    Jumpset {step.number}: {step.first} e {step.second}
+                  </span>
+                </>
+              ) : (
+                <span className="min-w-0 text-[15px] font-bold leading-[1.3]">{step.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
+
+      <Button variant="primary" size="lg" pill fullWidth onClick={onOpen} className="h-[60px] gap-2.5! font-poster text-[24px]! font-normal!">
+        {resume ? 'Riprendi' : 'Allenati'}
+        <PlayIcon className="size-5 shrink-0" />
+      </Button>
     </section>
   )
 }
@@ -216,14 +248,23 @@ function DayTile({
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${letter}: ${day.title}${done ? ', fatta' : status === 'partial' ? ', interrotta' : ''}`}
-      className={`relative flex min-h-[124px] min-w-0 flex-col justify-between rounded-[20px] p-3 text-left text-plum narrow:p-2.5 ${
-        done ? 'poster-pressed border-2 border-plum' : 'poster-card poster-lift'
-      } ${dayPastel(index)} ${isNext ? 'outline-3 outline-offset-3 outline-plum outline-dashed' : ''}`}
+      aria-label={`${letter}: ${day.title}${isNext ? ', oggi' : ''}${done ? ', fatta' : status === 'partial' ? ', interrotta' : ''}`}
+      className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[18px] border-2 border-plum px-2.5 pt-2.5 pb-3 text-left text-plum ${FOCUS} ${dayPastel(index)} ${
+        isNext
+          ? 'shadow-[3px_3px_0_var(--color-plum)] transition-[translate,box-shadow] duration-120 ease-out active:translate-[3px] active:shadow-none motion-reduce:transition-none'
+          : ''
+      }`}
     >
-      {done && <span aria-hidden className="poster-hatch pointer-events-none absolute inset-0 rounded-[18px]" />}
-      <span className="relative font-poster text-[34px] leading-none">{letter}</span>
-      <span className="relative mt-2 text-[12px] font-bold leading-snug text-plum-soft">
+      {done && <span aria-hidden className="poster-hatch pointer-events-none absolute inset-0 rounded-[16px]" />}
+      <span className="relative flex items-center gap-1.5">
+        <span className="font-poster text-[28px] leading-none">{letter}</span>
+        {isNext && (
+          <span className="rounded-full bg-plum px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none text-cream">
+            Oggi
+          </span>
+        )}
+      </span>
+      <span className="relative text-[12px] font-bold leading-[1.3]">
         {day.title}
         {status === 'partial' && (
           <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-poster-red-ink">

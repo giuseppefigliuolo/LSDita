@@ -113,10 +113,10 @@ test('Home left open overnight moves to the new week', async ({ page }) => {
   // Started on Wed 4 Nov: Tue 15 Dec is week 6, Wed 16 week 7
   await pt(page, { 'LSDita-workout-store': { state: { programStartDates: { chiurazzi_ottobre: '2026-11-04' }, completedWorkouts: [], notes: [], exerciseNotes: [] }, version: 1 } }, '2026-12-15T22:30:00')
   await page.goto('#/')
-  await expect(page.getByTestId('week-number')).toContainText('6/6')
+  await expect(page.getByTestId('week-number')).toHaveText(/^Settimana 6(?!\d)/)
   await page.clock.setSystemTime(new Date('2026-12-16T08:30:00'))
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.getByTestId('week-number')).toContainText('7')
+  await expect(page.getByTestId('week-number')).toHaveText(/^Settimana 7(?!\d)/)
 })
 
 test('a reload on the final screen goes back to the day, not to a new run', async ({ page }) => {
@@ -142,7 +142,7 @@ test("a card start from before the coach wrote it (the climbing app's date) rest
   })
   await page.goto('#/')
   // From Thu 26 Nov, 10 Dec is week 3
-  await expect(page.getByTestId('week-number')).toContainText('3/6')
+  await expect(page.getByTestId('week-number')).toHaveText(/^Settimana 3(?!\d)/)
 })
 
 test('with many weeks the week picker closes to the week under way', async ({ page }) => {

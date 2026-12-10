@@ -25,8 +25,9 @@ import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import { TONES } from '../styles/tones'
 import { SESSION_PASTEL } from '../styles/sessionColors'
-import PtWordmark from '../components/pt/PtWordmark'
+import PtCoachHeader from '../components/pt/PtCoachHeader'
 import PtHomePlan from '../components/pt/PtHomePlan'
+import PtHomeNumbers from '../components/pt/PtHomeNumbers'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useModeWorkouts } from '../hooks/useModeWorkouts'
 import { useToday } from '../hooks/useToday'
@@ -268,66 +269,71 @@ export default function Dashboard() {
     setProgramStartDate(selectedProgram, toLocalISODate())
   }
 
+  const completedCount = completedWorkouts.filter((w) => !w.partial).length
+  const streak = `${computeStreak(completedWorkouts.map((w) => w.date))}g`
+
   return (
     <motion.div
-      className="px-5 pt-6 pb-6 max-w-lg mx-auto"
+      // The coach's Home: one column, 24px apart, that scrolls rather than
+      // squeeze; 60px on top (under the safe area, see #root), 12px at the
+      // bottom on top of the room <main> keeps for the nav (124px over it in all)
+      className={
+        ptMode
+          ? 'relative isolate mx-auto flex max-w-lg flex-col gap-6 px-5 pt-[60px] pb-3 *:flex-none'
+          : 'px-5 pt-6 pb-6 max-w-lg mx-auto'
+      }
       variants={stagger}
       initial="hidden"
       animate="show"
     >
-      <motion.header
-        variants={fadeUp}
-        className="relative flex flex-col items-center pt-12 pb-20 text-center"
-      >
-        {/* Full-bleed band from the page top; rays centred on the logo
-            (24px page padding + 48px header padding + half the logo: 41.75px,
-            64px for the coach's) */}
-        <div
-          className="poster-sunburst-frame pointer-events-none absolute -top-6 bottom-0 left-1/2 w-screen -translate-x-1/2"
-          aria-hidden
+      {ptMode ? (
+        <motion.div variants={fadeUp}>
+          <PtCoachHeader week={currentWeek ? { number: weekNumber, theme: currentWeek.theme } : undefined} />
+        </motion.div>
+      ) : (
+        <motion.header
+          variants={fadeUp}
+          className="relative flex flex-col items-center pt-12 pb-20 text-center"
         >
+          {/* Full-bleed band from the page top; rays centred on the logo
+              (24px page padding + 48px header padding + half the logo: 41.75px) */}
           <div
-            className={`poster-sunburst absolute left-1/2 size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2 ${
-              ptMode ? 'top-[136px]' : 'top-[114px]'
-            }`}
-          />
-        </div>
-        {ptMode ? (
-          <h1 className="relative">
-            <PtWordmark />
-          </h1>
-        ) : (
+            className="poster-sunburst-frame pointer-events-none absolute -top-6 bottom-0 left-1/2 w-screen -translate-x-1/2"
+            aria-hidden
+          >
+            <div className="poster-sunburst absolute left-1/2 top-[114px] size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2" />
+          </div>
           <img
             src={`${import.meta.env.BASE_URL}icons/logo-straight.png`}
             alt="LSDita"
             className="relative h-[83.5px] mx-auto"
           />
-        )}
-        <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-plum px-4 py-1.5 text-[13px] font-bold text-cream">
-          {currentWeek ? (
-            <>
-              Settimana {weekNumber}
-              <span className="text-mustard" aria-hidden>
-                ✦
-              </span>
-              {currentWeek.theme}
-            </>
-          ) : (
-            ptMode ? 'La tua scheda' : 'Il tuo programma di arrampicata'
-          )}
-        </p>
-        {weekRange && (
-          <p className="relative mt-4 font-mono text-xs text-brown">
-            {weekRange}
+          <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-plum px-4 py-1.5 text-[13px] font-bold text-cream">
+            {currentWeek ? (
+              <>
+                Settimana {weekNumber}
+                <span className="text-mustard" aria-hidden>
+                  ✦
+                </span>
+                {currentWeek.theme}
+              </>
+            ) : (
+              'Il tuo programma di arrampicata'
+            )}
           </p>
-        )}
-      </motion.header>
+          {weekRange && (
+            <p className="relative mt-4 font-mono text-xs text-brown">
+              {weekRange}
+            </p>
+          )}
+        </motion.header>
+      )}
 
       {showBackupReminder && (
         <motion.button
           variants={fadeUp}
           onClick={() => navigate('/settings')}
-          className="w-full mb-4 p-3 border-[3px] flex items-center gap-3 text-left"
+          className={`w-full p-3 border-[3px] flex items-center gap-3 text-left ${ptMode ? '' : 'mb-4'}`}
           style={{
             borderColor: COLOR.plum,
             backgroundColor: COLOR.paper,
@@ -388,7 +394,7 @@ export default function Dashboard() {
       {!programStartDate && !program.startDate && (
         <motion.section
           variants={fadeUp}
-          className="poster-card mb-6 rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-plum"
+          className={`poster-card rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-plum ${ptMode ? '' : 'mb-6'}`}
         >
           <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
             Si parte
@@ -424,36 +430,35 @@ export default function Dashboard() {
         </motion.div>
       )}
 
-      {/* Two by two: at 320px a row of four leaves ~70px a stat, too little for
-          "12′30″" or "COMPLETATI". The bottom row is this week. */}
-      <motion.div
-        variants={fadeUp}
-        className="poster-card mb-6 grid grid-cols-2 rounded-[20px] bg-paper p-2.5"
-      >
-        <StatCard
-          label="Completati"
-          value={String(completedWorkouts.filter((w) => !w.partial).length)}
-          color="primary"
-          testId="completed-count"
-        />
-        <StatCard label="Streak" value={`${computeStreak(completedWorkouts.map((w) => w.date))}g`} color="accent" />
-        <StatCard
-          label="Settimana"
-          // Past the end of an open-ended card the weeks just count on
-          value={isPastEnd(program, weekNumber) ? String(weekNumber) : `${weekNumber}/${program.durationWeeks}`}
-          color="violet"
-          testId="week-number"
-        />
-        {ptMode ? (
-          // In the gym nothing is hung: the sets logged this week instead
-          <StatCard
-            label="Serie"
-            srHint="questa settimana"
-            value={String(setsInWeek(setLogEntries, selectedProgram, weekNumber))}
-            color="secondary"
-            testId="week-sets"
+      {ptMode ? (
+        <motion.div variants={fadeUp}>
+          <PtHomeNumbers
+            completed={completedCount}
+            streak={streak}
+            sets={setsInWeek(setLogEntries, selectedProgram, weekNumber)}
           />
-        ) : (
+        </motion.div>
+      ) : (
+        // Two by two: at 320px a row of four leaves ~70px a stat, too little for
+        // "12′30″" or "COMPLETATI". The bottom row is this week.
+        <motion.div
+          variants={fadeUp}
+          className="poster-card mb-6 grid grid-cols-2 rounded-[20px] bg-paper p-2.5"
+        >
+          <StatCard
+            label="Completati"
+            value={String(completedCount)}
+            color="primary"
+            testId="completed-count"
+          />
+          <StatCard label="Streak" value={streak} color="accent" />
+          <StatCard
+            label="Settimana"
+            // Past the end of an open-ended card the weeks just count on
+            value={isPastEnd(program, weekNumber) ? String(weekNumber) : `${weekNumber}/${program.durationWeeks}`}
+            color="violet"
+            testId="week-number"
+          />
           <StatCard
             label="Appeso"
             srHint="questa settimana"
@@ -461,8 +466,8 @@ export default function Dashboard() {
             color="secondary"
             testId="week-hang"
           />
-        )}
-      </motion.div>
+        </motion.div>
+      )}
 
       {/* Content-sized widths, as in the mockup: the longer title gets more room */}
       {!ptPlan && (program.warmup || program.benchmarks) && (

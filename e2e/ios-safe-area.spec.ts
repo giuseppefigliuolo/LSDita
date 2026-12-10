@@ -154,9 +154,10 @@ for (const phone of PHONES) {
       const logoTop = (await wordmark.boundingBox())!.y
       expect(logoTop, 'the logo clears the status bar').toBeGreaterThanOrEqual(phone.top + 48)
 
-      // The band of rays above the logo
+      // The band of rays above the logo: from the top left corner, so they
+      // cover a row only in part (~0.2 at full strength over half the screen)
       const rows = await rayRows(page, Math.floor(logoTop) - 4)
-      expect(Math.max(...rows), 'the rays are there').toBeGreaterThan(0.3)
+      expect(Math.max(...rows), 'the rays are there').toBeGreaterThan(0.12)
       // The first row of the page, right under the status bar, is plain cream:
       // the bar above it (the cream cover, or the one iOS paints) runs into it seamlessly
       expect(rows[phone.top], 'rays right under the status bar').toBeLessThan(0.06)
@@ -164,6 +165,32 @@ for (const phone of PHONES) {
       const steps = rows.slice(1).map((row, i) => Math.abs(row - rows[i]))
       const cut = steps.indexOf(Math.max(...steps)) + 1
       expect(Math.max(...steps), `hard edge at y=${cut}`).toBeLessThan(0.08)
+    })
+
+    test("the coach's Home: 60px under the status bar, then card, week and numbers, the last 48px over the nav", async ({ page }) => {
+      await open(page, phone, '', { pt: true })
+      const header = page.getByTestId('pt-wordmark')
+      await settled(header)
+      // 60px of the design under the status bar (the inset, or the bar iOS paints)
+      expect(Math.round((await header.boundingBox())!.y - phone.top), 'room above the logo').toBe(60)
+
+      // In order down the page, each at its own height: the page scrolls rather than squeeze them
+      const numbers = page.getByTestId('completed-count').locator('..')
+      const blocks = [header, page.getByTestId('pt-next'), page.getByTestId('pt-week'), numbers]
+      const boxes = []
+      for (const block of blocks) boxes.push((await block.boundingBox())!)
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].y, `block ${i} below block ${i - 1}`).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height + 20)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(SCREEN.height)
+
+      // Scrolled to the end the numbers stay whole above the nav: 124px of
+      // bottom padding in the design, the 64px nav 12px over the edge
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+      await settled(numbers)
+      const end = (await numbers.boundingBox())!
+      const nav = (await page.getByRole('navigation').locator('> div').boundingBox())!
+      expect(Math.round(nav.y - (end.y + end.height)), 'air between the numbers and the nav').toBe(48)
     })
 
     test('the bottom nav sits just over the home indicator, and every page ends above it', async ({ page }) => {
