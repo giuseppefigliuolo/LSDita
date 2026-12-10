@@ -21,6 +21,7 @@ import {
   nextKgStep,
   setsInWeek,
   suggestSet,
+  topSet,
 } from './setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
 
@@ -79,13 +80,44 @@ describe('getTrackHistory', () => {
 describe('suggestSet', () => {
   const exercise = { targetKg: 85, repsPerSet: 8 }
 
-  it('starts from the planned load and reps', () => {
+  it('starts from the planned load and reps the first time', () => {
     expect(suggestSet(exercise, 1, undefined, undefined)).toEqual({ kg: 85, reps: 8 })
   })
 
   it('keeps the kilos of the previous set of this run', () => {
     const run = entry({ sets: [{ kg: 82.5, reps: 8 }] })
     expect(suggestSet(exercise, 2, run, undefined)).toEqual({ kg: 82.5, reps: 8 })
+    // Even when last time went another way
+    const last = entry({ sets: [{ kg: 90, reps: 8 }, { kg: 90, reps: 8 }] })
+    expect(suggestSet(exercise, 2, run, last, 85)).toEqual({ kg: 82.5, reps: 8 })
+  })
+
+  it('starts from what you lifted last time, not the card, while the card stays the same', () => {
+    const spinte = { targetKg: 20, repsPerSet: 10 }
+    const last = entry({ sets: [{ kg: 24, reps: 10 }, { kg: 24, reps: 9 }, { kg: 22, reps: 8 }] })
+    expect(suggestSet(spinte, 1, undefined, last, 20)).toEqual({ kg: 24, reps: 10 })
+    expect(suggestSet(spinte, 3, undefined, last, 20)).toEqual({ kg: 22, reps: 10 })
+    // A 4th set nobody did last time: the last one done
+    expect(suggestSet(spinte, 4, undefined, last, 20)).toEqual({ kg: 22, reps: 10 })
+    // Lighter than planned last time: still yours
+    const lighter = entry({ sets: [{ kg: 17.5, reps: 10 }] })
+    expect(suggestSet(spinte, 1, undefined, lighter, 20)).toEqual({ kg: 17.5, reps: 10 })
+    // A skipped first set last time: the set that was done
+    const holed = entry({ sets: [null, { kg: 22.5, reps: 10 }] })
+    expect(suggestSet(spinte, 1, undefined, holed, 20)).toEqual({ kg: 22.5, reps: 10 })
+    // Last time of an unknown week (another program): what you lifted
+    expect(suggestSet(spinte, 1, undefined, last, undefined)).toEqual({ kg: 24, reps: 10 })
+  })
+
+  it('follows the card when the coach changed the load since last time', () => {
+    const trazioni = { targetKg: 15, repsPerSet: 10 } // week 2: +5 on week 1's 10
+    expect(suggestSet(trazioni, 1, undefined, entry({ sets: [{ kg: 10, reps: 10 }] }), 10)).toEqual({ kg: 15, reps: 10 })
+    // Already past the new load: never below what you lifted
+    expect(suggestSet(trazioni, 1, undefined, entry({ sets: [{ kg: 17.5, reps: 10 }] }), 10)).toEqual({ kg: 17.5, reps: 10 })
+    // A lighter week on the card: down to it, unless you were already lighter
+    const scarico = { targetKg: 70, repsPerSet: 8 }
+    expect(suggestSet(scarico, 1, undefined, entry({ sets: [{ kg: 85, reps: 8 }] }), 85)).toEqual({ kg: 70, reps: 8 })
+    expect(suggestSet(scarico, 1, undefined, entry({ sets: [{ kg: 65, reps: 8 }] }), 85)).toEqual({ kg: 65, reps: 8 })
   })
 
   it('aims at each set\'s own reps when the coach lists them ("8 · 8 · 6")', () => {
@@ -114,6 +146,22 @@ describe('best set', () => {
     expect(best?.entry.runId).toBe('2')
     expect(getBestSet([])).toBeNull()
   })
+
+  it('breaks even maxes on kilos, then reps (bodyweight pull-ups are all 0)', () => {
+    const best = getBestSet([
+      entry({ runId: '2', sets: [{ kg: 0, reps: 6 }, { kg: 0, reps: 10 }] }),
+      entry({ runId: '1', sets: [{ kg: 0, reps: 12 }, { kg: 0, reps: 12 }] }),
+    ])
+    expect(best?.set).toEqual({ kg: 0, reps: 12 })
+  })
+})
+
+describe('topSet', () => {
+  it('is the most kilos, then the most reps: a lighter set with many reps is not the top one', () => {
+    expect(topSet([entry({ sets: [{ kg: 100, reps: 5 }, null, { kg: 90, reps: 10 }] })])).toEqual({ kg: 100, reps: 5 })
+    expect(topSet([entry({ sets: [{ kg: 0, reps: 6 }, { kg: 0, reps: 10 }] })])).toEqual({ kg: 0, reps: 10 })
+    expect(topSet([entry({ sets: [null] })])).toBeNull()
+  })
 })
 
 describe('clampKg', () => {
@@ -127,11 +175,18 @@ describe('clampKg', () => {
 
 describe('nextKgStep', () => {
   it('goes 0,5 → 1 → 1,25 → 2,5 → 5 and round again', () => {
-    expect([0.5, 1, 1.25, 2.5, 5].map(nextKgStep)).toEqual([1, 1.25, 2.5, 5, 0.5])
+    expect([0.5, 1, 1.25, 2.5, 5].map((s) => nextKgStep(s))).toEqual([1, 1.25, 2.5, 5, 0.5])
   })
 
   it('starts over from a step not in the list', () => {
     expect(nextKgStep(2)).toBe(0.5)
+  })
+
+  it("keeps the lift's own step from the card in the round (dumbbells by 2 kg)", () => {
+    const round = [2]
+    for (let i = 0; i < 6; i++) round.push(nextKgStep(round[round.length - 1], 2))
+    expect(round).toEqual([2, 2.5, 5, 0.5, 1, 1.25, 2])
+    expect(nextKgStep(2.5, 2.5)).toBe(5)
   })
 })
 
@@ -258,6 +313,7 @@ describe('setLogTotals', () => {
   it('writes the volume in kilos up to a ton, then in tons', () => {
     expect(formatVolume(0)).toBe('0 kg')
     expect(formatVolume(849.6)).toBe('850 kg')
+    expect(formatVolume(999.6)).toBe('1 t')
     expect(formatVolume(12_440)).toBe('12,4 t')
   })
 })

@@ -192,6 +192,8 @@ export interface TrainingProgram {
    * Without it the last week is the program's last, however long you stay.
    */
   openEnded?: boolean
+  /** The day the coach wrote the card (YYYY-MM-DD): it can't have started before */
+  issuedDate?: string
   warmup?: WarmupProtocol
   benchmarks?: BenchmarkConfig
 }
@@ -243,6 +245,11 @@ export interface CompletedWorkout {
   id: string
   date: string
   weekNumber: number
+  /**
+   * The program the session belongs to. Missing on sessions saved before
+   * 1.28.0: there a `weights` day is the gym's (see isGymWorkout).
+   */
+  programId?: ProgramId
   dayType: DayType
   dayTitle: string
   completedAt: string
@@ -350,6 +357,8 @@ export interface AppSettings {
   ptMode: boolean
   /** Program to go back to when PT mode is turned off */
   programBeforePt: ProgramId | null
+  /** The climbing week picked by hand, back when PT mode is turned off (PT mode goes by its start date) */
+  weekBeforePt: number | null
   /** The free timer's last reps and seconds, back on the next visit */
   timerConfig: TimerConfig
   /** Saved from the free timer, shown after the built-in presets */

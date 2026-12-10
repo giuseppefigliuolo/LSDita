@@ -124,6 +124,14 @@ describe('PT mode', () => {
     })
   })
 
+  it('keeps the climbing week picked by hand while in PT mode, and gives it back', () => {
+    const { setPtMode } = useSettingsStore.getState()
+    setPtMode(true)
+    expect(useSettingsStore.getState()).toMatchObject({ currentWeek: null, weekBeforePt: 3 })
+    setPtMode(false)
+    expect(useSettingsStore.getState()).toMatchObject({ selectedProgram: 'margherita', currentWeek: 3, weekBeforePt: null })
+  })
+
   it('goes back to the default program when the previous one was a removed custom one', () => {
     useSettingsStore.setState({ selectedProgram: 'custom' })
     useSettingsStore.getState().setPtMode(true)

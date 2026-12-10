@@ -2,6 +2,7 @@ import { useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useLogbookStore } from '../store/useLogbookStore'
 import {
+  DEFAULT_PROGRAM,
   isPtProgram,
   MAX_COUNTDOWN_SECONDS,
   ptModeProgram,
@@ -68,6 +69,7 @@ export type BackupSettings = Pick<
   | 'timerPresets'
   | 'ptMode'
   | 'programBeforePt'
+  | 'weekBeforePt'
   | 'barKg'
   | 'plates'
 >
@@ -192,12 +194,15 @@ function sanitizeBody(raw: unknown[]): BodyEntry[] {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Kilo steps by lift, only the steps the set log offers */
+/** Kilo steps the set log offers, and the dumbbells' 2 kg that comes round on the card's lifts */
+const BACKUP_KG_STEPS: readonly number[] = [...KG_STEPS, 2]
+
+/** Kilo steps by lift, only the steps the set log can pick */
 function sanitizeKgSteps(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {}
   if (!isObject(raw)) return out
   for (const [track, step] of Object.entries(raw)) {
-    if (typeof step === 'number' && (KG_STEPS as readonly number[]).includes(step)) out[track] = step
+    if (typeof step === 'number' && BACKUP_KG_STEPS.includes(step)) out[track] = step
   }
   return out
 }
@@ -219,7 +224,10 @@ function sanitizeStartDates(data: Record<string, unknown>): Partial<Record<Progr
   }
   if (typeof data.programStartDate === 'string' && ISO_DAY.test(data.programStartDate)) {
     const fileProgram = isObject(data.settings) ? data.settings.selectedProgram : undefined
-    const owner = isProgramId(fileProgram) ? fileProgram : useSettingsStore.getState().selectedProgram
+    // Files this old predate PT mode: the date is a climbing program's, not the card's
+    const phone = useSettingsStore.getState()
+    const climbing = isPtProgram(phone.selectedProgram) ? (phone.programBeforePt ?? DEFAULT_PROGRAM) : phone.selectedProgram
+    const owner = isProgramId(fileProgram) ? fileProgram : climbing
     out[owner] = data.programStartDate
   }
   return out
@@ -290,11 +298,9 @@ export function sanitizeSettings(
   if (isProgramId(raw.selectedProgram) && (raw.selectedProgram !== 'custom' || hasCustom)) {
     out.selectedProgram = raw.selectedProgram
   }
-  if (raw.currentWeek === null) {
-    out.currentWeek = null
-  } else if (typeof raw.currentWeek === 'number' && Number.isInteger(raw.currentWeek) && raw.currentWeek >= 1 && raw.currentWeek <= MAX_WEEK) {
-    out.currentWeek = raw.currentWeek
-  }
+  const isWeek = (w: unknown): w is number => typeof w === 'number' && Number.isInteger(w) && w >= 1 && w <= MAX_WEEK
+  if (raw.currentWeek === null || isWeek(raw.currentWeek)) out.currentWeek = raw.currentWeek
+  if (raw.weekBeforePt === null || isWeek(raw.weekBeforePt)) out.weekBeforePt = raw.weekBeforePt
   const countdown = inRange(raw.countdownDuration, 0, MAX_COUNTDOWN_SECONDS)
   if (countdown !== undefined) out.countdownDuration = Math.round(countdown)
   const volume = inRange(raw.volume, 0, 1)
@@ -316,6 +322,12 @@ export function sanitizeSettings(
     out.programBeforePt = raw.programBeforePt
   }
   const ptMode = out.ptMode ?? current.ptMode
+  // PT mode goes by its start date: a week pinned in a file of the climbing
+  // app (no PT mode in it) is the climbing week, kept for when PT goes off
+  if (ptMode && raw.ptMode !== true && out.currentWeek != null) {
+    if (out.weekBeforePt === undefined) out.weekBeforePt = out.currentWeek
+    out.currentWeek = null
+  }
   if (out.selectedProgram && isPtProgram(out.selectedProgram) !== ptMode) delete out.selectedProgram
   if (!out.selectedProgram && isPtProgram(current.selectedProgram) !== ptMode) {
     out.selectedProgram = ptModeProgram(
@@ -367,6 +379,7 @@ export function buildBackup(): string {
     timerPresets,
     ptMode,
     programBeforePt,
+    weekBeforePt,
     barKg,
     plates,
   } = useSettingsStore.getState()
@@ -383,6 +396,7 @@ export function buildBackup(): string {
     timerPresets,
     ptMode,
     programBeforePt,
+    weekBeforePt,
     barKg,
     plates,
   }

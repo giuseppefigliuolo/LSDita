@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { computeStreak } from '../utils/streak'
 import type { CompletedWorkout, ExerciseNote, ProgramId, WorkoutNote } from '../types'
-import { DEFAULT_PROGRAM } from './useSettingsStore'
+import { DEFAULT_PROGRAM, isPtProgram } from './useSettingsStore'
 
 interface WorkoutStore {
   /**
@@ -104,20 +104,28 @@ export const useWorkoutStore = create<WorkoutStore>()(
   )
 )
 
-/** The program selected on this phone, read straight from its saved settings */
-function selectedProgramOnDisk(): ProgramId {
+/**
+ * The climbing program selected on this phone, read straight from its saved
+ * settings: in PT mode the one to go back to. The old single start date was
+ * the climbing app's (a coach's card got it and counted 38 weeks).
+ */
+function climbingProgramOnDisk(): ProgramId {
   try {
     const raw = localStorage.getItem('LSDita-settings')
-    const id: unknown = raw ? JSON.parse(raw)?.state?.selectedProgram : undefined
-    return typeof id === 'string' ? (id as ProgramId) : DEFAULT_PROGRAM
+    const state = raw ? JSON.parse(raw)?.state : undefined
+    const id: unknown = state?.selectedProgram
+    if (typeof id !== 'string') return DEFAULT_PROGRAM
+    if (!isPtProgram(id as ProgramId)) return id as ProgramId
+    const before: unknown = state?.programBeforePt
+    return typeof before === 'string' && !isPtProgram(before as ProgramId) ? (before as ProgramId) : DEFAULT_PROGRAM
   } catch {
     return DEFAULT_PROGRAM
   }
 }
 
 /**
- * Version 0 had one start date for every program: it goes to the program
- * selected when the app updates, the one it was most likely set for.
+ * Version 0 had one start date for every program: it goes to the climbing
+ * program selected when the app updates, the one it was set for.
  */
 export function migrateWorkoutStore(persisted: unknown, version: number): Record<string, unknown> {
   const state = { ...((persisted ?? {}) as Record<string, unknown>) }
@@ -125,7 +133,7 @@ export function migrateWorkoutStore(persisted: unknown, version: number): Record
     const { programStartDate } = state
     delete state.programStartDate
     state.programStartDates =
-      typeof programStartDate === 'string' ? { [selectedProgramOnDisk()]: programStartDate } : {}
+      typeof programStartDate === 'string' ? { [climbingProgramOnDisk()]: programStartDate } : {}
   }
   return state
 }

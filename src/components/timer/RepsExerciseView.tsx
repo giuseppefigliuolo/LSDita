@@ -68,7 +68,8 @@ export default function RepsExerciseView({
               .filter(Boolean)
               .join(' · ')}
             {thenUp && (
-              <span className="mt-1.5 block text-poster-red-ink" data-testid="then-up">
+              // One line: two would push the set logger onto the caption at 320
+              <span className="mt-1.5 block max-w-full truncate text-poster-red-ink" data-testid="then-up">
                 ⇄ {thenUp}
               </span>
             )}
@@ -83,7 +84,7 @@ export default function RepsExerciseView({
       actions={
         <>
           <SkipExerciseButton onClick={onSkipExercise} />
-          <PrimaryBarButton onClick={onSetDone} aria-label="Serie fatta">
+          <PrimaryBarButton onClick={onSetDone} aria-label="Serie fatta" settle>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12" />
             </svg>

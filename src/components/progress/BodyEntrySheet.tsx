@@ -34,6 +34,10 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
     BODY_MEASURES.map(({ field }) => [field, parseMeasure(values[field])]),
   ) as Record<BodyField, number | undefined>
   const hasSomething = Object.values(parsed).some((v) => v !== undefined) || photo != null
+  // Something typed that isn't a measure: flagged, not dropped without a word
+  const unreadable = BODY_MEASURES.filter(({ field }) => values[field].trim() !== '' && parsed[field] === undefined)
+  // A cleared date picker gives ''
+  const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(date)
 
   async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -64,6 +68,7 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
         setBusy(false)
         setError('Non riesco a salvare la foto su questo telefono. Le misure le puoi salvare senza.')
         setPhoto(null)
+        setPhotoUrl(null)
         return
       }
     }
@@ -84,6 +89,7 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
 
           <FieldBlock label="Data" tone="secondary">
             <DateInput value={date} onChange={setDate} />
+            {!dateOk && <p className="mt-1 text-xs font-semibold text-danger">Scegli il giorno della misura</p>}
           </FieldBlock>
 
           <div className="mt-1 grid grid-cols-2 gap-x-3">
@@ -95,7 +101,8 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
                   value={values[field]}
                   placeholder={field === 'weightKg' ? 'es. 78,5' : '—'}
                   onChange={(e) => setValues((v) => ({ ...v, [field]: e.target.value }))}
-                  className="w-full border-[2px] border-plum bg-paper px-3 py-2 font-timer text-base font-bold text-plum outline-none"
+                  aria-invalid={unreadable.some((m) => m.field === field) || undefined}
+                  className="w-full border-[2px] border-plum bg-paper px-3 py-2 font-timer text-base font-bold text-plum outline-none aria-invalid:border-danger aria-invalid:text-danger"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
                 />
               </FieldBlock>
@@ -120,13 +127,25 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
             <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={pickPhoto} data-testid="body-photo-input" />
           </div>
 
+          {unreadable.length > 0 && (
+            <p role="alert" className="mt-3 text-sm font-semibold text-danger">
+              {unreadable.map((m) => m.label).join(', ')}: scrivi solo il numero, es. 78,5
+            </p>
+          )}
+
           {error && (
             <p role="alert" className="mt-3 text-sm font-semibold text-danger">
               {error}
             </p>
           )}
 
-          <Button size="lg" fullWidth className="mt-5" disabled={!hasSomething || busy} onClick={() => void save(dismiss)}>
+          <Button
+            size="lg"
+            fullWidth
+            className="mt-5"
+            disabled={!hasSomething || !dateOk || unreadable.length > 0 || busy}
+            onClick={() => void save(dismiss)}
+          >
             Salva misura
           </Button>
         </div>

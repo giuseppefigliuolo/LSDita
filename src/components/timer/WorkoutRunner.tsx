@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import type { CompletedExercise, Exercise, LoggedSet } from '../../types'
+import type { CompletedExercise, Exercise, LoggedSet, SetLogEntry } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
 import RepsExerciseView from './RepsExerciseView'
@@ -75,6 +75,11 @@ interface WorkoutRunnerProps {
     onLogSet: (exercise: Exercise, setNumber: number, set: LoggedSet) => void
     /** Saves a drop or rest-pause mini-set (`index`, 1-based) done after set `setNumber` */
     onLogExtra: (exercise: Exercise, setNumber: number, index: number, set: LoggedSet) => void
+    /**
+     * The load the card planned for a past entry's lift in its week, so the
+     * kilos start from last time unless the coach changed them since
+     */
+    plannedKg?: (entry: SetLogEntry) => number | undefined
   }
 }
 
@@ -161,15 +166,18 @@ export default function WorkoutRunner({
   }, [processedExercises, isWorkoutComplete])
 
   // Save the resume point whenever it moves. Nothing is saved until the
-  // session has actually progressed past the very first set.
+  // session has actually progressed past the very first set, or logged a
+  // set of it: a reload in the first set's drops or record would otherwise
+  // start a new run and leave that set as a run of its own.
   const resumeExerciseIndex = resumePoint?.exerciseIndex
   const resumeSet = resumePoint?.currentSet
+  const loggedInRun = setLog != null && logEntries.some((e) => e.runId === setLog.runId)
   useEffect(() => {
     if (resumeExerciseIndex === undefined || resumeSet === undefined) {
       onCheckpointRef.current?.(null)
       return
     }
-    if (resumeExerciseIndex === 0 && resumeSet === 1 && processedExercises === 0)
+    if (resumeExerciseIndex === 0 && resumeSet === 1 && processedExercises === 0 && !loggedInRun)
       return
     onCheckpointRef.current?.({
       exerciseIndex: resumeExerciseIndex,
@@ -184,7 +192,7 @@ export default function WorkoutRunner({
       exercises: exerciseLog,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeExerciseIndex, resumeSet, processedExercises])
+  }, [resumeExerciseIndex, resumeSet, processedExercises, loggedInRun])
 
   const [showSkipConfirm, setShowSkipConfirm] = useState(false)
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
@@ -290,7 +298,9 @@ export default function WorkoutRunner({
             ? buildSessionReport(
                 logEntries,
                 setLog.runId,
-                exercises.flatMap((e) => [e.track, e.alternative?.track]).filter((t): t is string => t != null),
+                // Both lifts of an "oppure", whichever was done: the planned
+                // list holds each with its alternative (the run's list only the one picked)
+                planned.flatMap((e) => [e.track, e.alternative?.track]).filter((t): t is string => t != null),
               )
             : undefined
         }
@@ -344,6 +354,7 @@ export default function WorkoutRunner({
 
   const isRepsExercise = exercise.type === 'reps'
   const showRepsView = isRepsExercise && phase === 'hanging'
+  const lastTime: SetLogEntry | undefined = historyOf(exercise)[0]
 
   return withNotes(
     <>
@@ -354,9 +365,10 @@ export default function WorkoutRunner({
             exercise,
             currentSet,
             logEntries.find((e) => e.id === setLogEntryId(exercise.track!, setLog.runId)),
-            historyOf(exercise)[0],
+            lastTime,
+            lastTime && setLog.plannedKg?.(lastTime),
           )}
-          hint={lastTimeHint(historyOf(exercise)[0]?.sets, currentSet)}
+          hint={lastTimeHint(lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
             // No records yet in a lift's first days: an empty history beats nothing

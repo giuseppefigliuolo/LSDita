@@ -11,6 +11,8 @@ interface ButtonProps {
   disabled?: boolean
   className?: string
   'aria-label'?: string
+  /** Not tappable yet, but looking as usual (a button just shown, see PrimaryBarButton) */
+  holding?: boolean
 }
 
 // Text contrast: plum, and danger on its fill, are ≥4.5:1. Paper on poster-red
@@ -38,6 +40,7 @@ export default function Button({
   fullWidth = false,
   disabled = false,
   className = '',
+  holding = false,
   ...rest
 }: ButtonProps) {
   const v = variants[variant]
@@ -47,7 +50,7 @@ export default function Button({
     <motion.button
       type="button"
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || holding}
       aria-label={rest['aria-label']}
       className={`inline-flex items-center justify-center gap-2 font-bold border-[3px] border-plum transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet
         ${s.padding}

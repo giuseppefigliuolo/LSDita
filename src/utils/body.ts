@@ -33,9 +33,14 @@ export function bodySeries(entries: readonly BodyEntry[], field: BodyField): Bod
   }
 }
 
-/** A typed measure ("82,5", "82.5", "") as a number, or undefined when empty or not sensible */
+/**
+ * A typed measure ("82,5", "82.5", "78,5 kg") as a number to one decimal, or
+ * undefined when empty or not sensible (none, 0 once rounded, 500 and over)
+ */
 export function parseMeasure(raw: string): number | undefined {
-  const n = Number(raw.trim().replace(',', '.'))
-  if (raw.trim() === '' || !Number.isFinite(n) || n <= 0 || n >= 500) return undefined
-  return Math.round(n * 10) / 10
+  const number = raw.trim().replace(',', '.').match(/^-?\d+(?:\.\d+)?/)
+  if (!number) return undefined
+  const n = Math.round(Number(number[0]) * 10) / 10
+  if (!Number.isFinite(n) || n <= 0 || n >= 500) return undefined
+  return n
 }

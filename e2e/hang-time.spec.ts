@@ -145,6 +145,8 @@ test('Appeso counts the seconds actually hung, nothing else', async ({ page }) =
   // Pull-ups are counted in reps: nothing to add
   await expect(page.getByText('Esercizio 3 di 3')).toBeVisible()
   await page.getByRole('button', { name: /^Inizia/ }).click()
+  // "Serie fatta" takes taps 300ms after it shows (no double tap): on the paused clock
+  await run(400)
   await page.getByLabel('Serie fatta').click()
 
   await expect(page.getByText('Allenamento Completato!')).toBeVisible()

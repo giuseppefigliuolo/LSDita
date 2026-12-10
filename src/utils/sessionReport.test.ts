@@ -42,6 +42,17 @@ describe('buildSessionReport', () => {
     expect(report[0].previous).toEqual({ kg: 75, reps: 8 })
   })
 
+  it('reads the change on the load: a record by estimated max on a lighter set is not "−10 kg"', () => {
+    const days = ['2026-11-11', '2026-11-18', '2026-11-25', '2026-12-02']
+    const entries = [
+      ...days.map((date, i) => entry('panca', String(i + 1), date, [{ kg: 100, reps: 5 }])),
+      entry('panca', '9', '2026-12-09', [{ kg: 100, reps: 5 }, { kg: 90, reps: 10 }]),
+    ]
+    const [panca] = buildSessionReport(entries, '9', ['panca'])
+    expect(panca.records).toHaveLength(1)
+    expect([panca.best, panca.change]).toEqual([{ kg: 100, reps: 5 }, { label: '=', tone: 'same' }])
+  })
+
   it('lists the records set today on each lift', () => {
     const days = ['2026-11-11', '2026-11-18', '2026-11-25', '2026-12-02']
     const entries = [

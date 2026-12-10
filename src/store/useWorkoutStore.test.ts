@@ -58,6 +58,14 @@ describe('useWorkoutStore', () => {
       completedWorkouts: [],
     })
     expect(migrateWorkoutStore({ programStartDate: null }, 0)).toEqual({ programStartDates: {} })
+    // In PT mode: the climbing program to go back to, never the coach's card
+    localStorage.setItem(
+      'LSDita-settings',
+      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre', programBeforePt: 'margherita' }, version: 0 }),
+    )
+    expect(migrateWorkoutStore({ programStartDate: '2026-03-19' }, 0)).toEqual({ programStartDates: { margherita: '2026-03-19' } })
+    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }))
+    expect(migrateWorkoutStore({ programStartDate: '2026-03-19' }, 0)).toEqual({ programStartDates: { lead_autumn_2026: '2026-03-19' } })
     localStorage.removeItem('LSDita-settings')
     expect(migrateWorkoutStore({ programStartDate: '2026-11-02' }, 0)).toEqual({
       programStartDates: { lead_autumn_2026: '2026-11-02' },

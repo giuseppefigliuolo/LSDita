@@ -15,10 +15,13 @@ export const useBodyStore = create<BodyStore>()(
   persist(
     (set) => ({
       entries: [],
+      // A measure belongs to a day: one without a valid date is not saved
       addEntry: (entry) =>
-        set((s) => ({
-          entries: [...s.entries, entry].sort((a, b) => a.date.localeCompare(b.date)),
-        })),
+        set((s) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
+            ? { entries: [...s.entries, entry].sort((a, b) => a.date.localeCompare(b.date)) }
+            : s,
+        ),
       removeEntry: (id) => set((s) => ({ entries: s.entries.filter((e) => e.id !== id) })),
       clearAll: () => set({ entries: [] }),
     }),

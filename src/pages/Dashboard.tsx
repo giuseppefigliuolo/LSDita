@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import DoneStamp from '../components/ui/DoneStamp'
@@ -13,10 +14,12 @@ import {
   getActiveWeekNumber,
   getDayDurationLabel,
   getWeekDateRange,
-  isPastEnd
+  isPastEnd,
+  repairedStartDate,
+  startDateForWeek
 } from '../utils/programUtils'
 import { formatKg, getLatestResult } from '../utils/benchmarks'
-import { daysSince, getDayNameIT, getTodayString, toLocalISODate } from '../utils/dateUtils'
+import { daysSince, getDayNameIT, toLocalISODate } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
 import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
@@ -25,6 +28,9 @@ import { SESSION_PASTEL } from '../styles/sessionColors'
 import PtWordmark from '../components/pt/PtWordmark'
 import PtHomePlan from '../components/pt/PtHomePlan'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useModeWorkouts } from '../hooks/useModeWorkouts'
+import { useToday } from '../hooks/useToday'
+import { computeStreak } from '../utils/streak'
 import { setsInWeek } from '../utils/setLog'
 
 const stagger = {
@@ -39,18 +45,46 @@ const fadeUp = {
 
 export default function Dashboard() {
   const navigate = useNavigate()
-  const {
-    setProgramStartDate,
-    getCompletedCount,
-    getStreak,
-    completedWorkouts
-  } = useWorkoutStore()
+  const setProgramStartDate = useWorkoutStore((s) => s.setProgramStartDate)
+  // In PT mode the gym's sessions only: no climbing in its counts
+  const completedWorkouts = useModeWorkouts()
   const { selectedProgram, currentWeek: overrideWeek, lastBackupAt, ptMode } =
     useSettingsStore()
   const programStartDate = useProgramStartDate(selectedProgram)
   const benchmarkResults = useBenchmarkStore((s) => s.results)
   const setLogEntries = useSetLogStore((s) => s.entries)
   const program = getProgram(selectedProgram)
+  // Left open overnight (a Home-screen app in the background), Home moves to
+  // the new day: the week, and the session "Allenati" opens, follow the clock
+  const today = useToday()
+
+  // PT mode goes by the card's start date (the week picker moves it, see
+  // SettingsPage). A week pinned by a version before 1.26 froze the card on
+  // it: it becomes the start date, and the weeks go on from there.
+  const weekMovesStart = ptMode && !program.startDate
+  useEffect(() => {
+    if (!weekMovesStart || overrideWeek == null) return
+    setProgramStartDate(selectedProgram, startDateForWeek(overrideWeek))
+    useSettingsStore.getState().setCurrentWeek(null)
+  }, [weekMovesStart, overrideWeek, selectedProgram, setProgramStartDate])
+
+  // A card dated before the coach wrote it got the climbing app's old start
+  // date (an update to 1.26 in PT mode): it restarts from its first session,
+  // and the date goes back to the climbing program if that has none
+  const allWorkouts = useWorkoutStore((s) => s.completedWorkouts)
+  useEffect(() => {
+    const logged = [
+      ...setLogEntries.filter((e) => e.programId === selectedProgram).map((e) => e.date),
+      ...allWorkouts.filter((w) => w.programId === selectedProgram || (!w.programId && w.dayType === 'weights')).map((w) => w.date),
+    ]
+    const repaired = repairedStartDate(program, programStartDate, logged, today)
+    if (!repaired || !programStartDate) return
+    const { programStartDates } = useWorkoutStore.getState()
+    const climbing = useSettingsStore.getState().programBeforePt
+    if (ptMode && climbing && !programStartDates[climbing]) setProgramStartDate(climbing, programStartDate)
+    setProgramStartDate(selectedProgram, repaired)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProgram, programStartDate])
 
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
   const currentWeek = findProgramWeek(program, weekNumber)
@@ -87,7 +121,7 @@ export default function Dashboard() {
   const anytimeDays = allAnytime ? [] : weekDays.filter((d) => d.anytime)
 
   const statusOf = (day: TrainingDay): DayStatus =>
-    getDayStatus(completedWorkouts, weekNumber, day, getTodayString())
+    getDayStatus(completedWorkouts, weekNumber, day, today)
 
   function openDay(day: TrainingDay) {
     navigate(`/workout/${weekNumber}/${day.dayOfWeek}`)
@@ -246,12 +280,17 @@ export default function Dashboard() {
         className="relative flex flex-col items-center pt-12 pb-20 text-center"
       >
         {/* Full-bleed band from the page top; rays centred on the logo
-            (24px page padding + 48px header padding + 41.75px half logo) */}
+            (24px page padding + 48px header padding + half the logo: 41.75px,
+            64px for the coach's) */}
         <div
           className="poster-sunburst-frame pointer-events-none absolute -top-6 bottom-0 left-1/2 w-screen -translate-x-1/2"
           aria-hidden
         >
-          <div className="poster-sunburst absolute left-1/2 top-[114px] size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2" />
+          <div
+            className={`poster-sunburst absolute left-1/2 size-[max(720px,160vw)] -translate-x-1/2 -translate-y-1/2 ${
+              ptMode ? 'top-[136px]' : 'top-[114px]'
+            }`}
+          />
         </div>
         {ptMode ? (
           <h1 className="relative">
@@ -393,15 +432,17 @@ export default function Dashboard() {
       >
         <StatCard
           label="Completati"
-          value={String(getCompletedCount())}
+          value={String(completedWorkouts.filter((w) => !w.partial).length)}
           color="primary"
+          testId="completed-count"
         />
-        <StatCard label="Streak" value={`${getStreak()}g`} color="accent" />
+        <StatCard label="Streak" value={`${computeStreak(completedWorkouts.map((w) => w.date))}g`} color="accent" />
         <StatCard
           label="Settimana"
           // Past the end of an open-ended card the weeks just count on
           value={isPastEnd(program, weekNumber) ? String(weekNumber) : `${weekNumber}/${program.durationWeeks}`}
           color="violet"
+          testId="week-number"
         />
         {ptMode ? (
           // In the gym nothing is hung: the sets logged this week instead

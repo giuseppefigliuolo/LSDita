@@ -8,6 +8,7 @@ import ExerciseNotesButton from './ExerciseNotesButton'
 import LatestNoteSlip from './LatestNoteSlip'
 import LastTimeLine from './LastTimeLine'
 import Button from '../ui/Button'
+import OneLineLabel from '../ui/OneLineLabel'
 import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
@@ -412,7 +413,9 @@ export default function ExercisePreview({
             size="lg"
             onClick={handleStart}
             aria-label={autoActive ? `Inizia tra ${formatCountdown(remainingSecs)}` : undefined}
-            className={`relative h-[60px] flex-[2] overflow-hidden whitespace-nowrap ${autoActive ? 'min-w-0 !px-3' : ''}`}
+            className={`relative h-[60px] flex-[2] overflow-hidden whitespace-nowrap ${
+              autoActive || resumeFromSet ? 'min-w-0 !px-3' : ''
+            }`}
           >
             {autoActive && (
               <motion.div
@@ -421,22 +424,33 @@ export default function ExercisePreview({
                 style={{ width: fillWidth }}
               />
             )}
-            <span className={`relative z-10 inline-flex items-center ${autoActive ? 'gap-1.5' : 'gap-2'}`}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${autoActive ? 'max-[359px]:hidden' : ''}`}>
-                <polygon points="5 3 19 12 5 21" />
-              </svg>
-              {autoActive ? (
-                // Two lines so "+30″" fits beside it down to 320px
-                <span className="flex flex-col items-start leading-none" aria-hidden="true">
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Inizia tra</span>
-                  <span className="mt-1 text-[22px] tabular-nums">{formatCountdown(remainingSecs)}</span>
-                </span>
-              ) : resumeFromSet ? (
-                `Riprendi · serie ${resumeFromSet}`
-              ) : (
-                'Inizia'
-              )}
-            </span>
+            {!autoActive && resumeFromSet ? (
+              // "▶ Riprendi" whole and centred; "· serie 3" only where it fits (from ~400px)
+              <span className="relative z-10 w-full min-w-0">
+                <OneLineLabel
+                  main={
+                    <span className="inline-flex items-center gap-2">
+                      {PLAY_ICON}
+                      Riprendi
+                    </span>
+                  }
+                  extra={`· serie ${resumeFromSet}`}
+                />
+              </span>
+            ) : (
+              <span className={`relative z-10 inline-flex items-center ${autoActive ? 'gap-1.5' : 'gap-2'}`}>
+                <span className={autoActive ? 'max-[359px]:hidden' : ''}>{PLAY_ICON}</span>
+                {autoActive ? (
+                  // Two lines so "+30″" fits beside it down to 320px
+                  <span className="flex flex-col items-start leading-none" aria-hidden="true">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-[0.06em]">Inizia tra</span>
+                    <span className="mt-1 text-[22px] tabular-nums">{formatCountdown(remainingSecs)}</span>
+                  </span>
+                ) : (
+                  'Inizia'
+                )}
+              </span>
+            )}
           </Button>
         </div>
       </motion.div>
@@ -496,6 +510,19 @@ export default function ExercisePreview({
   )
 }
 
+const PLAY_ICON = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="block shrink-0">
+    <polygon points="5 3 19 12 5 21" />
+  </svg>
+)
+
+/** How wide `text` is in the poster font, in em (measured: "6–8" 2.31, "10–12" 3.19, "8 · 8 · 6" 3.56) */
+function posterEm(text: string): number {
+  let em = 0
+  for (const ch of text) em += ch === '1' ? 0.45 : /\d/.test(ch) ? 0.72 : ch === '–' ? 0.87 : ch === ' ' ? 0.2 : ch === '·' ? 0.3 : 0.7
+  return Math.max(em, 0.45)
+}
+
 function StatTile({ value, suffix, label, bg, rotate = '', className = '', active, onClick }: {
   value: number | string
   suffix?: string
@@ -512,13 +539,21 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
       onClick={onClick}
       aria-pressed={active}
       aria-label={`${label}: ${value}${suffix ?? ''}. Tocca per modificare`}
-      className={`flex min-h-11 cursor-pointer items-baseline gap-2 rounded-[20px] border-2 border-plum px-4 py-3 text-left text-plum shadow-[4px_4px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
+      className={`@container flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[20px] border-2 border-plum px-4 py-3 text-left text-plum shadow-[4px_4px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
         active ? 'outline-3 outline-offset-2 outline-plum' : ''
       } ${className}`}
       style={{ backgroundColor: bg }}
     >
       <span
-        className={`font-poster leading-none ${String(value).length > 3 ? 'text-[30px]' : 'text-[44px]'}`}
+        className="whitespace-nowrap font-poster leading-none"
+        // Never broken after the dash ("6–" over "8" grew both tiles): a
+        // range ("6–8", "10–12", "8 · 8 · 6") gets smaller to fit beside its
+        // label (cqi: the tile's width inside the padding; the label 7.2px a
+        // letter, plus the gap), down to 24px. Narrower still (320), the label
+        // goes under it, still within the height of the "Serie" tile beside.
+        style={{
+          fontSize: `clamp(24px, calc((100cqi - ${Math.round(label.length * 7.2 + 10)}px) / ${posterEm(`${value}${suffix ?? ''}`).toFixed(2)}), ${String(value).length > 3 ? 30 : 44}px)`,
+        }}
         aria-hidden="true"
       >
         {value}{suffix}

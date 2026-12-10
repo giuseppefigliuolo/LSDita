@@ -231,6 +231,109 @@ for (const phone of PHONES) {
   })
 }
 
+/** Session A left at its 2nd exercise: the day's bar offers "Ricomincia" and "▶ Riprendi · 2/7" */
+async function leftAtSecondExercise(page: Page) {
+  await page.clock.install({ time: new Date('2026-12-10T18:00:00') })
+  await page.addInitScript(() => {
+    if (localStorage.getItem('LSDita-session-progress')) return
+    localStorage.setItem(
+      'LSDita-session-progress',
+      JSON.stringify({
+        state: {
+          sessions: {
+            'chiurazzi_ottobre:1:a': {
+              exerciseIds: ['gc-w1-a-trazioni', 'gc-w1-a-spinte', 'gc-w1-a-deltoidi-post', 'gc-w1-a-alzate-laterali', 'gc-w1-a-curl-lat', 'gc-w1-a-push-down', 'gc-w1-a-affondi'],
+              exerciseIndex: 1,
+              currentSet: 1,
+              overrides: {},
+              skippedExercises: [],
+              completedExercises: 1,
+              elapsedSeconds: 600,
+              startedAt: new Date('2026-12-10T17:30:00').getTime(),
+              dateStr: '2026-12-10',
+              updatedAt: '2026-12-10T16:40:00.000Z',
+            },
+          },
+        },
+        version: 0,
+      }),
+    )
+  })
+}
+
+/**
+ * A button's label as laid out: how many lines it takes, its bar's height,
+ * and where "· 2/7" / "· 37 min" is: beside the label, or cut off below it
+ * (never half shown); `whole` is false when the label itself is clipped.
+ */
+async function barLabel(button: Locator) {
+  return button.evaluate((b) => {
+    const style = getComputedStyle(b)
+    const content = b.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+    const extra = b.querySelector('[data-testid="action-extra"]')
+    const box = (extra?.parentElement ?? b).getBoundingClientRect()
+    const inside = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5
+    }
+    const main = extra?.previousElementSibling
+    return {
+      lines: Math.round(content / parseFloat(style.lineHeight)),
+      bar: Math.round(b.closest('.fixed')!.getBoundingClientRect().height),
+      whole: (!main || inside(main)) && b.scrollWidth <= b.clientWidth,
+      extra: !extra ? 'none' : inside(extra) ? 'shown' : extra.getBoundingClientRect().top >= box.bottom - 0.5 ? 'hidden' : 'cut',
+    }
+  })
+}
+
+for (const phone of PHONES) {
+  test(`${phone.name}: the day's bottom bar keeps one line down to 320px, "· 2/7" goes first`, async ({ page }) => {
+    // "▶ Riprendi · 2/7" went to two or three lines from 375px down and the
+    // bar grew 28px or more. The label never wraps: "· 2/7" (and "· 37 min")
+    // shows only when it fits beside it, the buttons keep their height.
+    await leftAtSecondExercise(page)
+    await open(page, phone, '#/workout/1/a', { pt: true })
+    const resume = page.getByRole('button', { name: /Riprendi/ })
+    const restart = page.getByRole('button', { name: 'Ricomincia' })
+    await settled(resume)
+    const bars = new Set<number>()
+    for (const width of [430, 402, 375, 360, 320]) {
+      await page.setViewportSize({ width, height: SCREEN.height })
+      const label = await barLabel(resume)
+      expect(label.lines, `${width}px: "Riprendi" on one line`).toBe(1)
+      expect(label.whole, `${width}px: "▶ Riprendi" whole`).toBe(true)
+      expect(label.extra, `${width}px: "· 2/7" beside it or gone`).not.toBe('cut')
+      expect((await barLabel(restart)).whole, `${width}px: "Ricomincia" whole`).toBe(true)
+      expect((await resume.boundingBox())!.height).toBe((await restart.boundingBox())!.height)
+      bars.add(label.bar)
+      const { min, max } = bottomRange(phone, 14)
+      const gap = SCREEN.height - ((await resume.boundingBox())!.y + (await resume.boundingBox())!.height)
+      expect(gap, `${width}px: "Riprendi" over the home indicator / gesture bar`).toBeGreaterThanOrEqual(min)
+      expect(gap, `${width}px: "Riprendi" floating`).toBeLessThanOrEqual(max)
+      // Where there's room the count is there
+      if (width >= 402) {
+        await expect(resume).toContainText('2/7')
+        expect(label.extra).not.toBe('hidden')
+      }
+    }
+
+    // A session not started yet: "▶ Inizia allenamento · 37 min", the same bar
+    await page.setViewportSize(SCREEN)
+    await page.goto('#/workout/1/b')
+    const start = page.getByRole('button', { name: /^▶ Inizia allenamento/ })
+    await settled(start)
+    for (const width of [402, 360, 320]) {
+      await page.setViewportSize({ width, height: SCREEN.height })
+      const label = await barLabel(start)
+      expect(label.lines, `${width}px: "Inizia allenamento" on one line`).toBe(1)
+      expect(label.whole, `${width}px: "▶ Inizia allenamento" whole`).toBe(true)
+      expect(label.extra, `${width}px: "· N min" beside it or gone`).not.toBe('cut')
+      bars.add(label.bar)
+    }
+    expect([...bars], 'the bar keeps its height at every width, resuming or not').toHaveLength(1)
+  })
+}
+
 /** The app as added to an iPhone's Home screen: Safari's user agent, display-mode standalone */
 async function asIOSApp(page: Page) {
   await page.addInitScript(() => {

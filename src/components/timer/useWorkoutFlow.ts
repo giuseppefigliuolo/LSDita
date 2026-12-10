@@ -116,6 +116,8 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const lastCountdownRef = useRef(0)
   const resumingRef = useRef(false)
   const pausedForInfoRef = useRef(false)
+  /** The set the other lift of an "oppure" was left at, to come back to it */
+  const setOfOtherRef = useRef<{ index: number; set: number } | null>(null)
   const completeWaitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   )
@@ -162,9 +164,11 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const baseExercise = exercises[exerciseIndex]
   const exerciseOverride = overrides[exerciseIndex]
   const exercise = useMemo(() => {
-    return baseExercise && exerciseOverride
-      ? { ...baseExercise, ...exerciseOverride }
-      : baseExercise
+    if (!baseExercise || !exerciseOverride) return baseExercise
+    const merged: Exercise = { ...baseExercise, ...exerciseOverride }
+    // Reps changed in the preview replace the coach's "8–10" / "8 · 8 · 6"
+    if (exerciseOverride.repsPerSet !== baseExercise.repsPerSet) delete merged.repsTarget
+    return merged
   }, [baseExercise, exerciseOverride])
 
   const isRepsExercise = exercise?.type === 'reps'
@@ -460,7 +464,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   // A timer that runs out was never skipped
   const handleTimerEnd = useCallback(() => handleTimerComplete(false), [handleTimerComplete])
   const timer = useTimer(handleTimerEnd)
-  const { start: timerStart, elapsed: timerElapsed } = timer
+  const { start: timerStart, elapsed: timerElapsed, stop: timerStop } = timer
 
   useEffect(() => {
     if (!exercise) return
@@ -538,6 +542,9 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     if (!exercise) return
     // Skipped mid-hang: the seconds already hung still count
     closeHang(timerElapsed())
+    // Whatever was running goes: a rest left on would say "Vai!" in the
+    // middle of the next exercise (a reps set starts no timer to replace it)
+    timerStop()
     setSkippedExercises((s) => [...s, exercise.id])
     setPendingAutoStartSeconds(null)
 
@@ -581,13 +588,14 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     setsOf,
     closeHang,
     timerElapsed,
+    timerStop,
     getNext,
     getHangSeconds,
     speak,
     wakeLockRelease,
   ])
 
-  const { stop: timerStop, pause: timerPause, resume: timerResume, addTime: timerAddTime } = timer
+  const { pause: timerPause, resume: timerResume, addTime: timerAddTime } = timer
 
   /**
    * Lengthens the rest under way (between reps or sets, paused or not) by
@@ -712,6 +720,15 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const toggleAlternative = useCallback(() => {
     if (!planned[exerciseIndex]?.alternative) return
     setPendingAutoStartSeconds(null)
+    // The other lift starts from its own set: 1, or where it was left when
+    // swapped back (a resumed deadlift at set 2 → hyperextension from set 1).
+    // A jumpset's sets go by the pair, not by the lift.
+    if (jumpsetPartner == null) {
+      const left = setOfOtherRef.current
+      setOfOtherRef.current = { index: exerciseIndex, set: currentSet }
+      setCurrentSet(left?.index === exerciseIndex ? left.set : 1)
+      setCurrentRep(1)
+    }
     setOverrides((prev) => {
       const next = { ...prev }
       delete next[exerciseIndex]
@@ -722,7 +739,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
         ? prev.filter((i) => i !== exerciseIndex)
         : [...prev, exerciseIndex],
     )
-  }, [planned, exerciseIndex])
+  }, [planned, exerciseIndex, jumpsetPartner, currentSet])
 
   /**
    * Called when the info modal opens: pauses the timer if it's currently
@@ -732,14 +749,16 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const pauseForInfo = useCallback(() => {
     if (
       phase === 'countdown' ||
-      phase === 'hanging' ||
+      // A reps set runs no timer: pausing it would close the set screen and
+      // lose the kilos and reps typed in, and resuming count a rep
+      (phase === 'hanging' && !isRepsExercise) ||
       phase === 'resting' ||
       phase === 'set_rest'
     ) {
       pausedForInfoRef.current = true
       pauseTimer()
     }
-  }, [phase, pauseTimer])
+  }, [phase, isRepsExercise, pauseTimer])
 
   /** Resume from a pause triggered by `pauseForInfo`. No-op otherwise. */
   const resumeFromInfo = useCallback(() => {

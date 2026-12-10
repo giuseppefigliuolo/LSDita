@@ -90,6 +90,7 @@ const DEFAULT_SETTINGS: BackupSettings = {
   timerPresets: [],
   ptMode: false,
   programBeforePt: null,
+  weekBeforePt: null,
   barKg: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
 }
@@ -108,6 +109,7 @@ const MY_SETTINGS: BackupSettings = {
   timerPresets: [{ name: '4×20/40', reps: 4, workTime: 20, restTime: 40 }],
   ptMode: false,
   programBeforePt: null,
+  weekBeforePt: null,
   barKg: 15,
   plates: [20, 10, 5, 2.5],
 }
@@ -310,6 +312,22 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ programBeforePt: 'chiurazzi_ottobre' }, false)).toEqual({})
   })
 
+  it("keeps a climbing file's pinned week for when PT mode goes off, not as the card's week", () => {
+    const pt = { ptMode: true, selectedProgram: 'chiurazzi_ottobre' as const, programBeforePt: 'margherita' as const }
+    // The phone stays on its card
+    expect(sanitizeSettings({ selectedProgram: 'margherita', currentWeek: 3 }, false, pt)).toEqual({
+      currentWeek: null,
+      weekBeforePt: 3,
+    })
+    // A climbing file with the week it had kept for PT mode
+    expect(sanitizeSettings({ ptMode: false, currentWeek: 5, weekBeforePt: 2 }, false)).toEqual({
+      ptMode: false,
+      currentWeek: 5,
+      weekBeforePt: 2,
+    })
+    expect(sanitizeSettings({ weekBeforePt: 99 }, false)).toEqual({})
+  })
+
   it('reads anything that is not an object as no settings', () => {
     expect(sanitizeSettings(undefined, false)).toEqual({})
     expect(sanitizeSettings(['travel'], false)).toEqual({})
@@ -492,13 +510,20 @@ describe('version 6: a start date per program, kilo steps', () => {
     expect(useWorkoutStore.getState().programStartDates).toEqual({ travel: '2026-11-02' })
   })
 
+  it("never gives it to the coach's card: files that old predate PT mode", () => {
+    useSettingsStore.setState({ ptMode: true, selectedProgram: 'chiurazzi_ottobre', programBeforePt: 'margherita' })
+    restoreBackup(JSON.stringify({ programStartDate: '2026-09-01', completedWorkouts: [] }))
+    expect(useWorkoutStore.getState().programStartDates).toEqual({ margherita: '2026-09-01' })
+  })
+
   it('drops unknown programs, broken dates and kilo steps the app does not offer', () => {
     const file = JSON.parse(buildBackup())
     file.programStartDates = { chiurazzi_ottobre: '2026-12-02', nope: '2026-12-02', margherita: 'ieri' }
-    file.setLog.kgSteps = { 'gc-panca': 2.5, 'gc-spinte': 3, 'gc-pulley': 'x' }
+    file.setLog.kgSteps = { 'gc-panca': 2.5, 'gc-spinte': 3, 'gc-pulley': 'x', 'gc-pullover': 2 }
     restoreBackup(JSON.stringify(file))
     expect(useWorkoutStore.getState().programStartDates).toEqual({ chiurazzi_ottobre: '2026-12-02' })
-    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-panca': 2.5 })
+    // The dumbbells' 2 kg is a step the card's lifts come round to
+    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-panca': 2.5, 'gc-pullover': 2 })
   })
 
   it('keeps the kilo steps when the file predates them', () => {

@@ -1,14 +1,14 @@
 import type { LoggedSet, SetLogEntry } from '../types'
-import { getBestSet, listRecords, type RecordEvent } from './setLog'
+import { listRecords, topSet, type RecordEvent } from './setLog'
 import { describeChange, type WeekChange } from './weekReport'
 
 /** How a lift of the session went against the last time it was done */
 export interface SessionLift {
   track: string
   name: string
-  /** Today's best set (by estimated max) */
+  /** Today's top set: the most kilos, then the most reps (see topSet) */
   best: LoggedSet
-  /** The best set of the lift's last session before this one; null the first time */
+  /** The top set of the lift's last session before this one; null the first time */
   previous: LoggedSet | null
   /** "+2,5 kg", "+1 rep", "=", "nuovo": kilos first, then reps */
   change: WeekChange
@@ -34,20 +34,20 @@ export function buildSessionReport(
   const lifts: SessionLift[] = []
   for (const track of new Set(tracks)) {
     const today = entries.find((e) => e.track === track && e.runId === runId)
-    const best = today && getBestSet([today])
+    const best = today && topSet([today])
     if (!today || !best) continue
     const earlier = entries.filter((e) => e.track === track && e.runId !== runId && before(e, today))
     const last = earlier.reduce<SetLogEntry | null>((latest, e) => {
-      if (!getBestSet([e])) return latest
+      if (!topSet([e])) return latest
       return !latest || before(latest, e) ? e : latest
     }, null)
-    const previous = last ? (getBestSet([last])?.set ?? null) : null
+    const previous = last ? topSet([last]) : null
     lifts.push({
       track,
       name: today.exerciseName,
-      best: best.set,
+      best,
       previous,
-      change: describeChange(previous, best.set),
+      change: describeChange(previous, best),
       records: records.filter((r) => r.track === track).reverse(),
     })
   }

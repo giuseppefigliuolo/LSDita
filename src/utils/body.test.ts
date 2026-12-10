@@ -38,5 +38,14 @@ describe('parseMeasure', () => {
     expect(parseMeasure('-3')).toBeUndefined()
     expect(parseMeasure('abc')).toBeUndefined()
     expect(parseMeasure('900')).toBeUndefined()
+    // Rounded first: 0,04 is no measure, 499,96 is 500
+    expect(parseMeasure('0,04')).toBeUndefined()
+    expect(parseMeasure('499,96')).toBeUndefined()
+  })
+
+  it('reads the number with its unit after it', () => {
+    expect(parseMeasure('78,5 kg')).toBe(78.5)
+    expect(parseMeasure('35cm')).toBe(35)
+    expect(parseMeasure('kg 78')).toBeUndefined()
   })
 })

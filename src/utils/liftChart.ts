@@ -26,17 +26,23 @@ export function liftChartSessions(history: readonly SetLogEntry[]): ChartSession
     })
 }
 
-const STEPS = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100]
+/** The round step at or above `raw`: 0,5, then 1 · 2 · 2,5 · 5 times 1, 10, 100… */
+function niceStep(raw: number): number {
+  if (raw <= 0.5) return 0.5
+  const magnitude = 10 ** Math.floor(Math.log10(raw))
+  return [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw - 1e-9)!
+}
 
 /**
  * Round kilos for the axis, from at or below `lo` to at or above `hi`, about
- * `count` of them: steps of 0,5 · 1 · 2 · 2,5 · 5 · 10 · 20 · 25 · 50 · 100.
- * A flat line (lo = hi) gets a step of room above and below.
+ * `count` of them: steps of 0,5 · 1 · 2 · 2,5 · 5 · 10 · 20 · 25 · 50 · 100 …
+ * (a typo of 500 × 99 still gets a few, not twenty). A flat line (lo = hi)
+ * gets a step of room above and below.
  */
 export function niceTicks(lo: number, hi: number, count = 4): number[] {
   const flat = hi - lo < 0.5
   const span = flat ? 5 : hi - lo
-  const step = STEPS.find((s) => s >= span / (count - 1)) ?? 100
+  const step = niceStep(span / (count - 1))
   // Kilos never go below 0 (bodyweight pull-ups log 0 of ballast)
   const start = Math.max(0, Math.floor((flat ? lo - step : lo) / step) * step)
   const end = Math.ceil((flat ? hi + step : hi) / step) * step

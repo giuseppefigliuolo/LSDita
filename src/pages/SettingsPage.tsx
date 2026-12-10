@@ -18,6 +18,7 @@ import PlatesSettings from '../components/settings/PlatesSettings'
 import VersionCard from '../components/settings/VersionCard'
 import { registerTap } from '../utils/picasass'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useSessionProgressStore } from '../store/useSessionProgressStore'
 import { PT_NAME } from '../components/pt/brand'
 
 // Loaded (with its photo) only when someone finds it
@@ -27,6 +28,7 @@ export default function SettingsPage() {
   const settings = useSettingsStore()
   const resetAll = useWorkoutStore((s) => s.resetAll)
   const clearSetLog = useSetLogStore((s) => s.clearAll)
+  const clearSessions = useSessionProgressStore((s) => s.clearAll)
   const program = getProgram(settings.selectedProgram)
   const programStartDate = useProgramStartDate(settings.selectedProgram)
   const setProgramStartDate = useWorkoutStore((s) => s.setProgramStartDate)
@@ -160,6 +162,8 @@ export default function SettingsPage() {
                   if (confirm('Sei sicuro? Tutti i progressi verranno cancellati.')) {
                     resetAll()
                     clearSetLog()
+                    // Nor a session to resume from before the reset
+                    clearSessions()
                   }
                 }}
               >

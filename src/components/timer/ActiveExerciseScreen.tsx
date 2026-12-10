@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
@@ -177,7 +177,9 @@ export default function ActiveExerciseScreen({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className={`flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-3.5 py-6 ${
+            // Safe centring: content taller than the room starts under the
+            // title instead of spilling over it
+            className={`flex min-h-0 w-full flex-1 flex-col items-center justify-center-safe gap-3.5 py-6 ${
               // On short screens the load slot takes the room of tighter gaps, not of the hourglass
               timerLoadTag ? 'short:gap-2 short:py-3' : ''
             }`}
@@ -382,19 +384,32 @@ export function SkipExerciseButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Wide primary button: the main action of the bar. */
+/**
+ * Wide primary button: the main action of the bar. `settle`: it takes taps
+ * only 300ms after it shows, so the second tap of a double tap on "Fatto"
+ * doesn't also do what came up under the finger (the jumpset partner's set,
+ * a drop). It looks the same meanwhile.
+ */
 export function PrimaryBarButton({
   onClick,
   'aria-label': ariaLabel,
+  settle = false,
   children,
 }: {
   onClick: () => void
   'aria-label': string
+  settle?: boolean
   children: ReactNode
 }) {
+  const [armed, setArmed] = useState(!settle)
+  useEffect(() => {
+    if (!settle) return
+    const timer = setTimeout(() => setArmed(true), 300)
+    return () => clearTimeout(timer)
+  }, [settle])
   return (
     // At 320 the bar holds four buttons: less padding keeps the icon whole
-    <Button size="lg" onClick={onClick} aria-label={ariaLabel} className="h-[60px] min-w-0 flex-1 narrow:px-3">
+    <Button size="lg" onClick={onClick} aria-label={ariaLabel} holding={!armed} className="h-[60px] min-w-0 flex-1 narrow:px-3">
       {children}
     </Button>
   )

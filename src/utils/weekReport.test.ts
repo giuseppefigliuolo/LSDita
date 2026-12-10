@@ -61,10 +61,11 @@ describe('buildWeekReport', () => {
     expect(report).toMatchObject({ weekNumber: 2, start: '2026-12-09', end: '2026-12-15', sessionsDone: 3, sessionsPlanned: 3 })
   })
 
-  it('gives each lift its best set and the change from the week before, or from the last time after a week off', () => {
+  it('gives each lift its top set and the change from the week before, or from the last time after a week off', () => {
     expect(report.lifts.map((l) => [l.name, l.best, l.previous, l.change.label])).toEqual([
       ['Lat machine', { kg: 50, reps: 10 }, null, 'nuovo'],
-      ['Panca piana', { kg: 80, reps: 8 }, { kg: 80, reps: 6 }, '+2 rep'],
+      // The heaviest set, not the 80 × 8 with the higher estimated max
+      ['Panca piana', { kg: 82.5, reps: 6 }, { kg: 80, reps: 6 }, '+2,5 kg'],
       ['Stacchi rumeni', { kg: 90, reps: 8 }, { kg: 90, reps: 8 }, '='],
       // Not done in week 1: against 16 Nov, not "nuovo"
       ['Curl', { kg: 22.5, reps: 10 }, { kg: 20, reps: 10 }, '+2,5 kg'],

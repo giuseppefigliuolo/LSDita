@@ -49,6 +49,52 @@ export function findProgramWeek(program: TrainingProgram, weekNumber: number): T
 }
 
 /**
+ * The load the card plans for the lift `track` in week `weekNumber` (the
+ * exercise or its "oppure" alternative), if it plans one
+ */
+export function plannedKgFor(program: TrainingProgram, track: string, weekNumber: number): number | undefined {
+  for (const day of findProgramWeek(program, weekNumber)?.days ?? []) {
+    for (const exercise of day.exercises) {
+      for (const lift of [exercise, exercise.alternative]) {
+        if (lift?.track === track) return lift.targetKg
+      }
+    }
+  }
+  return undefined
+}
+
+/** The −/+ step the card gives the lift `track` (2 kg dumbbells), the first it finds */
+export function liftKgStep(program: TrainingProgram, track: string): number | undefined {
+  for (const week of program.weeks) {
+    for (const day of week.days) {
+      for (const exercise of day.exercises) {
+        for (const lift of [exercise, exercise.alternative]) {
+          if (lift?.track === track && lift.kgStep != null) return lift.kgStep
+        }
+      }
+    }
+  }
+  return undefined
+}
+
+/**
+ * A start date before the day the coach wrote the card is not the card's: the
+ * climbing app's old single date, handed to the card by an update (week 38
+ * of a card from October). The card starts again from the first session or
+ * set logged for it, or today; null when the date is fine.
+ */
+export function repairedStartDate(
+  program: Pick<TrainingProgram, 'issuedDate'>,
+  start: string | null,
+  loggedDates: string[],
+  today: string,
+): string | null {
+  if (!program.issuedDate || !start || start >= program.issuedDate) return null
+  const first = loggedDates.filter((d) => d >= program.issuedDate!).sort()[0]
+  return first ?? today
+}
+
+/**
  * The start date that makes `week` the week of `today`: picking week 4 means
  * starting three weeks ago, so week 5 comes by itself 7 days later
  */

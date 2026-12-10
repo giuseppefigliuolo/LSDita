@@ -29,6 +29,11 @@ export interface PosterCelebrationProps {
   tileValue: string
   /** Font size class of the big value, for longer values */
   tileValueClass?: string
+  /**
+   * The value's largest size in px, smaller to fit the tile (a long value,
+   * a short phone's smaller tile); in place of `tileValueClass`'s size
+   */
+  fitTileValue?: number
   /** The headline under the tile ("NUOVO MAX") */
   heading: string
   /** Font size classes of the headline, for a longer one */
@@ -55,6 +60,7 @@ export default function PosterCelebration({
   tileLabel,
   tileValue,
   tileValueClass = 'text-[64px]',
+  fitTileValue,
   heading,
   headingClass = 'text-[46px] narrow:text-[40px]',
   title,
@@ -150,7 +156,7 @@ export default function PosterCelebration({
 
           <motion.div
             ref={tileRef}
-            className="flex size-44 flex-col items-center justify-center border-[3px] border-plum tiny:size-36"
+            className="@container flex size-44 flex-col items-center justify-center border-[3px] border-plum tiny:size-36"
             style={{
               backgroundColor: tone.bg,
               color: tone.text,
@@ -171,7 +177,14 @@ export default function PosterCelebration({
             </span>
             <span
               className={`mt-1 whitespace-nowrap font-timer leading-none ${tileValueClass}`}
-              style={{ textShadow: posterOutline(2, 4) }}
+              style={{
+                textShadow: posterOutline(2, 4),
+                // A Space Mono character is ~0.62em: the value takes at most
+                // 86% of the tile, the outline and the round corners stay clear
+                ...(fitTileValue != null && {
+                  fontSize: `min(${fitTileValue}px, calc(86cqi / ${(Math.max(tileValue.length, 1) * 0.62).toFixed(2)}))`,
+                }),
+              }}
             >
               {tileValue}
             </span>
