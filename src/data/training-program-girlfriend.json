@@ -31,7 +31,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 3-5 kg",
               "notes": "Talloni piantati a terra. Petto sempre alto, schiena dritta",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-goblet-squat-con-zaino",
+              "targetKg": 3,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-bulgarian",
@@ -49,7 +52,10 @@
               "notes": "2 set per gamba (alterna). Ginocchio NON verso l'interno",
               "difficulty": "medio",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat",
+              "targetKg": 3,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-sl-rdl",
@@ -67,7 +73,10 @@
               "notes": "2 set per gamba (alterna). Schiena SEMPRE dritta",
               "difficulty": "medio",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl-stacco-rumeno-monopodalico",
+              "targetKg": 3,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-hip-thrust",
@@ -83,7 +92,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 5 kg",
               "notes": "Strizza i glutei in cima per 1s. Non arcuare la lombare",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-glute-bridge-con-zaino",
+              "targetKg": 5,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-cossack",
@@ -98,7 +110,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "notes": "6 rep per lato (12 totali). Tallone della gamba piegata a terra",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-cossack-squat",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-calf",
@@ -115,7 +129,9 @@
               "notes": "Un set per gamba. Stretch completo sotto, contrazione massima sopra",
               "difficulty": "facile",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-calf-raise-monopodalico",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-mon-deadbug",
@@ -170,7 +186,10 @@
               "restBetweenSets": 120,
               "weight": "corpo libero",
               "notes": "Full ROM. Discesa 2-3s. Lascia margine — non andare a cedimento",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-trazioni-alla-sbarra",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-tue-ring-row",
@@ -185,7 +204,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Più orizzontale il corpo = più difficile. Scapole unite in cima",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-ring-row-inverted-row-agli-anelli",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-tue-tuck-fl",
@@ -215,7 +236,9 @@
               "restBetweenReps": 3,
               "restBetweenSets": 60,
               "notes": "Zero slancio. Discesa controllata 2s",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-hanging-leg-raises-ginocchia-al-petto",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-tue-hollow",
@@ -284,7 +307,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Gomiti 45°. Se troppo duro: sulle ginocchia con STESSA tecnica",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-push-up-standard",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-thu-ring-dip",
@@ -299,7 +324,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "notes": "Gomiti vicini al corpo. Se troppo duro: piedi a terra per alleggerire",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-dip-anelli-bassi",
+              "kgStep": 1
             },
             {
               "id": "gw-w1-thu-shoulder-taps",
@@ -330,7 +357,10 @@
               "restBetweenSets": 45,
               "weight": "zaino 3-5 kg",
               "notes": "16 tot (8 per lato). Rotazione dal BUSTO",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-russian-twist-con-zaino",
+              "targetKg": 3,
+              "kgStep": 1
             },
             {
               "id": "gw-w1-thu-mountain-climber",
@@ -559,7 +589,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 5-7 kg",
               "notes": "Talloni a terra, petto alto",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-goblet-squat-con-zaino",
+              "targetKg": 5,
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-bulgarian",
@@ -577,7 +610,10 @@
               "notes": "3 set per gamba (alterna). Ginocchio in linea col piede",
               "difficulty": "medio",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat",
+              "targetKg": 5,
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-sl-rdl",
@@ -595,7 +631,10 @@
               "notes": "3 set per gamba. Schiena dritta",
               "difficulty": "medio",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl",
+              "targetKg": 5,
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-hip-thrust",
@@ -611,7 +650,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 7 kg",
               "notes": "Squeeze dei glutei 1s in cima",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-glute-bridge-con-zaino",
+              "targetKg": 7,
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-cossack",
@@ -626,7 +668,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "notes": "6 per lato. Tallone a terra",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-cossack-squat",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-calf",
@@ -641,7 +685,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 30,
               "notes": "Un set per gamba",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-calf-raise-monopodalico",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-mon-deadbug",
@@ -696,7 +742,10 @@
               "restBetweenSets": 120,
               "weight": "corpo libero",
               "notes": "Full ROM. Lascia 1-2 rep di margine",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-trazioni-alla-sbarra",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w2-tue-ring-row",
@@ -711,7 +760,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Scapole unite in cima, pausa 1s",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-ring-row",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-tue-tuck-fl",
@@ -757,7 +808,9 @@
               "restBetweenReps": 3,
               "restBetweenSets": 60,
               "notes": "Niente slancio. Controllo totale",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-hanging-leg-raises",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-tue-hollow",
@@ -841,7 +894,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Forma pulita > volume",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-push-up-standard",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-thu-ring-dip",
@@ -856,7 +911,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "notes": "Gomiti vicini al corpo",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-dip-anelli-bassi",
+              "kgStep": 1
             },
             {
               "id": "gw-w2-thu-shoulder-taps",
@@ -887,7 +944,10 @@
               "restBetweenSets": 45,
               "weight": "zaino 5 kg",
               "notes": "20 tot (10 per lato)",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-russian-twist-con-zaino",
+              "targetKg": 5,
+              "kgStep": 1
             }
           ]
         },
@@ -1101,7 +1161,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 7-9 kg",
               "notes": "Talloni piantati, petto alto",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-goblet-squat-con-zaino",
+              "targetKg": 7,
+              "kgStep": 1
             },
             {
               "id": "gw-w3-mon-bulgarian",
@@ -1119,7 +1182,10 @@
               "notes": "3 set per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat",
+              "targetKg": 7,
+              "kgStep": 1
             },
             {
               "id": "gw-w3-mon-sl-rdl",
@@ -1137,7 +1203,10 @@
               "notes": "3 set per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl",
+              "targetKg": 7,
+              "kgStep": 1
             },
             {
               "id": "gw-w3-mon-step-up",
@@ -1169,7 +1238,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 9 kg",
               "notes": "Squeeze 1s in cima",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-glute-bridge-con-zaino",
+              "targetKg": 9,
+              "kgStep": 1
             },
             {
               "id": "gw-w3-mon-calf",
@@ -1184,7 +1256,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 30,
               "notes": "Un set per gamba",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-calf-raise-monopodalico",
+              "kgStep": 1
             }
           ]
         },
@@ -1224,7 +1298,10 @@
               "restBetweenSets": 120,
               "weight": "corpo libero",
               "notes": "Full ROM. Se non finisci i 5, fai quelle che puoi con forma pulita",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-trazioni-alla-sbarra",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w3-tue-negatives",
@@ -1239,7 +1316,9 @@
               "restBetweenReps": 8,
               "restBetweenSets": 90,
               "notes": "5s di discesa. Risali saltando/con sedia",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-negative-pull-up-5s",
+              "kgStep": 1
             },
             {
               "id": "gw-w3-tue-ring-row",
@@ -1254,7 +1333,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Tempo 2-1-2. Pausa in cima",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-row-tempo-lento",
+              "kgStep": 1
             },
             {
               "id": "gw-w3-tue-tuck-fl",
@@ -1284,7 +1365,9 @@
               "restBetweenReps": 3,
               "restBetweenSets": 60,
               "notes": "Discesa 2s",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-hanging-leg-raises",
+              "kgStep": 1
             },
             {
               "id": "gw-w3-tue-hollow",
@@ -1368,7 +1451,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Ginocchia se troppo",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-push-up-standard",
+              "kgStep": 1
             },
             {
               "id": "gw-w3-thu-ring-dip",
@@ -1383,7 +1468,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "notes": "Gomiti vicini",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-dip",
+              "kgStep": 1
             },
             {
               "id": "gw-w3-thu-shoulder-taps",
@@ -1627,7 +1714,10 @@
               "restBetweenSets": 75,
               "weight": "zaino 8-10 kg",
               "notes": "Forma impeccabile anche pesante",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-goblet-squat-con-zaino",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "gw-w4-mon-pistol-prog",
@@ -1642,7 +1732,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Un set per gamba. Scegli la progressione giusta",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-pistol-squat-progressione",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-mon-bulgarian",
@@ -1660,7 +1752,10 @@
               "notes": "3 per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "gw-w4-mon-sl-rdl",
@@ -1678,7 +1773,10 @@
               "notes": "3 per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "gw-w4-mon-hip-thrust",
@@ -1694,7 +1792,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 10 kg",
               "notes": "Squeeze in cima",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-glute-bridge-con-zaino",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "gw-w4-mon-calf",
@@ -1709,7 +1810,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 30,
               "notes": "Un set per gamba",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-calf-raise-monopodalico",
+              "kgStep": 1
             }
           ]
         },
@@ -1749,7 +1852,10 @@
               "restBetweenSets": 150,
               "weight": "zaino 2-3 kg",
               "notes": "Se perdi la forma, togli peso",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-trazioni-zavorrate-con-zaino",
+              "targetKg": 2,
+              "kgStep": 1
             },
             {
               "id": "gw-w4-tue-negatives",
@@ -1764,7 +1870,9 @@
               "restBetweenReps": 8,
               "restBetweenSets": 90,
               "notes": "5s di eccentrica",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-negative-pull-up-5s",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-tue-ring-row",
@@ -1779,7 +1887,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "4 per lato. Se troppo duro: ring row standard più lente",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-row-archer",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-tue-advanced-tuck-fl",
@@ -1809,7 +1919,9 @@
               "restBetweenReps": 3,
               "restBetweenSets": 60,
               "notes": "Progredisci verso gambe tese",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-hanging-leg-raises-gambe-tese",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-tue-hollow-rock",
@@ -1893,7 +2005,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Gomiti vicini al corpo",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-diamond-push-up",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-thu-ring-dip",
@@ -1908,7 +2022,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "notes": "Gomiti vicini",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-dip",
+              "kgStep": 1
             },
             {
               "id": "gw-w4-thu-v-up",
@@ -2139,7 +2255,10 @@
               "restBetweenSets": 120,
               "weight": "zaino 10+ kg",
               "notes": "Riposo lungo, cerca il max",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-goblet-squat-pesante",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "gw-w5-mon-pistol-prog",
@@ -2156,7 +2275,9 @@
               "notes": "2 per gamba. Progressione massimale",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-pistol-squat-progressione",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-mon-bulgarian",
@@ -2174,7 +2295,10 @@
               "notes": "3 per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat-pesante",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "gw-w5-mon-sl-rdl",
@@ -2192,7 +2316,10 @@
               "notes": "3 per gamba",
               "difficulty": "hard",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl-pesante",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "gw-w5-mon-hip-thrust",
@@ -2208,7 +2335,10 @@
               "restBetweenSets": 75,
               "weight": "zaino 12+ kg",
               "notes": "Squeeze massimo in cima",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-glute-bridge-pesante",
+              "targetKg": 12,
+              "kgStep": 1
             },
             {
               "id": "gw-w5-mon-calf",
@@ -2224,7 +2354,10 @@
               "restBetweenSets": 45,
               "weight": "zaino 5 kg",
               "notes": "Un set per gamba",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-calf-raise-monopodalico",
+              "targetKg": 5,
+              "kgStep": 1
             }
           ]
         },
@@ -2264,7 +2397,10 @@
               "restBetweenSets": 180,
               "weight": "corpo libero",
               "notes": "Fai quante ne riesci con forma pulita. Segna il PR",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-trazioni-amrap-test",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w5-tue-negatives",
@@ -2279,7 +2415,9 @@
               "restBetweenReps": 8,
               "restBetweenSets": 90,
               "notes": "6s eccentrica",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-negative-pull-up-6s",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-tue-ring-row-archer",
@@ -2294,7 +2432,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "notes": "5 per lato",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-row-archer",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-tue-advanced-tuck-fl",
@@ -2324,7 +2464,9 @@
               "restBetweenReps": 3,
               "restBetweenSets": 60,
               "notes": "Zero slancio",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-hanging-leg-raises-gambe-tese",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-tue-hollow-rock",
@@ -2393,7 +2535,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 150,
               "notes": "Segna il PR",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-push-up-amrap",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-thu-diamond",
@@ -2408,7 +2552,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "notes": "Gomiti vicini",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-diamond-push-up",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-thu-ring-dip",
@@ -2423,7 +2569,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "notes": "Qualità massima",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "girl_workout-ring-dip-max",
+              "kgStep": 1
             },
             {
               "id": "gw-w5-thu-v-up",
@@ -2639,7 +2787,10 @@
               "restBetweenSets": 60,
               "weight": "zaino 3-5 kg",
               "notes": "Muoviti lento e pulito",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-goblet-squat-leggero",
+              "targetKg": 3,
+              "kgStep": 1
             },
             {
               "id": "gw-w6-mon-bulgarian",
@@ -2657,7 +2808,10 @@
               "notes": "2 per gamba",
               "difficulty": "facile",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-bulgarian-split-squat",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w6-mon-sl-rdl",
@@ -2675,7 +2829,10 @@
               "notes": "2 per gamba",
               "difficulty": "facile",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "girl_workout-single-leg-rdl",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w6-mon-hip-thrust",
@@ -2690,7 +2847,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "notes": "Squeeze in cima",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-glute-bridge",
+              "kgStep": 1
             },
             {
               "id": "gw-w6-mon-deadbug",
@@ -2745,7 +2904,10 @@
               "restBetweenSets": 120,
               "weight": "corpo libero",
               "notes": "Forma perfetta, no fatica",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-trazioni-leggere",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "gw-w6-tue-ring-row",
@@ -2760,7 +2922,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Controllo totale",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-ring-row-leggero",
+              "kgStep": 1
             },
             {
               "id": "gw-w6-tue-tuck-fl",
@@ -2844,7 +3008,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "notes": "Non andare a cedimento",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "girl_workout-push-up-leggero",
+              "kgStep": 1
             },
             {
               "id": "gw-w6-thu-ring-dip",
@@ -2859,7 +3025,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "notes": "Qualità > quantità",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "girl_workout-ring-dip",
+              "kgStep": 1
             },
             {
               "id": "gw-w6-thu-shoulder-taps",

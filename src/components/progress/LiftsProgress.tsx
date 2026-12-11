@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSetLogStore } from '../../store/useSetLogStore'
+import { useModeSetLog } from '../../hooks/useModeWorkouts'
 import type { SetLogEntry, TrainingProgram } from '../../types'
 import { trackPlaces, type LiftGroup, type TrackPlace } from '../../utils/liftGroups'
 import { liftKgStep } from '../../utils/programUtils'
@@ -70,7 +70,7 @@ const OTHERS = 'altri'
  * B, C) a row of chips shows one at a time.
  */
 export default function LiftsProgress({ program }: { program: TrainingProgram }) {
-  const entries = useSetLogStore((s) => s.entries)
+  const entries = useModeSetLog()
   const [open, setOpen] = useState<Lift | null>(null)
   const [filter, setFilter] = useState<string | null>(null)
   const lifts = groupLifts(entries, trackPlaces(program))

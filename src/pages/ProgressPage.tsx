@@ -10,8 +10,7 @@ import { findProgramWeek, getActiveWeekNumber } from '../utils/programUtils'
 import { formatSeconds } from '../utils/dateUtils'
 import { getProgram } from '../utils/getProgram'
 import { progressTotals } from '../utils/history'
-import { useSetLogStore } from '../store/useSetLogStore'
-import { useModeWorkouts } from '../hooks/useModeWorkouts'
+import { useModeSetLog, useModeWorkouts } from '../hooks/useModeWorkouts'
 import { useToday } from '../hooks/useToday'
 import { computeStreak } from '../utils/streak'
 import { formatVolume, listRecords, setLogTotals } from '../utils/setLog'
@@ -32,7 +31,7 @@ export default function ProgressPage() {
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
   const weekDays = findProgramWeek(program, weekNumber)?.days ?? []
   const totals = progressTotals(completedWorkouts)
-  const setLogEntries = useSetLogStore((s) => s.entries)
+  const setLogEntries = useModeSetLog()
 
   return (
     <motion.div

@@ -328,7 +328,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -343,7 +345,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -386,7 +390,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -401,7 +407,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -417,7 +425,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -444,7 +454,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -530,7 +542,10 @@
               "restBetweenSets": 180,
               "weight": "+8 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg. Settimana 0: carico di taratura, non un test. Le trazioni massime si misurano a peso corporeo.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -545,7 +560,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -560,7 +577,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -575,7 +594,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -784,7 +805,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ]
         },
@@ -812,7 +835,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "12 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "12 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -827,7 +852,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -870,7 +897,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -885,7 +914,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -901,7 +932,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -928,7 +961,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -1014,7 +1049,10 @@
               "restBetweenSets": 180,
               "weight": "+10 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -1029,7 +1067,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -1044,7 +1084,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -1059,7 +1101,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -1268,7 +1312,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ]
         },
@@ -1296,7 +1342,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-con-pausa",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -1311,7 +1359,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -1354,7 +1404,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -1369,7 +1421,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -1385,7 +1439,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -1412,7 +1468,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -1498,7 +1556,10 @@
               "restBetweenSets": 180,
               "weight": "+12 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 12,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -1513,7 +1574,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -1528,7 +1591,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -1543,7 +1608,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -1752,7 +1819,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ]
         },
@@ -1781,7 +1850,10 @@
               "restBetweenSets": 90,
               "difficulty": "hard",
               "weight": "zaino +5 kg",
-              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-zavorrati",
+              "targetKg": 5,
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -1796,7 +1868,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -1839,7 +1913,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -1854,7 +1930,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -1870,7 +1948,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -1897,7 +1977,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -1983,7 +2065,10 @@
               "restBetweenSets": 180,
               "weight": "+13 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 13,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -1998,7 +2083,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups-tempo",
@@ -2013,7 +2100,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "medio",
-              "notes": "12 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "12 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti-lenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -2028,7 +2117,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -2286,7 +2377,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ],
           "recordsTests": true
@@ -2315,7 +2408,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -2330,7 +2425,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -2373,7 +2470,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -2388,7 +2487,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -2404,7 +2505,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -2431,7 +2534,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -2517,7 +2622,10 @@
               "restBetweenSets": 180,
               "weight": "+8 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -2532,7 +2640,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -2547,7 +2657,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -2562,7 +2674,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -2766,7 +2880,10 @@
               "restBetweenSets": 120,
               "difficulty": "hard",
               "weight": "corpo libero",
-              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nelle note dell'esercizio."
+              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nel log di ogni serie: la volta dopo riparte da lì.",
+              "track": "lead_autumn_2026-trazioni-esplosive",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "la-s3-lockoffs",
@@ -2827,7 +2944,10 @@
               "restBetweenSets": 90,
               "difficulty": "hard",
               "weight": "zaino +8 kg",
-              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-zavorrati",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -2842,7 +2962,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -2885,7 +3007,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -2900,7 +3024,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -2916,7 +3042,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -2943,7 +3071,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -3029,7 +3159,10 @@
               "restBetweenSets": 180,
               "weight": "+14 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 14,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -3044,7 +3177,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups-close-feet-up",
@@ -3059,7 +3194,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "medio",
-              "notes": "12 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "12 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti-a-mani-strette-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -3074,7 +3211,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -3431,7 +3570,9 @@
               "restBetweenSets": 120,
               "difficulty": "hard",
               "weight": "ultima zavorra",
-              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nelle note dell'esercizio."
+              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nel log di ogni serie: la volta dopo riparte da lì.",
+              "track": "lead_autumn_2026-trazioni-esplosive",
+              "kgStep": 1
             },
             {
               "id": "la-s3-lockoffs",
@@ -3492,7 +3633,10 @@
               "restBetweenSets": 90,
               "difficulty": "hard",
               "weight": "zaino +10 kg",
-              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-zavorrati",
+              "targetKg": 10,
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -3507,7 +3651,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -3550,7 +3696,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -3565,7 +3713,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -3581,7 +3731,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -3608,7 +3760,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -3694,7 +3848,10 @@
               "restBetweenSets": 180,
               "weight": "+15 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 15,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -3709,7 +3866,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups-close-feet-up",
@@ -3724,7 +3883,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "medio",
-              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti-a-mani-strette-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -3739,7 +3900,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -4012,7 +4175,9 @@
               "restBetweenSets": 120,
               "difficulty": "hard",
               "weight": "ultima zavorra",
-              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nelle note dell'esercizio."
+              "notes": "Si parte a corpo libero. Petto alla sbarra in tutte le ripetizioni per 2 sedute di fila? +2 kg alla cintura o nello zaino. Il petto non arriva più alla sbarra? −2 kg. Segna la zavorra nel log di ogni serie: la volta dopo riparte da lì.",
+              "track": "lead_autumn_2026-trazioni-esplosive",
+              "kgStep": 1
             },
             {
               "id": "la-s3-lockoffs",
@@ -4073,7 +4238,10 @@
               "restBetweenSets": 90,
               "difficulty": "hard",
               "weight": "zaino +12 kg",
-              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-zavorrati",
+              "targetKg": 12,
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -4088,7 +4256,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -4131,7 +4301,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -4146,7 +4318,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -4162,7 +4336,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -4189,7 +4365,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -4275,7 +4453,10 @@
               "restBetweenSets": 180,
               "weight": "+16 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 16,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -4290,7 +4471,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups-close-feet-up",
@@ -4305,7 +4488,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "medio",
-              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti-a-mani-strette-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -4320,7 +4505,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -4580,7 +4767,9 @@
               "restBetweenSets": 120,
               "difficulty": "hard",
               "weight": "metà zavorra",
-              "notes": "Settimana di scarico: metà della zavorra dell'ultima seduta, niente aumenti."
+              "notes": "Settimana di scarico: metà della zavorra dell'ultima seduta, niente aumenti.",
+              "track": "lead_autumn_2026-trazioni-esplosive",
+              "kgStep": 1
             },
             {
               "id": "la-s3-lockoffs",
@@ -4640,7 +4829,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "10 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -4655,7 +4846,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -4698,7 +4891,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -4713,7 +4908,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -4729,7 +4926,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -4756,7 +4955,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 45,
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -4842,7 +5043,10 @@
               "restBetweenSets": 180,
               "weight": "+8 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -4857,7 +5061,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -4872,7 +5078,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "15 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -4887,7 +5095,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -5182,7 +5392,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "difficulty": "medio",
-              "notes": "15 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "15 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-con-pausa",
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -5197,7 +5409,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -5240,7 +5454,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -5255,7 +5471,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -5271,7 +5489,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -5299,7 +5519,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "Tieni il manubrio chiuso nel pugno: niente rotolamento verso la punta delle dita, che fa lavorare sotto carico proprio i tendini irritati."
+              "notes": "Tieni il manubrio chiuso nel pugno: niente rotolamento verso la punta delle dita, che fa lavorare sotto carico proprio i tendini irritati.",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-lift-left",
@@ -5385,7 +5607,10 @@
               "restBetweenSets": 180,
               "weight": "+12 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "hard"
+              "difficulty": "hard",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 12,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -5400,7 +5625,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups-close-feet-up",
@@ -5415,7 +5642,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "medio",
-              "notes": "18 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "18 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti-a-mani-strette-con-piedi-rialzati",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -5430,7 +5659,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
@@ -5702,7 +5933,10 @@
               "restBetweenSets": 90,
               "difficulty": "hard",
               "weight": "zaino +8 kg",
-              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante."
+              "notes": "8 ripetizioni. Giorno duro: l'ultima ripetizione di ogni serie deve costare, ma sempre con il corpo in linea. Tutte le serie pulite per 2 sedute di fila? +2 kg nello zaino o un passo avanti nella variante.",
+              "track": "lead_autumn_2026-piegamenti-piedi-rialzati-zavorrati",
+              "targetKg": 8,
+              "kgStep": 1
             },
             {
               "id": "la-casa-a-lateral-raise",
@@ -5717,7 +5951,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-external-rotation",
@@ -5760,7 +5996,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "weight": "manubrio leggero"
+              "weight": "manubrio leggero",
+              "track": "lead_autumn_2026-estensori-del-polso",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-overhead-triceps",
@@ -5775,7 +6013,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 per braccio"
+              "notes": "12 per braccio",
+              "track": "lead_autumn_2026-estensione-tricipiti-sopra-la-testa-con-manubrio-a-un-braccio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-a-hammer-curl",
@@ -5791,7 +6031,9 @@
               "restBetweenSets": 45,
               "difficulty": "facile",
               "weight": "manubri medi",
-              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg."
+              "notes": "12–15 ripetizioni, a cedimento tecnico: ti fermi quando non riesci più a salire senza dondolare il busto o staccare i gomiti dai fianchi. Arrivi a 15 in tutte le serie? La volta dopo +1–2 kg.",
+              "track": "lead_autumn_2026-hammer-curl-con-manubri",
+              "kgStep": 2
             }
           ]
         },
@@ -5819,7 +6061,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "Tieni il manubrio chiuso nel pugno: niente rotolamento verso la punta delle dita, che fa lavorare sotto carico proprio i tendini irritati."
+              "notes": "Tieni il manubrio chiuso nel pugno: niente rotolamento verso la punta delle dita, che fa lavorare sotto carico proprio i tendini irritati.",
+              "track": "lead_autumn_2026-flessione-del-polso-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-weighted-pullups",
@@ -5835,7 +6079,10 @@
               "restBetweenSets": 180,
               "weight": "+12 kg",
               "notes": "Chiudi ogni serie con circa 2 ripetizioni di margine. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Salti una ripetizione o perdi la discesa controllata? −2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "lead_autumn_2026-trazioni-zavorrate",
+              "targetKg": 12,
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-supinated-curl",
@@ -5850,7 +6097,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "difficulty": "medio",
-              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa."
+              "notes": "6 ripetizioni con 2 di margine: è forza, non va a cedimento. Tutte le serie pulite per 2 sedute di fila? +1–2 kg. Arrivato a 15 kg (il massimo dei manubri) e ancora facile? Allunga la discesa a 5 secondi. Se le dita sono stanche, tieni il manubrio con presa morbida: non è un esercizio di presa.",
+              "track": "lead_autumn_2026-curl-supinato-pesante",
+              "kgStep": 2
             },
             {
               "id": "la-casa-b-pushups",
@@ -5865,7 +6114,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "difficulty": "facile",
-              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2."
+              "notes": "20 ripetizioni. Giorno di volume: ripetizioni pulite e costanti, lontano dal cedimento. Se l'ultima serie arriva con 5 o più ripetizioni di margine, la volta dopo aggiungine 2.",
+              "track": "lead_autumn_2026-piegamenti",
+              "kgStep": 1
             },
             {
               "id": "la-casa-b-lateral-raise",
@@ -5880,7 +6131,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "difficulty": "facile",
-              "notes": "12 ripetizioni"
+              "notes": "12 ripetizioni",
+              "track": "lead_autumn_2026-alzate-laterali-con-manubri",
+              "kgStep": 2
             }
           ]
         }
