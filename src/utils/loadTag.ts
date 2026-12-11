@@ -35,6 +35,14 @@ export function describeLoadTag(r: ResolvedLoad): LoadTag {
       spoken: `Carico al ${r.percent}% del CR: manca il CR, inseriscilo nei Test`,
     }
   }
+  if (r.adjust) {
+    const card = formatKg(r.total - r.adjust)
+    return offloadTag(
+      r.offload,
+      [`${formatKg(r.total)} kg tot`, `scheda ${card}`],
+      `${formatKg(r.total)} chili in tutto, la scheda ne dice ${card}`,
+    )
+  }
   return offloadTag(
     r.offload,
     [`${formatKg(r.total)} kg tot`, `${r.percent}% CR`],

@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.31.0',
+    date: '2026-12-11',
+    title: 'Il carico vero sulla trave e il bilancio del programma',
+    items: [
+      'Sulla trave tocca il carico (quello con la matita), mentre ti posizioni o nel recupero: con "−1 / +1" segni i chili che appendi davvero quando non sono quelli della scheda. Il timer aspetta, la sessione li salva e "L\'ultima volta" li mostra.',
+      'In Progressi c\'è "Trave": l\'ultimo carico di ogni presa, come è cambiato e la linea dei chili totali.',
+      'Il bilancio del programma: test dal primo risultato all\'ultimo, carichi e trave dalla prima sessione alla migliore, sessioni, minuti appesi e grado massimo, più cosa riprendere a gennaio. Lo apri dalla Home nelle ultime due settimane o da Progressi, con il poster da condividere.',
+      'Sui telefoni piccoli (come 320×568) la clessidra lascia il posto ai secondi, grandi.',
+    ],
+  },
+  {
     version: '1.30.0',
     date: '2026-12-11',
     title: 'Chili e ripetizioni anche negli allenamenti di arrampicata',

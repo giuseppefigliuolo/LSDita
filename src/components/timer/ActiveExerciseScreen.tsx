@@ -67,6 +67,8 @@ interface ActiveExerciseScreenProps {
    * in place of the caption.
    */
   loadTag?: LoadTagModel | null
+  /** Given, the full load tag (not the one-line one of the effort) is a button that opens it for changes */
+  onEditLoad?: () => void
   /** Optional control under the centre content, above the action bar */
   footer?: ReactNode
   /** Contents of the bottom action bar */
@@ -94,6 +96,7 @@ export default function ActiveExerciseScreen({
   label,
   caption,
   loadTag = null,
+  onEditLoad,
   footer,
   actions,
   actionsHidden = false,
@@ -187,8 +190,9 @@ export default function ActiveExerciseScreen({
             {timer && timerLook ? (
               <>
                 {/* 180×280, shrinking when a short screen (or a two-line title) leaves no room:
-                    the py-6 above keeps it off the title and the action bar */}
-                <div className="relative max-h-[280px] min-h-0 w-full flex-1">
+                    the py-6 above keeps it off the title and the action bar. On tiny screens
+                    (320×568) it would be a crumb: it goes, and the seconds take its room */}
+                <div className="relative max-h-[280px] min-h-0 w-full flex-1 tiny:hidden" data-testid="hourglass">
                   <HourglassTimer
                     remaining={timer.remaining}
                     total={timer.total}
@@ -199,7 +203,7 @@ export default function ActiveExerciseScreen({
                 </div>
                 {/* The "+30″" sits on the row's right edge, out of the flow, so nothing moves when it comes and goes */}
                 <div
-                  className={`relative flex h-[86px] w-full items-center justify-center ${timerLoadTag ? 'short:h-[65px]' : ''}`}
+                  className={`relative flex h-[86px] w-full items-center justify-center ${timerLoadTag ? 'short:h-[65px]' : ''} tiny:h-[120px]`}
                 >
                   <span
                     role="timer"
@@ -213,7 +217,11 @@ export default function ActiveExerciseScreen({
                         : timer.total >= 100
                           ? 'text-[80px] narrow:text-[60px]'
                           : 'text-[96px] narrow:text-[72px]'
-                    } ${timerLoadTag ? 'short:text-[72px]' : ''}`}
+                    } ${timerLoadTag ? 'short:text-[72px]' : ''} ${
+                      // No hourglass on tiny screens: the seconds are the timer, big.
+                      // Beside the "+30″" at 320 they keep the narrow sizes above
+                      !timer.onExtend ? 'tiny:text-[132px]' : timer.total >= 100 ? 'tiny:text-[96px] narrow:text-[60px]' : 'tiny:text-[120px] narrow:text-[72px]'
+                    }`}
                     style={{
                       color: timerLook.color,
                       WebkitTextStroke: `3px ${COLOR.plum}`,
@@ -314,7 +322,29 @@ export default function ActiveExerciseScreen({
                 transition={{ duration: 0.16 }}
                 className="flex max-w-full justify-center"
               >
-                <LoadTag tag={timerLoadTag} size={timer?.kind === 'work' ? 'sm' : 'md'} />
+                {onEditLoad && timer?.kind !== 'work' ? (
+                  // The tag itself is the button: nothing is added around it, so nothing moves
+                  <button
+                    type="button"
+                    onClick={onEditLoad}
+                    aria-label={`${timerLoadTag.spoken}. Tocca per cambiare il carico`}
+                    className="relative max-w-full cursor-pointer rounded-[18px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+                    data-testid="edit-load"
+                  >
+                    <LoadTag tag={timerLoadTag} size="md" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-2.5 -top-0.5 flex size-7 items-center justify-center rounded-full border-2 border-plum bg-paper shadow-[2px_2px_0_var(--color-plum)] short:-top-2"
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+                      </svg>
+                    </span>
+                  </button>
+                ) : (
+                  <LoadTag tag={timerLoadTag} size={timer?.kind === 'work' ? 'sm' : 'md'} />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

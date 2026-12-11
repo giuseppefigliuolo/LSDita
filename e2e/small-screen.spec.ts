@@ -47,9 +47,14 @@ async function settled(page: Page) {
     .toBe(true)
 }
 
-/** The hourglass keeps a real size: it gets the air the tiny screen gives up */
-async function hourglassHeight(page: Page) {
-  return (await page.locator('svg.absolute').boundingBox())?.height ?? 0
+/**
+ * On a tiny screen the hourglass would be a crumb: it goes, and the seconds
+ * alone are the timer, big
+ */
+async function expectSecondsOnly(page: Page, minFont: number) {
+  await expect(page.getByTestId('hourglass')).toBeHidden()
+  const font = await page.getByRole('timer').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  expect(font).toBeGreaterThanOrEqual(minFont)
 }
 
 const BAR = ['Serie non fatta', 'Pausa', 'Salta timer', 'Aggiungi nota']
@@ -67,7 +72,7 @@ test(`the runner fits ${W}×${H}: preview, countdown, hang, rest and the next pr
   await expect(page.getByText('Posizionati!')).toBeVisible()
   await settled(page)
   await expectFits(page, BAR)
-  expect(await hourglassHeight(page)).toBeGreaterThan(60)
+  await expectSecondsOnly(page, 120)
   await page.screenshot({ path: info.outputPath(`countdown-${W}x${H}.png`) })
 
   // A real tap, not a forced one: nothing lies on top of the button
@@ -75,7 +80,7 @@ test(`the runner fits ${W}×${H}: preview, countdown, hang, rest and the next pr
   await expect(page.getByText('Esecuzione', { exact: true })).toBeVisible()
   await settled(page)
   await expectFits(page, BAR)
-  expect(await hourglassHeight(page)).toBeGreaterThan(60)
+  await expectSecondsOnly(page, 120)
 
   await page.getByRole('button', { name: 'Salta timer' }).click()
   await expect(page.getByText('Recupero', { exact: true })).toBeVisible()
@@ -139,7 +144,8 @@ test(`a one-sided exercise with ten sets and "+30″" fits ${W}×${H}`, async ({
   const plus = (await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).boundingBox())!
   expect(Number(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(100)
   expect(secs.x + secs.width).toBeLessThanOrEqual(plus.x)
-  expect(await hourglassHeight(page)).toBeGreaterThan(40)
+  // Beside the "+30″" the seconds keep the 320 size
+  await expectSecondsOnly(page, 60)
 
   // "+30″" takes its tap, side marker or not
   const before = Number(await page.getByRole('timer').textContent())

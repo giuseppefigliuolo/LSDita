@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Exercise, WorkoutPhase } from '../../types'
 import ExerciseNotesButton from './ExerciseNotesButton'
 import Button from '../ui/Button'
@@ -5,6 +6,8 @@ import IconButton from '../ui/IconButton'
 import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
 import { getLimb, getRunnerSide } from '../../utils/sides'
 import { getLoadTag } from '../../utils/loadTag'
+import { canAdjustLoad } from '../../utils/hangLoad'
+import HangLoadSheet from './HangLoadSheet'
 
 interface TimedExerciseViewProps {
   exercise: Exercise
@@ -31,6 +34,10 @@ interface TimedExerciseViewProps {
   actionsHidden?: boolean
   /** During the rest between sets: what comes next ("Poi: Spinte · serie 2") */
   nextUp?: string
+  /** Hangboard: kilos hung over the card's load (negative = under) */
+  loadAdjust?: number
+  /** Given, tapping a CR load opens "−1 / +1 kg" (while you get ready and between sets) */
+  onChangeLoad?: (delta: number) => void
 }
 
 /**
@@ -59,6 +66,8 @@ export default function TimedExerciseView({
   onClose,
   actionsHidden,
   nextUp,
+  loadAdjust = 0,
+  onChangeLoad,
 }: TimedExerciseViewProps) {
   const activePhase = phase === 'paused' ? (wasPausedPhase ?? 'hanging') : phase
   const isRest = activePhase === 'resting' || activePhase === 'set_rest'
@@ -71,6 +80,29 @@ export default function TimedExerciseView({
     setsDone >= 1 &&
     activePhase !== 'hanging' &&
     activePhase !== 'exercise_complete'
+
+  // The load is moved while you set it up (countdown) or between sets, never mid-hang
+  const canEditLoad = onChangeLoad != null && canAdjustLoad(exercise) && activePhase !== 'hanging'
+  // The timer waits while the load is changed (a countdown would run out under the sheet)
+  const [editingLoad, setEditingLoad] = useState<{ pausedHere: boolean } | null>(null)
+  const openLoad = () => {
+    const pausedHere = phase !== 'paused'
+    if (pausedHere) onPause()
+    setEditingLoad({ pausedHere })
+  }
+  const closeLoad = () => {
+    if (editingLoad?.pausedHere) onResume()
+    setEditingLoad(null)
+  }
+
+  const finishButton = (
+    <Button variant="ghost" size="md" onClick={onFinishExercise}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      Ho finito
+    </Button>
+  )
 
   // The circles count sets; a rest between reps still belongs to the set under way
   const progressState: 'active' | 'complete' =
@@ -93,73 +125,70 @@ export default function TimedExerciseView({
           : undefined
 
   return (
-    <ActiveExerciseScreen
-      title={exercise.name}
-      exerciseIndex={exerciseIndex}
-      weekNumber={weekNumber}
-      onClose={onClose}
-      onOpenInfo={onOpenInfo}
-      actionsHidden={actionsHidden}
-      progress={{
-        total: exercise.sets,
-        current: currentSet,
-        state: progressState,
-      }}
-      side={getRunnerSide(exercise, activePhase, currentSet, currentRep)}
-      limb={getLimb(exercise)}
-      // A paused timer keeps its phase's key, so the hourglass freezes instead of re-mounting
-      contentKey={`${exerciseIndex}-${activePhase}`}
-      timer={
-        phase === 'exercise_complete'
-          ? undefined
-          : {
-              kind: isRest ? 'rest' : activePhase === 'countdown' ? 'prep' : 'work',
-              remaining: timeRemaining,
-              total: timerDuration,
-              running: phase !== 'paused',
-              onExtend: isRest ? onExtendRest : undefined,
-            }
-      }
-      value={null}
-      label="Completato"
-      caption={caption}
-      loadTag={phase === 'exercise_complete' ? null : getLoadTag(exercise)}
-      footer={
-        showFinish ? (
-          <Button variant="ghost" size="md" onClick={onFinishExercise}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            Ho finito
-          </Button>
-        ) : undefined
-      }
-      actions={
-        <>
-          <SkipExerciseButton onClick={onSkipExercise} />
-          {phase === 'paused' ? (
-            <PrimaryBarButton onClick={onResume} aria-label="Riprendi">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5 3 19 12 5 21" />
+    <>
+      <ActiveExerciseScreen
+        title={exercise.name}
+        exerciseIndex={exerciseIndex}
+        weekNumber={weekNumber}
+        onClose={onClose}
+        onOpenInfo={onOpenInfo}
+        actionsHidden={actionsHidden}
+        progress={{
+          total: exercise.sets,
+          current: currentSet,
+          state: progressState,
+        }}
+        side={getRunnerSide(exercise, activePhase, currentSet, currentRep)}
+        limb={getLimb(exercise)}
+        // A paused timer keeps its phase's key, so the hourglass freezes instead of re-mounting
+        contentKey={`${exerciseIndex}-${activePhase}`}
+        timer={
+          phase === 'exercise_complete'
+            ? undefined
+            : {
+                kind: isRest ? 'rest' : activePhase === 'countdown' ? 'prep' : 'work',
+                remaining: timeRemaining,
+                total: timerDuration,
+                running: phase !== 'paused',
+                onExtend: isRest ? onExtendRest : undefined,
+              }
+        }
+        value={null}
+        label="Completato"
+        caption={caption}
+        loadTag={phase === 'exercise_complete' ? null : getLoadTag(exercise)}
+        onEditLoad={canEditLoad ? openLoad : undefined}
+        footer={showFinish ? finishButton : undefined}
+        actions={
+          <>
+            <SkipExerciseButton onClick={onSkipExercise} />
+            {phase === 'paused' ? (
+              <PrimaryBarButton onClick={onResume} aria-label="Riprendi">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21" />
+                </svg>
+              </PrimaryBarButton>
+            ) : (
+              <PrimaryBarButton onClick={onPause} aria-label="Pausa">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              </PrimaryBarButton>
+            )}
+            <IconButton size="lg" tone="cream" onClick={onSkipTimer} aria-label="Salta timer">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="5 4 15 12 5 20" />
+                <line x1="19" y1="5" x2="19" y2="19" />
               </svg>
-            </PrimaryBarButton>
-          ) : (
-            <PrimaryBarButton onClick={onPause} aria-label="Pausa">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16" rx="1" />
-                <rect x="14" y="4" width="4" height="16" rx="1" />
-              </svg>
-            </PrimaryBarButton>
-          )}
-          <IconButton size="lg" tone="cream" onClick={onSkipTimer} aria-label="Salta timer">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polygon points="5 4 15 12 5 20" />
-              <line x1="19" y1="5" x2="19" y2="19" />
-            </svg>
-          </IconButton>
-          <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
-        </>
-      }
-    />
+            </IconButton>
+            <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+          </>
+        }
+      />
+      {editingLoad && onChangeLoad && (
+        <HangLoadSheet exercise={exercise} adjust={loadAdjust} onChange={onChangeLoad} onClose={closeLoad} />
+      )}
+    </>
   )
 }

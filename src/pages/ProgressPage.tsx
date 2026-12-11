@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import HistoryList from '../components/progress/HistoryList'
+import HangLoadsProgress from '../components/progress/HangLoadsProgress'
 import LiftsProgress from '../components/progress/LiftsProgress'
 import BodyProgress from '../components/progress/BodyProgress'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
@@ -54,6 +56,21 @@ export default function ProgressPage() {
         </div>
       )}
 
+      {!ptMode && (
+        <Link
+          to="/report"
+          className="mb-6 flex items-center gap-3 border-[2.5px] border-plum bg-pastel-lavender px-4 py-3 text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
+          data-testid="report-link"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-extrabold leading-tight">Bilancio del programma</span>
+            <span className="block text-xs text-plum-soft">Test, carichi, trave e scalate dall&apos;inizio a oggi</span>
+          </span>
+          <span aria-hidden="true" className="font-mono text-lg font-bold">→</span>
+        </Link>
+      )}
+
       {ptMode && (
         <div className="mb-6">
           <ShareWeekButton
@@ -74,6 +91,8 @@ export default function ProgressPage() {
       </div>
 
       <LiftsProgress program={program} />
+
+      {!ptMode && <HangLoadsProgress workouts={completedWorkouts} />}
 
       {ptMode && <BodyProgress />}
 

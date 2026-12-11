@@ -16,6 +16,7 @@ export function recordExercise(exercise: Exercise, setsDone: number, setsPlanned
   if (tag?.kind === 'free') record.weight = tag.value
   else if (tag && tag.kind !== 'missing' && r?.total != null && r.offload != null) {
     record.load = { total: r.total, offload: r.offload }
+    if (r.adjust) record.load.planned = r.total - r.adjust
   }
   return record
 }
