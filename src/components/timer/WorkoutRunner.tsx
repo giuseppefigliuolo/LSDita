@@ -133,6 +133,8 @@ export default function WorkoutRunner({
     alternatives,
     usingAlternative,
     toggleAlternative,
+    loadAdjust,
+    changeLoad,
   } = flow
   // The session as it is run, with any "oppure" picked
   const exercises = flow.exercises
@@ -190,9 +192,10 @@ export default function WorkoutRunner({
       alternatives,
       hangSeconds: getHangSeconds(),
       exercises: exerciseLog,
+      loadAdjust,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeExerciseIndex, resumeSet, processedExercises, loggedInRun])
+  }, [resumeExerciseIndex, resumeSet, processedExercises, loggedInRun, loadAdjust])
 
   const [showSkipConfirm, setShowSkipConfirm] = useState(false)
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
@@ -430,6 +433,8 @@ export default function WorkoutRunner({
           onOpenNotes={openNotes}
           onClose={onExit}
           actionsHidden={showInfo}
+          loadAdjust={loadAdjust[exerciseIndex] ?? 0}
+          onChangeLoad={changeLoad}
           nextUp={
             pendingStep
               ? pendingStep.index === exerciseIndex

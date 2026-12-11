@@ -130,6 +130,8 @@ export interface ResolvedLoad {
   total: number | null
   /** bodyweight − total: positive = weight to take off, negative = weight to add */
   offload: number | null
+  /** Kilos added in the session over the card's total (negative = taken off): see adjustResolvedLoad */
+  adjust?: number
 }
 
 /** Read-only block of instructions (parts of a session that aren't timer-driven) */
@@ -196,6 +198,8 @@ export interface TrainingProgram {
   issuedDate?: string
   warmup?: WarmupProtocol
   benchmarks?: BenchmarkConfig
+  /** "Bilancio" at the program's end: what to pick up next, one point each */
+  next?: string[]
 }
 
 export interface WarmupProtocol {
@@ -280,8 +284,11 @@ export interface CompletedExercise {
   setsDone: number
   /** Sets the program planned (the preview can change them) */
   setsPlanned: number
-  /** CR load on the hangboard: total kilos and bodyweight − total (positive = taken off) */
-  load?: { total: number; offload: number }
+  /**
+   * CR load on the hangboard: total kilos and bodyweight − total (positive =
+   * taken off), as hung (the card's, moved by "−1 / +1" in the session)
+   */
+  load?: { total: number; offload: number; /** The card's total, when the session moved it */ planned?: number }
   /** Free-text weight of the program ("8 kg") */
   weight?: string
 }

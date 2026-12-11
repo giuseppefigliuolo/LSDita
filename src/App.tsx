@@ -11,6 +11,7 @@ import LogbookPage from './pages/LogbookPage'
 import SettingsPage from './pages/SettingsPage'
 import WarmupPage from './pages/WarmupPage'
 import TestsPage from './pages/TestsPage'
+import ProgramReportPage from './pages/ProgramReportPage'
 import AppUpdater from './components/ui/AppUpdater'
 import WhatsNew from './components/ui/WhatsNew'
 import { ConfettiLayer } from './components/ui/Confetti'
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/workout/:weekNumber/:dayOfWeek/active" element={withProgram(<ActiveWorkout />)} />
           <Route path="/warmup" element={withProgram(<WarmupPage />)} />
           <Route path="/tests" element={withProgram(<TestsPage />)} />
+          <Route path="/report" element={withProgram(<ProgramReportPage />)} />
         </Routes>
       </AnimatePresence>
       <AppUpdater />

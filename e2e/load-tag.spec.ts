@@ -98,3 +98,17 @@ test('without a CR the tag asks for it, in plain text', async ({ page }) => {
   await expect(tag.getByRole('link')).toHaveCount(0)
   await expect(tag.getByRole('button')).toHaveCount(0)
 })
+
+test('the hourglass stays on taller screens, and goes on a tiny one (320×568)', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-10-12T10:00:00+02:00') })
+  for (const [width, height, shown] of [[375, 667, true], [360, 640, false], [320, 568, false]] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('#/workout/2/monday/active')
+    await page.reload()
+    await page.getByRole('button', { name: /^Inizia/ }).click()
+    await expect(page.getByText('Posizionati!')).toBeVisible()
+    if (shown) await expect(page.getByTestId('hourglass')).toBeVisible()
+    else await expect(page.getByTestId('hourglass')).toBeHidden()
+    await expect(page.getByRole('timer')).toBeVisible()
+  }
+})

@@ -24,6 +24,8 @@ export interface SessionSnapshot {
   hangSeconds?: number
   /** Exercises done so far; missing on snapshots saved before 1.22.0 */
   exercises?: CompletedExercise[]
+  /** Kilos the hangboard load was moved from the card's, per exercise index */
+  loadAdjust?: Record<number, number>
   /** Identity of the run, so the resumed session updates the same record. */
   startedAt: number
   dateStr: string

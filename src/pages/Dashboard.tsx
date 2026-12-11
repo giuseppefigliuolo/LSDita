@@ -19,7 +19,8 @@ import {
   startDateForWeek
 } from '../utils/programUtils'
 import { formatKg, getLatestResult } from '../utils/benchmarks'
-import { daysSince, getDayNameIT, toLocalISODate } from '../utils/dateUtils'
+import { daysSince, formatDayMonthIT, getDayNameIT, parseLocalDate, toLocalISODate } from '../utils/dateUtils'
+import { programPeriod } from '../utils/programReport'
 import { fireConfettiFromEvent } from '../utils/confetti'
 import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
@@ -89,6 +90,9 @@ export default function Dashboard() {
 
   const weekNumber = getActiveWeekNumber(program, programStartDate, overrideWeek)
   const currentWeek = findProgramWeek(program, weekNumber)
+  // "Il bilancio": in the climbing app, over the program's last two weeks and after it
+  const reportPeriod = programPeriod(program, programStartDate)
+  const showReport = !ptMode && !program.openEnded && reportPeriod != null && weekNumber >= program.durationWeeks - 1
   const weekRange = getWeekDateRange(program, weekNumber)
   const usesCR = Boolean(
     program.benchmarks?.tests.some((t) => t.percentOfBodyweight)
@@ -412,6 +416,25 @@ export default function Dashboard() {
             onClick={handleStartProgram}
           >
             Inizia il Programma
+          </Button>
+        </motion.section>
+      )}
+
+      {showReport && reportPeriod && (
+        <motion.section
+          variants={fadeUp}
+          className="poster-card mb-6 rounded-[20px] bg-pastel-lavender px-4 pt-4 pb-5 text-center text-plum"
+          data-testid="report-card"
+        >
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+            {today > reportPeriod.end ? 'Programma finito' : `Finisce il ${formatDayMonthIT(parseLocalDate(reportPeriod.end))}`}
+          </p>
+          <h2 className="mt-1 font-poster text-[26px] leading-tight">Il bilancio</h2>
+          <p className="mt-1 mb-4 text-[13px] font-semibold leading-snug text-plum-soft">
+            Test, carichi, trave e scalate dall&apos;inizio a oggi, con il poster da condividere
+          </p>
+          <Button variant="primary" size="lg" fullWidth onClick={() => navigate('/report')}>
+            Guarda il bilancio
           </Button>
         </motion.section>
       )}

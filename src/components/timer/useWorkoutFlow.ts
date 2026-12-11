@@ -10,6 +10,7 @@ import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
 import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
 import { recordExercise } from '../../utils/lastTime'
+import { canAdjustLoad, MAX_HANG_ADJUST, withLoadAdjust } from '../../utils/hangLoad'
 import {
   getIndexAfter,
   getJumpsetPartner,
@@ -42,6 +43,8 @@ export interface WorkoutResumeState {
   hangSeconds?: number
   /** Exercises done so far; missing on sessions saved before version 1.22.0 */
   exercises?: CompletedExercise[]
+  /** Kilos the hangboard load was moved from the card's, per exercise index */
+  loadAdjust?: Record<number, number>
 }
 
 /** The set the session would restart from if it were interrupted now. */
@@ -98,6 +101,10 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   const [afterIndex, setAfterIndex] = useState<number | null>(null)
   const [alternatives, setAlternatives] = useState<number[]>(
     initialState?.alternatives ?? [],
+  )
+  // Hangboard: kilos hung over (or under) the card's load, per exercise index
+  const [loadAdjust, setLoadAdjust] = useState<Record<number, number>>(
+    initialState?.loadAdjust ?? {},
   )
 
   // The session as it is run: an "oppure" picked in the preview takes its slot
@@ -163,13 +170,33 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
 
   const baseExercise = exercises[exerciseIndex]
   const exerciseOverride = overrides[exerciseIndex]
+  const exerciseLoadAdjust = loadAdjust[exerciseIndex]
   const exercise = useMemo(() => {
-    if (!baseExercise || !exerciseOverride) return baseExercise
-    const merged: Exercise = { ...baseExercise, ...exerciseOverride }
+    if (!baseExercise) return baseExercise
+    const adjusted = withLoadAdjust(baseExercise, exerciseLoadAdjust)
+    if (!exerciseOverride) return adjusted
+    const merged: Exercise = { ...adjusted, ...exerciseOverride }
     // Reps changed in the preview replace the coach's "8–10" / "8 · 8 · 6"
     if (exerciseOverride.repsPerSet !== baseExercise.repsPerSet) delete merged.repsTarget
     return merged
-  }, [baseExercise, exerciseOverride])
+  }, [baseExercise, exerciseOverride, exerciseLoadAdjust])
+
+  /** Moves the current exercise's hangboard load by `delta` kilos (the card's stays the reference) */
+  const changeLoad = useCallback(
+    (delta: number) => {
+      if (!baseExercise || !canAdjustLoad(baseExercise)) return
+      setLoadAdjust((all) => {
+        const next = Math.max(-MAX_HANG_ADJUST, Math.min(MAX_HANG_ADJUST, (all[exerciseIndex] ?? 0) + delta))
+        // Never below nothing hanging: the total stays above zero
+        if (baseExercise.resolvedLoad!.total! + next <= 0) return all
+        const out = { ...all }
+        if (next === 0) delete out[exerciseIndex]
+        else out[exerciseIndex] = next
+        return out
+      })
+    },
+    [baseExercise, exerciseIndex],
+  )
 
   const isRepsExercise = exercise?.type === 'reps'
 
@@ -786,6 +813,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     jumpsetPartner,
     pendingStep,
     alternatives,
+    loadAdjust,
     usingAlternative: alternatives.includes(exerciseIndex),
     // actions
     startExercise,
@@ -800,6 +828,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     resumeFromInfo,
     skipExerciseCompleteWait,
     toggleAlternative,
+    changeLoad,
     // workout summary helpers
     getElapsedSeconds,
     getHangSeconds,

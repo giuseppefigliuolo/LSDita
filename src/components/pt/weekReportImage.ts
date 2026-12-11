@@ -9,7 +9,7 @@ export const REPORT_WIDTH = 1080
 export const REPORT_HEIGHT = 1350
 
 const M = 72
-const FONTS = {
+export const FONTS = {
   poster: '"Shrikhand", "Righteous", cursive',
   display: '"Righteous", "Nunito", sans-serif',
   body: '"Nunito", system-ui, sans-serif',
@@ -17,7 +17,7 @@ const FONTS = {
 }
 
 /** The palette's colours as the canvas needs them: read from the CSS variables (src/index.css) */
-function palette() {
+export function palette() {
   const style = getComputedStyle(document.documentElement)
   const v = (name: string) => style.getPropertyValue(`--color-${name}`).trim() || 'black'
   return {
@@ -37,7 +37,7 @@ function palette() {
     lavender: v('pastel-lavender'),
   }
 }
-type Palette = ReturnType<typeof palette>
+export type Palette = ReturnType<typeof palette>
 
 /** The web fonts, so the canvas doesn't fall back to the system ones */
 /** The coach's logo (public/icons, precached for the gym offline), or null if it can't load */
@@ -52,7 +52,7 @@ async function loadLogo(): Promise<HTMLImageElement | null> {
   }
 }
 
-async function loadFonts() {
+export async function loadFonts() {
   if (!document.fonts?.load) return
   await Promise.all(
     ['110px Shrikhand', '40px Righteous', '800 34px Nunito', 'bold 30px "Space Mono"'].map((f) =>
@@ -61,13 +61,13 @@ async function loadFonts() {
   )
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, r)
 }
 
 /** A filled shape with the poster's hard plum outline and offset shadow */
-function posterBox(ctx: CanvasRenderingContext2D, c: Palette, x: number, y: number, w: number, h: number, r: number, fill: string, drop = 8) {
+export function posterBox(ctx: CanvasRenderingContext2D, c: Palette, x: number, y: number, w: number, h: number, r: number, fill: string, drop = 8) {
   ctx.fillStyle = c.plum
   roundRect(ctx, x + drop, y + drop, w, h, r)
   ctx.fill()
@@ -80,7 +80,7 @@ function posterBox(ctx: CanvasRenderingContext2D, c: Palette, x: number, y: numb
 }
 
 /** Text cut with "…" to fit `max` px */
-function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
+export function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
   if (ctx.measureText(text).width <= max) return text
   let t = text
   while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1)
@@ -88,7 +88,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
 }
 
 /** Poster lettering: plum drop, plum outline, coloured fill */
-function posterText(ctx: CanvasRenderingContext2D, c: Palette, text: string, x: number, y: number, fill: string, drop = 8) {
+export function posterText(ctx: CanvasRenderingContext2D, c: Palette, text: string, x: number, y: number, fill: string, drop = 8) {
   ctx.lineJoin = 'round'
   ctx.fillStyle = c.plum
   ctx.fillText(text, x + drop, y + drop)
@@ -99,7 +99,7 @@ function posterText(ctx: CanvasRenderingContext2D, c: Palette, text: string, x: 
   ctx.fillText(text, x, y)
 }
 
-function sunburst(ctx: CanvasRenderingContext2D, c: Palette, cx: number, cy: number) {
+export function sunburst(ctx: CanvasRenderingContext2D, c: Palette, cx: number, cy: number) {
   const rays = 24
   ctx.save()
   ctx.fillStyle = c.sun
