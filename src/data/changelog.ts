@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.30.0',
+    date: '2026-12-11',
+    title: 'Chili e ripetizioni anche negli allenamenti di arrampicata',
+    items: [
+      'Trazioni zavorrate, curl, piegamenti, alzate e gli altri esercizi di forza dei programmi di arrampicata ora si segnano serie per serie: chili (la zavorra, sui piegamenti e le trazioni) e ripetizioni, come in palestra.',
+      'La serie dopo e la volta dopo ripartono da quello che hai fatto. Dove il programma dice i chili (le trazioni a +8 kg) si parte da lì.',
+      'In Progressi compare "Carichi": ultima sessione, grafico e record di ogni esercizio. Quelli della palestra restano nella modalità PT.',
+    ],
+  },
+  {
     version: '1.29.0',
     date: '2026-12-10',
     title: 'La Home del PT diventa una scaletta',

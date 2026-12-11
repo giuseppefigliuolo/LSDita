@@ -125,7 +125,9 @@
               "hangTime": 3,
               "restBetweenReps": 3,
               "restBetweenSets": 90,
-              "notes": "Controlla la discesa, niente slancio"
+              "notes": "Controlla la discesa, niente slancio",
+              "track": "travel-leg-raises-ai-jugs",
+              "kgStep": 1
             }
           ]
         },
@@ -212,7 +214,9 @@
               "hangTime": 3,
               "restBetweenReps": 2,
               "restBetweenSets": 60,
-              "notes": "Corpo in linea, discesa controllata"
+              "notes": "Corpo in linea, discesa controllata",
+              "track": "travel-push-ups",
+              "kgStep": 1
             },
             {
               "id": "t1s2-ext-rotation",
@@ -242,7 +246,10 @@
               "restBetweenReps": 2,
               "restBetweenSets": 60,
               "weight": "4-6kg",
-              "notes": "Movimento lento, focus sull'estensione completa"
+              "notes": "Movimento lento, focus sull'estensione completa",
+              "track": "travel-reverse-wrist-curl",
+              "targetKg": 4,
+              "kgStep": 2
             }
           ]
         },
@@ -397,7 +404,9 @@
               "hangTime": 4,
               "restBetweenReps": 5,
               "restBetweenSets": 120,
-              "notes": "Un set per gamba. Progressione: sedia → assistito → completo. Qualità > quantità!"
+              "notes": "Un set per gamba. Progressione: sedia → assistito → completo. Qualità > quantità!",
+              "track": "travel-pistol-squat-o-progressione",
+              "kgStep": 1
             }
           ]
         },
@@ -655,7 +664,9 @@
               "hangTime": 3,
               "restBetweenReps": 3,
               "restBetweenSets": 90,
-              "notes": "10 reps! Prova gambe tese se la scorsa settimana facevi ginocchia al petto"
+              "notes": "10 reps! Prova gambe tese se la scorsa settimana facevi ginocchia al petto",
+              "track": "travel-leg-raises-ai-jugs",
+              "kgStep": 1
             }
           ]
         },
@@ -758,7 +769,9 @@
               "hangTime": 3,
               "restBetweenReps": 2,
               "restBetweenSets": 60,
-              "notes": "Reps aumentate a 18"
+              "notes": "Reps aumentate a 18",
+              "track": "travel-push-ups",
+              "kgStep": 1
             },
             {
               "id": "t2s2-ext-rotation",
@@ -788,7 +801,10 @@
               "restBetweenReps": 2,
               "restBetweenSets": 60,
               "weight": "4-6kg",
-              "notes": "Reps aumentate a 18"
+              "notes": "Reps aumentate a 18",
+              "track": "travel-reverse-wrist-curl",
+              "targetKg": 4,
+              "kgStep": 2
             }
           ]
         },
@@ -943,7 +959,9 @@
               "hangTime": 4,
               "restBetweenReps": 5,
               "restBetweenSets": 120,
-              "notes": "Progressione! Rep o difficoltà aumentata rispetto a settimana 1"
+              "notes": "Progressione! Rep o difficoltà aumentata rispetto a settimana 1",
+              "track": "travel-pistol-squat-o-progressione",
+              "kgStep": 1
             }
           ]
         },

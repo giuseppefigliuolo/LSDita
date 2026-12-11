@@ -210,7 +210,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "notes": "Prima delle serie fai il test: trazioni pulite massime, una sola serie. Recupera 3' e poi fai le 3 serie da 3.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-trazioni",
+              "kgStep": 1
             },
             {
               "id": "mg-a-rematore",
@@ -227,7 +229,9 @@
               "side": "alternate_sets",
               "limb": "hand",
               "notes": "Trova il peso con cui la decima ripetizione è impegnativa ma pulita, e segnalo nelle note (serve anche come test).",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-rematore-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "mg-a-bulgaro",
@@ -244,7 +248,9 @@
               "side": "alternate_sets",
               "limb": "foot",
               "notes": "Corpo libero.",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "margherita-bulgarian-split-squat",
+              "kgStep": 1
             },
             {
               "id": "mg-a-ginocchia",
@@ -258,7 +264,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ]
         },
@@ -593,7 +601,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "notes": "1–2 ripetizioni di margine a ogni serie.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-trazioni",
+              "kgStep": 1
             },
             {
               "id": "mg-a-rematore",
@@ -610,7 +620,9 @@
               "side": "alternate_sets",
               "limb": "hand",
               "notes": "Stesso peso: se tutte le serie sono pulite, la prossima volta +1–2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-rematore-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "mg-a-bulgaro",
@@ -627,7 +639,9 @@
               "side": "alternate_sets",
               "limb": "foot",
               "notes": "Se è facile, un manubrio leggero in mano.",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "margherita-bulgarian-split-squat",
+              "kgStep": 1
             },
             {
               "id": "mg-a-ginocchia",
@@ -641,7 +655,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-ginocchia-al-petto-appeso",
+              "kgStep": 1
             },
             {
               "id": "mg-plank-laterale",
@@ -1007,7 +1023,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "notes": "Discesa lenta di 3\" a ogni ripetizione.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-trazioni",
+              "kgStep": 1
             },
             {
               "id": "mg-a-rematore",
@@ -1024,7 +1042,9 @@
               "side": "alternate_sets",
               "limb": "hand",
               "notes": "Peso della settimana 2 o +1–2 kg.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-rematore-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "mg-a-bulgaro",
@@ -1041,7 +1061,9 @@
               "side": "alternate_sets",
               "limb": "foot",
               "notes": "Discesa lenta di 3\".",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "margherita-bulgarian-split-squat",
+              "kgStep": 1
             },
             {
               "id": "mg-a-ginocchia",
@@ -1055,7 +1077,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-ginocchia-al-petto-appeso",
+              "kgStep": 1
             },
             {
               "id": "mg-plank-laterale",
@@ -1427,7 +1451,9 @@
               "restBetweenReps": 0,
               "restBetweenSets": 120,
               "notes": "Prima il test, come in settimana 1: una serie di trazioni pulite massime. Recupera 3' e poi 2 serie leggere da 3.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-trazioni",
+              "kgStep": 1
             },
             {
               "id": "mg-a-rematore",
@@ -1444,7 +1470,9 @@
               "side": "alternate_sets",
               "limb": "hand",
               "notes": "Scarico: 2 serie per lato con il peso della settimana 3. Nell'ultima serie per lato fai tutte le ripetizioni pulite che riesci e segna peso × ripetizioni nella pagina Test.",
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-rematore-con-manubrio",
+              "kgStep": 2
             },
             {
               "id": "mg-a-bulgaro",
@@ -1461,7 +1489,9 @@
               "side": "alternate_sets",
               "limb": "foot",
               "notes": "Scarico: una serie per gamba.",
-              "difficulty": "facile"
+              "difficulty": "facile",
+              "track": "margherita-bulgarian-split-squat",
+              "kgStep": 1
             },
             {
               "id": "mg-a-ginocchia",
@@ -1475,7 +1505,9 @@
               "hangTime": 3,
               "restBetweenReps": 0,
               "restBetweenSets": 60,
-              "difficulty": "medio"
+              "difficulty": "medio",
+              "track": "margherita-ginocchia-al-petto-appeso",
+              "kgStep": 1
             }
           ]
         },

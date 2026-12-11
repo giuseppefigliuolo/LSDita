@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useWorkoutStore } from '../store/useWorkoutStore'
 import { isPtProgram, useSettingsStore } from '../store/useSettingsStore'
-import type { CompletedWorkout } from '../types'
+import { useSetLogStore } from '../store/useSetLogStore'
+import type { CompletedWorkout, SetLogEntry } from '../types'
 
 /**
  * A session of the gym app: of a coach's program, or, saved before 1.28.0
@@ -25,4 +26,19 @@ export function useModeWorkouts(): CompletedWorkout[] {
   const workouts = useWorkoutStore((s) => s.completedWorkouts)
   const ptMode = useSettingsStore((s) => s.ptMode)
   return useMemo(() => modeWorkouts(workouts, ptMode), [workouts, ptMode])
+}
+
+/**
+ * The set log of an app: the gym's lifts in PT mode, the climbing programs'
+ * otherwise. Each app's Carichi and records leave the other's lifts out
+ * (they stay saved).
+ */
+export function modeSetLog(entries: SetLogEntry[], ptMode: boolean): SetLogEntry[] {
+  return entries.filter((e) => isPtProgram(e.programId) === ptMode)
+}
+
+export function useModeSetLog(): SetLogEntry[] {
+  const entries = useSetLogStore((s) => s.entries)
+  const ptMode = useSettingsStore((s) => s.ptMode)
+  return useMemo(() => modeSetLog(entries, ptMode), [entries, ptMode])
 }

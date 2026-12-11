@@ -30,7 +30,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "5 per lato (alterna ad ogni rep). Braccio esteso DRITTO. Eccentrico 3s. RIR 2-3"
+              "notes": "5 per lato (alterna ad ogni rep). Braccio esteso DRITTO. Eccentrico 3s. RIR 2-3",
+              "track": "hypertrophy-archer-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-mon-shoulder-press",
@@ -45,7 +48,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "12-14 kg per manubrio",
-              "notes": "Schiena appoggiata. NON bloccare i gomiti in cima"
+              "notes": "Schiena appoggiata. NON bloccare i gomiti in cima",
+              "track": "hypertrophy-db-seated-shoulder-press",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw1-mon-decline-pushup",
@@ -60,7 +66,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "Piedi su sedia ~40-50cm. Gomiti 45°"
+              "notes": "Piedi su sedia ~40-50cm. Gomiti 45°",
+              "track": "hypertrophy-decline-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-mon-wide-pushup-tempo",
@@ -75,7 +84,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "Mani LARGHE 1.5x spalle. Eccentrico 4s, salita esplosiva 1s"
+              "notes": "Mani LARGHE 1.5x spalle. Eccentrico 4s, salita esplosiva 1s",
+              "track": "hypertrophy-wide-push-up-tempo-eccentrico-4s",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-mon-lateral-raise",
@@ -90,7 +102,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "8 kg per manubrio",
-              "notes": "Guida col gomito. Fermati a 90°. Discesa lenta 2s"
+              "notes": "Guida col gomito. Fermati a 90°. Discesa lenta 2s",
+              "track": "hypertrophy-db-lateral-raise",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw1-mon-bench-dips",
@@ -105,7 +120,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "Gomiti INDIETRO, non aperti ai lati. Gambe tese = più difficile"
+              "notes": "Gomiti INDIETRO, non aperti ai lati. Gambe tese = più difficile",
+              "track": "hypertrophy-bench-dips-su-sedia",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-mon-overhead-tri",
@@ -121,7 +139,10 @@
               "restBetweenSets": 60,
               "weight": "12-14 kg un manubrio",
               "notes": "3 set per braccio (alterna). Gomito FISSO puntato avanti, non aperto",
-              "side": "alternate_sets"
+              "side": "alternate_sets",
+              "track": "hypertrophy-db-single-arm-overhead-triceps-extension",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw1-mon-diamond-pushup",
@@ -136,7 +157,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "corpo libero",
-              "notes": "Gomiti vicini al busto. Finisher: arriva vicino al cedimento"
+              "notes": "Gomiti vicini al busto. Finisher: arriva vicino al cedimento",
+              "track": "hypertrophy-diamond-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             }
           ]
         },
@@ -160,7 +184,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "Presa APERTA, non crimpare. NON dead hang completo"
+              "notes": "Presa APERTA, non crimpare. NON dead hang completo",
+              "track": "hypertrophy-pull-up-wide-grip",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-tue-row",
@@ -176,7 +203,10 @@
               "restBetweenSets": 60,
               "weight": "20-22 kg un manubrio",
               "notes": "3 set per lato (alterna). Tira verso l'ANCA, non il petto",
-              "side": "alternate_sets"
+              "side": "alternate_sets",
+              "track": "hypertrophy-single-arm-db-row",
+              "targetKg": 20,
+              "kgStep": 2
             },
             {
               "id": "hw1-tue-eccentric-pullup",
@@ -191,7 +221,10 @@
               "restBetweenReps": 5,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "Discesa 5s contati. Presa APERTA. Salta su o usa sedia per tornare in cima"
+              "notes": "Discesa 5s contati. Presa APERTA. Salta su o usa sedia per tornare in cima",
+              "track": "hypertrophy-eccentric-pull-up-negative",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-tue-commando-pullup",
@@ -206,7 +239,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "10 totali (5 per lato, alterna). Mani VICINE, una prona una supina"
+              "notes": "10 totali (5 per lato, alterna). Mani VICINE, una prona una supina",
+              "track": "hypertrophy-commando-pull-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-tue-banded-face-pull",
@@ -236,7 +272,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "10 kg per manubrio",
-              "notes": "Gomiti DIETRO la linea del busto. Stretch profondo in basso"
+              "notes": "Gomiti DIETRO la linea del busto. Stretch profondo in basso",
+              "track": "hypertrophy-db-incline-curl",
+              "targetKg": 10,
+              "kgStep": 2
             },
             {
               "id": "hw1-tue-hammer-curl",
@@ -251,7 +290,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "12 kg per manubrio",
-              "notes": "Presa neutra (palmi che si guardano). Gomiti FISSI al fianco"
+              "notes": "Presa neutra (palmi che si guardano). Gomiti FISSI al fianco",
+              "track": "hypertrophy-db-hammer-curl",
+              "targetKg": 12,
+              "kgStep": 2
             }
           ]
         },
@@ -275,7 +317,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "15 kg per manubrio (rack frontale)",
-              "notes": "Gomiti ALTI davanti. Sotto il parallelo. Busto eretto"
+              "notes": "Gomiti ALTI davanti. Sotto il parallelo. Busto eretto",
+              "track": "hypertrophy-db-front-squat",
+              "targetKg": 15,
+              "kgStep": 2
             },
             {
               "id": "hw1-wed-bulgarian",
@@ -292,7 +337,10 @@
               "weight": "14 kg per manubrio",
               "notes": "3 set per gamba (alterna). 70% peso sulla gamba davanti",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-bulgarian-split-squat",
+              "targetKg": 14,
+              "kgStep": 2
             },
             {
               "id": "hw1-wed-pistol-squat",
@@ -309,7 +357,10 @@
               "weight": "corpo libero",
               "notes": "3 set per gamba (alterna). Progressioni: assistito → su sedia → negativa 5s",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-pistol-squat-o-negativa",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-wed-sissy-squat",
@@ -324,7 +375,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "Linea retta ginocchia-testa. NON piegare l'anca! Una mano allo stipite"
+              "notes": "Linea retta ginocchia-testa. NON piegare l'anca! Una mano allo stipite",
+              "track": "hypertrophy-sissy-squat",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-wed-wall-sit",
@@ -354,7 +408,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "weight": "15 kg per manubrio",
-              "notes": "Range completo. Stretch sotto, contrazione 1s in cima"
+              "notes": "Range completo. Stretch sotto, contrazione 1s in cima",
+              "track": "hypertrophy-db-standing-calf-raise",
+              "targetKg": 15,
+              "kgStep": 2
             }
           ]
         },
@@ -378,7 +435,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "Presa SUPINATA (palmi verso di te). Mani larghezza spalle. Aperta, no crimp"
+              "notes": "Presa SUPINATA (palmi verso di te). Mani larghezza spalle. Aperta, no crimp",
+              "track": "hypertrophy-chin-up-presa-supinata",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw1-thu-banded-flye",
@@ -408,7 +468,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "12 kg per manubrio",
-              "notes": "Inizia in supinazione, ruota in pronazione salendo"
+              "notes": "Inizia in supinazione, ruota in pronazione salendo",
+              "track": "hypertrophy-arnold-press",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw1-thu-21s-curl",
@@ -423,7 +486,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "8 kg per manubrio",
-              "notes": "7 metà bassa + 7 metà alta + 7 complete. Carico leggero"
+              "notes": "7 metà bassa + 7 metà alta + 7 complete. Carico leggero",
+              "track": "hypertrophy-db-curl-21s",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw1-thu-kickback",
@@ -438,7 +504,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "8 kg per manubrio",
-              "notes": "Gomito FISSO al fianco. Squeeze del tricipite a fine movimento"
+              "notes": "Gomito FISSO al fianco. Squeeze del tricipite a fine movimento",
+              "track": "hypertrophy-db-triceps-kickback",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw1-thu-scapular-pullup",
@@ -492,7 +561,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "15 kg per manubrio",
-              "notes": "Bacino INDIETRO, schiena neutra. Stretch a metà tibia. Per più carico: rallenta eccentrico a 4s"
+              "notes": "Bacino INDIETRO, schiena neutra. Stretch a metà tibia. Per più carico: rallenta eccentrico a 4s",
+              "track": "hypertrophy-db-romanian-deadlift",
+              "targetKg": 15,
+              "kgStep": 2
             },
             {
               "id": "hw1-fri-hip-thrust",
@@ -507,7 +579,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "22 kg un manubrio (combinato sopra il bacino)",
-              "notes": "Combina i pesi su UN solo manubrio (~22kg) e mettilo sopra il bacino con asciugamano. Spingi i FIANCHI in alto, pausa 1s"
+              "notes": "Combina i pesi su UN solo manubrio (~22kg) e mettilo sopra il bacino con asciugamano. Spingi i FIANCHI in alto, pausa 1s",
+              "track": "hypertrophy-db-hip-thrust-su-divano",
+              "targetKg": 22,
+              "kgStep": 2
             },
             {
               "id": "hw1-fri-sl-rdl",
@@ -524,7 +599,10 @@
               "weight": "12-14 kg un manubrio",
               "notes": "3 set per gamba (alterna). Manubrio in mano OPPOSTA",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-single-leg-rdl",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw1-fri-sumo-squat",
@@ -539,7 +617,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "20-22 kg un manubrio",
-              "notes": "Piedi MOLTO larghi, punte 45°. Ginocchia seguono le punte"
+              "notes": "Piedi MOLTO larghi, punte 45°. Ginocchia seguono le punte",
+              "track": "hypertrophy-db-sumo-squat",
+              "targetKg": 20,
+              "kgStep": 2
             },
             {
               "id": "hw1-fri-sl-calf",
@@ -556,7 +637,10 @@
               "weight": "14 kg un manubrio",
               "notes": "4 set per gamba (alterna). Range pieno con stretch e contrazione",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-single-leg-calf-raise",
+              "targetKg": 14,
+              "kgStep": 2
             },
             {
               "id": "hw1-fri-lateral-lunge",
@@ -573,7 +657,10 @@
               "weight": "10 kg per manubrio",
               "notes": "2 set per gamba. Gamba opposta tesa, piede a terra",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-db-lateral-lunge",
+              "targetKg": 10,
+              "kgStep": 2
             }
           ]
         },
@@ -596,7 +683,9 @@
               "hangTime": 5,
               "restBetweenReps": 5,
               "restBetweenSets": 90,
-              "notes": "Un set per gamba. Progressione: assistito → sedia → completo"
+              "notes": "Un set per gamba. Progressione: assistito → sedia → completo",
+              "track": "hypertrophy-pistol-squat-o-progressione",
+              "kgStep": 1
             },
             {
               "id": "hw1-sat-cat-cow",
@@ -789,7 +878,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "6 per lato (alterna). +1 rep o eccentrico 4s. RIR 1-2"
+              "notes": "6 per lato (alterna). +1 rep o eccentrico 4s. RIR 1-2",
+              "track": "hypertrophy-archer-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-mon-shoulder-press",
@@ -804,7 +896,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "12-14 kg per manubrio",
-              "notes": "RIR 1-2. NON bloccare gomiti in cima"
+              "notes": "RIR 1-2. NON bloccare gomiti in cima",
+              "track": "hypertrophy-db-seated-shoulder-press",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw2-mon-decline-pushup",
@@ -819,7 +914,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "+2 reps vs W1. Vai vicino al cedimento (RIR 1-2)"
+              "notes": "+2 reps vs W1. Vai vicino al cedimento (RIR 1-2)",
+              "track": "hypertrophy-decline-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-mon-wide-pushup-tempo",
@@ -834,7 +932,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "Eccentrico 5s (vs 4s W1). Mani LARGHE 1.5x spalle"
+              "notes": "Eccentrico 5s (vs 4s W1). Mani LARGHE 1.5x spalle",
+              "track": "hypertrophy-wide-push-up-tempo-eccentrico-5s",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-mon-lateral-raise",
@@ -849,7 +950,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "8-10 kg per manubrio",
-              "notes": "+3 reps vs settimana 1. Brucia il deltoide"
+              "notes": "+3 reps vs settimana 1. Brucia il deltoide",
+              "track": "hypertrophy-db-lateral-raise",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw2-mon-bench-dips",
@@ -864,7 +968,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "+3 reps vs W1. Gambe TESE per più difficoltà"
+              "notes": "+3 reps vs W1. Gambe TESE per più difficoltà",
+              "track": "hypertrophy-bench-dips-su-sedia",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-mon-overhead-tri",
@@ -880,7 +987,10 @@
               "restBetweenSets": 60,
               "weight": "12-14 kg un manubrio",
               "notes": "3 set per braccio (alterna). +2 reps vs W1",
-              "side": "alternate_sets"
+              "side": "alternate_sets",
+              "track": "hypertrophy-db-single-arm-overhead-triceps-extension",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw2-mon-diamond-pushup",
@@ -895,7 +1005,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "corpo libero",
-              "notes": "Finisher AMRAP — vai al cedimento. 2 set"
+              "notes": "Finisher AMRAP — vai al cedimento. 2 set",
+              "track": "hypertrophy-diamond-push-up",
+              "targetKg": 0,
+              "kgStep": 1
             }
           ]
         },
@@ -919,7 +1032,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "+1 rep target. Presa aperta sempre"
+              "notes": "+1 rep target. Presa aperta sempre",
+              "track": "hypertrophy-pull-up-wide-grip",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-tue-row",
@@ -935,7 +1051,10 @@
               "restBetweenSets": 60,
               "weight": "20-22 kg un manubrio",
               "notes": "3 set per lato. +2 reps vs W1",
-              "side": "alternate_sets"
+              "side": "alternate_sets",
+              "track": "hypertrophy-single-arm-db-row",
+              "targetKg": 20,
+              "kgStep": 2
             },
             {
               "id": "hw2-tue-eccentric-pullup",
@@ -950,7 +1069,10 @@
               "restBetweenReps": 5,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "Discesa 6s (+1s vs W1). Presa APERTA"
+              "notes": "Discesa 6s (+1s vs W1). Presa APERTA",
+              "track": "hypertrophy-eccentric-pull-up-negative",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-tue-commando-pullup",
@@ -965,7 +1087,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "12 totali (6 per lato). +2 reps vs W1"
+              "notes": "12 totali (6 per lato). +2 reps vs W1",
+              "track": "hypertrophy-commando-pull-up",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-tue-banded-face-pull",
@@ -995,7 +1120,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "10-12 kg per manubrio",
-              "notes": "+2 reps. Stretch massimo in basso"
+              "notes": "+2 reps. Stretch massimo in basso",
+              "track": "hypertrophy-db-incline-curl",
+              "targetKg": 10,
+              "kgStep": 2
             },
             {
               "id": "hw2-tue-hammer-curl",
@@ -1010,7 +1138,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "12 kg per manubrio",
-              "notes": "+2 reps. Gomiti FISSI al fianco"
+              "notes": "+2 reps. Gomiti FISSI al fianco",
+              "track": "hypertrophy-db-hammer-curl",
+              "targetKg": 12,
+              "kgStep": 2
             }
           ]
         },
@@ -1034,7 +1165,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "15 kg per manubrio (rack frontale)",
-              "notes": "+2 reps vs W1. Gomiti ALTI davanti, sotto il parallelo"
+              "notes": "+2 reps vs W1. Gomiti ALTI davanti, sotto il parallelo",
+              "track": "hypertrophy-db-front-squat",
+              "targetKg": 15,
+              "kgStep": 2
             },
             {
               "id": "hw2-wed-bulgarian",
@@ -1051,7 +1185,10 @@
               "weight": "14-15 kg per manubrio",
               "notes": "3 set per gamba. +2 reps o +1kg vs W1",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-bulgarian-split-squat",
+              "targetKg": 14,
+              "kgStep": 2
             },
             {
               "id": "hw2-wed-pistol-squat",
@@ -1068,7 +1205,10 @@
               "weight": "corpo libero",
               "notes": "3 set per gamba. +2 reps vs W1. Spingi vicino al cedimento",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-pistol-squat-o-negativa",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-wed-sissy-squat",
@@ -1083,7 +1223,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "corpo libero",
-              "notes": "+2 reps vs W1. NON piegare l'anca, solo ginocchia"
+              "notes": "+2 reps vs W1. NON piegare l'anca, solo ginocchia",
+              "track": "hypertrophy-sissy-squat",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-wed-wall-sit",
@@ -1113,7 +1256,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 45,
               "weight": "15 kg per manubrio",
-              "notes": "+5 reps vs W1. Range pieno con pausa 1s contrazione"
+              "notes": "+5 reps vs W1. Range pieno con pausa 1s contrazione",
+              "track": "hypertrophy-db-standing-calf-raise",
+              "targetKg": 15,
+              "kgStep": 2
             }
           ]
         },
@@ -1137,7 +1283,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "corpo libero",
-              "notes": "+1 rep vs W1. Presa SUPINATA aperta, no crimp"
+              "notes": "+1 rep vs W1. Presa SUPINATA aperta, no crimp",
+              "track": "hypertrophy-chin-up-presa-supinata",
+              "targetKg": 0,
+              "kgStep": 1
             },
             {
               "id": "hw2-thu-banded-flye",
@@ -1167,7 +1316,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "12-14 kg per manubrio",
-              "notes": "+2 reps. Rotazione completa di entrambi i manubri"
+              "notes": "+2 reps. Rotazione completa di entrambi i manubri",
+              "track": "hypertrophy-arnold-press",
+              "targetKg": 12,
+              "kgStep": 2
             },
             {
               "id": "hw2-thu-21s-curl",
@@ -1182,7 +1334,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "8-10 kg per manubrio",
-              "notes": "Stesso schema 21s. Carico +2kg se possibile"
+              "notes": "Stesso schema 21s. Carico +2kg se possibile",
+              "track": "hypertrophy-db-curl-21s",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw2-thu-kickback",
@@ -1197,7 +1352,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 60,
               "weight": "8 kg per manubrio",
-              "notes": "+3 reps. Pump finale del tricipite"
+              "notes": "+3 reps. Pump finale del tricipite",
+              "track": "hypertrophy-db-triceps-kickback",
+              "targetKg": 8,
+              "kgStep": 2
             },
             {
               "id": "hw2-thu-scapular-pullup",
@@ -1251,7 +1409,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 90,
               "weight": "15 kg per manubrio",
-              "notes": "+2 reps vs W1. Bacino indietro, eccentrico 4s per più stimolo"
+              "notes": "+2 reps vs W1. Bacino indietro, eccentrico 4s per più stimolo",
+              "track": "hypertrophy-db-romanian-deadlift",
+              "targetKg": 15,
+              "kgStep": 2
             },
             {
               "id": "hw2-fri-hip-thrust",
@@ -1266,7 +1427,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "22 kg un manubrio (combinato sopra il bacino)",
-              "notes": "+3 reps. Combina i pesi su UN manubrio. Pausa 1s in cima"
+              "notes": "+3 reps. Combina i pesi su UN manubrio. Pausa 1s in cima",
+              "track": "hypertrophy-db-hip-thrust-floor",
+              "targetKg": 22,
+              "kgStep": 2
             },
             {
               "id": "hw2-fri-sl-rdl",
@@ -1283,7 +1447,10 @@
               "weight": "14-16 kg un manubrio",
               "notes": "3 set per gamba. +2 reps",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-single-leg-rdl",
+              "targetKg": 14,
+              "kgStep": 2
             },
             {
               "id": "hw2-fri-sumo-squat",
@@ -1298,7 +1465,10 @@
               "restBetweenReps": 0,
               "restBetweenSets": 75,
               "weight": "22 kg un manubrio",
-              "notes": "+2 reps. Ginocchia seguono le punte"
+              "notes": "+2 reps. Ginocchia seguono le punte",
+              "track": "hypertrophy-db-sumo-squat",
+              "targetKg": 22,
+              "kgStep": 2
             },
             {
               "id": "hw2-fri-sl-calf",
@@ -1315,7 +1485,10 @@
               "weight": "16 kg un manubrio",
               "notes": "4 set per gamba. +3 reps",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-single-leg-calf-raise",
+              "targetKg": 16,
+              "kgStep": 2
             },
             {
               "id": "hw2-fri-lateral-lunge",
@@ -1332,7 +1505,10 @@
               "weight": "10-12 kg per manubrio",
               "notes": "2 set per gamba. +2 reps",
               "side": "alternate_sets",
-              "limb": "foot"
+              "limb": "foot",
+              "track": "hypertrophy-db-lateral-lunge",
+              "targetKg": 10,
+              "kgStep": 2
             }
           ]
         },
@@ -1355,7 +1531,9 @@
               "hangTime": 5,
               "restBetweenReps": 5,
               "restBetweenSets": 90,
-              "notes": "Un set per gamba. Progressione: assistito → sedia → completo"
+              "notes": "Un set per gamba. Progressione: assistito → sedia → completo",
+              "track": "hypertrophy-pistol-squat-o-progressione",
+              "kgStep": 1
             },
             {
               "id": "hw2-sat-cat-cow",
