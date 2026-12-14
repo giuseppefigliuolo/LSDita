@@ -93,6 +93,7 @@ const DEFAULT_SETTINGS: BackupSettings = {
   weekBeforePt: null,
   barKg: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
+  hangSteps: {},
 }
 
 /** Everything a user could have changed in Impostazioni */
@@ -112,6 +113,7 @@ const MY_SETTINGS: BackupSettings = {
   weekBeforePt: null,
   barKg: 15,
   plates: [20, 10, 5, 2.5],
+  hangSteps: { 'Trave mano aperta 20 mm': 1.25 },
 }
 
 function wipe() {
@@ -581,6 +583,11 @@ describe('version 5: body, drops, plates, photos', () => {
   it('checks the bar and keeps only plate sizes the app offers', () => {
     expect(sanitizeSettings({ barKg: 'twenty', plates: [20, 7, '5', 2.5] }, false)).toEqual({ plates: [20, 2.5] })
     expect(sanitizeSettings({ barKg: 99 }, false)).toEqual({ barKg: 50 })
+  })
+
+  it('keeps the hangboard step per grip, only the plate sizes offered', () => {
+    expect(sanitizeSettings({ hangSteps: { a: 1.25, b: 3, c: '1', d: 0.5 } }, false)).toEqual({ hangSteps: { a: 1.25, d: 0.5 } })
+    expect(sanitizeSettings({ hangSteps: [1] }, false)).toEqual({})
   })
 
   it('carries the photos that fit, newest first, and reads them back', () => {

@@ -75,6 +75,8 @@ interface WorkoutRunnerProps {
    * bestHangTotals): a grip of this run that beats it gets "Nuovo record" at the end
    */
   hangBest?: ReadonlyMap<string, number>
+  /** The milestone stamp (50, 100, 200 sessions): over the final screen once the hang records are seen */
+  milestone?: ReactNode
   setLog?: {
     runId: string
     /** The run's day (YYYY-MM-DD): a resumed run keeps the day it started */
@@ -102,6 +104,7 @@ export default function WorkoutRunner({
   onExit,
   completeExtra,
   hangBest,
+  milestone,
   setLog,
 }: WorkoutRunnerProps) {
   const flow = useWorkoutFlow({ exercises: planned, initialState })
@@ -336,12 +339,15 @@ export default function WorkoutRunner({
         onSave={handleSave}
         onClose={onExit}
       />,
-      hangRecord && (
+      // One poster at a time: the records first, then the milestone
+      hangRecord ? (
         <HangRecordCelebration
           key={hangRecord.name}
           record={hangRecord}
           onClose={() => setHangRecordsSeen((n) => n + 1)}
         />
+      ) : (
+        milestone
       ),
     )
   }

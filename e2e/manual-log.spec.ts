@@ -14,22 +14,23 @@ type Seed = {
   startDates?: Record<string, string>
   setLog?: unknown[]
   benchmarks?: unknown
+  completedWorkouts?: unknown[]
 }
 
-async function seed(page: Page, { time, settings, startDates = {}, setLog = [], benchmarks }: Seed) {
+async function seed(page: Page, { time, settings, startDates = {}, setLog = [], benchmarks, completedWorkouts = [] }: Seed) {
   await page.clock.install({ time: new Date(time) })
   await page.addInitScript(
-    ({ settings, startDates, setLog, benchmarks }) => {
+    ({ settings, startDates, setLog, benchmarks, completedWorkouts }) => {
       if (localStorage.getItem('LSDita-settings')) return
       localStorage.setItem('LSDita-settings', JSON.stringify({ state: settings, version: 0 }))
       localStorage.setItem(
         'LSDita-workout-store',
-        JSON.stringify({ state: { programStartDates: startDates, completedWorkouts: [], notes: [], exerciseNotes: [] }, version: 1 }),
+        JSON.stringify({ state: { programStartDates: startDates, completedWorkouts, notes: [], exerciseNotes: [] }, version: 1 }),
       )
       localStorage.setItem('LSDita-set-log', JSON.stringify({ state: { entries: setLog, kgSteps: {} }, version: 0 }))
       if (benchmarks) localStorage.setItem('LSDita-benchmarks', JSON.stringify({ state: benchmarks, version: 0 }))
     },
-    { settings, startDates, setLog, benchmarks },
+    { settings, startDates, setLog, benchmarks, completedWorkouts },
   )
 }
 
@@ -231,4 +232,45 @@ test('climbing: a hangboard day of last week, on its planned day, with the load 
   const planned = Number.parseFloat(load!)
   expect(w.exercises?.[0].load).toMatchObject({ total: planned + 1, planned })
   expect(w.exercises?.[0].setsDone).toBeGreaterThan(0)
+})
+
+test("climbing: the hangboard load moves by the grip's step, the one picked in \"Il carico di oggi\"", async ({ page }) => {
+  await seed(page, {
+    time: '2026-12-14T20:00:00',
+    settings: { selectedProgram: 'lead_autumn_2026', hangSteps: { 'Trave mano aperta 20 mm': 1.25 } },
+    benchmarks: { results: { lead_autumn_2026: { w0: { cr_open_hand: '60' } } }, bodyweightKg: 68 },
+  })
+  await page.goto('#/workout/10/monday/log')
+  const hang = page.getByTestId('manual-exercise').first()
+  await hang.getByRole('button', { name: /^Carico di .*: più$/ }).click()
+  await hang.getByRole('button', { name: /^Carico di .*: più$/ }).click()
+  await expect(hang.getByText('+2,5 kg sulla scheda')).toBeVisible()
+  await hang.getByRole('button', { name: /^Carico di .*: meno$/ }).click()
+  await expect(hang.getByText('+1,25 kg sulla scheda')).toBeVisible()
+})
+
+test('the 50th session written down gets the milestone stamp, a correction does not', async ({ page }) => {
+  const old = Array.from({ length: 49 }, (_, i) => ({
+    id: `old-${i}`, date: '2026-11-01', weekNumber: 1, dayType: 'finger_strength', dayTitle: 'Forza',
+    completedAt: '2026-11-01T12:00:00.000Z', durationSeconds: 900, exercisesCompleted: 1,
+    exercisesTotal: 1, skippedExercises: [], partial: false,
+  }))
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-12-07' }, completedWorkouts: old })
+  await page.goto('#/workout/1/a/log')
+  await page.getByRole('button', { name: '✓ Salva la sessione' }).click()
+
+  const poster = page.getByTestId('milestone-celebration')
+  await expect(poster).toBeVisible()
+  await expect(poster).toContainText('50 allenamenti completati')
+  expect(await page.evaluate(() => window.__spokenTexts ?? [])).toContain('Alé! 50 allenamenti!')
+  await poster.click()
+  await expect(page).toHaveURL(/#\/workout\/1\/a$/)
+  // Back on the session (its page in place) before opening it again
+  await expect(page.getByTestId('manual-log-link')).toBeVisible()
+
+  // Corrected, it is still the 50th: no second stamp
+  await page.goto('#/workout/1/a/log')
+  await page.getByRole('button', { name: '✓ Salva le modifiche' }).click()
+  await expect(page).toHaveURL(/#\/workout\/1\/a$/)
+  await expect(poster).toHaveCount(0)
 })

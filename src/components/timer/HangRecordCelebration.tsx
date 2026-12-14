@@ -1,5 +1,5 @@
 import { COLOR, RADIUS } from '../../styles/tokens'
-import { formatKg } from '../../utils/benchmarks'
+import { formatLoadKg } from '../../utils/benchmarks'
 import { formatPercentBw, hangPercent, type HangRecord } from '../../utils/hangLoad'
 import PosterCelebration, { ProgressionChip } from '../ui/PosterCelebration'
 
@@ -11,7 +11,7 @@ import PosterCelebration, { ProgressionChip } from '../ui/PosterCelebration'
 export default function HangRecordCelebration({ record, onClose }: { record: HangRecord; onClose: () => void }) {
   const { name, total, previous } = record
   const percent = hangPercent(record)
-  const kg = formatKg(total)
+  const kg = formatLoadKg(total)
 
   return (
     <PosterCelebration
@@ -19,7 +19,7 @@ export default function HangRecordCelebration({ record, onClose }: { record: Han
       testId="hang-record-celebration"
       announcement={`Allez! Nuovo record alla trave. ${name}: ${kg} chili in tutto${
         percent != null ? `, il ${Math.round(percent)}% del peso corporeo` : ''
-      }. Prima ${formatKg(previous)} chili.`}
+      }. Prima ${formatLoadKg(previous)} chili.`}
       speech={`Allez! Nuovo record alla trave, ${kg} kg`}
       tone={{ bg: COLOR.mustard, text: COLOR.paper }}
       tileLabel="Trave"
@@ -41,7 +41,7 @@ export default function HangRecordCelebration({ record, onClose }: { record: Han
           {formatPercentBw(percent)}
         </span>
       )}
-      <ProgressionChip from={`${formatKg(previous)} kg`} to={`${kg} kg`} testId="hang-record-progression" />
+      <ProgressionChip from={`${formatLoadKg(previous)} kg`} to={`${kg} kg`} testId="hang-record-progression" />
     </PosterCelebration>
   )
 }

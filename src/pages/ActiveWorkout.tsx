@@ -22,6 +22,11 @@ import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
 import { getDayStatus } from '../utils/dayStatus'
 import { bestHangTotals } from '../utils/hangLoad'
+import { reachedMilestone } from '../utils/milestones'
+import MilestoneCelebration from '../components/MilestoneCelebration'
+
+/** The milestone stamp comes after the check stamp and the closing line */
+const MILESTONE_DELAY_MS = 1500
 
 export default function ActiveWorkout() {
   const { weekNumber, dayOfWeek } = useParams<{ weekNumber: string; dayOfWeek: string }>()
@@ -84,6 +89,9 @@ export default function ActiveWorkout() {
   // The heaviest hang on each grip before this run (its own saves left out)
   const hangBest = useMemo(() => bestHangTotals(completedWorkouts, workoutId), [completedWorkouts, workoutId])
 
+  const [milestone, setMilestone] = useState<number | null | undefined>(undefined)
+  const [milestoneShown, setMilestoneShown] = useState(false)
+
   // If this screen is ever reloaded (iOS reloading the PWA, a crash, an update
   // applied anyway), pick the session up from its last checkpoint instead of
   // starting it over: mark this history entry as a resume of this very run.
@@ -101,6 +109,16 @@ export default function ActiveWorkout() {
     // Once, on entering the session
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // 50, 100, 200 sessions: decided once, when the final screen saves this run as finished
+  const reached = reachedMilestone(completedWorkouts, workoutId)
+  if (milestone === undefined && reached !== undefined) setMilestone(reached)
+
+  useEffect(() => {
+    if (milestone == null) return
+    const show = setTimeout(() => setMilestoneShown(true), MILESTONE_DELAY_MS)
+    return () => clearTimeout(show)
+  }, [milestone])
 
   if (finishedRun) return null
 
@@ -223,6 +241,11 @@ export default function ActiveWorkout() {
         onComplete={handleComplete}
         onExit={handleExit}
         hangBest={hangBest}
+        milestone={
+          milestone != null && milestoneShown ? (
+            <MilestoneCelebration count={milestone} onClose={() => setMilestone(null)} />
+          ) : undefined
+        }
         completeExtra={
           weekComplete ? (
             <div

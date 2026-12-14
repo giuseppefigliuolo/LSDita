@@ -171,3 +171,24 @@ test('on a short phone the record poster keeps the tile and the chips on screen'
     expect(box.y + box.height).toBeLessThanOrEqual(568)
   }
 })
+
+test('a hang record on the 50th session: the record first, then the milestone stamp, never both at once', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-07T13:00:00+01:00') })
+  // 49 sessions, the best so far 59 kg
+  await seed(page, Array.from({ length: 49 }, () => ['2026-11-30', 59, 8] as [string, number, number]))
+  await runForza(page, +1)
+
+  const record = page.getByTestId('hang-record-celebration')
+  const milestone = page.getByTestId('milestone-celebration')
+  await expect(record).toBeVisible()
+  // Past the milestone's own delay: still only the record on screen
+  await page.waitForTimeout(1800)
+  await expect(milestone).toHaveCount(0)
+  await record.click()
+  await expect(record).toHaveCount(0)
+  await expect(milestone).toBeVisible()
+  await expect(milestone).toContainText('50 allenamenti completati')
+  await milestone.click()
+  await expect(milestone).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Salva' })).toBeVisible()
+})

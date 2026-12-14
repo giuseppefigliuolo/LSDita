@@ -1,9 +1,9 @@
 import type { BenchmarkTest, Climb, CompletedWorkout, LoggedSet, ProgramId, SetLogEntry, TrainingProgram } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
-import { formatKg, getResult, parseNumber, type Trend } from './benchmarks'
+import { formatKg, formatLoadKg, getResult, parseNumber, type Trend } from './benchmarks'
 import { gradeIndex, maxGrade } from './climbGrades'
 import { parseLocalDate, toLocalISODate } from './dateUtils'
-import { hangHistories } from './hangLoad'
+import { hangHistories, roundAdjust } from './hangLoad'
 import { loggedSets, sortEntries, topSet } from './setLog'
 import { kgText } from './plates'
 
@@ -139,12 +139,12 @@ export function reportHangs(workouts: readonly CompletedWorkout[]): ReportStep[]
     .map((h) => {
       const from = h.sessions[0].total
       const to = Math.max(...h.sessions.slice(1).map((s) => s.total))
-      const diff = Math.round((to - from) * 10) / 10
+      const diff = roundAdjust(to - from)
       return {
         name: h.name,
-        from: `${formatKg(from)} kg`,
-        to: `${formatKg(to)} kg`,
-        change: diff === 0 ? '=' : `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))} kg`,
+        from: `${formatLoadKg(from)} kg`,
+        to: `${formatLoadKg(to)} kg`,
+        change: diff === 0 ? '=' : `${diff > 0 ? '+' : '−'}${formatLoadKg(Math.abs(diff))} kg`,
         trend: trendOf(diff),
       }
     })

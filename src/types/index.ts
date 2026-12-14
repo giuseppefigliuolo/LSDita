@@ -379,6 +379,8 @@ export interface AppSettings {
   barKg: number
   /** Plate sizes the gym has, kg, for the plate calculator */
   plates: number[]
+  /** Kilos a tap moves the hangboard load in "Il carico di oggi", by grip (exercise name); missing = 1 kg */
+  hangSteps: Record<string, number>
 }
 
 export interface TimerConfig {

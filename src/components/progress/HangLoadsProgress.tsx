@@ -1,6 +1,6 @@
 import type { CompletedWorkout } from '../../types'
 import { useBenchmarkStore } from '../../store/useBenchmarkStore'
-import { describeOffload, formatKg } from '../../utils/benchmarks'
+import { describeOffload, formatLoadKg } from '../../utils/benchmarks'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { describeAdjust, formatPercentBw, hangChange, hangHistories, hangPercent } from '../../utils/hangLoad'
 import { RADIUS, SHADOW } from '../../styles/tokens'
@@ -44,7 +44,7 @@ export default function HangLoadsProgress({ workouts }: { workouts: CompletedWor
               <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-plum">{h.name}</p>
                 <p className="mt-0.5 font-mono text-[13px] font-bold text-plum" data-testid="hang-row-load">
-                  <span className="whitespace-nowrap">{formatKg(last.total)} kg tot</span>
+                  <span className="whitespace-nowrap">{formatLoadKg(last.total)} kg tot</span>
                   {lastPercent != null && (
                     <>
                       {' · '}

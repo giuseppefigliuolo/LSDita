@@ -6,6 +6,8 @@ import FeelingPicker from '../components/ui/FeelingPicker'
 import ManualExerciseCard from '../components/manual-log/ManualExerciseCard'
 import NewRecordCelebration from '../components/pt/NewRecordCelebration'
 import HangRecordCelebration from '../components/timer/HangRecordCelebration'
+import MilestoneCelebration from '../components/MilestoneCelebration'
+import { reachedMilestone } from '../utils/milestones'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { dayOverrideKey, useSettingsStore } from '../store/useSettingsStore'
@@ -38,7 +40,10 @@ import { newHangRecords, type HangRecord } from '../utils/hangLoad'
 import type { WorkoutNote } from '../types'
 
 /** A record the save brings, celebrated one after the other: a lift's set or a hangboard grip */
-type Party = { kind: 'lift'; record: RecordEvent } | { kind: 'hang'; record: HangRecord }
+type Party =
+  | { kind: 'lift'; record: RecordEvent }
+  | { kind: 'hang'; record: HangRecord }
+  | { kind: 'milestone'; count: number }
 
 const WEEKDAYS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
 const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
@@ -162,6 +167,10 @@ export default function ManualLogPage() {
       ...newRecords(before, useSetLogStore.getState().entries, runId).map((record): Party => ({ kind: 'lift', record })),
       ...newHangRecords(workoutsBefore, workout, existing).map((record): Party => ({ kind: 'hang', record })),
     ]
+    // 50, 100, 200 sessions, after the records: only a session this save adds
+    // to the finished ones (not one corrected)
+    const reached = editing ? null : reachedMilestone(useWorkoutStore.getState().completedWorkouts, workout.id)
+    if (reached) fresh.push({ kind: 'milestone', count: reached })
     if (fresh.length > 0) setParties(fresh)
     else leave()
   }
@@ -322,6 +331,7 @@ export default function ManualLogPage() {
       {party?.kind === 'hang' && (
         <HangRecordCelebration key={`hang-${party.record.name}-${parties.length}`} record={party.record} onClose={nextParty} />
       )}
+      {party?.kind === 'milestone' && <MilestoneCelebration count={party.count} onClose={nextParty} />}
     </div>
   )
 }

@@ -20,13 +20,30 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.33.0',
+    version: '1.34.0',
     date: '2026-12-14',
     title: 'La trave in % del peso corporeo, e il record festeggiato',
     items: [
       'In Progressi → "Trave" accanto ai chili c\'è la % del peso corporeo (PC) di quel giorno, e la linea segue la %: se perdi o prendi un paio di chili vedi lo stesso se sei più forte davvero.',
       'Quando a fine sessione hai appeso su una presa più di quanto avessi mai fatto, parte la festa del nuovo record, con un "Allez!". Anche se la sessione la registri a mano.',
       'Il ripristino del backup tiene anche i passi dei chili insoliti, come 1,5 o 3 kg.',
+    ],
+  },
+  {
+    version: '1.33.1',
+    date: '2026-12-14',
+    title: 'Registra a mano con il passo della tua presa',
+    items: [
+      'In "Registra a mano" il carico della trave si muove con il passo che hai scelto per quella presa (0,5, 1, 1,25 o 2,5 kg), non più sempre di un chilo.',
+    ],
+  },
+  {
+    version: '1.33.0',
+    date: '2026-12-14',
+    title: 'Il passo dei dischi che hai alla trave',
+    items: [
+      'In "Il carico di oggi" scegli il passo: 0,5, 1, 1,25 o 2,5 kg, come i dischi che metti sulla cintura. Ogni presa ricorda il suo.',
+      'I carichi della trave ora mostrano anche i quarti di chilo: +3,75 kg resta +3,75, non diventa 3,8.',
     ],
   },
   {
