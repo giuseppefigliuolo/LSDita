@@ -501,6 +501,33 @@ for (const phone of PHONES) {
       await expectSpacing(page, phone, 'end of the session', { topRoom: 56, bottomRoom: 34 })
     })
 
+    test("a session's plan ends well above its bar: the hand-log card, the mark-done button", async ({ page }) => {
+      // Scrolled to the end, px from the last of the page to the bar's top border
+      const endRoom = () =>
+        page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight)
+          const last = Array.from(document.querySelectorAll('button'))
+            .filter((b) => !b.closest('[data-testid="session-action-bar"]'))
+            .reduce((a, b) => (b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a))
+          return document.querySelector('[data-testid="session-action-bar"]')!.getBoundingClientRect().top - last.getBoundingClientRect().bottom
+        })
+
+      // The gym's session: "Fatta senza telefono?" is the last card
+      await openOn(page, phone, '#/workout/1/a', { pt: true })
+      await settled(page.getByTestId('manual-log-link'))
+      expect(await endRoom(), 'hand-log card on the bar').toBeGreaterThanOrEqual(24)
+
+      // A day with a guide: "Segna la sessione come completata" comes last
+      await page.evaluate(() =>
+        localStorage.setItem('LSDita-settings', JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 })),
+      )
+      await page.goto('#/workout/2/monday')
+      await page.reload()
+      const markDone = page.getByRole('button', { name: /Segna la sessione come completata/ })
+      await settled(markDone)
+      expect(await endRoom(), 'mark-done button on the bar').toBeGreaterThanOrEqual(24)
+    })
+
     test('"Registra a mano": the save bar over the home indicator, the page ending above it', async ({ page }) => {
       await openOn(page, phone, '#/workout/1/a/log', { pt: true })
       const save = page.getByRole('button', { name: '✓ Salva la sessione' })
