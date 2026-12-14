@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import DoneStamp from '../components/ui/DoneStamp'
 import Button from '../components/ui/Button'
@@ -11,6 +11,7 @@ import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
 import type { TrainingDay } from '../types'
 import {
   findProgramWeek,
+  formatWeekRange,
   getActiveWeekNumber,
   getDayDurationLabel,
   getWeekDateRange,
@@ -34,6 +35,8 @@ import { useModeWorkouts } from '../hooks/useModeWorkouts'
 import { useToday } from '../hooks/useToday'
 import { computeStreak } from '../utils/streak'
 import { setsInWeek } from '../utils/setLog'
+import { weekStartDate } from '../utils/manualLog'
+import WeekNav from '../components/ui/WeekNav'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -94,6 +97,34 @@ export default function Dashboard() {
   const reportPeriod = programPeriod(program, programStartDate)
   const showReport = !ptMode && !program.openEnded && reportPeriod != null && weekNumber >= program.durationWeeks - 1
   const weekRange = getWeekDateRange(program, weekNumber)
+
+  // The arrows beside the week's sessions open a week gone by (?week=3): its
+  // sessions, to write down one done without the phone. Back from a session
+  // lands on that week again. Never a week to come.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedWeek = Number(searchParams.get('week'))
+  const viewedWeek = Number.isInteger(askedWeek) && askedWeek >= 1 && askedWeek < weekNumber ? askedWeek : weekNumber
+  const browsing = viewedWeek < weekNumber
+  const viewedWeekData = browsing ? findProgramWeek(program, viewedWeek) : currentWeek
+  const viewedStart = browsing ? weekStartDate(program, programStartDate, viewedWeek) : null
+  function showWeek(week: number) {
+    setSearchParams(week >= weekNumber ? {} : { week: String(week) }, { replace: true })
+  }
+  const weekNav = weekNumber > 1 ? <WeekNav week={viewedWeek} current={weekNumber} onChange={showWeek} /> : null
+  const pastWeekLine = browsing ? (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1" data-testid="past-week">
+      <p className="text-[13px] font-semibold text-plum-soft">
+        {[viewedWeekData?.theme, viewedStart && formatWeekRange(viewedStart)].filter(Boolean).join(' · ')}
+      </p>
+      <button
+        type="button"
+        onClick={() => showWeek(weekNumber)}
+        className="cursor-pointer text-[13px] font-bold text-violet underline underline-offset-2"
+      >
+        Torna a questa settimana
+      </button>
+    </div>
+  ) : null
   const usesCR = Boolean(
     program.benchmarks?.tests.some((t) => t.percentOfBodyweight)
   )
@@ -117,7 +148,7 @@ export default function Dashboard() {
     completedWorkouts.length > 0 &&
     (backupDaysAgo === null || backupDaysAgo >= 10)
 
-  const weekDays = currentWeek?.days ?? []
+  const weekDays = viewedWeekData?.days ?? []
   // A plan made only of "quando vuoi" sessions (A/B/C in the gym) shows them as the week's tiles
   const allAnytime = weekDays.length > 0 && weekDays.every((d) => d.anytime)
   // The gym app: the next card big, the week as one row (see PtHomePlan)
@@ -126,10 +157,10 @@ export default function Dashboard() {
   const anytimeDays = allAnytime ? [] : weekDays.filter((d) => d.anytime)
 
   const statusOf = (day: TrainingDay): DayStatus =>
-    getDayStatus(completedWorkouts, weekNumber, day, today)
+    getDayStatus(completedWorkouts, viewedWeek, day, today)
 
   function openDay(day: TrainingDay) {
-    navigate(`/workout/${weekNumber}/${day.dayOfWeek}`)
+    navigate(`/workout/${viewedWeek}/${day.dayOfWeek}`)
   }
 
   function renderSessionTile(day: TrainingDay, index: number) {
@@ -178,6 +209,11 @@ export default function Dashboard() {
             <p className="mt-0.5 text-[13px] leading-snug text-plum-soft">
               {day.title}
             </p>
+            {browsing && status === 'todo' && (
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-plum-muted">
+                Da registrare?
+              </p>
+            )}
           </div>
           {/* Reserved slot so text never runs under the stamp */}
           <AnimatePresence>
@@ -207,7 +243,7 @@ export default function Dashboard() {
     const done = status === 'done'
     const daysThisWeek = day.daily
       ? new Set(
-          getDayRuns(completedWorkouts, weekNumber, day)
+          getDayRuns(completedWorkouts, viewedWeek, day)
             .filter((w) => !w.partial)
             .map((w) => w.date)
         )
@@ -245,8 +281,8 @@ export default function Dashboard() {
           {done && <span className="sr-only">, fatto</span>}
           {daysThisWeek > 0 && (
             <span className="mt-0.5 block font-mono text-[11px] font-normal text-brown">
-              {daysThisWeek} {daysThisWeek === 1 ? 'volta' : 'volte'} questa
-              settimana
+              {daysThisWeek} {daysThisWeek === 1 ? 'volta' : 'volte'}{' '}
+              {browsing ? 'quella' : 'questa'} settimana
             </span>
           )}
         </p>
@@ -443,12 +479,16 @@ export default function Dashboard() {
         <motion.div variants={fadeUp}>
           <PtHomePlan
             days={weekDays}
-            closing={weekNumber === program.durationWeeks ? (program.openEnded ? 'steps' : 'card') : undefined}
+            closing={!browsing && weekNumber === program.durationWeeks ? (program.openEnded ? 'steps' : 'card') : undefined}
             steps={program.durationWeeks}
             statusOf={statusOf}
             onOpenDay={openDay}
             warmupSummary={program.warmup?.summary}
             onOpenWarmup={() => navigate('/warmup')}
+            past={browsing}
+            title={browsing ? `Settimana ${viewedWeek}` : 'La settimana'}
+            weekNav={weekNav}
+            subtitle={pastWeekLine}
           />
         </motion.div>
       )}
@@ -518,7 +558,11 @@ export default function Dashboard() {
 
       {!ptPlan && (
         <motion.section variants={fadeUp}>
-          <h2 className={SECTION_TITLE}>Questa settimana</h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className={`${SECTION_TITLE} mb-0!`}>{browsing ? `Settimana ${viewedWeek}` : 'Questa settimana'}</h2>
+            {weekNav}
+          </div>
+          {pastWeekLine && <div className="-mt-1 mb-3">{pastWeekLine}</div>}
           <div className="grid grid-cols-2 gap-[14px]">
             {weeklyDays.map(renderSessionTile)}
           </div>

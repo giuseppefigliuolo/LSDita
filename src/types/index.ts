@@ -275,6 +275,11 @@ export interface CompletedWorkout {
   feeling?: 1 | 2 | 3 | 4 | 5
   /** The exercises done to the end, in order. Missing on sessions saved before 1.22.0. */
   exercises?: CompletedExercise[]
+  /**
+   * Written down after, without the timer ("Registra a mano"): its time and
+   * time hung are estimated from the sets done
+   */
+  manual?: boolean
 }
 
 /** One exercise of a session, as it went: "L'ultima volta" in the exercise preview */

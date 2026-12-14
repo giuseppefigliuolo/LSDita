@@ -5,6 +5,7 @@ import Layout from './components/layout/Layout'
 import Dashboard from './pages/Dashboard'
 import WorkoutDay from './pages/WorkoutDay'
 import ActiveWorkout from './pages/ActiveWorkout'
+import ManualLogPage from './pages/ManualLogPage'
 import TimerPage from './pages/TimerPage'
 import ProgressPage from './pages/ProgressPage'
 import LogbookPage from './pages/LogbookPage'
@@ -43,6 +44,7 @@ export default function App() {
           </Route>
           <Route path="/workout/:weekNumber/:dayOfWeek" element={withProgram(<WorkoutDay />)} />
           <Route path="/workout/:weekNumber/:dayOfWeek/active" element={withProgram(<ActiveWorkout />)} />
+          <Route path="/workout/:weekNumber/:dayOfWeek/log" element={withProgram(<ManualLogPage />)} />
           <Route path="/warmup" element={withProgram(<WarmupPage />)} />
           <Route path="/tests" element={withProgram(<TestsPage />)} />
           <Route path="/report" element={withProgram(<ProgramReportPage />)} />

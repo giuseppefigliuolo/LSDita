@@ -501,6 +501,20 @@ for (const phone of PHONES) {
       await expectSpacing(page, phone, 'end of the session', { topRoom: 56, bottomRoom: 34 })
     })
 
+    test('"Registra a mano": the save bar over the home indicator, the page ending above it', async ({ page }) => {
+      await openOn(page, phone, '#/workout/1/a/log', { pt: true })
+      const save = page.getByRole('button', { name: '✓ Salva la sessione' })
+      await settled(save)
+      await expectSpacing(page, phone, 'manual log', { bottomRoom: 14 })
+      // Scrolled to the end, the notes field clears the bar: the page is padded by its height
+      const clearance = await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight)
+        const notes = document.querySelector('textarea')!.getBoundingClientRect()
+        return document.querySelector('[data-testid="manual-log-bar"]')!.getBoundingClientRect().top - notes.bottom
+      })
+      expect(clearance).toBeGreaterThanOrEqual(16)
+    })
+
     test('guided load test', async ({ page }) => {
       await page.clock.install({ time: new Date('2026-11-16T10:00:00+01:00') })
       await page.addInitScript(() => {
