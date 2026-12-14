@@ -17,6 +17,11 @@ interface SetLogStore {
    * null (a typo found in Progressi); an entry left with no set goes
    */
   editSet: (entryId: string, setNumber: number, set: LoggedSet | null) => void
+  /**
+   * The lifts of a run written down by hand: every entry of the run
+   * (`runId`) goes, `entries` take their place
+   */
+  replaceRun: (runId: string, entries: SetLogEntry[]) => void
   /** Takes a whole session of a lift out of the log, drops included */
   deleteEntry: (entryId: string) => void
   /** Kilos per −/+ tap chosen for a lift (by track), when not the program's */
@@ -83,6 +88,9 @@ export const useSetLogStore = create<SetLogStore>()(
           else delete entry.extras
           return { entries: state.entries.map((e) => (e.id === entryId ? entry : e)) }
         }),
+
+      replaceRun: (runId, entries) =>
+        set((state) => ({ entries: [...state.entries.filter((e) => e.runId !== runId), ...entries] })),
 
       deleteEntry: (entryId) =>
         set((state) => ({ entries: state.entries.filter((e) => e.id !== entryId) })),

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { TrainingDay } from '../../types'
 import type { DayStatus } from '../../utils/dayStatus'
 import { getDayDurationLabel } from '../../utils/programUtils'
@@ -24,6 +25,17 @@ interface PtHomePlanProps {
   /** e.g. "5–7'"; absent, no warm-up link */
   warmupSummary?: string
   onOpenWarmup: () => void
+  /**
+   * A week gone by, opened with the arrows to write down a session done
+   * without the phone: only its tiles, no "Oggi tocca a"
+   */
+  past?: boolean
+  /** The week's title ("La settimana", or "Settimana 3" for one gone by) */
+  title?: string
+  /** The arrows to the weeks gone by, beside the title */
+  weekNav?: ReactNode
+  /** Under the title: a week gone by's theme and days, and the way back */
+  subtitle?: ReactNode
 }
 
 /**
@@ -31,13 +43,25 @@ interface PtHomePlanProps {
  * warm-up, then one line per jumpset or lone exercise) with its button; then
  * the week as one row of tiles, each with its own colour, stamped when done.
  */
-export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, warmupSummary, onOpenWarmup }: PtHomePlanProps) {
-  const nextIndex = days.findIndex((d) => statusOf(d) !== 'done')
+export default function PtHomePlan({
+  days,
+  closing,
+  steps,
+  statusOf,
+  onOpenDay,
+  warmupSummary,
+  onOpenWarmup,
+  past = false,
+  title = 'La settimana',
+  weekNav,
+  subtitle,
+}: PtHomePlanProps) {
+  const nextIndex = past ? -1 : days.findIndex((d) => statusOf(d) !== 'done')
   const next = nextIndex >= 0 ? days[nextIndex] : null
 
   return (
     <div className="flex flex-col gap-6">
-      {next ? (
+      {past ? null : next ? (
         <NextSession
           day={next}
           index={nextIndex}
@@ -81,7 +105,11 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
       )}
 
       <section className="flex flex-col gap-3" data-testid="pt-week">
-        <h2 className="font-poster text-[24px] leading-tight text-plum">La settimana</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-poster text-[24px] leading-tight text-plum">{title}</h2>
+          {weekNav}
+        </div>
+        {subtitle}
         <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5">
           {days.map((day, i) => (
             <DayTile
@@ -90,6 +118,7 @@ export default function PtHomePlan({ days, closing, steps, statusOf, onOpenDay, 
               index={i}
               status={statusOf(day)}
               isNext={i === nextIndex}
+              past={past}
               onOpen={() => onOpenDay(day)}
             />
           ))}
@@ -234,12 +263,15 @@ function DayTile({
   index,
   status,
   isNext,
+  past,
   onOpen,
 }: {
   day: TrainingDay
   index: number
   status: DayStatus
   isNext: boolean
+  /** A week gone by: a session not done asks to be written down */
+  past: boolean
   onOpen: () => void
 }) {
   const done = status === 'done'
@@ -269,6 +301,11 @@ function DayTile({
         {status === 'partial' && (
           <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-poster-red-ink">
             Interrotta
+          </span>
+        )}
+        {past && status === 'todo' && (
+          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-plum-muted">
+            Da registrare?
           </span>
         )}
       </span>
