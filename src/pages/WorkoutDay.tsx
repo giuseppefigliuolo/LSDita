@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect } from 'react'
+import { Fragment, useState, useLayoutEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import IconButton from '../components/ui/IconButton'
@@ -11,7 +11,8 @@ import HeroCard from '../components/workout-day/HeroCard'
 import ExerciseRow from '../components/workout-day/ExerciseRow'
 import ExerciseDetailSheet from '../components/workout-day/ExerciseDetailSheet'
 import SessionActionBar from '../components/workout-day/SessionActionBar'
-import type { Exercise } from '../types'
+import FallLadderCard from '../components/falls/FallLadderCard'
+import type { Exercise, GuideSection } from '../types'
 import { dayOverrideKey, useSettingsStore } from '../store/useSettingsStore'
 import {
   resumableSession,
@@ -115,6 +116,22 @@ export default function WorkoutDay() {
       ? { title: 'Finita senza telefono?', subtitle: 'Completala a mano con quello che manca' }
       : { title: 'Modifica la sessione', subtitle: 'Correggi giorno, chili, ripetizioni e serie' }
 
+  /** A guide section; the one about the falls brings the "Scala del volo" card under it */
+  function renderGuide(section: GuideSection) {
+    return (
+      <Fragment key={section.title}>
+        <motion.div variants={fadeUp}>
+          <GuideSectionCard section={section} />
+        </motion.div>
+        {section.fallLadder && (
+          <motion.div variants={fadeUp}>
+            <FallLadderCard programId={selectedProgram} benchmarks={program.benchmarks} weekNumber={week} />
+          </motion.div>
+        )}
+      </Fragment>
+    )
+  }
+
   function handleMarkDone() {
     if (!day || isDone) return
     const now = new Date()
@@ -202,11 +219,7 @@ export default function WorkoutDay() {
 
         {guideBefore.length > 0 && (
           <div className="space-y-3 mt-6">
-            {guideBefore.map((section) => (
-              <motion.div key={section.title} variants={fadeUp}>
-                <GuideSectionCard section={section} />
-              </motion.div>
-            ))}
+            {guideBefore.map(renderGuide)}
           </div>
         )}
 
@@ -270,11 +283,7 @@ export default function WorkoutDay() {
 
         {guideAfter.length > 0 && (
           <div className="space-y-3 mt-6">
-            {guideAfter.map((section) => (
-              <motion.div key={section.title} variants={fadeUp}>
-                <GuideSectionCard section={section} />
-              </motion.div>
-            ))}
+            {guideAfter.map(renderGuide)}
           </div>
         )}
 

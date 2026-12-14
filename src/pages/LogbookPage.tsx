@@ -4,6 +4,7 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import AddClimbModal from '../components/AddClimbModal'
 import NewMaxCelebration, { type Celebration } from '../components/NewMaxCelebration'
 import ProjectsInProgress from '../components/ProjectsInProgress'
+import GradePyramid from '../components/logbook/GradePyramid'
 import { addAttempt, closeProjectInLogbook, pinnedProjects } from '../utils/projects'
 import {
   formatDayMonthLongIT,
@@ -158,6 +159,8 @@ export default function LogbookPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <GradePyramid climbs={climbs} />
 
       {crags.length > 0 && (
         <section aria-label="Le mie falesie" className="mb-4">

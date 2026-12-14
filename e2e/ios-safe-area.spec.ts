@@ -571,6 +571,34 @@ for (const phone of PHONES) {
       await settled(save)
       await expectSpacing(page, phone, 'body measures sheet', { bottomRoom: 24 })
     })
+
+    test('sheets from the bottom: the falls, the pyramid poster', async ({ page }) => {
+      await page.clock.install({ time: new Date('2026-12-15T10:00:00+01:00') })
+      await page.addInitScript(() => {
+        if (localStorage.getItem('LSDita-logbook')) return
+        const climb = { id: 'c1', date: '2026-11-22', name: 'Diedro', grade: '6b', style: 'sport', ascentType: 'redpoint', location: 'Ferentillo', rating: 3 }
+        localStorage.setItem('LSDita-logbook', JSON.stringify({ state: { climbs: [climb] }, version: 0 }))
+      })
+      await openOn(page, phone, '#/progress')
+      await page.getByRole('button', { name: '+ Segna una seduta di voli' }).click()
+      const save = page.getByRole('button', { name: 'Salva', exact: true })
+      await expect(save).toBeVisible()
+      // The sheet scrolled to its end, as a thumb would to reach "Salva"
+      await save.evaluate((el) => {
+        let box = el.parentElement
+        while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement
+        if (box) box.scrollTop = box.scrollHeight
+      })
+      await settled(save)
+      await expectSpacing(page, phone, 'falls sheet', { bottomRoom: 24 })
+
+      await page.goto('#/logbook')
+      await page.getByRole('button', { name: 'Condividi la piramide' }).click()
+      const download = page.getByRole('button', { name: 'Scarica PNG' })
+      await expect(download).toBeEnabled()
+      await settled(download)
+      await expectSpacing(page, phone, 'pyramid poster sheet', { bottomRoom: 24 })
+    })
   })
 
   test.describe(`${phone.name}: Novità sheet`, () => {

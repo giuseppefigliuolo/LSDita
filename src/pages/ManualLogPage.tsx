@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import IconButton from '../components/ui/IconButton'
 import Button from '../components/ui/Button'
 import FeelingPicker from '../components/ui/FeelingPicker'
+import DayChips from '../components/ui/DayChips'
 import ManualExerciseCard from '../components/manual-log/ManualExerciseCard'
 import NewRecordCelebration from '../components/pt/NewRecordCelebration'
 import HangRecordCelebration from '../components/timer/HangRecordCelebration'
@@ -18,7 +19,7 @@ import { getProgram } from '../utils/getProgram'
 import { findProgramWeek, getSessionLabel, getWorkoutForDay } from '../utils/programUtils'
 import { getJumpsetPartner } from '../utils/jumpset'
 import { getWorkoutFeeling, type Feeling } from '../utils/feelings'
-import { formatPrimes, parseLocalDate, toLocalISODate } from '../utils/dateUtils'
+import { formatPrimes, formatShortWeekdayIT, shiftDays } from '../utils/dateUtils'
 import { fireConfettiFromEvent } from '../utils/confetti'
 import {
   buildManualRun,
@@ -44,21 +45,6 @@ type Party =
   | { kind: 'lift'; record: RecordEvent }
   | { kind: 'hang'; record: HangRecord }
   | { kind: 'milestone'; count: number }
-
-const WEEKDAYS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
-const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
-
-/** "gio 10 dic" */
-function chipDate(iso: string): string {
-  const d = parseLocalDate(iso)
-  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`
-}
-
-function shiftDays(iso: string, days: number): string {
-  const d = parseLocalDate(iso)
-  d.setDate(d.getDate() + days)
-  return toLocalISODate(d)
-}
 
 /**
  * "Registra a mano": a session done without the phone, written down after
@@ -103,7 +89,6 @@ export default function ManualLogPage() {
   const [note, setNote] = useState(existingNote?.text ?? '')
   const [parties, setParties] = useState<Party[]>([])
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const dateInput = useRef<HTMLInputElement>(null)
 
   if (!day) {
     return (
@@ -124,10 +109,9 @@ export default function ManualLogPage() {
 
   const yesterday = shiftDays(today, -1)
   const chips: { date: string; label: string }[] = []
-  if (planned && planned < yesterday) chips.push({ date: planned, label: `${chipDate(planned)} · prevista` })
+  if (planned && planned < yesterday) chips.push({ date: planned, label: `${formatShortWeekdayIT(planned)} · prevista` })
   chips.push({ date: yesterday, label: planned === yesterday ? 'Ieri · prevista' : 'Ieri' })
   chips.push({ date: today, label: planned === today ? 'Oggi · prevista' : 'Oggi' })
-  const otherDate = !chips.some((c) => c.date === date)
 
   /** Back to the session: where this page was opened from, or to it when opened straight */
   function leave() {
@@ -222,32 +206,7 @@ export default function ManualLogPage() {
           <h2 id="log-date-title" className="font-poster text-[22px] leading-tight">
             Quando l&apos;hai fatta?
           </h2>
-          <div role="radiogroup" aria-labelledby="log-date-title" className="flex flex-wrap gap-2">
-            {chips.map((chip) => (
-              <DateChip key={chip.date} selected={date === chip.date} onClick={() => setDate(chip.date)}>
-                {chip.label}
-              </DateChip>
-            ))}
-            <span className="relative">
-              <DateChip selected={otherDate} onClick={() => dateInput.current?.showPicker?.()} tabIndex={-1} ariaHidden>
-                📅 {otherDate ? chipDate(date) : 'Altro giorno'}
-              </DateChip>
-              {/* Over the chip, see-through: a tap opens the phone's own date picker */}
-              <input
-                ref={dateInput}
-                type="date"
-                aria-label="Altro giorno"
-                value={date}
-                max={today}
-                onClick={(e) => e.currentTarget.showPicker?.()}
-                onChange={(e) => {
-                  const picked = e.target.value
-                  if (picked && picked <= today) setDate(picked)
-                }}
-                className="absolute inset-0 size-full cursor-pointer opacity-0"
-              />
-            </span>
-          </div>
+          <DayChips chips={chips} value={date} onChange={setDate} max={today} labelledBy="log-date-title" />
           {outsideWeek && (
             <p className="text-[13px] leading-snug text-plum-muted" data-testid="log-date-outside">
               È fuori dalla settimana {week}: la sessione resta comunque della settimana {week}.
@@ -333,35 +292,5 @@ export default function ManualLogPage() {
       )}
       {party?.kind === 'milestone' && <MilestoneCelebration count={party.count} onClose={nextParty} />}
     </div>
-  )
-}
-
-function DateChip({
-  selected,
-  onClick,
-  children,
-  tabIndex,
-  ariaHidden,
-}: {
-  selected: boolean
-  onClick: () => void
-  children: React.ReactNode
-  tabIndex?: number
-  ariaHidden?: boolean
-}) {
-  return (
-    <button
-      type="button"
-      role={ariaHidden ? undefined : 'radio'}
-      aria-checked={ariaHidden ? undefined : selected}
-      aria-hidden={ariaHidden}
-      tabIndex={tabIndex}
-      onClick={onClick}
-      className={`cursor-pointer whitespace-nowrap rounded-full border-2 border-plum px-3.5 py-2 text-[14px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-        selected ? 'bg-pastel-butter font-extrabold shadow-[2px_2px_0_var(--color-plum)]' : 'bg-paper font-semibold'
-      }`}
-    >
-      {children}
-    </button>
   )
 }
