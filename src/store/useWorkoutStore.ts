@@ -17,6 +17,14 @@ interface WorkoutStore {
   setProgramStartDate: (programId: ProgramId, date: string) => void
   markComplete: (workout: CompletedWorkout) => void
   upsertWorkout: (workout: CompletedWorkout) => void
+  /**
+   * Saves a run written down by hand ("Registra a mano") in place of `oldId`
+   * (the run corrected, if any: its id changes with its day), with its note:
+   * the old run's note goes, the new one (if any) takes its place
+   */
+  replaceRun: (oldId: string | null, workout: CompletedWorkout, note: WorkoutNote | null) => void
+  /** Takes a session out, with its note ("Elimina la sessione" when correcting one by hand) */
+  removeRun: (id: string) => void
   addNote: (note: WorkoutNote) => void
   addExerciseNote: (note: ExerciseNote) => void
   updateExerciseNote: (id: string, text: string) => void
@@ -53,6 +61,21 @@ export const useWorkoutStore = create<WorkoutStore>()(
               : [...state.completedWorkouts, workout]
           }
         }),
+
+      replaceRun: (oldId, workout, note) =>
+        set((state) => {
+          const gone = new Set([oldId, workout.id].filter((id): id is string => id != null))
+          return {
+            completedWorkouts: [...state.completedWorkouts.filter((w) => !gone.has(w.id)), workout],
+            notes: [...state.notes.filter((n) => !gone.has(n.workoutId)), ...(note ? [note] : [])],
+          }
+        }),
+
+      removeRun: (id) =>
+        set((state) => ({
+          completedWorkouts: state.completedWorkouts.filter((w) => w.id !== id),
+          notes: state.notes.filter((n) => n.workoutId !== id),
+        })),
 
       addNote: (note) =>
         set((state) => ({

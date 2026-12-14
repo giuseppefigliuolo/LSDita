@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
@@ -9,7 +9,8 @@ import { ConfettiBurst } from '../ui/Confetti'
 import { formatPrimes, formatSeconds } from '../../utils/dateUtils'
 import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
-import { FEELINGS, type Feeling } from '../../utils/feelings'
+import type { Feeling } from '../../utils/feelings'
+import FeelingPicker from '../ui/FeelingPicker'
 import { kgText } from '../../utils/plates'
 import type { SessionLift } from '../../utils/sessionReport'
 import ChangePill from '../pt/ChangePill'
@@ -32,8 +33,6 @@ interface WorkoutCompleteProps {
   onSave: (note: string, feeling: Feeling) => void
   onClose: () => void
 }
-
-const feelings = FEELINGS
 
 /** The check stamp is `size-28` */
 const STAMP_SIZE = 112
@@ -98,18 +97,6 @@ export default function WorkoutComplete({
   const [snowing] = useState(() => isChristmasTime())
   const [note, setNote] = useState('')
   const [feeling, setFeeling] = useState<Feeling>(3)
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([])
-
-  // Radiogroup keyboard pattern: arrows move both the selection and the focus.
-  function handleChipKey(e: KeyboardEvent, index: number) {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
-    if (!step) return
-    e.preventDefault()
-    const next = (index + step + feelings.length) % feelings.length
-    setFeeling(feelings[next].value)
-    chipRefs.current[next]?.focus()
-  }
-
   return (
     <motion.div
       className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden bg-cream text-plum"
@@ -166,38 +153,7 @@ export default function WorkoutComplete({
 
           {weekDone}
 
-          <div className="flex flex-col gap-3">
-            <h3 id="feeling-label" className="text-center font-poster text-[22px] leading-tight">
-              Come ti senti?
-            </h3>
-            <div role="radiogroup" aria-labelledby="feeling-label" className="grid grid-cols-5 gap-1.5">
-              {feelings.map((f, i) => {
-                const selected = feeling === f.value
-                return (
-                  <button
-                    key={f.value}
-                    ref={(el) => {
-                      chipRefs.current[i] = el
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => setFeeling(f.value)}
-                    onKeyDown={(e) => handleChipKey(e, i)}
-                    className={`flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-plum px-0.5 pt-2.5 pb-2 transition-[translate,box-shadow] duration-[120ms] ease-out motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${
-                      selected
-                        ? '-translate-x-0.5 -translate-y-0.5 bg-pastel-butter shadow-[3px_3px_0_var(--color-plum)]'
-                        : 'bg-paper'
-                    }`}
-                  >
-                    <span aria-hidden="true" className="text-[26px] leading-none">{f.emoji}</span>
-                    <span className={`text-xs ${selected ? 'font-extrabold' : 'font-semibold'}`}>{f.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <FeelingPicker value={feeling} onChange={setFeeling} title="Come ti senti?" />
 
           <textarea
             value={note}

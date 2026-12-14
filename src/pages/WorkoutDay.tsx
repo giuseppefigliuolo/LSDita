@@ -35,6 +35,7 @@ import { getDayStatus } from '../utils/dayStatus'
 import { getJumpsetPartner } from '../utils/jumpset'
 import { formatSets, getTrackHistory } from '../utils/setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { runToEdit } from '../utils/manualLog'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -101,6 +102,13 @@ export default function WorkoutDay() {
   )
   const activePath = `/workout/${weekNumber}/${dayOfWeek}/active`
   const isDone = getDayStatus(completedWorkouts, week, day, today) === 'done'
+  // "Registra a mano" corrects the day's run when there is one
+  const runToFix = runToEdit(completedWorkouts, week, day)
+  const manualLink = !runToFix
+    ? { title: 'Fatta senza telefono?', subtitle: 'Registrala a mano: giorno, chili e ripetizioni' }
+    : runToFix.partial
+      ? { title: 'Finita senza telefono?', subtitle: 'Completala a mano con quello che manca' }
+      : { title: 'Modifica la sessione', subtitle: 'Correggi giorno, chili, ripetizioni e serie' }
 
   function handleMarkDone() {
     if (!day || isDone) return
@@ -263,6 +271,34 @@ export default function WorkoutDay() {
               </motion.div>
             ))}
           </div>
+        )}
+
+        {hasExercises && (
+          <motion.div variants={fadeUp} className="mt-8">
+            <button
+              type="button"
+              data-testid="manual-log-link"
+              onClick={() => navigate(`/workout/${weekNumber}/${dayOfWeek}/log`)}
+              className="flex w-full min-h-11 cursor-pointer items-center gap-3 rounded-[20px] border-2 border-dashed border-plum px-3.5 py-3 text-left text-plum transition-colors active:bg-paper focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-plum bg-pastel-butter"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-extrabold leading-tight">{manualLink.title}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-plum-muted">{manualLink.subtitle}</span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </motion.div>
         )}
 
         {hasGuide && hasExercises && (

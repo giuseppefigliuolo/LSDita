@@ -20,12 +20,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.32.0',
+    version: '1.33.0',
     date: '2026-12-14',
     title: 'Il passo dei dischi che hai alla trave',
     items: [
       'In "Il carico di oggi" scegli il passo: 0,5, 1, 1,25 o 2,5 kg, come i dischi che metti sulla cintura. Ogni presa ricorda il suo.',
       'I carichi della trave ora mostrano anche i quarti di chilo: +3,75 kg resta +3,75, non diventa 3,8.',
+    ],
+  },
+  {
+    version: '1.32.0',
+    date: '2026-12-14',
+    title: 'Allenamento fatto senza telefono? Registralo dopo',
+    items: [
+      'In fondo a ogni sessione c\'è "Fatta senza telefono?": scegli il giorno (oggi, ieri, quello previsto o un altro) e segna com\'è andata. Parte dal programma e cambi solo quello che è andato diversamente: chili e ripetizioni serie per serie (la prima serie riempie le altre), carico e serie sulla trave, esercizi saltati.',
+      'Conta come una sessione fatta col timer: la Home la spunta, i carichi vanno in Progressi e un nuovo record si festeggia. Tempo e minuti appesi sono stimati dalle serie.',
+      'Una sessione già salvata si corregge allo stesso modo da "Modifica la sessione", anche spostandola a un altro giorno, oppure si elimina.',
+      'In Home le frecce accanto alla settimana aprono quelle passate: le sessioni non fatte dicono "Da registrare?".',
     ],
   },
   {

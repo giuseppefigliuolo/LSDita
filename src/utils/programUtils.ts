@@ -107,6 +107,12 @@ export function getWeekDateRange(program: TrainingProgram, weekNumber: number): 
   if (!program.startDate) return null
   const monday = parseLocalDate(program.startDate)
   monday.setDate(monday.getDate() + (weekNumber - 1) * 7)
+  return formatWeekRange(toLocalISODate(monday))
+}
+
+/** "12–18 ott" / "26 ott – 1 nov": the seven days from `start` (YYYY-MM-DD) */
+export function formatWeekRange(start: string): string {
+  const monday = parseLocalDate(start)
   const sunday = new Date(monday)
   sunday.setDate(monday.getDate() + 6)
   if (monday.getMonth() === sunday.getMonth()) {
