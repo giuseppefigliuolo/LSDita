@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.34.1',
+    date: '2026-12-14',
+    title: 'Il bilancio conta solo le tue sessioni del programma',
+    items: [
+      'Le "Sessioni" del bilancio contano solo gli allenamenti del programma: le giornate in palestra col PT e quelle di un altro programma (come quello in viaggio) fatte nelle stesse settimane non si sommano più, nemmeno le più vecchie.',
+      'Con il foglio "Condividi il bilancio" aperto il poster non si rifà più da capo: resta pronto da condividere o scaricare.',
+    ],
+  },
+  {
     version: '1.34.0',
     date: '2026-12-14',
     title: 'La trave in % del peso corporeo, e il record festeggiato',

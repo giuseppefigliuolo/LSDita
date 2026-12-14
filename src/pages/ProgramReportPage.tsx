@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import PageHeader from '../components/ui/PageHeader'
 import Button from '../components/ui/Button'
@@ -32,9 +32,12 @@ export default function ProgramReportPage() {
   const workouts = useWorkoutStore((s) => s.completedWorkouts)
   const entries = useSetLogStore((s) => s.entries)
   const climbs = useLogbookStore((s) => s.climbs)
-  const program = getProgram(selectedProgram)
   const [sharing, setSharing] = useState(false)
-  const report = buildProgramReport({ program, userStart, results, workouts, entries, climbs })
+  // The same report until its data changes: the share sheet makes the poster again on a new one
+  const report = useMemo(
+    () => buildProgramReport({ program: getProgram(selectedProgram), userStart, results, workouts, entries, climbs }),
+    [selectedProgram, userStart, results, workouts, entries, climbs],
+  )
 
   if (!report) {
     return (
