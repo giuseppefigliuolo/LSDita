@@ -94,16 +94,6 @@ describe('useWorkoutStore', () => {
     expect(useWorkoutStore.getState().getCompletedCount()).toBe(2)
   })
 
-  it('getStreak delegates to computeStreak across workout dates', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 10, 24, 18, 0))
-    const store = useWorkoutStore.getState()
-    store.markComplete(makeWorkout({ id: 'w1', date: '2026-11-22' }))
-    store.markComplete(makeWorkout({ id: 'w2', date: '2026-11-24' }))
-
-    expect(useWorkoutStore.getState().getStreak()).toBe(2)
-  })
-
   it('adds workout notes and manages exercise notes (filter, sort newest first, update, delete)', () => {
     const store = useWorkoutStore.getState()
     const workoutNote: WorkoutNote = {

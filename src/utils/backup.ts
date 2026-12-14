@@ -29,6 +29,7 @@ import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
 import { presetName, TIMER_LIMITS } from './freeTimer'
 import { PLATE_CHOICES } from './plates'
+import { HANG_LOAD_STEPS } from './hangLoad'
 import { KG_STEPS } from './setLog'
 
 /**
@@ -50,7 +51,8 @@ export const PHOTO_BACKUP_BUDGET = 4_000_000
 
 /**
  * The preferences a backup carries: program, week, countdown, audio, haptics,
- * the free timer's last config and saved presets, PT mode.
+ * the free timer's last config and saved presets, PT mode, the hangboard
+ * step picked per grip (a field an older app just ignores).
  * Not the custom program and edited sessions (they have their own section),
  * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
  * app picks the best Italian one the phone has.
@@ -72,6 +74,7 @@ export type BackupSettings = Pick<
   | 'weekBeforePt'
   | 'barKg'
   | 'plates'
+  | 'hangSteps'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -316,6 +319,13 @@ export function sanitizeSettings(
   if (Array.isArray(raw.plates)) {
     out.plates = PLATE_CHOICES.filter((p) => (raw.plates as unknown[]).includes(p))
   }
+  if (isObject(raw.hangSteps)) {
+    const hangSteps: Record<string, number> = {}
+    for (const [grip, step] of Object.entries(raw.hangSteps)) {
+      if (HANG_LOAD_STEPS.some((s) => s === step)) hangSteps[grip] = step as number
+    }
+    out.hangSteps = hangSteps
+  }
 
   if (typeof raw.ptMode === 'boolean') out.ptMode = raw.ptMode
   if (raw.programBeforePt === null || (isProgramId(raw.programBeforePt) && !isPtProgram(raw.programBeforePt))) {
@@ -382,6 +392,7 @@ export function buildBackup(): string {
     weekBeforePt,
     barKg,
     plates,
+    hangSteps,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -399,6 +410,7 @@ export function buildBackup(): string {
     weekBeforePt,
     barKg,
     plates,
+    hangSteps,
   }
   const { entries, kgSteps } = useSetLogStore.getState()
   const body = useBodyStore.getState().entries

@@ -1,5 +1,5 @@
 import type { Exercise, ResolvedLoad } from '../types'
-import { formatKg, roundToHalf } from './benchmarks'
+import { formatLoadKg, roundToHalf } from './benchmarks'
 
 /**
  * offload: lighter than bodyweight, take kilos off with the pulley.
@@ -36,17 +36,17 @@ export function describeLoadTag(r: ResolvedLoad): LoadTag {
     }
   }
   if (r.adjust) {
-    const card = formatKg(r.total - r.adjust)
+    const card = formatLoadKg(r.total - r.adjust)
     return offloadTag(
       r.offload,
-      [`${formatKg(r.total)} kg tot`, `scheda ${card}`],
-      `${formatKg(r.total)} chili in tutto, la scheda ne dice ${card}`,
+      [`${formatLoadKg(r.total)} kg tot`, `scheda ${card}`],
+      `${formatLoadKg(r.total)} chili in tutto, la scheda ne dice ${card}`,
     )
   }
   return offloadTag(
     r.offload,
-    [`${formatKg(r.total)} kg tot`, `${r.percent}% CR`],
-    `${formatKg(r.total)} chili in tutto, ${r.percent}% del CR`,
+    [`${formatLoadKg(r.total)} kg tot`, `${r.percent}% CR`],
+    `${formatLoadKg(r.total)} chili in tutto, ${r.percent}% del CR`,
   )
 }
 
@@ -55,18 +55,18 @@ export function describeTotalLoad(total: number, bodyweight: number): LoadTag {
   const percent = Math.round((total / bodyweight) * 100)
   return offloadTag(
     roundToHalf(bodyweight - total),
-    [`${formatKg(total)} kg tot`, `${percent}% del peso`],
-    `${formatKg(total)} chili in tutto, ${percent}% del peso`,
+    [`${formatLoadKg(total)} kg tot`, `${percent}% del peso`],
+    `${formatLoadKg(total)} chili in tutto, ${percent}% del peso`,
   )
 }
 
 function offloadTag(offload: number, detail: string[], spokenDetail: string): LoadTag {
   if (offload > 0) {
-    const kg = formatKg(offload)
+    const kg = formatLoadKg(offload)
     return { kind: 'offload', label: 'Togli', value: `${kg} kg`, detail, spoken: `Togli ${kg} chili. ${spokenDetail}` }
   }
   if (offload < 0) {
-    const kg = formatKg(-offload)
+    const kg = formatLoadKg(-offload)
     return { kind: 'ballast', label: 'Zavorra', value: `+${kg} kg`, detail, spoken: `Zavorra più ${kg} chili. ${spokenDetail}` }
   }
   return {

@@ -80,6 +80,8 @@ interface SettingsStore extends AppSettings {
   setBarKg: (kg: number) => void
   /** Adds the plate size to the gym's plates, or takes it away */
   togglePlate: (kg: number) => void
+  /** The step "Il carico di oggi" moves the grip's load by */
+  setHangStep: (grip: string, kg: number) => void
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -103,6 +105,7 @@ export const useSettingsStore = create<SettingsStore>()(
       timerPresets: [],
       barKg: DEFAULT_BAR_KG,
       plates: DEFAULT_PLATES,
+      hangSteps: {},
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -166,7 +169,9 @@ export const useSettingsStore = create<SettingsStore>()(
           plates: s.plates.includes(kg)
             ? s.plates.filter((p) => p !== kg)
             : [...s.plates, kg].sort((a, b) => b - a)
-        }))
+        })),
+      setHangStep: (grip, kg) =>
+        set((s) => ({ hangSteps: { ...s.hangSteps, [grip]: kg } }))
     }),
     {
       name: 'LSDita-settings'

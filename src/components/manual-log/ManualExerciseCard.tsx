@@ -8,9 +8,10 @@ import { getExerciseTechLine, getExerciseVolume } from '../../utils/exerciseLabe
 import { changeSet, doneExercise, type ManualExercise } from '../../utils/manualLog'
 import { DEFAULT_KG_STEP } from '../../utils/setLog'
 import { kgText } from '../../utils/plates'
-import { formatKg } from '../../utils/benchmarks'
-import { canAdjustLoad, describeAdjust, HANG_LOAD_STEP, MAX_HANG_ADJUST } from '../../utils/hangLoad'
+import { formatLoadKg } from '../../utils/benchmarks'
+import { canAdjustLoad, describeAdjust, hangStepFor, MAX_HANG_ADJUST, roundAdjust } from '../../utils/hangLoad'
 import { useSetLogStore } from '../../store/useSetLogStore'
+import { useSettingsStore } from '../../store/useSettingsStore'
 
 /** Sets one exercise can be given in the form */
 const MAX_SETS = 20
@@ -40,6 +41,8 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
   const setKgStep = useSetLogStore((s) => s.setKgStep)
   const kgStep = pickedStep ?? exercise.kgStep ?? DEFAULT_KG_STEP
   const name = exercise.name
+  /** The hangboard step picked for the grip in "Il carico di oggi" */
+  const hangStep = useSettingsStore((s) => hangStepFor(s.hangSteps, exercise.name))
 
   function setSet(i: number, value: LoggedSet) {
     const next = changeSet(state.sets, touched, i, value)
@@ -222,11 +225,11 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
             <MiniStepper
               label="Carico"
               hint={state.loadAdjust ? describeAdjust(state.loadAdjust) : 'come la scheda'}
-              value={`${formatKg(exercise.resolvedLoad.total)} kg`}
+              value={`${formatLoadKg(exercise.resolvedLoad.total)} kg`}
               name={`Carico di ${name}`}
-              onDec={() => onChange({ ...state, loadAdjust: state.loadAdjust - HANG_LOAD_STEP })}
-              onInc={() => onChange({ ...state, loadAdjust: state.loadAdjust + HANG_LOAD_STEP })}
-              decDisabled={state.loadAdjust <= -MAX_HANG_ADJUST || exercise.resolvedLoad.total - HANG_LOAD_STEP < 0}
+              onDec={() => onChange({ ...state, loadAdjust: roundAdjust(state.loadAdjust - hangStep) })}
+              onInc={() => onChange({ ...state, loadAdjust: roundAdjust(state.loadAdjust + hangStep) })}
+              decDisabled={state.loadAdjust <= -MAX_HANG_ADJUST || exercise.resolvedLoad.total - hangStep < 0}
               incDisabled={state.loadAdjust >= MAX_HANG_ADJUST}
             />
           )}

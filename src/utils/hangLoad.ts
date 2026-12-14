@@ -1,8 +1,22 @@
 import type { CompletedWorkout, Exercise, ResolvedLoad } from '../types'
-import { describeOffload, formatKg, formatResolvedLoad } from './benchmarks'
+import { describeOffload, formatLoadKg, formatResolvedLoad } from './benchmarks'
 
-/** Kilos one tap on "−" / "+" moves the hangboard load */
-export const HANG_LOAD_STEP = 1
+/** Kilos one tap on "−" / "+" can move the hangboard load: the plates that go on the belt */
+export const HANG_LOAD_STEPS = [0.5, 1, 1.25, 2.5] as const
+
+/** The step until one is picked for the grip */
+export const DEFAULT_HANG_STEP = 1
+
+/** The step picked for the grip, or the default one (a step no longer offered counts as none) */
+export function hangStepFor(steps: Readonly<Record<string, number>> | undefined, grip: string): number {
+  const step = steps?.[grip]
+  return HANG_LOAD_STEPS.some((s) => s === step) ? step! : DEFAULT_HANG_STEP
+}
+
+/** Kilos moved in the session, kept to the hundredth so steps of 1,25 never drift */
+export function roundAdjust(kg: number): number {
+  return Math.round(kg * 100) / 100
+}
 
 /** How far the session may move the card's load, either way */
 export const MAX_HANG_ADJUST = 20
@@ -27,7 +41,7 @@ export function withLoadAdjust(exercise: Exercise, delta: number | undefined): E
 
 /** "+2 kg sulla scheda", "−1 kg sulla scheda" */
 export function describeAdjust(delta: number): string {
-  return `${delta > 0 ? '+' : '−'}${formatKg(Math.abs(delta))} kg sulla scheda`
+  return `${delta > 0 ? '+' : '−'}${formatLoadKg(Math.abs(delta))} kg sulla scheda`
 }
 
 /** One session of a hangboard exercise, as hung */
@@ -82,13 +96,13 @@ export function hangHistories(workouts: readonly CompletedWorkout[]): HangHistor
 
 /** "zavorra +3 kg · 70 kg tot" */
 export function describeHangSession(s: HangSession): string {
-  return `${describeOffload(s.offload)} · ${formatKg(s.total)} kg tot`
+  return `${describeOffload(s.offload)} · ${formatLoadKg(s.total)} kg tot`
 }
 
 /** The last session against the one before: "+1 kg", "−2 kg", "=" (null the first time) */
 export function hangChange(sessions: readonly HangSession[]): { label: string; tone: 'up' | 'down' | 'same' } | null {
   if (sessions.length < 2) return null
-  const diff = Math.round((sessions[sessions.length - 1].total - sessions[sessions.length - 2].total) * 10) / 10
+  const diff = roundAdjust(sessions[sessions.length - 1].total - sessions[sessions.length - 2].total)
   if (diff === 0) return { label: '=', tone: 'same' }
-  return { label: `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))} kg`, tone: diff > 0 ? 'up' : 'down' }
+  return { label: `${diff > 0 ? '+' : '−'}${formatLoadKg(Math.abs(diff))} kg`, tone: diff > 0 ? 'up' : 'down' }
 }
