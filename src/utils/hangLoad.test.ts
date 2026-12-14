@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { CompletedWorkout, Exercise, ResolvedLoad } from '../types'
-import { adjustResolvedLoad, canAdjustLoad, describeAdjust, hangChange, hangHistories, withLoadAdjust } from './hangLoad'
+import {
+  adjustResolvedLoad,
+  canAdjustLoad,
+  DEFAULT_HANG_STEP,
+  describeAdjust,
+  hangChange,
+  hangHistories,
+  hangStepFor,
+  roundAdjust,
+  withLoadAdjust,
+} from './hangLoad'
 import { recordExercise } from './lastTime'
 import { getLoadTag } from './loadTag'
 
@@ -44,6 +54,14 @@ describe('the hangboard load moved in the session', () => {
     expect(describeAdjust(-1)).toBe('−1 kg sulla scheda')
   })
 
+  it('shows the 1,25 kg plates as they are, never rounded to 1,3', () => {
+    const moved = withLoadAdjust(trave, roundAdjust(1.25 + 2.5))
+    expect(moved.weight).toBe('71,75 kg tot · zavorra +4,75 kg')
+    expect(getLoadTag(moved)).toMatchObject({ value: '+4,75 kg', detail: ['71,75 kg tot', 'scheda 68'] })
+    expect(describeAdjust(-1.25)).toBe('−1,25 kg sulla scheda')
+    expect(roundAdjust(0.1 + 0.2)).toBe(0.3)
+  })
+
   it('saves the load as hung, with the card one when moved', () => {
     expect(recordExercise(withLoadAdjust(trave, -1), 3, 3).load).toEqual({ total: 67, offload: 0, planned: 68 })
     expect(recordExercise(trave, 3, 3).load).toEqual({ total: 68, offload: -1 })
@@ -71,6 +89,16 @@ const session = (id: string, date: string, total: number, planned?: number): Com
     },
     { exerciseId: 'y', name: 'Hammer curl', setsDone: 3, setsPlanned: 3, weight: 'manubri medi' },
   ],
+})
+
+describe('the step per grip', () => {
+  it('is the one picked for the grip, else 1 kg', () => {
+    const steps = { 'Trave mano aperta 20 mm': 1.25, 'Vecchia presa': 3 }
+    expect(hangStepFor(steps, 'Trave mano aperta 20 mm')).toBe(1.25)
+    expect(hangStepFor(steps, 'Trave semi-arcuata 20 mm')).toBe(DEFAULT_HANG_STEP)
+    expect(hangStepFor(steps, 'Vecchia presa')).toBe(1)
+    expect(hangStepFor(undefined, 'x')).toBe(1)
+  })
 })
 
 describe('Progressi → Trave', () => {

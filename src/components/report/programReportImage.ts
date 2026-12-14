@@ -2,7 +2,7 @@ import type { ProgramReport, ReportStep } from '../../utils/programReport'
 import { isNewMax } from '../../utils/programReport'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { formatKg, type Trend } from '../../utils/benchmarks'
-import { FONTS, fit, loadFonts, palette, posterBox, posterText, roundRect, sunburst, type Palette } from '../pt/weekReportImage'
+import { FONTS, fit, loadFonts, palette, posterBox, posterText, roundRect, sunburst, type Palette } from '../ui/posterCanvas'
 
 /** Instagram portrait (4:5), like the week poster */
 export const PROGRAM_REPORT_WIDTH = 1080

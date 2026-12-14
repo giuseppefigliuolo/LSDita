@@ -20,6 +20,14 @@ export function formatKg(n: number): string {
   return (Math.round(n * 10) / 10).toString().replace('.', ',')
 }
 
+/**
+ * Kilos of a hangboard load, to the quarter kilo: the 1,25 kg plates on the
+ * belt are shown as they are ("3,75"), where formatKg would round to "3,8"
+ */
+export function formatLoadKg(n: number): string {
+  return (Math.round(n * 100) / 100).toString().replace('.', ',')
+}
+
 export function roundToHalf(n: number): number {
   return Math.round(n * 2) / 2
 }
@@ -130,8 +138,8 @@ export function resolveLoad(
 }
 
 export function describeOffload(offload: number): string {
-  if (offload > 0) return `togli ${formatKg(offload)} kg`
-  if (offload < 0) return `zavorra +${formatKg(-offload)} kg`
+  if (offload > 0) return `togli ${formatLoadKg(offload)} kg`
+  if (offload < 0) return `zavorra +${formatLoadKg(-offload)} kg`
   return 'peso corporeo'
 }
 
@@ -139,7 +147,7 @@ export function formatResolvedLoad(r: ResolvedLoad): string {
   if (r.total == null || r.offload == null) {
     return `${r.percent}% del CR · inserisci il CR nei Test`
   }
-  return `${formatKg(r.total)} kg tot · ${describeOffload(r.offload)}`
+  return `${formatLoadKg(r.total)} kg tot · ${describeOffload(r.offload)}`
 }
 
 export function getBodyweight(config: BenchmarkConfig, stored: number | null): number {

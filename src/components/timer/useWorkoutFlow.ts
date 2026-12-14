@@ -10,7 +10,7 @@ import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
 import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
 import { recordExercise } from '../../utils/lastTime'
-import { canAdjustLoad, MAX_HANG_ADJUST, withLoadAdjust } from '../../utils/hangLoad'
+import { canAdjustLoad, MAX_HANG_ADJUST, roundAdjust, withLoadAdjust } from '../../utils/hangLoad'
 import {
   getIndexAfter,
   getJumpsetPartner,
@@ -186,7 +186,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     (delta: number) => {
       if (!baseExercise || !canAdjustLoad(baseExercise)) return
       setLoadAdjust((all) => {
-        const next = Math.max(-MAX_HANG_ADJUST, Math.min(MAX_HANG_ADJUST, (all[exerciseIndex] ?? 0) + delta))
+        const next = roundAdjust(Math.max(-MAX_HANG_ADJUST, Math.min(MAX_HANG_ADJUST, (all[exerciseIndex] ?? 0) + delta)))
         // Never below nothing hanging: the total stays above zero
         if (baseExercise.resolvedLoad!.total! + next <= 0) return all
         const out = { ...all }

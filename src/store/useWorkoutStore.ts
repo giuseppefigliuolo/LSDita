@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { computeStreak } from '../utils/streak'
 import type { CompletedWorkout, ExerciseNote, ProgramId, WorkoutNote } from '../types'
 import { DEFAULT_PROGRAM, isPtProgram } from './useSettingsStore'
 
@@ -24,7 +23,6 @@ interface WorkoutStore {
   deleteExerciseNote: (id: string) => void
   getExerciseNotes: (exerciseId: string) => ExerciseNote[]
   getCompletedCount: () => number
-  getStreak: () => number
   resetAll: () => void
 }
 
@@ -85,8 +83,6 @@ export const useWorkoutStore = create<WorkoutStore>()(
 
       getCompletedCount: () =>
         get().completedWorkouts.filter((w) => !w.partial).length,
-
-      getStreak: () => computeStreak(get().completedWorkouts.map((w) => w.date)),
 
       resetAll: () =>
         set({

@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.32.0',
+    date: '2026-12-14',
+    title: 'Il passo dei dischi che hai alla trave',
+    items: [
+      'In "Il carico di oggi" scegli il passo: 0,5, 1, 1,25 o 2,5 kg, come i dischi che metti sulla cintura. Ogni presa ricorda il suo.',
+      'I carichi della trave ora mostrano anche i quarti di chilo: +3,75 kg resta +3,75, non diventa 3,8.',
+    ],
+  },
+  {
     version: '1.31.0',
     date: '2026-12-11',
     title: 'Il carico vero sulla trave e il bilancio del programma',
