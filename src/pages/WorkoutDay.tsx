@@ -46,6 +46,9 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.2 } }
 }
 
+/** Room between the last of the page and the fixed bar, scrolled to the end */
+const DAY_END_ROOM = 32
+
 export default function WorkoutDay() {
   const { weekNumber, dayOfWeek } = useParams<{
     weekNumber: string
@@ -60,7 +63,9 @@ export default function WorkoutDay() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [weekNumber, dayOfWeek])
-  // The fixed CTA bar must never cover the last exercise: pad the page by its height.
+  // The fixed CTA bar must never cover the last of the page ("Fatta senza
+  // telefono?", "Segna come completata"): pad the page by its height, plus
+  // room so the last card doesn't sit right on the bar's border.
   const [barRef, barHeight] = useElementHeight<HTMLDivElement>(104)
   const { selectedProgram } = useSettingsStore()
   const { completedWorkouts, markComplete } = useWorkoutStore()
@@ -152,7 +157,7 @@ export default function WorkoutDay() {
 
       <motion.div
         className="px-5 pt-2 max-w-lg mx-auto"
-        style={{ paddingBottom: barHeight }}
+        style={{ paddingBottom: barHeight + DAY_END_ROOM }}
         variants={stagger}
         initial="hidden"
         animate="show"

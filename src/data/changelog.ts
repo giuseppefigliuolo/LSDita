@@ -20,6 +20,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.34.2',
+    date: '2026-12-14',
+    title: 'Più respiro in fondo alla sessione',
+    items: [
+      'Scorrendo fino in fondo a una sessione, "Fatta senza telefono?" e "Segna la sessione come completata" non stanno più attaccati alla barra con "Inizia allenamento": ora c\'è spazio sotto.',
+    ],
+  },
+  {
     version: '1.34.1',
     date: '2026-12-14',
     title: 'Il bilancio conta solo le tue sessioni del programma',
