@@ -1,5 +1,7 @@
-import type { BenchmarkTest, Climb, CompletedWorkout, LoggedSet, ProgramId, SetLogEntry, TrainingProgram } from '../types'
+import type { BenchmarkTest, Climb, CompletedWorkout, DayType, LoggedSet, ProgramId, SetLogEntry, TrainingProgram } from '../types'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
+import { isPtProgram } from '../store/useSettingsStore'
+import { isGymWorkout } from '../hooks/useModeWorkouts'
 import { formatKg, formatLoadKg, getResult, parseNumber, type Trend } from './benchmarks'
 import { gradeIndex, maxGrade } from './climbGrades'
 import { parseLocalDate, toLocalISODate } from './dateUtils'
@@ -62,6 +64,26 @@ export function programPeriod(program: TrainingProgram, userStart: string | null
   const end = parseLocalDate(start)
   end.setDate(end.getDate() + program.durationWeeks * 7 - 1)
   return { start, end: toLocalISODate(end) }
+}
+
+/**
+ * The program's sessions. One saved before 1.28.0 has no program: it counts
+ * by its date, unless it's the gym's in a climbing program (a `weights` day)
+ * or a kind of day the program doesn't have (a travel `power_endurance` in
+ * the Lead weeks).
+ */
+function programWorkouts(
+  workouts: readonly CompletedWorkout[],
+  program: TrainingProgram,
+  period: { start: string; end: string },
+): CompletedWorkout[] {
+  const gym = isPtProgram(program.id as ProgramId)
+  const dayTypes = new Set<DayType>(program.weeks.flatMap((w) => w.days.map((d) => d.type)))
+  return workouts.filter((w) =>
+    w.programId
+      ? w.programId === program.id
+      : w.date >= period.start && w.date <= period.end && isGymWorkout(w) === gym && dayTypes.has(w.dayType),
+  )
 }
 
 function trendOf(diff: number, lowerIsBetter = false): Trend {
@@ -176,7 +198,7 @@ export function buildProgramReport({
   if (!period) return null
   const { start, end } = period
   const inProgram = (date: string) => date >= start && date <= end
-  const mine = workouts.filter((w) => (w.programId ? w.programId === program.id : inProgram(w.date)))
+  const mine = programWorkouts(workouts, program, period)
   const climbsIn = climbs.filter((c) => inProgram(c.date))
   const before = climbs.filter((c) => c.date < start)
   return {

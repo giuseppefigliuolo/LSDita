@@ -94,4 +94,23 @@ describe('Bilancio del programma', () => {
     expect(report.hangs).toEqual([])
     expect(posterRows(report).length).toBeGreaterThan(0)
   })
+
+  it("leaves out the sessions saved with no program that aren't the program's: a gym day, another program's kind of day", () => {
+    const old = { programId: undefined }
+    const report = buildProgramReport({
+      program,
+      userStart: null,
+      results: {},
+      workouts: [
+        workout('lead', '2026-10-14', { ...old, dayType: 'lead', dayTitle: 'Lead' }),
+        workout('gym', '2026-10-15', { ...old, dayType: 'weights', dayTitle: 'Giorno A' }),
+        workout('travel', '2026-10-16', { ...old, dayType: 'power_endurance', dayTitle: 'Resistenza' }),
+        workout('before', '2026-09-30', { ...old, dayType: 'lead', dayTitle: 'Lead' }),
+      ],
+      entries: [],
+      climbs: [],
+      today: '2026-12-11',
+    })!
+    expect(report.sessions).toBe(1)
+  })
 })
