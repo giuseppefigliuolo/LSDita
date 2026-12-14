@@ -41,7 +41,8 @@ test('PT progress saves a dated body measurement and shows its trend', async ({ 
 
   await expect(page.getByTestId('measure-weightKg')).toContainText('78,4')
   await expect(page.getByTestId('measure-vita')).toContainText('84cm')
-  await expect(page.getByText(/vita 84 cm/)).toBeVisible()
+  // Non-breaking spaces keep "84 cm" on one line: \s matches them
+  await expect(page.getByText(/vita\s84\scm/)).toBeVisible()
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-body') ?? 'null'))
   expect(saved.state.entries).toMatchObject([{ date: '2026-12-09', weightKg: 78.4, vita: 84 }])
 })
@@ -51,7 +52,7 @@ test('PT week report renders a dated share image and can be downloaded', async (
   await page.goto('#/progress')
   await page.getByRole('button', { name: 'Condividi settimana' }).click()
   await expect(page.getByTestId('share-week-sheet')).toBeVisible()
-  await expect(page.getByTestId('share-week-image')).toHaveAttribute('alt', 'Riepilogo della settimana 7–13 dic')
+  await expect(page.getByTestId('share-week-image')).toHaveAttribute('alt', 'Riepilogo della settimana 1, 7–13 dic')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Scarica PNG' }).click()
   const file = await download
@@ -63,11 +64,12 @@ test('a set that beats the seeded history shows the new record', async ({ page }
   await seedPt(page)
   await page.addInitScript(() => {
     localStorage.setItem('LSDita-set-log', JSON.stringify({
-      state: { entries: [{
-        id: 'gc-panca:2026-12-01', track: 'gc-panca', exerciseName: 'Panca piana',
-        programId: 'chiurazzi_ottobre', weekNumber: 1, date: '2026-12-01', runId: '1',
+      // Three days of history: records open after RECORD_WARMUP_SESSIONS days of a lift
+      state: { entries: ['2026-11-24', '2026-11-27', '2026-12-01'].map((date, i) => ({
+        id: `gc-panca:${i + 1}`, track: 'gc-panca', exerciseName: 'Panca piana',
+        programId: 'chiurazzi_ottobre', weekNumber: 1, date, runId: String(i + 1),
         sets: [{ kg: 80, reps: 6 }],
-      }] }, version: 0,
+      })) }, version: 0,
     }))
   })
   await page.goto('#/workout/1/b/active')
@@ -75,8 +77,8 @@ test('a set that beats the seeded history shows the new record', async ({ page }
   await page.getByRole('textbox', { name: 'Ripetizioni' }).fill('8')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
   await expect(page.getByTestId('new-record-celebration')).toContainText('NUOVO RECORD!')
-  await expect(page.getByTestId('new-record-progression')).toContainText('80×6')
-  await expect(page.getByTestId('new-record-progression')).toContainText('80×8')
+  await expect(page.getByTestId('new-record-progression')).toContainText('80kg×6')
+  await expect(page.getByTestId('new-record-progression')).toContainText('80kg×8')
 })
 
 test('dropset logs two lighter sets after the main set', async ({ page }) => {
