@@ -1,0 +1,100 @@
+import { useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import Button from '../ui/Button'
+import { useFallStore } from '../../store/useFallStore'
+import { useBenchmarkStore } from '../../store/useBenchmarkStore'
+import { useToday } from '../../hooks/useToday'
+import type { BenchmarkConfig } from '../../types'
+import {
+  bestFallLevel,
+  describeAdvice,
+  fallLevel,
+  FALL_TEST_ID,
+  FALLS_PER_LEVEL,
+  fallTestPhase,
+  formatFallSession,
+  nextFallLevel,
+  testFallLevel,
+} from '../../utils/fallLadder'
+import { getResult } from '../../utils/benchmarks'
+import { RADIUS, SHADOW } from '../../styles/tokens'
+import { AnxietyChip, FallRungs } from './FallParts'
+import FallLogSheet from './FallLogSheet'
+
+/**
+ * "Scala del volo" in the lead session, under the section about the falls:
+ * the level to fall from today and why (the program's rules), then
+ * "Segna i voli". Once logged: how it went and the level for next time.
+ */
+export default function FallLadderCard({
+  programId,
+  benchmarks,
+  weekNumber,
+}: {
+  programId: string
+  benchmarks?: BenchmarkConfig
+  weekNumber: number
+}) {
+  const today = useToday()
+  const sessions = useFallStore((s) => s.sessions)
+  const results = useBenchmarkStore((s) => s.results)
+  const [logging, setLogging] = useState(false)
+
+  const testLevel = testFallLevel(benchmarks, results, programId)
+  const done = sessions.find((s) => s.date === today)
+  const advice = nextFallLevel(sessions, done ? { testLevel } : { before: today, testLevel })
+  const rung = fallLevel(advice.level)
+  const phase = fallTestPhase(benchmarks, weekNumber)
+  const test =
+    phase && benchmarks
+      ? { programId, phase, current: getResult(benchmarks, results, programId, phase.id, FALL_TEST_ID) }
+      : null
+
+  return (
+    <section
+      aria-labelledby="fall-card-title"
+      className="border-[2.5px] border-plum bg-pastel-lavender px-4 py-3.5"
+      style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
+      data-testid="fall-ladder-card"
+    >
+      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">Scala del volo</p>
+      {done ? (
+        <>
+          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-plum">
+            Voli di oggi segnati
+          </h3>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-plum" data-testid="fall-done">
+            <span>{formatFallSession(done)}</span>
+            <AnxietyChip anxiety={done.anxiety} />
+          </p>
+          <p className="mt-2 text-sm text-plum" data-testid="fall-next-level">
+            La prossima volta: <span className="font-extrabold">livello {advice.level}</span> · {rung.title}
+          </p>
+          <p className="mt-0.5 text-[13px] leading-snug text-plum-soft">{describeAdvice(advice)}</p>
+        </>
+      ) : (
+        <>
+          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-plum" data-testid="fall-today-level">
+            Livello {advice.level} · {rung.title}
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-plum">{rung.detail}</p>
+          <p className="mt-1 text-[13px] leading-snug text-plum-soft" data-testid="fall-why">
+            {describeAdvice(advice)} {FALLS_PER_LEVEL} voli a questo livello, in strapiombo.
+          </p>
+        </>
+      )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <FallRungs next={advice.level} best={bestFallLevel(sessions)} />
+        <Button size="sm" variant={done ? 'ghost' : 'accent'} onClick={() => setLogging(true)}>
+          {done ? 'Correggi' : 'Segna i voli'}
+        </Button>
+      </div>
+
+      <AnimatePresence>
+        {logging && (
+          <FallLogSheet initial={done} testLevel={testLevel} test={test} onClose={() => setLogging(false)} />
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}

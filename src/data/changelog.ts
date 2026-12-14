@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.35.0',
+    date: '2026-12-14',
+    title: 'La scala del volo e la piramide dei gradi',
+    items: [
+      'Nella sessione Lead, sotto "Voli", c\'è la scala del volo: ti dice da che livello volare oggi e perché. Con "Segna i voli" scrivi livello, quanti voli e l\'ansia più alta, e l\'app segue le regole del programma: sali dopo due sedute di fila con ansia fino a 3, torni indietro di un livello se supera 7.',
+      'Nelle settimane di test i voli vanno anche nel test "Scala del volo". In Progressi trovi tutte le sedute, il livello della prossima e i gradini già fatti.',
+      'Nel Logbook c\'è la piramide dei gradi: falesia, boulder e palestra separate, tutte le chiuse o solo a vista e flash. Sotto l\'obiettivo vedi quante vie ti servono per ogni grado e quante ne mancano; con ‹ › scegli un altro obiettivo.',
+      'La piramide si condivide come immagine, come il bilancio.',
+    ],
+  },
+  {
     version: '1.34.1',
     date: '2026-12-14',
     title: 'Il bilancio conta solo le tue sessioni del programma',

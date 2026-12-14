@@ -250,7 +250,8 @@
           "guide": [
             {
               "title": "Test · volo",
-              "body": "Prova la scala del volo e segna fino a che livello arrivi e la tua ansia da 0 a 10."
+              "body": "Prova la scala del volo e segna fino a che livello arrivi e la tua ansia da 0 a 10.",
+              "fallLadder": true
             },
             {
               "title": "Video",
@@ -690,7 +691,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -1197,7 +1199,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -1704,7 +1707,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -2254,7 +2258,8 @@
           "guide": [
             {
               "title": "Test · volo",
-              "body": "Prova la scala del volo e segna livello e ansia da 0 a 10."
+              "body": "Prova la scala del volo e segna livello e ansia da 0 a 10.",
+              "fallLadder": true
             },
             {
               "title": "Voli",
@@ -2770,7 +2775,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -3460,7 +3466,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -4065,7 +4072,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -4670,7 +4678,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -5259,7 +5268,8 @@
             {
               "title": "Voli",
               "duration": "10'",
-              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male."
+              "body": "Subito dopo il riscaldamento, prima del blocco principale. Da freschi controlli meglio la posizione di caduta e la paura cala più in fretta. Da stanchi impari solo a cadere male.",
+              "fallLadder": true
             },
             {
               "title": "Blocco principale",
@@ -5777,7 +5787,8 @@
             },
             {
               "title": "Test · volo",
-              "body": "Prova la scala del volo e segna livello e ansia da 0 a 10."
+              "body": "Prova la scala del volo e segna livello e ansia da 0 a 10.",
+              "fallLadder": true
             },
             {
               "title": "Voli",

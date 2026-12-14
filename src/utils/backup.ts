@@ -10,12 +10,14 @@ import {
 } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useBodyStore } from '../store/useBodyStore'
+import { fallSessionId, useFallStore } from '../store/useFallStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import type {
   AppSettings,
   BodyEntry,
   Climb,
   CompletedWorkout,
+  FallSession,
   LoggedSet,
   ProgramId,
   SetLogEntry,
@@ -31,6 +33,8 @@ import { presetName, TIMER_LIMITS } from './freeTimer'
 import { PLATE_CHOICES } from './plates'
 import { HANG_LOAD_STEPS } from './hangLoad'
 import { isKgStep } from './setLog'
+import { TOP_LEVEL } from './fallLadder'
+import { gradeIndex } from './climbGrades'
 
 /**
  * 2: adds logbook, edited sessions and the custom program. 3: adds the
@@ -39,9 +43,10 @@ import { isKgStep } from './setLog'
  * mini-sets of the set log, and the bar and plates to the settings.
  * 6: a start date per program (`programStartDates`; `programStartDate`
  * stays, the selected program's, for older versions of the app) and the
- * kilo steps picked per lift
+ * kilo steps picked per lift. 7: the falls of the "scala del volo" and the
+ * grade pyramid's goals picked by hand (in the logbook section)
  */
-const BACKUP_VERSION = 6
+const BACKUP_VERSION = 7
 
 /**
  * Progress photos go in the file while they fit in this many characters
@@ -174,6 +179,31 @@ function sanitizeExtras(raw: unknown): SetLogEntry['extras'] | undefined {
     if (sets.length > 0) out[setNumber] = sets
   }
   return Object.keys(out).length > 0 ? out : undefined
+}
+
+function isWhole(x: unknown, min: number, max: number): x is number {
+  return typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max
+}
+
+/** One session per day with a level on the ladder, a count and an anxiety 0–10; the rest is dropped */
+function sanitizeFalls(raw: unknown[]): FallSession[] {
+  const byDay = new Map<string, FallSession>()
+  for (const s of raw) {
+    if (!isObject(s) || typeof s.date !== 'string' || !ISO_DAY.test(s.date)) continue
+    if (!isWhole(s.level, 1, TOP_LEVEL) || !isWhole(s.falls, 1, 99) || !isWhole(s.anxiety, 0, 10)) continue
+    byDay.set(s.date, { id: fallSessionId(s.date), date: s.date, level: s.level, falls: s.falls, anxiety: s.anxiety })
+  }
+  return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date))
+}
+
+/** Pyramid goals by "kind:mode": grades on the scale only */
+function sanitizePyramidGoals(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (!isObject(raw)) return out
+  for (const [key, grade] of Object.entries(raw)) {
+    if (typeof grade === 'string' && gradeIndex(grade) >= 0) out[key] = grade
+  }
+  return out
 }
 
 const BODY_FIELDS = ['weightKg', 'braccio', 'petto', 'vita', 'fianchi', 'coscia'] as const
@@ -373,7 +403,7 @@ export function buildBackup(): string {
   const { programStartDates, completedWorkouts, notes, exerciseNotes } =
     useWorkoutStore.getState()
   const { results, bodyweightKg } = useBenchmarkStore.getState()
-  const { climbs } = useLogbookStore.getState()
+  const { climbs, pyramidGoals } = useLogbookStore.getState()
   const {
     customProgram,
     dayOverrides,
@@ -424,11 +454,12 @@ export function buildBackup(): string {
       notes,
       exerciseNotes,
       benchmarks: { results, bodyweightKg },
-      logbook: { climbs },
+      logbook: { climbs, pyramidGoals },
       program: { customProgram, dayOverrides },
       settings,
       setLog: { entries, kgSteps },
       body: { entries: body },
+      falls: { sessions: useFallStore.getState().sessions },
     },
     null,
     2,
@@ -472,6 +503,13 @@ export function restoreBackup(json: string): RestoreResult {
 
   if (isObject(data.logbook) && Array.isArray(data.logbook.climbs)) {
     useLogbookStore.setState({ climbs: sanitizeClimbs(data.logbook.climbs) })
+  }
+  if (isObject(data.logbook) && isObject(data.logbook.pyramidGoals)) {
+    useLogbookStore.setState({ pyramidGoals: sanitizePyramidGoals(data.logbook.pyramidGoals) })
+  }
+
+  if (isObject(data.falls) && Array.isArray(data.falls.sessions)) {
+    useFallStore.setState({ sessions: sanitizeFalls(data.falls.sessions) })
   }
 
   if (isObject(data.setLog) && Array.isArray(data.setLog.entries)) {

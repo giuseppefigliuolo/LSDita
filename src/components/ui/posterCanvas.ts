@@ -1,6 +1,7 @@
 /**
  * The Poster look drawn on a canvas, shared by the gym's week poster
- * (pt/weekReportImage) and the climbing Bilancio (report/programReportImage):
+ * (pt/weekReportImage), the climbing Bilancio (report/programReportImage) and
+ * the grade pyramid (logbook/pyramidImage):
  * fonts, palette, outlined boxes, lettering and the sunburst.
  */
 
@@ -24,6 +25,7 @@ export function palette() {
     sun: v('sun'),
     mustard: v('mustard'),
     red: v('poster-red'),
+    green: v('green'),
     coral: v('pastel-coral'),
     mint: v('pastel-mint'),
     butter: v('pastel-butter'),

@@ -135,3 +135,18 @@ const WEEKDAYS_IT = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì'
 export function formatWeekdayDateIT(date: Date): string {
   return `${WEEKDAYS_IT[date.getDay()]} ${date.getDate()} ${MONTHS_IT[date.getMonth()].toLowerCase()} ${date.getFullYear()}`
 }
+
+const WEEKDAYS_SHORT_IT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
+
+/** "gio 10 dic" */
+export function formatShortWeekdayIT(iso: string): string {
+  const d = parseLocalDate(iso)
+  return `${WEEKDAYS_SHORT_IT[d.getDay()]} ${d.getDate()} ${MONTHS_IT[d.getMonth()].slice(0, 3).toLowerCase()}`
+}
+
+/** The local day `days` after (or before, negative) a YYYY-MM-DD */
+export function shiftDays(iso: string, days: number): string {
+  const d = parseLocalDate(iso)
+  d.setDate(d.getDate() + days)
+  return toLocalISODate(d)
+}

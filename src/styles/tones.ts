@@ -1,5 +1,6 @@
 import { COLOR, tint } from './tokens'
 import type { LoadTagKind } from '../utils/loadTag'
+import type { AnxietyBand } from '../utils/fallLadder'
 
 /**
  * Colour families for form fields and cards: soft fill (a poster pastel, 60%
@@ -31,4 +32,11 @@ export const LOAD_TAG_TONES: Record<
   bodyweight: { fill: tint(COLOR.pastelButter, 35),   label: COLOR.mustardInk,   labelText: COLOR.paper, value: COLOR.mustardInk },
   missing:    { fill: COLOR.paper,                    label: COLOR.danger,       labelText: COLOR.paper, value: COLOR.plum },
   free:       { fill: tint(COLOR.pastelLavender, 35), label: COLOR.violet,       labelText: COLOR.paper, value: COLOR.plum },
+}
+
+/** The falls' anxiety: calm in green, the middle in gold, a bad fall in red (the rules' three bands) */
+export const ANXIETY_TONES: Record<AnxietyBand, { bg: string; text: string; border: string }> = {
+  calm: { bg: TONES.green.soft, text: TONES.green.label, border: TONES.green.ring },
+  mid: { bg: TONES.accent.soft, text: TONES.accent.label, border: TONES.accent.ring },
+  bad: { bg: TONES.primary.soft, text: TONES.primary.label, border: TONES.primary.ring },
 }

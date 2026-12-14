@@ -5,6 +5,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import TrainingCalendar from '../components/progress/TrainingCalendar'
 import HistoryList from '../components/progress/HistoryList'
 import HangLoadsProgress from '../components/progress/HangLoadsProgress'
+import FallLadderProgress from '../components/progress/FallLadderProgress'
 import LiftsProgress from '../components/progress/LiftsProgress'
 import BodyProgress from '../components/progress/BodyProgress'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
@@ -93,6 +94,8 @@ export default function ProgressPage() {
       <LiftsProgress program={program} />
 
       {!ptMode && <HangLoadsProgress workouts={completedWorkouts} />}
+
+      {!ptMode && <FallLadderProgress program={program} programId={selectedProgram} />}
 
       {ptMode && <BodyProgress />}
 

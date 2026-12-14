@@ -143,6 +143,8 @@ export interface GuideSection {
   items?: string[]
   /** Rendered after the exercises list instead of before */
   afterExercises?: boolean
+  /** Where the falls happen: the "Scala del volo" card follows this section, to log the day's falls */
+  fallLadder?: boolean
 }
 
 export interface TrainingDay {
@@ -416,6 +418,22 @@ export interface SetLogEntry {
   sets: (LoggedSet | null)[]
   /** Drops or rest-pause mini-sets done after a set, by set number (1-based) */
   extras?: Record<number, LoggedSet[]>
+}
+
+/**
+ * One session of falls on the "scala del volo" (the program's fall ladder):
+ * the highest level fallen at, how many falls, and the highest anxiety of
+ * the day, 0–10. One per day.
+ */
+export interface FallSession {
+  id: string
+  /** Local date, YYYY-MM-DD */
+  date: string
+  /** 1–7, the rung of the ladder */
+  level: number
+  falls: number
+  /** 0–10, the worst fall of the day */
+  anxiety: number
 }
 
 /** The body measurements of one day (cm, except the weight in kg); a missing one wasn't taken */

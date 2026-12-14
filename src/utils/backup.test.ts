@@ -5,8 +5,9 @@ import { useLogbookStore } from '../store/useLogbookStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useBodyStore } from '../store/useBodyStore'
+import { useFallStore } from '../store/useFallStore'
 import homeProgram from '../data/training-program.json'
-import type { BodyEntry, Climb, CompletedWorkout, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
+import type { BodyEntry, Climb, CompletedWorkout, FallSession, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
 import {
   addPhotosToBackup,
   backupPhotos,
@@ -59,6 +60,8 @@ const bodyEntry: BodyEntry = { id: 'b1', date: '2026-12-07', weightKg: 78.2, vit
 const editedDay = homeProgram.weeks[0].days[0] as unknown as TrainingDay
 const customProgram = { ...homeProgram, name: 'Mio' } as unknown as TrainingProgram
 
+const fall: FallSession = { id: 'falls-2026-12-08', date: '2026-12-08', level: 3, falls: 2, anxiety: 4 }
+
 function seed() {
   useWorkoutStore.setState({
     programStartDates: { lead_autumn_2026: '2026-10-12', chiurazzi_ottobre: '2026-12-02' },
@@ -67,9 +70,10 @@ function seed() {
     exerciseNotes: [],
   })
   useBenchmarkStore.setState({ results: { lead_autumn_2026: { mid: { cr: '84' } } }, bodyweightKg: 67 })
-  useLogbookStore.setState({ climbs: [climb] })
+  useLogbookStore.setState({ climbs: [climb], pyramidGoals: { 'crag:sends': '6c' } })
   useSetLogStore.setState({ entries: [logEntry], kgSteps: { 'gc-trazioni': 1.25 } })
   useBodyStore.setState({ entries: [bodyEntry] })
+  useFallStore.setState({ sessions: [fall] })
   useSettingsStore.setState({
     customProgram,
     dayOverrides: { 'home:1:monday': editedDay },
@@ -119,9 +123,10 @@ const MY_SETTINGS: BackupSettings = {
 function wipe() {
   useWorkoutStore.getState().resetAll()
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
-  useLogbookStore.setState({ climbs: [] })
+  useLogbookStore.setState({ climbs: [], pyramidGoals: {} })
   useSetLogStore.setState({ entries: [], kgSteps: {} })
   useBodyStore.setState({ entries: [] })
+  useFallStore.setState({ sessions: [] })
   useSettingsStore.setState({ customProgram: null, dayOverrides: {}, ...DEFAULT_SETTINGS })
 }
 
@@ -152,10 +157,27 @@ describe('backup round trip', () => {
     expect(useSetLogStore.getState().entries).toEqual([logEntry])
     expect(useBodyStore.getState().entries).toEqual([bodyEntry])
     expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-trazioni': 1.25 })
+    expect(useFallStore.getState().sessions).toEqual([fall])
+    expect(useLogbookStore.getState().pyramidGoals).toEqual({ 'crag:sends': '6c' })
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(6)
+    expect(JSON.parse(buildBackup()).version).toBe(7)
+  })
+
+  it('keeps the falls and the pyramid goals when the backup predates them (version 6)', () => {
+    const v6 = JSON.parse(buildBackup())
+    v6.version = 6
+    delete v6.falls
+    delete v6.logbook.pyramidGoals
+    useFallStore.setState({ sessions: [{ ...fall, level: 5 }] })
+    useLogbookStore.setState({ pyramidGoals: { 'boulder:sends': '7a' } })
+
+    expect(restoreBackup(JSON.stringify(v6))).toEqual({ ok: true })
+
+    expect(useFallStore.getState().sessions).toEqual([{ ...fall, level: 5 }])
+    expect(useLogbookStore.getState().pyramidGoals).toEqual({ 'boulder:sends': '7a' })
+    expect(useLogbookStore.getState().climbs).toEqual([climb])
   })
 
   it('keeps the set log when the backup predates it, and cleans malformed sets', () => {
@@ -458,6 +480,31 @@ describe('older backups', () => {
 })
 
 describe('sanitizing', () => {
+  it('keeps falls on the ladder, one per day, and goals on the scale', () => {
+    const backup = JSON.parse(buildBackup())
+    backup.falls.sessions = [
+      { id: 'x', date: '2026-12-15', level: 4, falls: 3, anxiety: 2 },
+      { date: '2026-12-15', level: 5, falls: 2, anxiety: 6 },
+      { date: '2026-12-01', level: 8, falls: 2, anxiety: 2 },
+      { date: '2026-12-02', level: 2, falls: 0, anxiety: 2 },
+      { date: '2026-12-03', level: 2, falls: 2, anxiety: 11 },
+      { date: 'ieri', level: 2, falls: 2, anxiety: 1 },
+      { date: '2026-12-04', level: '2', falls: 2, anxiety: 1 },
+      'junk',
+      fall,
+    ]
+    backup.logbook.pyramidGoals = { 'crag:sends': '7a', 'crag:onsight': 'V5', 'gym:sends': 7 }
+    wipe()
+
+    restoreBackup(JSON.stringify(backup))
+
+    expect(useFallStore.getState().sessions).toEqual([
+      fall,
+      { id: 'falls-2026-12-15', date: '2026-12-15', level: 5, falls: 2, anxiety: 6 },
+    ])
+    expect(useLogbookStore.getState().pyramidGoals).toEqual({ 'crag:sends': '7a' })
+  })
+
   it('drops malformed climbs, edited sessions and test values', () => {
     const backup = JSON.parse(buildBackup())
     backup.logbook.climbs.push({ name: 'no id' }, 'junk', { ...climb, id: 'c9', pinned: 'yes' })
