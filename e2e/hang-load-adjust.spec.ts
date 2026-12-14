@@ -48,8 +48,10 @@ test('tapping the hangboard load moves it for the sets to come, and the session 
   await sheet.getByRole('button', { name: 'Fatto' }).click()
   await expect(load).toContainText('7 kg')
 
-  // The other two sets, then the end screen
+  // The other two sets, then the end screen: the first time on the grip, no record to beat
   for (let i = 0; i < 5; i++) await page.getByLabel('Salta timer').click()
+  await expect(page.getByText('Allenamento Completato!')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('hang-record-celebration')).toHaveCount(0)
   await page.getByRole('button', { name: 'Salva' }).click()
 
   const saved = await page.evaluate(
@@ -60,7 +62,9 @@ test('tapping the hangboard load moves it for the sets to come, and the session 
   await page.goto('#/progress')
   const row = page.getByTestId('hang-progress').getByTestId('hang-row')
   await expect(row).toContainText('Trave mano aperta 20 mm')
-  await expect(row).toContainText('togli 7 kg · 60 kg tot')
+  // 60 kg at 67 kg of bodyweight
+  await expect(row.getByTestId('hang-row-load')).toHaveText('60 kg tot · 90% PC')
+  await expect(row).toContainText('togli 7 kg')
   await expect(row).toContainText('+1 kg sulla scheda')
 })
 

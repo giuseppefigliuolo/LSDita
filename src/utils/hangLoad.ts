@@ -1,5 +1,5 @@
-import type { CompletedWorkout, Exercise, ResolvedLoad } from '../types'
-import { describeOffload, formatKg, formatResolvedLoad } from './benchmarks'
+import type { CompletedExercise, CompletedWorkout, Exercise, ResolvedLoad } from '../types'
+import { formatKg, formatResolvedLoad } from './benchmarks'
 
 /** Kilos one tap on "−" / "+" moves the hangboard load */
 export const HANG_LOAD_STEP = 1
@@ -37,6 +37,17 @@ export interface HangSession {
   offload: number
   /** The card's total, when the session moved it */
   planned?: number
+  /**
+   * Bodyweight of that day: total + offload, the offload having been worked
+   * out from the bodyweight the app had then (Carichi di oggi)
+   */
+  bodyweight?: number
+}
+
+/** Bodyweight of a saved load (total + offload), when it makes sense */
+function bodyweightOf(load: { total: number; offload: number }): number | undefined {
+  const kg = load.total + load.offload
+  return Number.isFinite(kg) && kg > 0 ? kg : undefined
 }
 
 /** A hangboard exercise with its sessions, oldest first */
@@ -57,12 +68,14 @@ export function hangHistories(workouts: readonly CompletedWorkout[]): HangHistor
     for (const e of w.exercises) {
       if (!e.load || typeof e.load.total !== 'number') continue
       const sessions = byName.get(e.name) ?? new Map()
+      const bodyweight = bodyweightOf(e.load)
       sessions.set(w.id, {
         date: w.date,
         at: w.completedAt,
         total: e.load.total,
         offload: e.load.offload,
         ...(e.load.planned != null ? { planned: e.load.planned } : {}),
+        ...(bodyweight != null ? { bodyweight } : {}),
       })
       byName.set(e.name, sessions)
     }
@@ -71,7 +84,11 @@ export function hangHistories(workouts: readonly CompletedWorkout[]): HangHistor
     const sorted = [...sessions.values()].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at))
     return {
       name,
-      sessions: sorted.map((s): HangSession => ({ date: s.date, total: s.total, offload: s.offload, ...(s.planned != null ? { planned: s.planned } : {}) })),
+      sessions: sorted.map((s): HangSession => {
+        const session: HangSession & { at?: string } = { ...s }
+        delete session.at
+        return session
+      }),
       last: sorted[sorted.length - 1],
     }
   })
@@ -80,15 +97,102 @@ export function hangHistories(workouts: readonly CompletedWorkout[]): HangHistor
     .map(({ name, sessions }) => ({ name, sessions }))
 }
 
-/** "zavorra +3 kg · 70 kg tot" */
-export function describeHangSession(s: HangSession): string {
-  return `${describeOffload(s.offload)} · ${formatKg(s.total)} kg tot`
+/**
+ * The total as a share of the bodyweight of that day (104 = 104%), so losing
+ * or gaining weight doesn't pass for getting stronger or weaker. Without the
+ * day's bodyweight it uses `fallbackBodyweight` (today's); null when neither is known.
+ */
+export function hangPercent(s: Pick<HangSession, 'total' | 'bodyweight'>, fallbackBodyweight?: number | null): number | null {
+  const bodyweight = s.bodyweight ?? fallbackBodyweight
+  if (bodyweight == null || !(bodyweight > 0)) return null
+  return (s.total / bodyweight) * 100
 }
 
-/** The last session against the one before: "+1 kg", "−2 kg", "=" (null the first time) */
-export function hangChange(sessions: readonly HangSession[]): { label: string; tone: 'up' | 'down' | 'same' } | null {
+/** "104% PC" (PC: peso corporeo) */
+export function formatPercentBw(percent: number): string {
+  return `${Math.round(percent)}% PC`
+}
+
+/**
+ * The last session against the one before: in % of bodyweight when both days'
+ * weight is known ("+2% PC"), otherwise in kilos ("+1 kg"); "=" when the same
+ * (null the first time)
+ */
+export function hangChange(
+  sessions: readonly HangSession[],
+  fallbackBodyweight?: number | null,
+): { label: string; tone: 'up' | 'down' | 'same' } | null {
   if (sessions.length < 2) return null
-  const diff = Math.round((sessions[sessions.length - 1].total - sessions[sessions.length - 2].total) * 10) / 10
+  const last = sessions[sessions.length - 1]
+  const before = sessions[sessions.length - 2]
+  const from = hangPercent(before, fallbackBodyweight)
+  const to = hangPercent(last, fallbackBodyweight)
+  if (from != null && to != null) {
+    // The rounded numbers on screen: "103% PC" after "101% PC" is "+2% PC"
+    const diff = Math.round(to) - Math.round(from)
+    if (diff === 0) return { label: '=', tone: 'same' }
+    return { label: `${diff > 0 ? '+' : '−'}${Math.abs(diff)}% PC`, tone: diff > 0 ? 'up' : 'down' }
+  }
+  const diff = Math.round((last.total - before.total) * 10) / 10
   if (diff === 0) return { label: '=', tone: 'same' }
   return { label: `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff))} kg`, tone: diff > 0 ? 'up' : 'down' }
+}
+
+/** A grip hung heavier than ever before */
+export interface HangRecord {
+  name: string
+  /** Total kilos hung in this run */
+  total: number
+  /** The heaviest total of every other session */
+  previous: number
+  /** This run's bodyweight, for the "% PC" */
+  bodyweight?: number
+}
+
+/** The heaviest total ever hung on each grip, by name, leaving out the run `exceptId` */
+export function bestHangTotals(workouts: readonly CompletedWorkout[], exceptId?: string): Map<string, number> {
+  const best = new Map<string, number>()
+  for (const w of workouts) {
+    if (w.id === exceptId || !Array.isArray(w.exercises)) continue
+    for (const e of w.exercises) {
+      if (!e.load || typeof e.load.total !== 'number' || !Number.isFinite(e.load.total)) continue
+      best.set(e.name, Math.max(best.get(e.name) ?? -Infinity, e.load.total))
+    }
+  }
+  return best
+}
+
+/**
+ * The grips of this run hung heavier than the heaviest of every other
+ * session (`best`, from bestHangTotals), in the order they were done. A grip
+ * done for the first time has nothing to beat; an exercise ended before its
+ * first set doesn't count.
+ */
+export function findHangRecords(run: readonly CompletedExercise[], best: ReadonlyMap<string, number>): HangRecord[] {
+  const heaviest = new Map<string, HangRecord>()
+  for (const e of run) {
+    if (!e.load || typeof e.load.total !== 'number' || !Number.isFinite(e.load.total) || e.setsDone < 1) continue
+    const previous = best.get(e.name)
+    if (previous == null || e.load.total <= previous) continue
+    if ((heaviest.get(e.name)?.total ?? -Infinity) >= e.load.total) continue
+    const bodyweight = bodyweightOf(e.load)
+    heaviest.set(e.name, { name: e.name, total: e.load.total, previous, ...(bodyweight != null ? { bodyweight } : {}) })
+  }
+  return [...heaviest.values()]
+}
+
+/**
+ * The hangboard records a run written down by hand (or corrected) brings:
+ * its grips above the best of every other session, less those the run
+ * already held at that load before the change (a corrected run doesn't
+ * celebrate twice; an interrupted one never got to its final screen)
+ */
+export function newHangRecords(
+  workouts: readonly CompletedWorkout[],
+  run: CompletedWorkout,
+  previous?: CompletedWorkout | null,
+): HangRecord[] {
+  const best = bestHangTotals(workouts.filter((w) => w.id !== run.id && w.id !== previous?.id))
+  const had = previous && !previous.partial && Array.isArray(previous.exercises) ? findHangRecords(previous.exercises, best) : []
+  return findHangRecords(run.exercises ?? [], best).filter((r) => !had.some((h) => h.name === r.name && h.total >= r.total))
 }

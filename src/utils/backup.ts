@@ -29,7 +29,7 @@ import { isFeeling } from './feelings'
 import { isBuiltInProgram } from './programLoader'
 import { presetName, TIMER_LIMITS } from './freeTimer'
 import { PLATE_CHOICES } from './plates'
-import { KG_STEPS } from './setLog'
+import { isKgStep } from './setLog'
 
 /**
  * 2: adds logbook, edited sessions and the custom program. 3: adds the
@@ -194,15 +194,15 @@ function sanitizeBody(raw: unknown[]): BodyEntry[] {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Kilo steps the set log offers, and the dumbbells' 2 kg that comes round on the card's lifts */
-const BACKUP_KG_STEPS: readonly number[] = [...KG_STEPS, 2]
-
-/** Kilo steps by lift, only the steps the set log can pick */
+/**
+ * Kilo steps by lift: any sensible step, not only the set log's own: a
+ * program can give a lift 1,5 or 3 kg, and the step comes round to it
+ */
 function sanitizeKgSteps(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {}
   if (!isObject(raw)) return out
   for (const [track, step] of Object.entries(raw)) {
-    if (typeof step === 'number' && BACKUP_KG_STEPS.includes(step)) out[track] = step
+    if (isKgStep(step)) out[track] = step
   }
   return out
 }

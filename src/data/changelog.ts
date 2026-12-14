@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.33.0',
+    date: '2026-12-14',
+    title: 'La trave in % del peso corporeo, e il record festeggiato',
+    items: [
+      'In Progressi → "Trave" accanto ai chili c\'è la % del peso corporeo (PC) di quel giorno, e la linea segue la %: se perdi o prendi un paio di chili vedi lo stesso se sei più forte davvero.',
+      'Quando a fine sessione hai appeso su una presa più di quanto avessi mai fatto, parte la festa del nuovo record, con un "Allez!". Anche se la sessione la registri a mano.',
+      'Il ripristino del backup tiene anche i passi dei chili insoliti, come 1,5 o 3 kg.',
+    ],
+  },
+  {
     version: '1.32.0',
     date: '2026-12-14',
     title: 'Allenamento fatto senza telefono? Registralo dopo',

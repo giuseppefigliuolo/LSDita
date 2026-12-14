@@ -112,6 +112,24 @@ describe('validateProgram errors point at the field', () => {
     ;(day.exercises[0] as { side?: string }).side = 'both'
     expect(validateProgram(p).ok).toBe(false)
   })
+
+  it("a lift's own kilo step: any number above 0, up to 50 kg", () => {
+    const withStep = (kgStep: number) => {
+      const p = clone(homeProgram)
+      const day = p.weeks[0].days.find((d) => d.exercises.length > 0)!
+      ;(day.exercises[0] as { kgStep?: number }).kgStep = kgStep
+      return validateProgram(p)
+    }
+    expect(withStep(1.5).ok).toBe(true)
+    expect(withStep(3).ok).toBe(true)
+    expect(withStep(50).ok).toBe(true)
+    for (const bad of [0, 60]) {
+      const result = withStep(bad)
+      if (result.ok) throw new Error(`expected ${bad} to be refused`)
+      expect(result.error).toMatch(/\.kgStep deve essere maggiore di zero e al massimo 50\.$/)
+    }
+    expect(withStep(-1).ok).toBe(false)
+  })
 })
 
 describe('dropset and rest-pause', () => {

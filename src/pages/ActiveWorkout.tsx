@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import WorkoutRunner, {
@@ -21,6 +21,7 @@ import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
 import { getDayStatus } from '../utils/dayStatus'
+import { bestHangTotals } from '../utils/hangLoad'
 
 export default function ActiveWorkout() {
   const { weekNumber, dayOfWeek } = useParams<{ weekNumber: string; dayOfWeek: string }>()
@@ -78,6 +79,10 @@ export default function ActiveWorkout() {
       dateStr: toLocalISODate(startedAt),
     }
   })
+  const workoutId = `${week}-${dayOfWeek}-${run.dateStr}-${run.startedAt}`
+
+  // The heaviest hang on each grip before this run (its own saves left out)
+  const hangBest = useMemo(() => bestHangTotals(completedWorkouts, workoutId), [completedWorkouts, workoutId])
 
   // If this screen is ever reloaded (iOS reloading the PWA, a crash, an update
   // applied anyway), pick the session up from its last checkpoint instead of
@@ -118,12 +123,10 @@ export default function ActiveWorkout() {
 
   function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
-    const { dateStr } = run
-    const workoutId = `${week}-${dayOfWeek}-${dateStr}-${run.startedAt}`
 
     return {
       id: workoutId,
-      date: dateStr,
+      date: run.dateStr,
       weekNumber: week,
       programId: selectedProgram,
       dayType: day!.type,
@@ -219,6 +222,7 @@ export default function ActiveWorkout() {
         onCheckpoint={saveCheckpoint}
         onComplete={handleComplete}
         onExit={handleExit}
+        hangBest={hangBest}
         completeExtra={
           weekComplete ? (
             <div
