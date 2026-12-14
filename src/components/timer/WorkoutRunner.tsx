@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { CompletedExercise, Exercise, LoggedSet, SetLogEntry } from '../../types'
 import ExercisePreview from './ExercisePreview'
 import WorkoutComplete from './WorkoutComplete'
+import HangRecordCelebration from './HangRecordCelebration'
 import RepsExerciseView from './RepsExerciseView'
 import LoggedRepsView from './LoggedRepsView'
 import { useSetLogStore } from '../../store/useSetLogStore'
@@ -17,6 +18,7 @@ import {
   recordsOpen,
 } from '../../utils/setLog'
 import { buildSessionReport } from '../../utils/sessionReport'
+import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
 import ExerciseInfoModal from './ExerciseInfoModal'
@@ -68,6 +70,13 @@ interface WorkoutRunnerProps {
    */
   /** Shown on the final screen (the last session of the week in PT mode: "Condividi settimana") */
   completeExtra?: ReactNode
+  /**
+   * The heaviest total ever hung on each grip in the other sessions (see
+   * bestHangTotals): a grip of this run that beats it gets "Nuovo record" at the end
+   */
+  hangBest?: ReadonlyMap<string, number>
+  /** The milestone stamp (50, 100, 200 sessions): over the final screen once the hang records are seen */
+  milestone?: ReactNode
   setLog?: {
     runId: string
     /** The run's day (YYYY-MM-DD): a resumed run keeps the day it started */
@@ -94,6 +103,8 @@ export default function WorkoutRunner({
   onComplete,
   onExit,
   completeExtra,
+  hangBest,
+  milestone,
   setLog,
 }: WorkoutRunnerProps) {
   const flow = useWorkoutFlow({ exercises: planned, initialState })
@@ -148,6 +159,14 @@ export default function WorkoutRunner({
 
   const isWorkoutComplete = phase === 'workout_complete'
   const processedExercises = completedExercises + skippedExercises.length
+
+  // Hangboard records, celebrated one after the other on the final screen
+  const hangRecords = useMemo(
+    () => (isWorkoutComplete && hangBest ? findHangRecords(exerciseLog, hangBest) : []),
+    [isWorkoutComplete, hangBest, exerciseLog],
+  )
+  const [hangRecordsSeen, setHangRecordsSeen] = useState(0)
+  const hangRecord = hangRecords[hangRecordsSeen]
 
   // Checkpoint after each finished/skipped exercise, and once more on the
   // final screen (with the final duration) before the feedback is entered.
@@ -269,11 +288,13 @@ export default function WorkoutRunner({
       onClose={closeNotes}
     />
   )
-  // Every screen gets the sheet as its second child, so React keeps it (and its draft) across phases
-  const withNotes = (screen: ReactNode) => (
+  // Every screen gets the sheet as its second child, so React keeps it (and its draft) across phases;
+  // a celebration over the screen comes after it
+  const withNotes = (screen: ReactNode, overlay?: ReactNode) => (
     <>
       {screen}
       {notesSheet}
+      {overlay}
     </>
   )
 
@@ -317,7 +338,17 @@ export default function WorkoutRunner({
         skippedExercises={skippedExercises}
         onSave={handleSave}
         onClose={onExit}
-      />
+      />,
+      // One poster at a time: the records first, then the milestone
+      hangRecord ? (
+        <HangRecordCelebration
+          key={hangRecord.name}
+          record={hangRecord}
+          onClose={() => setHangRecordsSeen((n) => n + 1)}
+        />
+      ) : (
+        milestone
+      ),
     )
   }
 

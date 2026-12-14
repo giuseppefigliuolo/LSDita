@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import WorkoutRunner, {
@@ -21,6 +21,7 @@ import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
 import { getDayStatus } from '../utils/dayStatus'
+import { bestHangTotals } from '../utils/hangLoad'
 import { reachedMilestone } from '../utils/milestones'
 import MilestoneCelebration from '../components/MilestoneCelebration'
 
@@ -83,6 +84,10 @@ export default function ActiveWorkout() {
       dateStr: toLocalISODate(startedAt),
     }
   })
+  const workoutId = `${week}-${dayOfWeek}-${run.dateStr}-${run.startedAt}`
+
+  // The heaviest hang on each grip before this run (its own saves left out)
+  const hangBest = useMemo(() => bestHangTotals(completedWorkouts, workoutId), [completedWorkouts, workoutId])
 
   const [milestone, setMilestone] = useState<number | null | undefined>(undefined)
   const [milestoneShown, setMilestoneShown] = useState(false)
@@ -106,8 +111,7 @@ export default function ActiveWorkout() {
   }, [])
 
   // 50, 100, 200 sessions: decided once, when the final screen saves this run as finished
-  const runId = `${week}-${dayOfWeek}-${run.dateStr}-${run.startedAt}`
-  const reached = reachedMilestone(completedWorkouts, runId)
+  const reached = reachedMilestone(completedWorkouts, workoutId)
   if (milestone === undefined && reached !== undefined) setMilestone(reached)
 
   useEffect(() => {
@@ -137,12 +141,10 @@ export default function ActiveWorkout() {
 
   function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
-    const { dateStr } = run
-    const workoutId = runId
 
     return {
       id: workoutId,
-      date: dateStr,
+      date: run.dateStr,
       weekNumber: week,
       programId: selectedProgram,
       dayType: day!.type,
@@ -238,6 +240,12 @@ export default function ActiveWorkout() {
         onCheckpoint={saveCheckpoint}
         onComplete={handleComplete}
         onExit={handleExit}
+        hangBest={hangBest}
+        milestone={
+          milestone != null && milestoneShown ? (
+            <MilestoneCelebration count={milestone} onClose={() => setMilestone(null)} />
+          ) : undefined
+        }
         completeExtra={
           weekComplete ? (
             <div
@@ -277,9 +285,6 @@ export default function ActiveWorkout() {
             entry.programId === selectedProgram ? plannedKgFor(program, entry.track, entry.weekNumber) : undefined,
         }}
       />
-      {milestone != null && milestoneShown && (
-        <MilestoneCelebration count={milestone} onClose={() => setMilestone(null)} />
-      )}
     </motion.div>
   )
 }

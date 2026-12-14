@@ -141,6 +141,17 @@ export function topSet(entries: readonly SetLogEntry[]): LoggedSet | null {
  */
 export const KG_STEPS = [0.5, 1, 1.25, 2.5, 5] as const
 
+/** The largest kilo step a lift may have: two 25 kg plates on a bar */
+export const MAX_KG_STEP = 50
+
+/**
+ * A kilo step a lift may have: more than 0 and at most MAX_KG_STEP. A
+ * program may give a lift its own (1,5 or 3 kg), so any such number goes.
+ */
+export function isKgStep(x: unknown): x is number {
+  return typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= MAX_KG_STEP
+}
+
 /**
  * The step after `step`, round the clock, in KG_STEPS plus the lift's own
  * step from the card (`own`: the dumbbells' 2 kg comes round again). Any

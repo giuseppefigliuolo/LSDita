@@ -265,6 +265,8 @@ test('the 50th session written down gets the milestone stamp, a correction does 
   expect(await page.evaluate(() => window.__spokenTexts ?? [])).toContain('Alé! 50 allenamenti!')
   await poster.click()
   await expect(page).toHaveURL(/#\/workout\/1\/a$/)
+  // Back on the session (its page in place) before opening it again
+  await expect(page.getByTestId('manual-log-link')).toBeVisible()
 
   // Corrected, it is still the 50th: no second stamp
   await page.goto('#/workout/1/a/log')

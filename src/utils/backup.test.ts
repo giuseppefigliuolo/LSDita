@@ -518,14 +518,28 @@ describe('version 6: a start date per program, kilo steps', () => {
     expect(useWorkoutStore.getState().programStartDates).toEqual({ margherita: '2026-09-01' })
   })
 
-  it('drops unknown programs, broken dates and kilo steps the app does not offer', () => {
+  it('drops unknown programs, broken dates and kilo steps that make no sense', () => {
     const file = JSON.parse(buildBackup())
     file.programStartDates = { chiurazzi_ottobre: '2026-12-02', nope: '2026-12-02', margherita: 'ieri' }
-    file.setLog.kgSteps = { 'gc-panca': 2.5, 'gc-spinte': 3, 'gc-pulley': 'x', 'gc-pullover': 2 }
+    file.setLog.kgSteps = {
+      'gc-panca': 2.5,
+      'gc-pulley': 'x',
+      'gc-pullover': 2,
+      'gc-curl': 0,
+      'gc-leg': -2.5,
+      'gc-press': 500,
+      'gc-row': null,
+    }
     restoreBackup(JSON.stringify(file))
     expect(useWorkoutStore.getState().programStartDates).toEqual({ chiurazzi_ottobre: '2026-12-02' })
-    // The dumbbells' 2 kg is a step the card's lifts come round to
     expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-panca': 2.5, 'gc-pullover': 2 })
+  })
+
+  it("keeps a lift's own kilo step from its program: 1,5 or 3 kg come back too", () => {
+    const file = JSON.parse(buildBackup())
+    file.setLog.kgSteps = { 'gc-spinte': 3, 'lead-trazioni': 1.5, 'gc-stacco': 10, 'gc-panca': 1.25 }
+    restoreBackup(JSON.stringify(file))
+    expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-spinte': 3, 'lead-trazioni': 1.5, 'gc-stacco': 10, 'gc-panca': 1.25 })
   })
 
   it('keeps the kilo steps when the file predates them', () => {

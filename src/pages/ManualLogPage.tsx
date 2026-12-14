@@ -5,6 +5,7 @@ import Button from '../components/ui/Button'
 import FeelingPicker from '../components/ui/FeelingPicker'
 import ManualExerciseCard from '../components/manual-log/ManualExerciseCard'
 import NewRecordCelebration from '../components/pt/NewRecordCelebration'
+import HangRecordCelebration from '../components/timer/HangRecordCelebration'
 import MilestoneCelebration from '../components/MilestoneCelebration'
 import { reachedMilestone } from '../utils/milestones'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
@@ -35,7 +36,14 @@ import {
   type ManualExercise,
 } from '../utils/manualLog'
 import type { RecordEvent } from '../utils/setLog'
+import { newHangRecords, type HangRecord } from '../utils/hangLoad'
 import type { WorkoutNote } from '../types'
+
+/** A record the save brings, celebrated one after the other: a lift's set or a hangboard grip */
+type Party =
+  | { kind: 'lift'; record: RecordEvent }
+  | { kind: 'hang'; record: HangRecord }
+  | { kind: 'milestone'; count: number }
 
 const WEEKDAYS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab']
 const MONTHS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
@@ -93,9 +101,7 @@ export default function ManualLogPage() {
   const existingNote = existing ? notes.find((n) => n.workoutId === existing.id) : undefined
   const [feeling, setFeeling] = useState<Feeling>(() => (existing && getWorkoutFeeling(existing, existingNote)) || 3)
   const [note, setNote] = useState(existingNote?.text ?? '')
-  const [records, setRecords] = useState<RecordEvent[]>([])
-  /** 50, 100, 200 sessions: shown after the records, before leaving */
-  const [milestone, setMilestone] = useState<number | null>(null)
+  const [parties, setParties] = useState<Party[]>([])
   const [confirmDelete, setConfirmDelete] = useState(false)
   const dateInput = useRef<HTMLInputElement>(null)
 
@@ -137,6 +143,7 @@ export default function ManualLogPage() {
     if (!day || !anyDone) return
     const runId = existingRunId ?? newRunId(date)
     const before = useSetLogStore.getState().entries
+    const workoutsBefore = useWorkoutStore.getState().completedWorkouts
     const { workout, entries } = buildManualRun({
       day,
       week,
@@ -156,12 +163,23 @@ export default function ManualLogPage() {
     // An interrupted run written down is finished: no "Riprendi" left on the day
     if (existing?.partial) clearSession(dayOverrideKey(selectedProgram, week, day.dayOfWeek))
     fireConfettiFromEvent(e)
-    const fresh = newRecords(before, useSetLogStore.getState().entries, runId)
-    // Only a session this save adds to the finished ones (not one corrected)
+    const fresh: Party[] = [
+      ...newRecords(before, useSetLogStore.getState().entries, runId).map((record): Party => ({ kind: 'lift', record })),
+      ...newHangRecords(workoutsBefore, workout, existing).map((record): Party => ({ kind: 'hang', record })),
+    ]
+    // 50, 100, 200 sessions, after the records: only a session this save adds
+    // to the finished ones (not one corrected)
     const reached = editing ? null : reachedMilestone(useWorkoutStore.getState().completedWorkouts, workout.id)
-    if (reached) setMilestone(reached)
-    if (fresh.length > 0) setRecords(fresh)
-    else if (!reached) leave()
+    if (reached) fresh.push({ kind: 'milestone', count: reached })
+    if (fresh.length > 0) setParties(fresh)
+    else leave()
+  }
+
+  const party = parties[0]
+  /** The next record, or back to the session after the last */
+  function nextParty() {
+    if (parties.length > 1) setParties(parties.slice(1))
+    else leave()
   }
 
   function deleteRun() {
@@ -302,19 +320,18 @@ export default function ManualLogPage() {
         </div>
       </div>
 
-      {records.length > 0 && (
+      {party?.kind === 'lift' && (
         <NewRecordCelebration
-          key={`${records[0].track}-${records.length}`}
-          record={records[0]}
-          liftName={records[0].exerciseName}
-          onClose={() => {
-            if (records.length > 1) setRecords(records.slice(1))
-            else if (milestone) setRecords([])
-            else leave()
-          }}
+          key={`lift-${party.record.track}-${parties.length}`}
+          record={party.record}
+          liftName={party.record.exerciseName}
+          onClose={nextParty}
         />
       )}
-      {records.length === 0 && milestone != null && <MilestoneCelebration count={milestone} onClose={leave} />}
+      {party?.kind === 'hang' && (
+        <HangRecordCelebration key={`hang-${party.record.name}-${parties.length}`} record={party.record} onClose={nextParty} />
+      )}
+      {party?.kind === 'milestone' && <MilestoneCelebration count={party.count} onClose={nextParty} />}
     </div>
   )
 }

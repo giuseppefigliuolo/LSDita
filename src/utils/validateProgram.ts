@@ -8,6 +8,7 @@ import type {
   Limb,
   TrainingProgram,
 } from '../types'
+import { isKgStep, MAX_KG_STEP } from './setLog'
 
 const SIDE_VALUES: ExerciseSide[] = ['left', 'right', 'alternate_sets', 'alternate_reps']
 
@@ -224,7 +225,9 @@ function validateExercise(ex: unknown, ctx: string): string | null {
       return `${ctx}.${key} deve essere un numero non negativo.`
     }
   }
-  if (ex.kgStep === 0) return `${ctx}.kgStep deve essere maggiore di zero.`
+  if (ex.kgStep !== undefined && !isKgStep(ex.kgStep)) {
+    return `${ctx}.kgStep deve essere maggiore di zero e al massimo ${MAX_KG_STEP}.`
+  }
   const extrasError = validateExtras(ex, ctx)
   if (extrasError) return extrasError
   if (ex.alternative !== undefined) {
