@@ -5,6 +5,8 @@ import Button from '../components/ui/Button'
 import FeelingPicker from '../components/ui/FeelingPicker'
 import ManualExerciseCard from '../components/manual-log/ManualExerciseCard'
 import NewRecordCelebration from '../components/pt/NewRecordCelebration'
+import MilestoneCelebration from '../components/MilestoneCelebration'
+import { reachedMilestone } from '../utils/milestones'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { dayOverrideKey, useSettingsStore } from '../store/useSettingsStore'
@@ -92,6 +94,8 @@ export default function ManualLogPage() {
   const [feeling, setFeeling] = useState<Feeling>(() => (existing && getWorkoutFeeling(existing, existingNote)) || 3)
   const [note, setNote] = useState(existingNote?.text ?? '')
   const [records, setRecords] = useState<RecordEvent[]>([])
+  /** 50, 100, 200 sessions: shown after the records, before leaving */
+  const [milestone, setMilestone] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const dateInput = useRef<HTMLInputElement>(null)
 
@@ -153,8 +157,11 @@ export default function ManualLogPage() {
     if (existing?.partial) clearSession(dayOverrideKey(selectedProgram, week, day.dayOfWeek))
     fireConfettiFromEvent(e)
     const fresh = newRecords(before, useSetLogStore.getState().entries, runId)
+    // Only a session this save adds to the finished ones (not one corrected)
+    const reached = editing ? null : reachedMilestone(useWorkoutStore.getState().completedWorkouts, workout.id)
+    if (reached) setMilestone(reached)
     if (fresh.length > 0) setRecords(fresh)
-    else leave()
+    else if (!reached) leave()
   }
 
   function deleteRun() {
@@ -302,10 +309,12 @@ export default function ManualLogPage() {
           liftName={records[0].exerciseName}
           onClose={() => {
             if (records.length > 1) setRecords(records.slice(1))
+            else if (milestone) setRecords([])
             else leave()
           }}
         />
       )}
+      {records.length === 0 && milestone != null && <MilestoneCelebration count={milestone} onClose={leave} />}
     </div>
   )
 }
