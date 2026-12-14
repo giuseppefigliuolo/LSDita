@@ -20,6 +20,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.33.1',
+    date: '2026-12-14',
+    title: 'Registra a mano con il passo della tua presa',
+    items: [
+      'In "Registra a mano" il carico della trave si muove con il passo che hai scelto per quella presa (0,5, 1, 1,25 o 2,5 kg), non più sempre di un chilo.',
+    ],
+  },
+  {
     version: '1.33.0',
     date: '2026-12-14',
     title: 'Il passo dei dischi che hai alla trave',
