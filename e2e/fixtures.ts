@@ -68,3 +68,9 @@ export const test = base.extend<{ silentSpeech: void; seenVersion: string | null
 })
 
 export { expect }
+
+/** The seconds a timer shows, whether as "150" or as "2:30" (rests in minutes) */
+export function clockSeconds(text: string | null): number {
+  const m = (text ?? '').trim().match(/^(\d+):(\d{2})$/)
+  return m ? Number(m[1]) * 60 + Number(m[2]) : Number(text)
+}

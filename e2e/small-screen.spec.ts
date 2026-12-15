@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { clockSeconds, expect, test } from './fixtures'
 
 // The runner on a 320×568 phone (iPhone SE, 1st gen): nothing scrolls sideways,
 // every button is whole, at least 44px and takes the tap itself.
@@ -142,13 +142,13 @@ test(`a one-sided exercise with ten sets and "+30″" fits ${W}×${H}`, async ({
 
   const secs = (await page.getByRole('timer').boundingBox())!
   const plus = (await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).boundingBox())!
-  expect(Number(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(100)
+  expect(clockSeconds(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(100)
   expect(secs.x + secs.width).toBeLessThanOrEqual(plus.x)
   // Beside the "+30″" the seconds keep the 320 size
   await expectSecondsOnly(page, 60)
 
   // "+30″" takes its tap, side marker or not
-  const before = Number(await page.getByRole('timer').textContent())
+  const before = clockSeconds(await page.getByRole('timer').textContent())
   await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).click()
-  await expect.poll(async () => Number(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(before + 28)
+  await expect.poll(async () => clockSeconds(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(before + 28)
 })

@@ -354,6 +354,9 @@ export interface Climb {
   pinned?: boolean
 }
 
+/** How the rest countdowns are shown: "2:30" (minutes) or "150" (seconds) */
+export type RestClock = 'minutes' | 'seconds'
+
 export interface AppSettings {
   soundEnabled: boolean
   voiceEnabled: boolean
@@ -383,6 +386,8 @@ export interface AppSettings {
   plates: number[]
   /** Kilos a tap moves the hangboard load in "Il carico di oggi", by grip (exercise name); missing = 1 kg */
   hangSteps: Record<string, number>
+  /** Rest countdowns as "2:30" (minutes, the default) or "150" (seconds) */
+  restClock: RestClock
 }
 
 export interface TimerConfig {

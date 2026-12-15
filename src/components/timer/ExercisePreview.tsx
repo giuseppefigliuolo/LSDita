@@ -26,13 +26,8 @@ import PlusThirtyButton from '../ui/PlusThirtyButton'
 import { useSpeech } from '../../hooks/useSpeech'
 import { autoStartAt, autoStartRemaining, extendAutoStart } from '../../utils/autoStart'
 import { REST_EXTENSION_SECONDS } from './useWorkoutFlow'
-
-function formatCountdown(seconds: number): string {
-  const s = Math.max(0, Math.ceil(seconds))
-  const m = Math.floor(s / 60)
-  const r = s % 60
-  return m > 0 ? `${m}:${r.toString().padStart(2, '0')}` : `${r}s`
-}
+import { useSettingsStore } from '../../store/useSettingsStore'
+import { formatStartCountdown } from '../../utils/restClock'
 
 interface ExercisePreviewProps {
   exercise: Exercise
@@ -76,6 +71,8 @@ export default function ExercisePreview({
   const [showSkipConfirm, setShowSkipConfirm] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
   const [autoCancelled, setAutoCancelled] = useState(false)
+  const restClock = useSettingsStore((s) => s.restClock)
+  const formatCountdown = (s: number) => formatStartCountdown(s, restClock)
 
   // The "Inizia tra" countdown is a deadline on the clock: it began when the
   // preview opened and ends at `endsAt` (what the rest left, plus every "+30″").
