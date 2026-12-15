@@ -501,6 +501,26 @@ for (const phone of PHONES) {
       await expectSpacing(page, phone, 'end of the session', { topRoom: 56, bottomRoom: 34 })
     })
 
+    test.describe('with the warm-up of the lifts on', () => {
+      test.use({ liftWarmupOff: null })
+
+      test('a warm-up set and its rest', async ({ page }) => {
+        await openOn(page, phone, '#/workout/1/b/active', { pt: true })
+        await page.getByRole('button', { name: /^Inizia/ }).click()
+        const done = page.getByRole('button', { name: 'Riscaldamento 1 fatto' })
+        await settled(done)
+        await expectSpacing(page, phone, 'warm-up set', { topRoom: 56, bottomRoom: 34 })
+        // "Salta riscaldamento" stays above the bar, whatever the inset
+        const skip = (await page.getByRole('button', { name: 'Salta riscaldamento' }).boundingBox())!
+        expect(skip.y + skip.height, '"Salta riscaldamento" on the bar').toBeLessThanOrEqual((await done.boundingBox())!.y - 12)
+
+        await done.click()
+        const go = page.getByRole('button', { name: 'Vai subito' })
+        await settled(go)
+        await expectSpacing(page, phone, 'warm-up rest', { topRoom: 56, bottomRoom: 34 })
+      })
+    })
+
     test("a session's plan ends well above its bar: the hand-log card, the mark-done button", async ({ page }) => {
       // Scrolled to the end, px from the last of the page to the bar's top border
       const endRoom = () =>

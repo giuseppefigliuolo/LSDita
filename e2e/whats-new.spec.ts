@@ -9,8 +9,8 @@ const NOTED: string[] = [
 ].map((m) => m[1])
 const SEEN_KEY = 'LSDita-seen-version'
 
-// Each test decides what the user saw last
-test.use({ seenVersion: null })
+// Each test decides what the user saw last; no warm-up seeded either, or a first install would have data
+test.use({ seenVersion: null, liftWarmupOff: null })
 
 const sheet = (page: Page) => page.getByTestId('whats-new-sheet')
 const title = (page: Page) => page.getByRole('heading', { name: `Novità della v${VERSION}` })

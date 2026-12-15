@@ -69,6 +69,8 @@ interface ActiveExerciseScreenProps {
     current: number
     /** complete: the current set is done (rest between sets) */
     state: 'active' | 'complete'
+    /** Warm-up sets before set 1 (see SetProgressDots) */
+    warmup?: { total: number; current: number; resting?: boolean }
   }
   /** Re-keys the centre so it fades in on every set / phase change */
   contentKey: string
@@ -168,6 +170,7 @@ export default function ActiveExerciseScreen({
             total={progress.total}
             current={progress.current}
             activeState={progress.state}
+            warmup={progress.warmup}
           />
         )}
 

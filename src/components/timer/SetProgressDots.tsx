@@ -3,19 +3,27 @@ interface SetProgressDotsProps {
   current: number
   /** complete: the current set is done too (rest between sets) */
   activeState: 'active' | 'complete'
+  /**
+   * Warm-up sets before set 1, drawn as smaller dots ahead of the numbered
+   * ones. `current` (1-based) is the one under way, or the one coming after
+   * a rest when `resting`; while they're there, no real set is under way.
+   */
+  warmup?: { total: number; current: number; resting?: boolean }
 }
 
 /** Numbered circles: current in mustard, done in plum, upcoming on paper. */
-export default function SetProgressDots({ total, current, activeState }: SetProgressDotsProps) {
+export default function SetProgressDots({ total, current, activeState, warmup }: SetProgressDotsProps) {
   // Up to 10 sets stay on one line on a 375px phone, and on a 320px one with smaller dots
   const compact = total > 7
-  // At 320 seven dots already need the compact size
-  const narrowCompact = total > 6
+  // At 320 seven dots already need the compact size; with warm-up dots ahead, five
+  const narrowCompact = total > 6 || (warmup != null && total > 4)
 
   return (
     <div>
       <p className="sr-only">
-        Serie {current} di {total}
+        {warmup
+          ? `Riscaldamento ${warmup.current} di ${warmup.total}, poi ${total} serie`
+          : `Serie ${current} di ${total}`}
       </p>
       <ol
         aria-hidden="true"
@@ -23,9 +31,31 @@ export default function SetProgressDots({ total, current, activeState }: SetProg
           compact ? 'gap-1.5 narrow:gap-1' : narrowCompact ? 'gap-2.5 narrow:gap-1.5' : 'gap-2.5'
         }`}
       >
+        {warmup && (
+          <li className="flex items-center gap-1.5 pr-1" data-testid="warmup-dots">
+            {Array.from({ length: warmup.total }, (_, i) => {
+              const isDone = i < warmup.current - 1
+              const isCurrent = i === warmup.current - 1 && !warmup.resting
+              return (
+                <span
+                  key={i}
+                  className={`block rounded-full border-2 border-plum ${
+                    compact || narrowCompact ? 'size-4 narrow:size-3.5' : 'size-5'
+                  } ${
+                    isDone
+                      ? 'bg-plum'
+                      : isCurrent
+                        ? 'bg-mustard shadow-[2px_2px_0_var(--color-plum)]'
+                        : 'border-dashed bg-paper'
+                  }`}
+                />
+              )
+            })}
+          </li>
+        )}
         {Array.from({ length: total }, (_, i) => {
-          const isCurrent = i === current - 1 && activeState === 'active'
-          const isDone = i < current - 1 || (i === current - 1 && activeState === 'complete')
+          const isCurrent = !warmup && i === current - 1 && activeState === 'active'
+          const isDone = !warmup && (i < current - 1 || (i === current - 1 && activeState === 'complete'))
 
           return (
             <li

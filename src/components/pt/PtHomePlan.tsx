@@ -22,7 +22,7 @@ interface PtHomePlanProps {
   steps?: number
   statusOf: (day: TrainingDay) => DayStatus
   onOpenDay: (day: TrainingDay) => void
-  /** e.g. "5–7'"; absent, no warm-up link */
+  /** e.g. "5'"; absent, no warm-up link */
   warmupSummary?: string
   onOpenWarmup: () => void
   /**

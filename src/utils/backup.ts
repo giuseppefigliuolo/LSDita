@@ -9,6 +9,7 @@ import {
   useSettingsStore,
 } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
+import { useLiftWarmupStore } from '../store/useLiftWarmupStore'
 import { useBodyStore } from '../store/useBodyStore'
 import { fallSessionId, useFallStore } from '../store/useFallStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
@@ -45,9 +46,10 @@ import { isRestClock } from './restClock'
  * 6: a start date per program (`programStartDates`; `programStartDate`
  * stays, the selected program's, for older versions of the app) and the
  * kilo steps picked per lift. 7: the falls of the "scala del volo" and the
- * grade pyramid's goals picked by hand (in the logbook section)
+ * grade pyramid's goals picked by hand (in the logbook section). 8: the
+ * lifts whose warm-up sets are turned off (`liftWarmup.off`)
  */
-const BACKUP_VERSION = 7
+const BACKUP_VERSION = 8
 
 /**
  * Progress photos go in the file while they fit in this many characters
@@ -240,6 +242,11 @@ function sanitizeKgSteps(raw: unknown): Record<string, number> {
     if (isKgStep(step)) out[track] = step
   }
   return out
+}
+
+/** The lifts with the warm-up turned off: tracks, each once */
+function sanitizeWarmupOff(raw: unknown[]): string[] {
+  return [...new Set(raw.filter((t): t is string => typeof t === 'string' && t.length > 0))]
 }
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -463,6 +470,7 @@ export function buildBackup(): string {
       program: { customProgram, dayOverrides },
       settings,
       setLog: { entries, kgSteps },
+      liftWarmup: { off: useLiftWarmupStore.getState().off },
       body: { entries: body },
       falls: { sessions: useFallStore.getState().sessions },
     },
@@ -522,6 +530,9 @@ export function restoreBackup(json: string): RestoreResult {
   }
   if (isObject(data.setLog) && isObject(data.setLog.kgSteps)) {
     useSetLogStore.setState({ kgSteps: sanitizeKgSteps(data.setLog.kgSteps) })
+  }
+  if (isObject(data.liftWarmup) && Array.isArray(data.liftWarmup.off)) {
+    useLiftWarmupStore.setState({ off: sanitizeWarmupOff(data.liftWarmup.off) })
   }
 
   if (isObject(data.body) && Array.isArray(data.body.entries)) {
