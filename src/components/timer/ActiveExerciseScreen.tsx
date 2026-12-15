@@ -239,7 +239,7 @@ export default function ActiveExerciseScreen({
                     role="timer"
                     aria-live="off"
                     aria-label={`${timerLook.label}, ${spoken} rimanenti`}
-                    className={`block font-poster leading-[0.9] tabular-nums ${
+                    className={`block font-clock italic font-black leading-[0.9] tabular-nums ${
                       // Three digits (or "2:30") leave room for the "+30″" on the right; the row keeps its height.
                       // At 320 the seconds beside it drop one more size (narrow wins over short).
                       CLOCK_SIZE[!timer.onExtend ? 'alone' : widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']
@@ -274,7 +274,7 @@ export default function ActiveExerciseScreen({
             ) : range ? (
               <span
                 data-testid="reps-range"
-                className={`whitespace-nowrap font-poster leading-[0.9] text-poster-red tabular-nums ${
+                className={`whitespace-nowrap font-clock italic font-black leading-[0.9] text-poster-red tabular-nums ${
                   // Shrikhand: "10–12" is ~2.75em wide with the small dash, ~2.4 times "12".
                   // Sized to fit 402px less the margins, and 320px (narrow wins over tiny);
                   // a side marker (~90px each edge) takes a size more
@@ -300,7 +300,7 @@ export default function ActiveExerciseScreen({
               </span>
             ) : (
               <span
-                className={`font-poster leading-[0.9] text-poster-red tabular-nums ${
+                className={`font-clock italic font-black leading-[0.9] text-poster-red tabular-nums ${
                   compact
                     ? 'text-[120px] short:text-[80px] tiny:text-[72px]'
                     : digits <= 2

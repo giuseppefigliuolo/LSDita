@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Shrikhand&family=Nunito:wght@400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Righteous&family=Shrikhand&family=Nunito:wght@400;500;600;700;800;900&family=Chivo+Mono:ital,wght@1,900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
 
 /* `static`: emit every token, even those only read from JS through COLOR (src/styles/tokens.ts) */
@@ -54,6 +54,7 @@
   --font-sans:    "Nunito", system-ui, -apple-system, sans-serif;
   --font-display: "Righteous", "Nunito", sans-serif;
   --font-mono:    "Space Mono", "SF Mono", monospace;
+  --font-clock:   "Chivo Mono", "Space Mono", monospace;
   --font-poster:  "Shrikhand", "Righteous", cursive;
 
   /* Organic radii */
