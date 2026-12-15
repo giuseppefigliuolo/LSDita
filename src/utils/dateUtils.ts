@@ -150,3 +150,11 @@ export function shiftDays(iso: string, days: number): string {
   d.setDate(d.getDate() + days)
   return toLocalISODate(d)
 }
+
+/** "7–13 dic" / "28 dic – 3 gen": a week from `start`, to `end` (by default the 7th day) */
+export function formatWeekRange(start: string, end: string = shiftDays(start, 6)): string {
+  const a = parseLocalDate(start)
+  const b = parseLocalDate(end)
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${formatDayMonthIT(b)}`
+  return `${formatDayMonthIT(a)} – ${formatDayMonthIT(b)}`
+}

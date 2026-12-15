@@ -19,7 +19,9 @@ import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
-import { formatSets } from '../../utils/setLog'
+import { DEFAULT_KG_STEP, formatSets, readyToGoUp } from '../../utils/setLog'
+import { useSetLogStore } from '../../store/useSetLogStore'
+import { warmupKgText } from '../../utils/liftWarmup'
 import { describeExtras } from '../../utils/extraSets'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
@@ -83,6 +85,9 @@ export default function ExercisePreview({
   alternative,
   warmups = [],
 }: ExercisePreviewProps) {
+  // Double progression: every set at the top of the range last time → one step more (a hint, the kilos don't move)
+  const pickedStep = useSetLogStore((st) => (exercise.track ? st.kgSteps?.[exercise.track] : undefined))
+  const goUp = lastTime ? readyToGoUp(exercise, lastTime.sets, pickedStep ?? exercise.kgStep ?? DEFAULT_KG_STEP) : null
   const [sets, setSets] = useState(exercise.sets)
   const [reps, setReps] = useState(exercise.repsPerSet)
   const [time, setTime] = useState(exercise.hangTime)
@@ -319,6 +324,11 @@ export default function ExercisePreview({
                     <span className="mt-0.5 block text-xs text-plum-soft">
                       {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
                     </span>
+                    {goUp && (
+                      <span className="mt-1.5 block text-[13px] font-bold text-green-ink" data-testid="go-up">
+                        ↑ Pronto a salire: tutte le serie in cima al range. Prova {warmupKgText(exercise, goUp.to)}
+                      </span>
+                    )}
                   </InfoCard>
                 )}
                 {warmups.length > 0 && (

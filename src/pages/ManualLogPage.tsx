@@ -167,13 +167,17 @@ export default function ManualLogPage() {
   }
 
   function deleteRun() {
-    if (!existing) return
+    if (!existing || !day) return
     if (!confirmDelete) {
       setConfirmDelete(true)
       return
     }
     removeRun(existing.id)
     if (existingRunId) replaceLog(existingRunId, [])
+    // Gone for good: no "Riprendi" left that would bring it back, like a save (above)
+    const key = dayOverrideKey(selectedProgram, week, day.dayOfWeek)
+    const snapshot = useSessionProgressStore.getState().sessions[key]
+    if (existing.partial || (snapshot && String(snapshot.startedAt) === existingRunId)) clearSession(key)
     leave()
   }
 

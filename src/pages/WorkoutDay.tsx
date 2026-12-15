@@ -18,7 +18,7 @@ import {
   resumableSession,
   useSessionProgressStore,
 } from '../store/useSessionProgressStore'
-import { useWorkoutStore } from '../store/useWorkoutStore'
+import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { useElementHeight } from '../hooks/useElementHeight'
 import { getProgram } from '../utils/getProgram'
@@ -36,7 +36,7 @@ import { getDayStatus } from '../utils/dayStatus'
 import { getJumpsetPartner } from '../utils/jumpset'
 import { formatSets, getTrackHistory } from '../utils/setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
-import { runToEdit } from '../utils/manualLog'
+import { defaultLogDate, plannedDate, runToEdit, weekStartDate } from '../utils/manualLog'
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -82,6 +82,10 @@ export default function WorkoutDay() {
 
   const week = Number(weekNumber)
   const day = getWorkoutForDay(program, week, dayOfWeek ?? '')
+  const programStart = useProgramStartDate(selectedProgram)
+  // The session's own day: in a week gone by, its planned day (or the week's last), else today
+  const weekStart = weekStartDate(program, programStart, week)
+  const sessionDate = defaultLogDate({ planned: plannedDate(weekStart, dayOfWeek ?? ''), weekStart, today })
 
   if (!day) {
     return (
@@ -125,7 +129,7 @@ export default function WorkoutDay() {
         </motion.div>
         {section.fallLadder && (
           <motion.div variants={fadeUp}>
-            <FallLadderCard programId={selectedProgram} benchmarks={program.benchmarks} weekNumber={week} />
+            <FallLadderCard programId={selectedProgram} benchmarks={program.benchmarks} weekNumber={week} date={sessionDate} />
           </motion.div>
         )}
       </Fragment>

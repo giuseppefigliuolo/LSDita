@@ -30,7 +30,6 @@ interface WorkoutStore {
   updateExerciseNote: (id: string, text: string) => void
   deleteExerciseNote: (id: string) => void
   getExerciseNotes: (exerciseId: string) => ExerciseNote[]
-  getCompletedCount: () => number
   resetAll: () => void
 }
 
@@ -103,9 +102,6 @@ export const useWorkoutStore = create<WorkoutStore>()(
         get()
           .exerciseNotes.filter((n) => n.exerciseId === exerciseId)
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-
-      getCompletedCount: () =>
-        get().completedWorkouts.filter((w) => !w.partial).length,
 
       resetAll: () =>
         set({

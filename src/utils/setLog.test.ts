@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { SetLogEntry } from '../types'
 import {
   clampKg,
+  readyToGoUp,
   describeRecord,
   detectRecord,
   estimateOneRepMax,
@@ -475,5 +476,21 @@ describe('describeRecord', () => {
   it('says the estimated max to the half kilo, or the reps', () => {
     expect(describeRecord({ kind: 'max', set: { kg: 85, reps: 8 } })).toBe('massimale stimato 107,5 kg')
     expect(describeRecord({ kind: 'reps', set: { kg: 72.5, reps: 10 } })).toBe('record a 10 rep')
+  })
+})
+
+describe('readyToGoUp', () => {
+  const ex = { repsTarget: '10–12', sets: 3 }
+  it('suggests one step more when every set closed the top of the range', () => {
+    expect(readyToGoUp(ex, [{ kg: 25, reps: 12 }, { kg: 25, reps: 12 }, { kg: 25, reps: 13 }], 2.5)).toEqual({ from: 25, to: 27.5 })
+  })
+  it('waits while a set is under the top, missing, or at other kilos', () => {
+    expect(readyToGoUp(ex, [{ kg: 25, reps: 12 }, { kg: 25, reps: 11 }, { kg: 25, reps: 12 }], 2.5)).toBeNull()
+    expect(readyToGoUp(ex, [{ kg: 25, reps: 12 }, null, { kg: 25, reps: 12 }], 2.5)).toBeNull()
+    expect(readyToGoUp(ex, [{ kg: 25, reps: 12 }, { kg: 25, reps: 12 }], 2.5)).toBeNull()
+    expect(readyToGoUp(ex, [{ kg: 25, reps: 12 }, { kg: 22.5, reps: 12 }, { kg: 25, reps: 12 }], 2.5)).toBeNull()
+  })
+  it('needs a range of reps', () => {
+    expect(readyToGoUp({ repsTarget: undefined, sets: 1 }, [{ kg: 25, reps: 12 }], 2.5)).toBeNull()
   })
 })

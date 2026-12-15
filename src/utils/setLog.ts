@@ -350,3 +350,21 @@ export function describeRecord(record: Pick<SetRecord, 'kind' | 'set'>): string 
     ? `massimale stimato ${formatKg(Math.round(estimateOneRepMax(record.set) * 2) / 2)} kg`
     : `record a ${record.set.reps} rep`
 }
+
+/**
+ * Double progression: last time every set closed the top of the coach's
+ * range ("10–12" → 12) at the same kilos, so it's time for one step more.
+ * The kilos to try, or null (no range, a set missing or under the top, mixed kilos).
+ */
+export function readyToGoUp(
+  exercise: Pick<Exercise, 'repsTarget' | 'sets'>,
+  last: readonly (LoggedSet | null)[] | undefined,
+  step: number,
+): { from: number; to: number } | null {
+  const range = parseRepsRange(exercise.repsTarget)
+  if (!range || !last || last.length < exercise.sets) return null
+  const sets = last.slice(0, exercise.sets)
+  if (sets.some((s) => !s || s.reps < range[1] || s.kg !== sets[0]!.kg)) return null
+  const from = sets[0]!.kg
+  return { from, to: Math.round((from + step) * 100) / 100 }
+}

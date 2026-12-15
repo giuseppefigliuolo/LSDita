@@ -1,7 +1,7 @@
 import type { BodyEntry, CompletedWorkout, LoggedSet, SetLogEntry, TrainingDay } from '../types'
 import { formatKg } from './benchmarks'
 import { kgText } from './plates'
-import { parseLocalDate, toLocalISODate } from './dateUtils'
+import { parseLocalDate, shiftDays, toLocalISODate } from './dateUtils'
 import { getDayStatus } from './dayStatus'
 import { listRecords, loggedSets, topSet, type RecordEvent } from './setLog'
 
@@ -41,12 +41,6 @@ export interface WeekReport {
 /** Oldest first: by date, then by run start */
 const chronological = (entries: readonly SetLogEntry[]) =>
   [...entries].sort((a, b) => a.date.localeCompare(b.date) || Number(a.runId) - Number(b.runId))
-
-function addDays(iso: string, days: number): string {
-  const d = parseLocalDate(iso)
-  d.setDate(d.getDate() + days)
-  return toLocalISODate(d)
-}
 
 /** Monday of the local calendar week of the day */
 function mondayOf(day: Date): string {
@@ -98,9 +92,9 @@ export function buildWeekReport({
   const thisWeek = chronological(entries.filter((e) => inThisWeek(e) && loggedSets(e).length > 0))
 
   const start = startDate
-    ? addDays(startDate, 7 * (weekNumber - 1))
+    ? shiftDays(startDate, 7 * (weekNumber - 1))
     : mondayOf(thisWeek[0] ? parseLocalDate(thisWeek[0].date) : now)
-  const end = addDays(start, 6)
+  const end = shiftDays(start, 6)
 
   const today = toLocalISODate(now)
   const sessionsDone = days.filter((d) => getDayStatus([...workouts], weekNumber, d, today) === 'done').length
@@ -148,15 +142,8 @@ export function buildWeekReport({
   }
 }
 
-const MONTHS_SHORT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic']
 
 /** "7–13 dic", "28 dic – 3 gen" */
-export function formatWeekRange(start: string, end: string): string {
-  const a = parseLocalDate(start)
-  const b = parseLocalDate(end)
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${MONTHS_SHORT[b.getMonth()]}`
-  return `${a.getDate()} ${MONTHS_SHORT[a.getMonth()]} – ${b.getDate()} ${MONTHS_SHORT[b.getMonth()]}`
-}
 
 /** "+0,8 kg", "−1,2 kg", "=" */
 export function formatKgChange(kg: number): string {
