@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.37.0',
+    date: '2026-12-15',
+    title: 'Recuperi in minuti',
+    items: [
+      'I recuperi da un minuto in su ora contano in minuti: 2:30 invece di 150. Vale anche per "Inizia tra" prima dell\'esercizio dopo.',
+      'Preferisci i secondi? In Impostazioni › Timer, "Recuperi in": Secondi.',
+    ],
+  },
+  {
     version: '1.36.0',
     date: '2026-12-15',
     title: 'Salta una serie sola',

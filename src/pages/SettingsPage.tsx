@@ -12,6 +12,7 @@ import ToggleRow from '../components/settings/ToggleRow'
 import VoiceLine from '../components/settings/VoiceLine'
 import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
+import RestClockPicker from '../components/settings/RestClockPicker'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
 import PlatesSettings from '../components/settings/PlatesSettings'
@@ -138,6 +139,9 @@ export default function SettingsPage() {
             value={settings.countdownDuration}
             onChange={settings.setCountdownDuration}
           />
+          <div className="mt-2">
+            <RestClockPicker value={settings.restClock} onChange={settings.setRestClock} />
+          </div>
         </SettingsSection>
 
         <SettingsSection title="Volume">

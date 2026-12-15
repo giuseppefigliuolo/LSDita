@@ -98,6 +98,7 @@ const DEFAULT_SETTINGS: BackupSettings = {
   barKg: 20,
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
   hangSteps: {},
+  restClock: 'minutes',
 }
 
 /** Everything a user could have changed in Impostazioni */
@@ -118,6 +119,7 @@ const MY_SETTINGS: BackupSettings = {
   barKg: 15,
   plates: [20, 10, 5, 2.5],
   hangSteps: { 'Trave mano aperta 20 mm': 1.25 },
+  restClock: 'seconds',
 }
 
 function wipe() {
@@ -635,6 +637,11 @@ describe('version 5: body, drops, plates, photos', () => {
   it('keeps the hangboard step per grip, only the plate sizes offered', () => {
     expect(sanitizeSettings({ hangSteps: { a: 1.25, b: 3, c: '1', d: 0.5 } }, false)).toEqual({ hangSteps: { a: 1.25, d: 0.5 } })
     expect(sanitizeSettings({ hangSteps: [1] }, false)).toEqual({})
+  })
+
+  it('keeps the rest clock only when it is minutes or seconds', () => {
+    expect(sanitizeSettings({ restClock: 'seconds' }, false)).toEqual({ restClock: 'seconds' })
+    expect(sanitizeSettings({ restClock: 'hours' }, false)).toEqual({})
   })
 
   it('carries the photos that fit, newest first, and reads them back', () => {

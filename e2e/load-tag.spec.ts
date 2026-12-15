@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-/** Top edge of the hourglass seconds: must not move when the load tag changes size */
-async function secondsTop(page: Page) {
+/**
+ * Middle of the hourglass seconds: must not move when the load tag changes
+ * size (a rest in minutes, "1:30", is drawn smaller, centred where the seconds were)
+ */
+async function secondsMiddle(page: Page) {
   const box = await page.getByRole('timer').boundingBox()
-  return Math.round(box!.y)
+  return Math.round(box!.y + box!.height / 2)
 }
 
 for (const height of [667, 812]) {
@@ -25,20 +28,20 @@ for (const height of [667, 812]) {
     await page.getByRole('button', { name: /^Inizia/ }).click()
     await expect(page.getByText('Posizionati!')).toBeVisible()
     await expect(tag).toContainText('65,5 kg tot')
-    const top = await secondsTop(page)
+    const top = await secondsMiddle(page)
 
     // The hang: one line, same slot, nothing moves
     await page.getByLabel('Salta timer').click()
     await expect(page.getByText('Esecuzione', { exact: true })).toBeVisible()
     await expect(tag).toContainText('Togli1,5 kg')
     await expect(tag).not.toContainText('kg tot')
-    expect(await secondsTop(page)).toBe(top)
+    expect(await secondsMiddle(page)).toBe(top)
 
     // The rest between sets, where you set the pulley again
     await page.getByLabel('Salta timer').click()
     await expect(page.getByText('Recupero', { exact: true })).toBeVisible()
     await expect(tag).toContainText('65,5 kg tot')
-    expect(await secondsTop(page)).toBe(top)
+    expect(await secondsMiddle(page)).toBe(top)
 
     await expectFits(page)
   })

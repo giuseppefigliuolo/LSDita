@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { clockSeconds, expect, test } from './fixtures'
 
 const extend = (page: Page) => page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' })
 
 async function seconds(page: Page) {
-  return Number(await page.getByRole('timer').textContent())
+  return clockSeconds(await page.getByRole('timer').textContent())
 }
 
 /** Lead W2 "Forza": start, skip the countdown and the hang, land on the rest between sets */

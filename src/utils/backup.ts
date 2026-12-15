@@ -35,6 +35,7 @@ import { HANG_LOAD_STEPS } from './hangLoad'
 import { isKgStep } from './setLog'
 import { TOP_LEVEL } from './fallLadder'
 import { gradeIndex } from './climbGrades'
+import { isRestClock } from './restClock'
 
 /**
  * 2: adds logbook, edited sessions and the custom program. 3: adds the
@@ -57,7 +58,7 @@ export const PHOTO_BACKUP_BUDGET = 4_000_000
 /**
  * The preferences a backup carries: program, week, countdown, audio, haptics,
  * the free timer's last config and saved presets, PT mode, the hangboard
- * step picked per grip (a field an older app just ignores).
+ * step picked per grip and the rest clock (fields an older app just ignores).
  * Not the custom program and edited sessions (they have their own section),
  * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
  * app picks the best Italian one the phone has.
@@ -80,6 +81,7 @@ export type BackupSettings = Pick<
   | 'barKg'
   | 'plates'
   | 'hangSteps'
+  | 'restClock'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -356,6 +358,7 @@ export function sanitizeSettings(
     }
     out.hangSteps = hangSteps
   }
+  if (isRestClock(raw.restClock)) out.restClock = raw.restClock
 
   if (typeof raw.ptMode === 'boolean') out.ptMode = raw.ptMode
   if (raw.programBeforePt === null || (isProgramId(raw.programBeforePt) && !isPtProgram(raw.programBeforePt))) {
@@ -423,6 +426,7 @@ export function buildBackup(): string {
     barKg,
     plates,
     hangSteps,
+    restClock,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -441,6 +445,7 @@ export function buildBackup(): string {
     barKg,
     plates,
     hangSteps,
+    restClock,
   }
   const { entries, kgSteps } = useSetLogStore.getState()
   const body = useBodyStore.getState().entries

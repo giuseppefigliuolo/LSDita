@@ -3,12 +3,14 @@ import { persist } from 'zustand/middleware'
 import type {
   AppSettings,
   ProgramId,
+  RestClock,
   TimerConfig,
   TimerPreset,
   TrainingDay,
   TrainingProgram,
 } from '../types'
 import { DEFAULT_BAR_KG, DEFAULT_PLATES } from '../utils/plates'
+import { DEFAULT_REST_CLOCK } from '../utils/restClock'
 
 /** The coach's programs, offered (and only them) in PT mode */
 export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre']
@@ -57,6 +59,7 @@ interface SettingsStore extends AppSettings {
   setVolume: (volume: number) => void
   setSelectedProgram: (program: ProgramId) => void
   setCountdownDuration: (duration: number) => void
+  setRestClock: (mode: RestClock) => void
   setCurrentWeek: (week: number | null) => void
   setCustomProgram: (program: TrainingProgram | null) => void
   setDayOverride: (
@@ -106,6 +109,7 @@ export const useSettingsStore = create<SettingsStore>()(
       barKg: DEFAULT_BAR_KG,
       plates: DEFAULT_PLATES,
       hangSteps: {},
+      restClock: DEFAULT_REST_CLOCK,
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -115,6 +119,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setVolume: (volume) => set({ volume }),
       setSelectedProgram: (program) => set({ selectedProgram: program }),
       setCountdownDuration: (duration) => set({ countdownDuration: duration }),
+      setRestClock: (mode) => set({ restClock: mode }),
       setCurrentWeek: (week) => set({ currentWeek: week }),
       setCustomProgram: (program) =>
         set((s) => ({

@@ -14,6 +14,8 @@ import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
+import { useSettingsStore } from '../../store/useSettingsStore'
+import { formatRest, spokenRest } from '../../utils/restClock'
 import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
@@ -34,6 +36,22 @@ const TIMER_LOOK = {
   rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
   prep: { label: 'Preparati', color: COLOR.pastelCoral, text: COLOR.plum },
   work: { label: 'Esecuzione', color: COLOR.posterRed, text: COLOR.paper },
+} as const
+
+/** Size of the clock: alone, or beside the "+30″" by how wide it gets ("45", "150"/"2:30", "10:00") */
+const CLOCK_SIZE = {
+  alone: 'text-[96px]',
+  short: 'text-[96px] narrow:text-[72px]',
+  wide: 'text-[80px] narrow:text-[60px]',
+  widest: 'text-[64px] narrow:text-[48px]',
+} as const
+
+/** The same on tiny screens (no hourglass: the clock is the timer, big) */
+const CLOCK_SIZE_TINY = {
+  alone: 'tiny:text-[132px]',
+  short: 'tiny:text-[120px] narrow:text-[72px]',
+  wide: 'tiny:text-[96px] narrow:text-[60px]',
+  widest: 'tiny:text-[72px] narrow:text-[48px]',
 } as const
 
 interface ActiveExerciseScreenProps {
@@ -110,7 +128,16 @@ export default function ActiveExerciseScreen({
   // A side marker takes ~90px on each edge: two digits drop a size so they don't run into it
   const digits = value == null ? 0 : String(value).length + (side && Number(value) >= 10 ? 1 : 0)
   const timerLook = timer ? TIMER_LOOK[timer.kind] : null
+  const restClock = useSettingsStore((s) => s.restClock)
   const seconds = timer ? Math.ceil(timer.remaining) : 0
+  // Rests of a minute or more count down as "2:30" (unless Impostazioni says
+  // seconds); prep and effort are always seconds
+  const isRest = timer?.kind === 'rest'
+  const shown = timer && isRest ? formatRest(timer.remaining, timer.total, restClock) : String(seconds)
+  const spoken = timer && isRest ? spokenRest(timer.remaining, timer.total, restClock) : `${seconds} secondi`
+  // The widest the clock gets in this timer (at its start): it picks the size,
+  // so the number doesn't jump as it counts down
+  const widest = timer ? (isRest ? formatRest(timer.total, timer.total, restClock) : String(Math.ceil(timer.total))).length : 0
   // The load slot under the hourglass: its height never changes between phases,
   // so the hourglass, the seconds and the side marker stay put
   const timerLoadTag = timer ? loadTag : null
@@ -208,19 +235,15 @@ export default function ActiveExerciseScreen({
                   <span
                     role="timer"
                     aria-live="off"
-                    aria-label={`${timerLook.label}, ${seconds} secondi rimanenti`}
+                    aria-label={`${timerLook.label}, ${spoken} rimanenti`}
                     className={`block font-poster leading-[0.9] tabular-nums ${
-                      // Three digits leave room for the "+30″" on the right; the row keeps its height.
+                      // Three digits (or "2:30") leave room for the "+30″" on the right; the row keeps its height.
                       // At 320 the seconds beside it drop one more size (narrow wins over short).
-                      !timer.onExtend
-                        ? 'text-[96px]'
-                        : timer.total >= 100
-                          ? 'text-[80px] narrow:text-[60px]'
-                          : 'text-[96px] narrow:text-[72px]'
-                    } ${timerLoadTag ? 'short:text-[72px]' : ''} ${
+                      CLOCK_SIZE[!timer.onExtend ? 'alone' : widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']
+                    } ${timerLoadTag ? (widest >= 5 ? 'short:text-[56px]' : 'short:text-[72px]') : ''} ${
                       // No hourglass on tiny screens: the seconds are the timer, big.
                       // Beside the "+30″" at 320 they keep the narrow sizes above
-                      !timer.onExtend ? 'tiny:text-[132px]' : timer.total >= 100 ? 'tiny:text-[96px] narrow:text-[60px]' : 'tiny:text-[120px] narrow:text-[72px]'
+                      CLOCK_SIZE_TINY[!timer.onExtend ? (widest >= 5 ? 'widest' : 'alone') : widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']
                     }`}
                     style={{
                       color: timerLook.color,
@@ -228,7 +251,7 @@ export default function ActiveExerciseScreen({
                       textShadow: `5px 5px 0 ${COLOR.plum}`,
                     }}
                   >
-                    {seconds}
+                    {shown}
                   </span>
                   {timer.onExtend && <ExtendRestButton onClick={timer.onExtend} />}
                 </div>
