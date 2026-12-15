@@ -20,6 +20,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.39.1',
+    date: '2026-12-15',
+    title: 'Nuovo carattere per il timer',
+    items: ['I secondi del timer e del riscaldamento sono in un carattere monospaziato corsivo: le cifre non ballano più mentre scorrono.'],
+  },
+  {
     version: '1.39.0',
     date: '2026-12-15',
     title: 'Correggi la serie mentre recuperi',

@@ -29,7 +29,7 @@ export default function WarmupFooter({ exercise, kg, onShowPlates, onSkip }: War
             <span className="font-poster text-[24px] leading-none text-plum">Corpo libero</span>
           ) : (
             <>
-              <span className="font-poster text-[30px] leading-none text-plum tabular-nums">
+              <span className="font-clock italic font-black text-[30px] leading-none text-plum tabular-nums">
                 {ballast ? '+' : ''}
                 {kgText(kg)}
               </span>
