@@ -14,6 +14,7 @@ import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
+import Switch from '../ui/Switch'
 import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
 import { getExerciseColor } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
@@ -47,6 +48,23 @@ interface ExercisePreviewProps {
   jumpsetWith?: Exercise
   /** "Oppure": the exercise that can be done instead, and a switch to it */
   alternative?: { name: string; active: boolean; onToggle: () => void }
+  /**
+   * The warm-up sets before the first set of this lift (and of its jumpset
+   * partner), each with a switch that keeps it on or off for the lift
+   */
+  warmups?: WarmupRow[]
+}
+
+export interface WarmupRow {
+  /** The lift's track */
+  id: string
+  name: string
+  /** "50 kg × 6 · 70 kg × 3" */
+  plan: string
+  /** The first real set it leads to: "90 kg × 5" */
+  then: string
+  on: boolean
+  onToggle: () => void
 }
 
 export default function ExercisePreview({
@@ -63,6 +81,7 @@ export default function ExercisePreview({
   lastTime,
   jumpsetWith,
   alternative,
+  warmups = [],
 }: ExercisePreviewProps) {
   const [sets, setSets] = useState(exercise.sets)
   const [reps, setReps] = useState(exercise.repsPerSet)
@@ -292,7 +311,7 @@ export default function ExercisePreview({
               )}
             </AnimatePresence>
 
-            {(lastTime || jumpsetWith || alternative || extrasLine) && (
+            {(lastTime || jumpsetWith || alternative || extrasLine || warmups.length > 0) && (
               <div className="mt-5 space-y-3">
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
@@ -301,6 +320,15 @@ export default function ExercisePreview({
                       {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
                     </span>
                   </InfoCard>
+                )}
+                {warmups.length > 0 && (
+                  <WarmupCard
+                    rows={warmups}
+                    onToggle={(row) => {
+                      cancelAuto()
+                      row.onToggle()
+                    }}
+                  />
                 )}
                 {extrasLine && (
                   <InfoCard eyebrow={exercise.dropset ? 'Dropset ↓' : 'Rest-pause ⏱'} className="bg-pastel-butter" testId="extras-plan">
@@ -593,6 +621,51 @@ function InfoCard({
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{eyebrow}</p>
       {children}
+    </div>
+  )
+}
+
+/**
+ * "Riscaldamento": the warm-up sets the runner puts before the first set,
+ * one row per lift (two in a jumpset), each with its on/off switch
+ */
+function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: WarmupRow) => void }) {
+  const pair = rows.length > 1
+  return (
+    <div
+      data-testid="warmup-plan"
+      className="rounded-[20px] border-2 border-plum bg-pastel-peach px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-plum)]"
+    >
+      <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Riscaldamento ↗</p>
+      <ul className={pair ? 'space-y-2.5' : ''}>
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              {pair && <p className="text-[13px] font-extrabold leading-tight">{row.name}</p>}
+              <p className={`font-mono text-[14px] font-bold ${row.on ? '' : 'text-plum-soft line-through decoration-2'}`}>
+                {/* A line breaks between two sets, never inside one ("70 kg ×" over "2") */}
+                {row.plan.split(' · ').map((set, i, all) => (
+                  <span key={i}>
+                    <span className="whitespace-nowrap">
+                      {set}
+                      {i < all.length - 1 && ' ·'}
+                    </span>
+                    {i < all.length - 1 && ' '}
+                  </span>
+                ))}
+              </p>
+              <p className="mt-0.5 text-xs text-plum-soft">
+                {row.on ? `poi la prima serie, ${row.then}` : 'Spento: parti dalla prima serie'}
+              </p>
+            </div>
+            <Switch
+              checked={row.on}
+              onChange={() => onToggle(row)}
+              label={pair ? `Riscaldamento di ${row.name}` : 'Riscaldamento'}
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

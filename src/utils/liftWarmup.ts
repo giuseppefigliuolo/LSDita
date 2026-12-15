@@ -1,0 +1,169 @@
+import type { Exercise, LoggedSet } from '../types'
+import { DEFAULT_KG_STEP } from './setLog'
+import { DEFAULT_BAR_KG, kgText } from './plates'
+
+/**
+ * How a lift is warmed up before its first set, by what kind of lift it is:
+ * - heavy: the big barbell lifts (bench press, deadlifts, squats): 3 sets
+ * - standard: the other multi-joint lifts (lat machine, rows, presses,
+ *   lunges): 2 sets, 1 when the load is light
+ * - light: one-joint lifts (lateral raises, curls, push downs, calves): 1 set
+ * - ballast: weighted pull-ups and dips: a set at bodyweight, then one with
+ *   half the ballast
+ */
+export type WarmupKind = 'heavy' | 'standard' | 'light' | 'ballast'
+
+/** One warm-up set: kilos (the ballast on weighted pull-ups, 0 = bodyweight) × reps */
+export interface WarmupSet extends LoggedSet {
+  /** Seconds of rest after it, before the next warm-up set or the first real set */
+  restAfter: number
+}
+
+/** Rest after a warm-up set */
+export const WARMUP_REST = 60
+/** Rest after the last warm-up set of a heavy lift, before its first real set */
+export const WARMUP_REST_HEAVY = 90
+
+/** Exercises where the "weight" is a backpack or the body: nothing to ramp */
+const NO_RAMP: ReadonlySet<Exercise['equipment']> = new Set([
+  'bodyweight',
+  'yoga_mat',
+  'hangboard',
+  'fitness_band',
+  'wooden_balls',
+])
+
+/**
+ * One-joint lifts, by name or drawing: lateral and rear-delt raises, flys,
+ * curls, push downs and triceps extensions, kickbacks, calves, wrists,
+ * pullovers, hyperextensions, leg extension and leg curl
+ */
+const ONE_JOINT =
+  /alzat|raise|delt|fly|croci|curl|push.?down|tricip|tricep|kickback|estension|extension|calf|polpacc|polso|wrist|pullover|face.?pull/i
+
+/** How `exercise` is warmed up, or null when it isn't (no kilos to ramp, not a lift) */
+export function warmupKind(
+  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration'>,
+): WarmupKind | null {
+  if (exercise.type !== 'reps' || !exercise.track) return null
+  if (NO_RAMP.has(exercise.equipment)) return null
+  if (exercise.equipment === 'pull_up_bar') return 'ballast'
+  if (ONE_JOINT.test(`${exercise.name} ${exercise.illustration}`)) return 'light'
+  if (exercise.equipment === 'barbell') return 'heavy'
+  return 'standard'
+}
+
+type Ramp = { percent: number; reps: number }[]
+
+/** The ramps, as a share of the first set's kilos */
+function rampFor(kind: Exclude<WarmupKind, 'ballast'>, workKg: number, workReps: number, dumbbells: boolean): Ramp {
+  // A light set to get the blood in, about as many reps as the real ones (6 to 10)
+  const single: Ramp = [{ percent: 0.5, reps: Math.min(10, Math.max(6, workReps)) }]
+  if (kind === 'light') return single
+  if (kind === 'heavy') {
+    return workKg >= 50
+      ? [
+          { percent: 0.5, reps: 8 },
+          { percent: 0.7, reps: 4 },
+          { percent: 0.85, reps: 2 },
+        ]
+      : [
+          { percent: 0.5, reps: 8 },
+          { percent: 0.75, reps: 3 },
+        ]
+  }
+  // Dumbbells are kilos per hand: 20 each is already a real load
+  const loaded = dumbbells ? workKg >= 20 : workKg >= 30
+  return loaded
+    ? [
+        { percent: 0.55, reps: 6 },
+        { percent: 0.75, reps: 3 },
+      ]
+    : single
+}
+
+/**
+ * Kilos a warm-up set is rounded to: the lift's own step, or 5 kg on a bar,
+ * a stack or a cable from 40 kg up (a warm-up needs no small plates)
+ */
+function warmupStep(exercise: Pick<Exercise, 'equipment' | 'kgStep'>, workKg: number): number {
+  const step = exercise.kgStep ?? DEFAULT_KG_STEP
+  return exercise.equipment !== 'dumbbells' && workKg >= 40 ? Math.max(step, 5) : step
+}
+
+function roundTo(kg: number, step: number): number {
+  return Math.round(Math.round(kg / step) * step * 100) / 100
+}
+
+/**
+ * The warm-up sets before the first real set of `exercise`, done with
+ * `workKg` × `workReps`: lighter and fewer reps going up, each lighter than
+ * the next and than the real set. Nothing when there's nothing to ramp (no
+ * kilos, or so few that a lighter set rounds to them).
+ */
+export function warmupSets(
+  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration' | 'kgStep'>,
+  workKg: number,
+  workReps: number,
+  barKg: number = DEFAULT_BAR_KG,
+): WarmupSet[] {
+  const kind = warmupKind(exercise)
+  if (!kind || !(workKg > 0)) return []
+
+  if (kind === 'ballast') {
+    // Bodyweight first, a few reps; then half the ballast if that's a real step
+    const reps = Math.min(5, Math.max(3, workReps))
+    const half = roundTo(workKg / 2, exercise.kgStep ?? 1)
+    const sets: LoggedSet[] = [{ kg: 0, reps }]
+    if (half >= 2.5 && half < workKg) sets.push({ kg: half, reps: 3 })
+    return withRests(sets, kind)
+  }
+
+  const step = warmupStep(exercise, workKg)
+  const floor = exercise.equipment === 'barbell' ? barKg : 0
+  const sets: LoggedSet[] = []
+  for (const { percent, reps } of rampFor(kind, workKg, workReps, exercise.equipment === 'dumbbells')) {
+    const kg = Math.max(floor, roundTo(workKg * percent, step))
+    const previous = sets[sets.length - 1]
+    // Never as heavy as the real set, never twice the same
+    if (kg <= 0 || kg >= workKg || (previous && kg <= previous.kg)) continue
+    sets.push({ kg, reps })
+  }
+  return withRests(sets, kind)
+}
+
+function withRests(sets: LoggedSet[], kind: WarmupKind): WarmupSet[] {
+  return sets.map((set, i) => ({
+    ...set,
+    restAfter: kind === 'heavy' && i === sets.length - 1 ? WARMUP_REST_HEAVY : WARMUP_REST,
+  }))
+}
+
+/**
+ * The kilos of a warm-up set as the lift writes them: "50 kg", "+5 kg" of
+ * ballast, "corpo libero" for none
+ */
+export function warmupKgText(exercise: Pick<Exercise, 'equipment'>, kg: number): string {
+  if (exercise.equipment !== 'pull_up_bar') return `${kgText(kg)} kg`
+  return kg > 0 ? `+${kgText(kg)} kg` : 'corpo libero'
+}
+
+/** "40 kg × 8 · 55 kg × 4 · 70 kg × 2" */
+export function formatWarmup(exercise: Pick<Exercise, 'equipment'>, sets: readonly LoggedSet[]): string {
+  return sets.map((s) => `${warmupKgText(exercise, s.kg)} × ${s.reps}`).join(' · ')
+}
+
+/**
+ * Said when warm-up set `index` (0-based) of `count` starts: "Riscaldamento
+ * 2 di 3: 55 kg per 4"; the first one names the lift, which may come with
+ * no preview (the second lift of a jumpset)
+ */
+export function warmupCue(
+  exercise: Pick<Exercise, 'name' | 'equipment'>,
+  set: LoggedSet,
+  index: number,
+  count: number,
+): string {
+  const line = `Riscaldamento ${index + 1} di ${count}: ${warmupKgText(exercise, set.kg)} per ${set.reps}`
+  return index === 0 ? `${exercise.name.trim()}. ${line}` : line
+}

@@ -1,7 +1,22 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test as base, expect } from '@playwright/test'
 
 const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
+
+/** Every lift with a set log in the built-in programs (alternatives included) */
+const ALL_TRACKS: string[] = (() => {
+  const dir = new URL('../src/data/', import.meta.url)
+  const tracks = new Set<string>()
+  const visit = (e: { track?: string; alternative?: unknown }) => {
+    if (e.track) tracks.add(e.track)
+    if (e.alternative) visit(e.alternative as typeof e)
+  }
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    const program = JSON.parse(readFileSync(new URL(file, dir), 'utf8'))
+    for (const week of program.weeks) for (const day of week.days) for (const e of day.exercises ?? []) visit(e)
+  }
+  return [...tracks]
+})()
 
 declare global {
   interface Window {
@@ -17,7 +32,13 @@ declare global {
  * beeps) does not reach: speak() and cancel() become no-ops, and what would have
  * been said lands in `window.__spokenTexts` for specs that want to assert it.
  */
-export const test = base.extend<{ silentSpeech: void; seenVersion: string | null; seedSeenVersion: void }>({
+export const test = base.extend<{
+  silentSpeech: void
+  seenVersion: string | null
+  seedSeenVersion: void
+  liftWarmupOff: string[] | null
+  seedLiftWarmupOff: void
+}>({
   /**
    * E2E_CPU_THROTTLE=4 runs every page on a CPU four times slower (Chrome
    * DevTools throttling), close to a busy CI runner: for hunting timing flakes
@@ -44,6 +65,35 @@ export const test = base.extend<{ silentSpeech: void; seenVersion: string | null
         await context.addInitScript((version) => {
           if (!localStorage.getItem('LSDita-seen-version')) localStorage.setItem('LSDita-seen-version', version)
         }, seenVersion)
+      }
+      await provide()
+    },
+    { auto: true },
+  ],
+  /**
+   * The lifts whose warm-up sets are off, stored before the app starts. By
+   * default every lift of the built-in programs: the specs about logging a
+   * set start on the set, not on its warm-up. null leaves storage alone (the
+   * app's own default, every warm-up on): e2e/lift-warmup.spec.ts.
+   */
+  liftWarmupOff: [ALL_TRACKS, { option: true }],
+  seedLiftWarmupOff: [
+    async ({ context, liftWarmupOff }, provide) => {
+      if (liftWarmupOff) {
+        await context.addInitScript((off) => {
+          const seed = () => {
+            if (!localStorage.getItem('LSDita-lift-warmup')) {
+              localStorage.setItem('LSDita-lift-warmup', JSON.stringify({ state: { off }, version: 0 }))
+            }
+          }
+          seed()
+          // Specs that start from a clean storage (their own init script clears it) keep them off too
+          const clear = Storage.prototype.clear
+          Storage.prototype.clear = function (this: Storage) {
+            clear.call(this)
+            if (this === localStorage) seed()
+          }
+        }, liftWarmupOff)
       }
       await provide()
     },

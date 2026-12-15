@@ -1,0 +1,287 @@
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+
+/**
+ * The warm-up of a lift: when it starts, the runner puts its warm-up sets
+ * before the first real set, worked out on that set's kilos, longer on the
+ * heavy lifts (bench press 3) than on the light ones. A tester's ask: "after
+ * the bench, the lat machine says 50 kg × 6, then 70 kg × 3–4, then 90 kg",
+ * instead of a note sending you back to the session's warm-up. They are not
+ * logged, and they can be skipped: once from the set, or for good from the
+ * preview's switch.
+ */
+
+// The app's own default: every warm-up on
+test.use({ liftWarmupOff: null })
+
+const CARD = JSON.parse(readFileSync(new URL('../src/data/training-program-chiurazzi-ottobre.json', import.meta.url), 'utf8'))
+const LEAD = JSON.parse(readFileSync(new URL('../src/data/training-program-lead-autumn-2026.json', import.meta.url), 'utf8'))
+
+async function pt(page: Page, settings: Record<string, unknown> = {}) {
+  await page.addInitScript((settings) => {
+    if (localStorage.getItem('LSDita-settings')) return
+    localStorage.setItem(
+      'LSDita-settings',
+      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre', ...settings }, version: 0 }),
+    )
+  }, settings)
+}
+
+const setLog = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem('LSDita-set-log') ?? '{"state":{"entries":[]}}').state.entries as {
+        track: string
+        sets: { kg: number; reps: number }[]
+      }[],
+  )
+const warmupOff = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-lift-warmup') ?? '{"state":{"off":[]}}').state.off as string[])
+const spoken = (page: Page) => page.evaluate(() => window.__spokenTexts ?? [])
+
+const kg = (page: Page) => page.getByRole('textbox', { name: 'Chili' })
+/** The kilos of the warm-up set under way */
+const load = (page: Page) => page.getByTestId('warmup-kg')
+
+test('lat machine 90 kg: 50 × 6, then 70 × 3, then the first set at 90, and only that is logged', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T18:00:00') })
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+
+  // The bench press goes, the lat machine comes next
+  await page.getByRole('button', { name: 'Salta', exact: true }).click()
+  await page.getByRole('button', { name: 'Salta', exact: true }).last().click()
+  await expect(page.getByRole('heading', { name: 'Lat machine' })).toBeVisible()
+
+  // The preview says what's coming
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan).toContainText('50 kg × 6 · 70 kg × 3')
+  await expect(plan).toContainText('poi la prima serie, 90 kg × 5')
+  await expect(plan.getByRole('switch', { name: 'Riscaldamento' })).toBeChecked()
+
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+
+  // Warm-up 1: 50 kg × 6, said out loud with the lift's name
+  await expect(page.getByText('Riscaldamento 1 di 2 · poi 90 kg × 5')).toBeVisible()
+  await expect(load(page)).toHaveText('50 kg')
+  await expect(page.getByText('6', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('warmup-dots')).toBeVisible()
+  await expect(kg(page)).toHaveCount(0)
+  await expect.poll(() => spoken(page)).toContain('Lat machine. Riscaldamento 1 di 2: 50 chili per 6')
+
+  // A minute's rest, cut short: warm-up 2, 70 kg × 3
+  await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
+  await expect(page.getByText('Poi riscaldamento 2 di 2 · 70 kg × 3')).toBeVisible()
+  await expect(page.getByRole('timer')).toHaveAccessibleName(/Recupero, (60|59) secondi/)
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+  await expect(page.getByText('Riscaldamento 2 di 2 · poi 90 kg × 5')).toBeVisible()
+  await expect(load(page)).toHaveText('70 kg')
+  await expect(page.getByText('3', { exact: true }).first()).toBeVisible()
+  await expect.poll(() => spoken(page)).toContain('Riscaldamento 2 di 2: 70 chili per 3')
+
+  // After the last one a rest that runs out by itself into the first real set,
+  // at the card's 90 kg. (Fast-forwarding stalls framer-motion's fades: the
+  // checks after it are on the bar, the set log and what the app says.)
+  await page.getByRole('button', { name: 'Riscaldamento 2 fatto' }).click()
+  await expect(page.getByText('Poi serie 1 · 90 kg × 5')).toBeVisible()
+  await page.clock.fastForward(61_000)
+  await expect.poll(async () => (await spoken(page)).at(-1)).toBe('Serie 1. Vai!')
+  await expect(kg(page)).toHaveValue('90')
+  await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Serie fatta' }).click()
+  const lat = (await setLog(page)).find((e) => e.track === 'gc-lat-machine')
+  expect(lat?.sets).toEqual([{ kg: 90, reps: 5 }])
+})
+
+test('bench press warms up longer than lateral raises: 3 sets against 1', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  await expect(page.getByTestId('warmup-plan')).toContainText('40 kg × 8 · 55 kg × 4 · 70 kg × 2')
+
+  await page.goto('#/workout/1/a/active')
+  await page.reload()
+  // Third pair of day A: rear delts and lateral raises (14 kg)
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Salta', exact: true }).click()
+    await page.getByRole('button', { name: 'Salta', exact: true }).last().click()
+  }
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan).toContainText('Deltoidi posteriori')
+  await expect(plan).toContainText('Alzate laterali')
+  await expect(plan.getByRole('listitem').nth(1)).toContainText(/^Alzate laterali8 kg × 10poi/)
+})
+
+test('"Salta riscaldamento" goes straight to the first set, this time only', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(load(page)).toHaveText('40 kg')
+
+  await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+  await expect(load(page)).toHaveText('55 kg')
+  await page.getByRole('button', { name: 'Salta riscaldamento' }).click()
+  await expect(kg(page)).toHaveValue('80')
+  expect(await warmupOff(page)).toEqual([])
+
+  // Next time it's there again
+  await page.reload()
+  await expect(page.getByTestId('warmup-plan').getByRole('switch')).toBeChecked()
+})
+
+test('the × on a warm-up set: only this one, the whole warm-up or the whole lift', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(load(page)).toHaveText('40 kg')
+
+  // Only this one: the next warm-up set, no rest
+  await page.getByRole('button', { name: 'Serie non fatta' }).click()
+  await expect(page.getByText('Solo il riscaldamento 1 di 3, tutto il riscaldamento o tutto l\'esercizio.')).toBeVisible()
+  await page.getByRole('button', { name: 'Solo questo riscaldamento' }).click()
+  await expect(load(page)).toHaveText('55 kg')
+
+  // Annulla leaves it where it was
+  await page.getByRole('button', { name: 'Serie non fatta' }).click()
+  await page.getByRole('button', { name: 'Annulla' }).click()
+  await expect(load(page)).toHaveText('55 kg')
+
+  // The whole warm-up: the first set
+  await page.getByRole('button', { name: 'Serie non fatta' }).click()
+  await page.getByRole('button', { name: 'Tutto il riscaldamento' }).click()
+  await expect(kg(page)).toHaveValue('80')
+  expect((await setLog(page)).find((e) => e.track === 'gc-panca')).toBeUndefined()
+})
+
+test('the × on the last warm-up set: the warm-up or the lift, with no second question', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Serie non fatta' }).click()
+    await page.getByRole('button', { name: 'Solo questo riscaldamento' }).click()
+  }
+  await expect(load(page)).toHaveText('70 kg')
+  await page.getByRole('button', { name: 'Serie non fatta' }).click()
+  await expect(page.getByRole('button', { name: 'Solo il riscaldamento' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tutto il riscaldamento' })).toHaveCount(0)
+  await page.getByRole('button', { name: "Tutto l'esercizio" }).click()
+  // Straight to the next lift: no runner dialog on top
+  await expect(page.getByText('Cosa salti?')).toHaveCount(0)
+  await expect(page.getByText('Saltare esercizio?')).toHaveCount(0)
+  await expect(load(page)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Inizia/ })).toBeVisible()
+})
+
+test('the switch in the preview turns a lift\'s warm-up off for the sessions to come', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  const plan = page.getByTestId('warmup-plan')
+  await plan.getByRole('switch', { name: 'Riscaldamento' }).click()
+  await expect(plan).toContainText('Spento: parti dalla prima serie')
+  expect(await warmupOff(page)).toEqual(['gc-panca'])
+
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(kg(page)).toHaveValue('80')
+  await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
+
+  // Still off next time; back on from the same switch
+  await page.goto('#/workout/1/b/active')
+  await page.reload()
+  await expect(plan.getByRole('switch')).not.toBeChecked()
+  await plan.getByRole('switch').click()
+  expect(await warmupOff(page)).toEqual([])
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(load(page)).toHaveText('40 kg')
+})
+
+test('a jumpset: each lift warms up right before its own first set, then no more', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/a/active')
+
+  // Both lifts in the preview, each with its switch
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan.getByRole('listitem')).toHaveCount(2)
+  await expect(plan.getByRole('listitem').nth(0)).toContainText('corpo libero × 5 · +5 kg × 3')
+  await expect(plan.getByRole('listitem').nth(1)).toContainText('14 kg × 6 · 18 kg × 3')
+  await expect(plan.getByRole('switch', { name: 'Riscaldamento di Spinte con manubri' })).toBeChecked()
+
+  // Pull-ups: bodyweight, then half the ballast, then set 1 with +10
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(load(page)).toHaveText('Corpo libero')
+  await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+  await expect(load(page)).toHaveText('+5 kg')
+  await page.getByRole('button', { name: 'Riscaldamento 2 fatto' }).click()
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+  await expect(kg(page)).toHaveValue('10')
+  await page.getByRole('button', { name: 'Serie fatta' }).click()
+
+  // Straight to the dumbbells: their warm-up first, named out loud
+  await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
+  await expect(load(page)).toHaveText('14 kg')
+  await expect.poll(() => spoken(page)).toContain('Spinte con manubri. Riscaldamento 1 di 2: 14 chili per 6')
+  await page.getByRole('button', { name: 'Salta riscaldamento' }).click()
+  await expect(kg(page)).toHaveValue('24')
+  await page.getByRole('button', { name: 'Serie fatta' }).click()
+
+  // The pair's rest, then set 2 of the pull-ups: no warm-up this time
+  await page.getByRole('button', { name: /Salta/ }).first().click()
+  await expect(page.getByRole('button', { name: 'Info esercizio: Trazioni zavorrate' })).toBeVisible()
+  await expect(kg(page)).toHaveValue('10')
+  await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
+})
+
+test('a climbing program\'s weighted pull-ups warm up too', async ({ page }) => {
+  const day = LEAD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'casa-b')
+  const pullUps = day.exercises.find((e: { track?: string }) => e.track === 'lead_autumn_2026-trazioni-zavorrate')
+  await page.addInitScript(
+    (override) => {
+      if (localStorage.getItem('LSDita-settings')) return
+      localStorage.setItem(
+        'LSDita-settings',
+        JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:1:casa-b': override } }, version: 0 }),
+      )
+    },
+    { ...day, exercises: [pullUps] },
+  )
+  await page.goto('#/workout/1/casa-b/active')
+  await expect(page.getByTestId('warmup-plan')).toContainText('corpo libero × 5 · +4 kg × 3')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(load(page)).toHaveText('Corpo libero')
+})
+
+test.describe('on a 320×568 phone', () => {
+  test.use({ viewport: { width: 320, height: 568 } })
+
+  test('a warm-up set fits: the dots on one row, "Salta riscaldamento" above the bar', async ({ page }) => {
+    // Five sets of bench press: three warm-up dots and five numbered ones
+    const b = CARD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'b')
+    await pt(page, {
+      dayOverrides: {
+        'chiurazzi_ottobre:1:b': { ...b, exercises: [{ ...b.exercises[0], sets: 5 }, ...b.exercises.slice(1)] },
+      },
+    })
+    await page.goto('#/workout/1/b/active')
+    await page.getByRole('button', { name: /^Inizia/ }).click()
+    const done = page.getByRole('button', { name: 'Riscaldamento 1 fatto' })
+    await expect(done).toBeVisible()
+    await page.waitForTimeout(400)
+
+    const dots = await page.getByTestId('warmup-dots').boundingBox()
+    // The dots are drawn for the eye only (aria-hidden): found by their list
+    const lastSet = await page.getByTestId('warmup-dots').locator('xpath=..').locator('li').filter({ hasText: /^5$/ }).boundingBox()
+    expect(Math.abs(dots!.y + dots!.height / 2 - (lastSet!.y + lastSet!.height / 2)), 'one row').toBeLessThan(4)
+    expect(lastSet!.x + lastSet!.width).toBeLessThanOrEqual(320)
+
+    // The caption breaks between its parts, never inside one
+    await expect(page.getByText('Riscaldamento 1 di 3 ·', { exact: true })).toBeVisible()
+    const skip = (await page.getByRole('button', { name: 'Salta riscaldamento' }).boundingBox())!
+    const bar = (await done.boundingBox())!
+    expect(skip.y + skip.height, 'clear of the bar').toBeLessThanOrEqual(bar.y - 12)
+    const reps = (await page.getByText('Ripetizioni', { exact: true }).boundingBox())!
+    expect(reps.y + reps.height, 'the reps clear of the kilos').toBeLessThan((await load(page).boundingBox())!.y)
+  })
+})

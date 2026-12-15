@@ -6,6 +6,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useBodyStore } from '../store/useBodyStore'
 import { useFallStore } from '../store/useFallStore'
+import { useLiftWarmupStore } from '../store/useLiftWarmupStore'
 import homeProgram from '../data/training-program.json'
 import type { BodyEntry, Climb, CompletedWorkout, FallSession, SetLogEntry, TrainingDay, TrainingProgram } from '../types'
 import {
@@ -72,6 +73,7 @@ function seed() {
   useBenchmarkStore.setState({ results: { lead_autumn_2026: { mid: { cr: '84' } } }, bodyweightKg: 67 })
   useLogbookStore.setState({ climbs: [climb], pyramidGoals: { 'crag:sends': '6c' } })
   useSetLogStore.setState({ entries: [logEntry], kgSteps: { 'gc-trazioni': 1.25 } })
+  useLiftWarmupStore.setState({ off: ['gc-alzate-laterali'] })
   useBodyStore.setState({ entries: [bodyEntry] })
   useFallStore.setState({ sessions: [fall] })
   useSettingsStore.setState({
@@ -127,6 +129,7 @@ function wipe() {
   useBenchmarkStore.setState({ results: {}, bodyweightKg: null })
   useLogbookStore.setState({ climbs: [], pyramidGoals: {} })
   useSetLogStore.setState({ entries: [], kgSteps: {} })
+  useLiftWarmupStore.setState({ off: [] })
   useBodyStore.setState({ entries: [] })
   useFallStore.setState({ sessions: [] })
   useSettingsStore.setState({ customProgram: null, dayOverrides: {}, ...DEFAULT_SETTINGS })
@@ -159,12 +162,13 @@ describe('backup round trip', () => {
     expect(useSetLogStore.getState().entries).toEqual([logEntry])
     expect(useBodyStore.getState().entries).toEqual([bodyEntry])
     expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-trazioni': 1.25 })
+    expect(useLiftWarmupStore.getState().off).toEqual(['gc-alzate-laterali'])
     expect(useFallStore.getState().sessions).toEqual([fall])
     expect(useLogbookStore.getState().pyramidGoals).toEqual({ 'crag:sends': '6c' })
   })
 
   it('writes a version number', () => {
-    expect(JSON.parse(buildBackup()).version).toBe(7)
+    expect(JSON.parse(buildBackup()).version).toBe(8)
   })
 
   it('keeps the falls and the pyramid goals when the backup predates them (version 6)', () => {
@@ -589,6 +593,22 @@ describe('version 6: a start date per program, kilo steps', () => {
     file.setLog.kgSteps = { 'gc-spinte': 3, 'lead-trazioni': 1.5, 'gc-stacco': 10, 'gc-panca': 1.25 }
     restoreBackup(JSON.stringify(file))
     expect(useSetLogStore.getState().kgSteps).toEqual({ 'gc-spinte': 3, 'lead-trazioni': 1.5, 'gc-stacco': 10, 'gc-panca': 1.25 })
+  })
+
+  it('keeps the lifts with the warm-up off when the file predates them (version 7)', () => {
+    const file = JSON.parse(buildBackup())
+    file.version = 7
+    delete file.liftWarmup
+    useLiftWarmupStore.setState({ off: ['gc-panca'] })
+    restoreBackup(JSON.stringify(file))
+    expect(useLiftWarmupStore.getState().off).toEqual(['gc-panca'])
+  })
+
+  it('drops what is not a lift in the warm-up list, and lifts written twice', () => {
+    const file = JSON.parse(buildBackup())
+    file.liftWarmup.off = ['gc-panca', 3, '', null, 'gc-panca', 'gc-pulley']
+    restoreBackup(JSON.stringify(file))
+    expect(useLiftWarmupStore.getState().off).toEqual(['gc-panca', 'gc-pulley'])
   })
 
   it('keeps the kilo steps when the file predates them', () => {

@@ -1,6 +1,11 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { RADIUS, SHADOW } from '../../styles/tokens'
 
+interface SkipChoice {
+  label: string
+  onClick: () => void
+}
+
 interface SkipConfirmDialogProps {
   open: boolean
   onConfirm: () => void
@@ -12,9 +17,9 @@ interface SkipConfirmDialogProps {
   tone?: 'danger' | 'positive'
   /**
    * A second, narrower way out ("Solo questa serie"): shown above the confirm,
-   * the three buttons then stack
+   * the buttons then stack. Several: narrowest first
    */
-  secondary?: { label: string; onClick: () => void }
+  secondary?: SkipChoice | SkipChoice[]
 }
 
 export default function SkipConfirmDialog({
@@ -52,9 +57,11 @@ export default function SkipConfirmDialog({
             <p className="text-sm text-plum-muted mb-5">{message}</p>
             {secondary ? (
               <div className="flex flex-col gap-3">
-                <button onClick={secondary.onClick} className={`${btn} bg-cream text-plum font-bold`} style={btnStyle}>
-                  {secondary.label}
-                </button>
+                {[secondary].flat().map((choice) => (
+                  <button key={choice.label} onClick={choice.onClick} className={`${btn} bg-cream text-plum font-bold`} style={btnStyle}>
+                    {choice.label}
+                  </button>
+                ))}
                 <button onClick={onConfirm} className={`${btn} bg-danger/15 text-danger`} style={btnStyle}>
                   {confirmLabel}
                 </button>

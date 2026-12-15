@@ -7,16 +7,20 @@ import HangRecordCelebration from './HangRecordCelebration'
 import RepsExerciseView from './RepsExerciseView'
 import LoggedRepsView from './LoggedRepsView'
 import { useSetLogStore } from '../../store/useSetLogStore'
+import { useSettingsStore } from '../../store/useSettingsStore'
+import { useLiftWarmupStore } from '../../store/useLiftWarmupStore'
 import {
   DEFAULT_KG_STEP,
   formatSets,
   getTrackHistory,
   loggedSets,
+  repsGoal,
   setLogEntryId,
   suggestSet,
   recordHistory,
   recordsOpen,
 } from '../../utils/setLog'
+import { formatWarmup, warmupKgText, warmupSets } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
@@ -109,6 +113,9 @@ export default function WorkoutRunner({
 }: WorkoutRunnerProps) {
   const flow = useWorkoutFlow({ exercises: planned, initialState })
   const logEntries = useSetLogStore((s) => s.entries)
+  const noWarmup = useLiftWarmupStore((s) => s.off)
+  const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
+  const barKg = useSettingsStore((s) => s.barKg)
   const {
     phase,
     exercise,
@@ -364,6 +371,27 @@ export default function WorkoutRunner({
   const historyOf = (ex: Exercise) =>
     ex.track && setLog ? getTrackHistory(logEntries, ex.track, setLog.runId) : []
 
+  /** This run's entry of a lift, if it has logged a set yet */
+  const thisRunOf = (ex: Exercise) =>
+    ex.track && setLog ? logEntries.find((e) => e.id === setLogEntryId(ex.track!, setLog.runId)) : undefined
+
+  /** What the set log starts from for set `set` of a lift: this run, else last time, else the card */
+  const suggestionFor = (ex: Exercise, set: number) => {
+    const last = historyOf(ex)[0]
+    return suggestSet(ex, set, thisRunOf(ex), last, last && setLog?.plannedKg?.(last))
+  }
+
+  /**
+   * The warm-up sets before a lift's first set, from the kilos it starts
+   * with: none once that set is logged (a run picked up again), or when the
+   * lift's warm-up is turned off
+   */
+  const warmupFor = (ex: Exercise) => {
+    if (!ex.track || !setLog || thisRunOf(ex)?.sets[0]) return []
+    const first = suggestionFor(ex, 1)
+    return warmupSets(ex, first.kg, first.reps, barKg)
+  }
+
   if (phase === 'preview' && exercise) {
     const plannedHere = planned[exerciseIndex]
     const other = plannedHere?.alternative
@@ -371,9 +399,35 @@ export default function WorkoutRunner({
         ? plannedHere
         : plannedHere.alternative
       : null
+    // The warm-up of the lift starting now and, in a jumpset, of its partner if it hasn't started
+    const warmups = [
+      currentSet === 1 ? exerciseIndex : null,
+      jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : null,
+    ]
+      .filter((i): i is number => i != null)
+      .sort((a, b) => a - b)
+      .flatMap((i) => {
+        const ex = i === exerciseIndex ? exercise : exercises[i]
+        const sets = warmupFor(ex)
+        if (sets.length === 0 || !ex.track) return []
+        const first = suggestionFor(ex, 1)
+        const track = ex.track
+        const on = !noWarmup.includes(track)
+        return [
+          {
+            id: track,
+            name: ex.name,
+            plan: formatWarmup(ex, sets),
+            then: `${warmupKgText(ex, first.kg)} × ${repsGoal(ex, 1)}`,
+            on,
+            onToggle: () => setWarmup(track, !on),
+          },
+        ]
+      })
     return withNotes(
       <ExercisePreview
         key={exercise.id}
+        warmups={warmups}
         lastTime={historyOf(exercise)[0]}
         jumpsetWith={jumpsetPartner != null ? exercises[jumpsetPartner] : undefined}
         alternative={
@@ -404,13 +458,8 @@ export default function WorkoutRunner({
       {showRepsView && exercise.track && setLog ? (
         <LoggedRepsView
           key={`${exerciseIndex}-${currentSet}`}
-          initial={suggestSet(
-            exercise,
-            currentSet,
-            logEntries.find((e) => e.id === setLogEntryId(exercise.track!, setLog.runId)),
-            lastTime,
-            lastTime && setLog.plannedKg?.(lastTime),
-          )}
+          initial={suggestionFor(exercise, currentSet)}
+          warmup={currentSet === 1 && !noWarmup.includes(exercise.track) ? warmupFor(exercise) : undefined}
           hint={lastTimeHint(lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
@@ -435,6 +484,7 @@ export default function WorkoutRunner({
           onSetDone={repsSetDone}
           onSkipExercise={() => setShowSkipConfirm(exercise.sets > 1 ? 'set' : 'exercise')}
           onSkipWholeExercise={() => setShowSkipConfirm('exercise')}
+          onSkipExerciseNow={skipExercise}
           onOpenInfo={openInfo}
           onOpenNotes={openNotes}
           onClose={onExit}

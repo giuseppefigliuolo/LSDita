@@ -67,7 +67,7 @@ test('the coach at the top, the session as a scaletta, the week, three numbers',
   await expect(week.getByRole('button', { name: /^B: / })).not.toContainText('Oggi')
 
   // The warm-up, first step of the list, opens its page; "Allenati" the session
-  await next.getByRole('button', { name: "Riscaldamento 5–7'" }).click()
+  await next.getByRole('button', { name: "Riscaldamento 5'" }).click()
   await expect(page).toHaveURL(/#\/warmup$/)
   await page.goBack()
   await page.getByRole('button', { name: 'Allenati' }).click()
