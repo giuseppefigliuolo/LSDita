@@ -26,6 +26,8 @@ export interface SessionSnapshot {
   exercises?: CompletedExercise[]
   /** Kilos the hangboard load was moved from the card's, per exercise index */
   loadAdjust?: Record<number, number>
+  /** Sets skipped one at a time, per exercise index */
+  setsSkipped?: Record<number, number>
   /** Identity of the run, so the resumed session updates the same record. */
   startedAt: number
   dateStr: string

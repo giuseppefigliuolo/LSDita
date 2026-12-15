@@ -45,6 +45,8 @@ export interface WorkoutResumeState {
   exercises?: CompletedExercise[]
   /** Kilos the hangboard load was moved from the card's, per exercise index */
   loadAdjust?: Record<number, number>
+  /** Sets skipped one at a time ("Solo questa serie"), per exercise index */
+  setsSkipped?: Record<number, number>
 }
 
 /** The set the session would restart from if it were interrupted now. */
@@ -105,6 +107,10 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   // Hangboard: kilos hung over (or under) the card's load, per exercise index
   const [loadAdjust, setLoadAdjust] = useState<Record<number, number>>(
     initialState?.loadAdjust ?? {},
+  )
+  // Sets skipped one by one: they don't count among the sets done
+  const [setsSkipped, setSetsSkipped] = useState<Record<number, number>>(
+    initialState?.setsSkipped ?? {},
   )
 
   // The session as it is run: an "oppure" picked in the preview takes its slot
@@ -696,7 +702,9 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     timerStop()
     setWasPausedPhase(null)
     // Offered between sets only: the set under way isn't done until its rest
-    completeExercise(effectivePhase === 'set_rest' ? currentSet : currentSet - 1)
+    completeExercise(
+      (effectivePhase === 'set_rest' ? currentSet : currentSet - 1) - (setsSkipped[exerciseIndex] ?? 0),
+    )
     if (jumpsetPartner != null) {
       completeJumpsetSet(setsOf(exerciseIndex))
       return
@@ -708,6 +716,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     exerciseIndex,
     effectivePhase,
     currentSet,
+    setsSkipped,
     jumpsetPartner,
     setsOf,
     completeJumpsetSet,
@@ -724,20 +733,52 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     if (!exercise) return
 
     const isLastSet = currentSet >= exercise.sets
+    const setsDone = exercise.sets - (setsSkipped[exerciseIndex] ?? 0)
     if (jumpsetPartner != null) {
-      if (isLastSet) completeExercise(exercise.sets)
+      if (isLastSet) completeExercise(setsDone)
       completeJumpsetSet(currentSet)
       return
     }
     if (isLastSet) {
-      completeExercise(exercise.sets)
+      completeExercise(setsDone)
       vibrateMedium()
       advanceToNextExercise()
     } else {
       speak(describeSetRest(exercise.restBetweenSets))
       setPhase('set_rest')
     }
-  }, [exercise, currentSet, jumpsetPartner, completeJumpsetSet, speak, completeExercise, vibrateMedium, advanceToNextExercise])
+  }, [exercise, exerciseIndex, currentSet, setsSkipped, jumpsetPartner, completeJumpsetSet, speak, completeExercise, vibrateMedium, advanceToNextExercise])
+
+  /**
+   * Skips the current set of a reps exercise ("Solo questa serie"): the
+   * session goes on as after "Fatto", but the set isn't counted among the
+   * sets done (and nothing is logged for it). Every set skipped → the
+   * exercise counts as skipped.
+   */
+  const skipSet = useCallback(() => {
+    if (!exercise) return
+    const skipped = (setsSkipped[exerciseIndex] ?? 0) + 1
+    setSetsSkipped((all) => ({ ...all, [exerciseIndex]: skipped }))
+    const isLastSet = currentSet >= exercise.sets
+    const setsDone = exercise.sets - skipped
+    if (isLastSet && setsDone <= 0) {
+      skipExercise()
+      return
+    }
+    if (jumpsetPartner != null) {
+      if (isLastSet) completeExercise(setsDone)
+      completeJumpsetSet(currentSet)
+      return
+    }
+    if (isLastSet) {
+      completeExercise(setsDone)
+      vibrateMedium()
+      advanceToNextExercise()
+    } else {
+      speak(`Serie saltata. ${describeSetRest(exercise.restBetweenSets)}`)
+      setPhase('set_rest')
+    }
+  }, [exercise, exerciseIndex, currentSet, setsSkipped, jumpsetPartner, skipExercise, completeExercise, completeJumpsetSet, vibrateMedium, advanceToNextExercise, speak])
 
   /**
    * Swaps the exercise in the preview with its "oppure" (and back). Picking
@@ -814,6 +855,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     pendingStep,
     alternatives,
     loadAdjust,
+    setsSkipped,
     usingAlternative: alternatives.includes(exerciseIndex),
     // actions
     startExercise,
@@ -824,6 +866,7 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
     pauseTimer,
     resumeTimer,
     repsSetDone,
+    skipSet,
     pauseForInfo,
     resumeFromInfo,
     skipExerciseCompleteWait,

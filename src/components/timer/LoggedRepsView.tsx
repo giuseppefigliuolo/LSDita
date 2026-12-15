@@ -33,6 +33,8 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
   onLogExtra: (index: number, set: LoggedSet) => void
   /** What follows with no rest, e.g. "poi subito Spinte con manubri" (a jumpset) */
   then?: string
+  /** The × during a drop or mini-set: the set is already logged, only the whole exercise can go */
+  onSkipWholeExercise?: () => void
 }
 
 /**
@@ -51,6 +53,7 @@ export default function LoggedRepsView({
   onLogExtra,
   onSetDone,
   then,
+  onSkipWholeExercise,
   ...rest
 }: LoggedRepsViewProps) {
   const { exercise, currentSet, exerciseIndex, weekNumber, onClose, onOpenInfo, onOpenNotes, onSkipExercise, actionsHidden } = rest
@@ -217,7 +220,7 @@ export default function LoggedRepsView({
           }
           actions={
             <>
-              <SkipExerciseButton onClick={onSkipExercise} />
+              <SkipExerciseButton onClick={onSkipWholeExercise ?? onSkipExercise} />
               <PrimaryBarButton
                 // A new button per drop: each one settles when it shows
                 key={`extra-${step.index}`}

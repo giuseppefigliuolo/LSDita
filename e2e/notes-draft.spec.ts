@@ -73,7 +73,7 @@ test('a half-written note stays with its exercise: the next one starts empty', a
   await closeSheet(page)
 
   await page.getByLabel('Serie non fatta').click()
-  await page.getByRole('button', { name: 'Salta', exact: true }).last().click()
+  await page.getByRole('button', { name: /^(Salta|Tutto l'esercizio)$/ }).last().click()
 
   // The second exercise's preview, then its runner: empty both times
   await expect(page.getByRole('heading', { name: 'Secondo esercizio' })).toBeVisible()
