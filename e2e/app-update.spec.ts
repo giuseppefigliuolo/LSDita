@@ -227,6 +227,7 @@ test('a reload in the middle of a workout resumes from the last checkpoint', asy
 
   // Leaving keeps the checkpoint for the "Riprendi" button
   await page.getByRole('button', { name: 'Chiudi' }).first().click()
+  await page.getByRole('button', { name: 'Esci', exact: true }).click()
   await expect(page.getByRole('button', { name: /Riprendi · 2\// })).toBeVisible()
 })
 

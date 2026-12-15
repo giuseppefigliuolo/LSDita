@@ -20,13 +20,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.38.1',
+    date: '2026-12-15',
+    title: 'Niente più allenamenti chiusi per sbaglio',
+    items: [
+      'La × in alto, che esce dall\'allenamento, ora chiede conferma: le serie fatte restano salvate e dalla sessione riprendi con "Riprendi".',
+      'Il tasto per saltare una serie o un esercizio, nella barra in basso, ora è ▶| e non più una seconda ×.',
+      'Gli interruttori hanno il bordo e l\'ombra come il resto dell\'app.',
+    ],
+  },
+  {
     version: '1.38.0',
     date: '2026-12-15',
     title: 'Il riscaldamento di ogni esercizio, già pronto',
     items: [
       'Quando inizi un esercizio con i pesi, prima della prima serie l\'app ti fa fare le serie di riscaldamento, calcolate sui chili della prima serie: per la lat machine a 90 kg, 50 kg × 6 e 70 kg × 3, poi parti con i 90. Ognuna con il suo recupero breve.',
       'Il riscaldamento dipende dall\'esercizio: tre serie su panca e stacchi, due sugli altri multiarticolari, una sola su alzate, curl e push down. Nelle trazioni zavorrate si parte a corpo libero.',
-      'Se sei già caldo lo salti: con "Salta riscaldamento" per questa volta (la × salta anche solo la serie di riscaldamento che hai davanti), o con l\'interruttore nell\'anteprima dell\'esercizio, che resta spento anche le volte dopo.',
+      'Se sei già caldo lo salti: con "Salta riscaldamento" per questa volta (il tasto ▶| salta anche solo la serie di riscaldamento che hai davanti), o con l\'interruttore nell\'anteprima dell\'esercizio, che resta spento anche le volte dopo.',
       'Le serie di riscaldamento non finiscono nel log: serie, volume e record contano solo quelle vere.',
     ],
   },

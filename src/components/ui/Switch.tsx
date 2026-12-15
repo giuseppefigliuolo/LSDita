@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 
-/** On/off switch: poster red when on, plum when off */
+/** On/off switch in the app's poster look: plum outline and hard shadow, red when on, cream when off */
 export default function Switch({
   checked,
   onChange,
@@ -20,12 +20,12 @@ export default function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-        checked ? 'bg-poster-red' : 'bg-plum'
+      className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-plum shadow-[2px_2px_0_var(--color-plum)] transition-[background-color,box-shadow,translate] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+        checked ? 'bg-poster-red' : 'bg-cream'
       } ${className}`}
     >
       <motion.div
-        className="absolute top-0.5 h-5 w-5 rounded-full bg-paper shadow"
+        className={`absolute top-[2px] h-[20px] w-[20px] rounded-full border-2 border-plum ${checked ? 'bg-paper' : 'bg-plum-soft/40'}`}
         animate={{ left: checked ? '22px' : '2px' }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       />
