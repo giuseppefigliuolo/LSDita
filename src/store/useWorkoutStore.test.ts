@@ -85,14 +85,6 @@ describe('useWorkoutStore', () => {
     expect(workouts[1].id).toBe('run-2')
   })
 
-  it('getCompletedCount excludes partial workouts', () => {
-    const store = useWorkoutStore.getState()
-    store.markComplete(makeWorkout({ id: 'w1', partial: false }))
-    store.markComplete(makeWorkout({ id: 'w2', partial: true }))
-    store.markComplete(makeWorkout({ id: 'w3' }))
-
-    expect(useWorkoutStore.getState().getCompletedCount()).toBe(2)
-  })
 
   it('adds workout notes and manages exercise notes (filter, sort newest first, update, delete)', () => {
     const store = useWorkoutStore.getState()

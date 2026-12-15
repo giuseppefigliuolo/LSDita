@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.39.0',
+    date: '2026-12-15',
+    title: 'Correggi la serie mentre recuperi',
+    items: [
+      'Nel recupero tra le serie vedi quella appena fatta, "Serie 2: 80 kg × 8 ✎": toccala per correggere chili e ripetizioni. La serie dopo parte dai numeri giusti.',
+      'Il recupero dice anche i chili della prossima serie, "Poi: serie 3 · 80 kg × 8", così carichi il bilanciere mentre aspetti.',
+      'Se la volta scorsa hai chiuso tutte le serie in cima al range (12 · 12 · 12 su 10–12), l\'anteprima ti dice "Pronto a salire" e quanti chili provare.',
+      'Una sessione cancellata non torna più da riprendere, e la scala del volo di una settimana passata segna i voli nel giorno di quella sessione.',
+    ],
+  },
+  {
     version: '1.38.3',
     date: '2026-12-15',
     title: 'Nel jumpset ci si scalda in coppia',

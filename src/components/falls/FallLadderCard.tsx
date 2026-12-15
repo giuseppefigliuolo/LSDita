@@ -17,6 +17,7 @@ import {
   testFallLevel,
 } from '../../utils/fallLadder'
 import { getResult } from '../../utils/benchmarks'
+import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { RADIUS, SHADOW } from '../../styles/tokens'
 import { AnxietyChip, FallRungs } from './FallParts'
 import FallLogSheet from './FallLogSheet'
@@ -30,19 +31,23 @@ export default function FallLadderCard({
   programId,
   benchmarks,
   weekNumber,
+  date,
 }: {
   programId: string
   benchmarks?: BenchmarkConfig
   weekNumber: number
+  /** The session's day in a week gone by (Home ‹): the card is about that day, not today */
+  date?: string
 }) {
   const today = useToday()
+  const day = date && date < today ? date : today
   const sessions = useFallStore((s) => s.sessions)
   const results = useBenchmarkStore((s) => s.results)
   const [logging, setLogging] = useState(false)
 
   const testLevel = testFallLevel(benchmarks, results, programId)
-  const done = sessions.find((s) => s.date === today)
-  const advice = nextFallLevel(sessions, done ? { testLevel } : { before: today, testLevel })
+  const done = sessions.find((s) => s.date === day)
+  const advice = nextFallLevel(sessions, done ? { testLevel } : { before: day, testLevel })
   const rung = fallLevel(advice.level)
   const phase = fallTestPhase(benchmarks, weekNumber)
   const test =
@@ -61,7 +66,7 @@ export default function FallLadderCard({
       {done ? (
         <>
           <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-plum">
-            Voli di oggi segnati
+            {day === today ? 'Voli di oggi segnati' : `Voli del ${formatDayMonthIT(parseLocalDate(day))} segnati`}
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-plum" data-testid="fall-done">
             <span>{formatFallSession(done)}</span>
@@ -92,7 +97,7 @@ export default function FallLadderCard({
 
       <AnimatePresence>
         {logging && (
-          <FallLogSheet initial={done} testLevel={testLevel} test={test} onClose={() => setLogging(false)} />
+          <FallLogSheet day={day} initial={done} testLevel={testLevel} test={test} onClose={() => setLogging(false)} />
         )}
       </AnimatePresence>
     </section>

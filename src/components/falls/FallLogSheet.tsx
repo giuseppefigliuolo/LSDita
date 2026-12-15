@@ -50,7 +50,10 @@ export default function FallLogSheet({
   testLevel,
   test,
   onClose,
+  day,
 }: {
+  /** The day a new log starts from (a week gone by); today when not given */
+  day?: string
   /** The session being corrected; none to log a new one */
   initial?: FallSession
   /** Where a ladder with no sessions starts */
@@ -64,8 +67,9 @@ export default function FallLogSheet({
   const removeSession = useFallStore((s) => s.removeSession)
   const setResult = useBenchmarkStore((s) => s.setResult)
 
-  const [date, setDate] = useState(initial?.date ?? today)
-  const [level, setLevel] = useState(() => initial?.level ?? nextFallLevel(sessions, { before: today, testLevel }).level)
+  const start = day && day < today ? day : today
+  const [date, setDate] = useState(initial?.date ?? start)
+  const [level, setLevel] = useState(() => initial?.level ?? nextFallLevel(sessions, { before: start, testLevel }).level)
   const [falls, setFalls] = useState(initial?.falls ?? FALLS_PER_LEVEL)
   const [anxiety, setAnxiety] = useState<number | null>(initial?.anxiety ?? null)
   const [toTest, setToTest] = useState(() => test != null && test.current.trim() === '')

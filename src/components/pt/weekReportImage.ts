@@ -1,5 +1,6 @@
 import type { WeekReport, WeekChange } from '../../utils/weekReport'
-import { formatKgChange, formatWeekRange } from '../../utils/weekReport'
+import { formatKgChange } from '../../utils/weekReport'
+import { formatWeekRange } from '../../utils/dateUtils'
 import { formatKg } from '../../utils/benchmarks'
 import { kgText } from '../../utils/plates'
 import { PT_NAME } from './brand'

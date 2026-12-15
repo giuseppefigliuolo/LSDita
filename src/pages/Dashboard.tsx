@@ -11,7 +11,6 @@ import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
 import type { TrainingDay } from '../types'
 import {
   findProgramWeek,
-  formatWeekRange,
   getActiveWeekNumber,
   getDayDurationLabel,
   getWeekDateRange,
@@ -20,7 +19,7 @@ import {
   startDateForWeek
 } from '../utils/programUtils'
 import { formatKg, getLatestResult } from '../utils/benchmarks'
-import { daysSince, formatDayMonthIT, getDayNameIT, parseLocalDate, toLocalISODate } from '../utils/dateUtils'
+import { daysSince, formatDayMonthIT, formatWeekRange, getDayNameIT, parseLocalDate, toLocalISODate } from '../utils/dateUtils'
 import { programPeriod } from '../utils/programReport'
 import { fireConfettiFromEvent } from '../utils/confetti'
 import { formatWeekHang, hangSecondsThisWeek } from '../utils/weekHang'

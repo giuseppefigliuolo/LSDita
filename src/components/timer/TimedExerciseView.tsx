@@ -34,6 +34,8 @@ interface TimedExerciseViewProps {
   actionsHidden?: boolean
   /** During the rest between sets: what comes next ("Poi: Spinte · serie 2") */
   nextUp?: string
+  /** Between sets of a lift: the set just logged ("Serie 2: 80 kg × 8"), tapped to correct it */
+  lastSet?: { text: string; onEdit: () => void }
   /** Hangboard: kilos hung over the card's load (negative = under) */
   loadAdjust?: number
   /** Given, tapping a CR load opens "−1 / +1 kg" (while you get ready and between sets) */
@@ -66,6 +68,7 @@ export default function TimedExerciseView({
   onClose,
   actionsHidden,
   nextUp,
+  lastSet,
   loadAdjust = 0,
   onChangeLoad,
 }: TimedExerciseViewProps) {
@@ -158,7 +161,18 @@ export default function TimedExerciseView({
         caption={caption}
         loadTag={phase === 'exercise_complete' ? null : getLoadTag(exercise)}
         onEditLoad={canEditLoad ? openLoad : undefined}
-        footer={showFinish ? finishButton : undefined}
+        footer={
+          showFinish ? finishButton : lastSet && isRest ? (
+            <button
+              type="button"
+              onClick={lastSet.onEdit}
+              className="cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 font-mono text-[13px] font-bold text-plum"
+              data-testid="last-set"
+            >
+              {lastSet.text} ✎
+            </button>
+          ) : undefined
+        }
         actions={
           <>
             <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />

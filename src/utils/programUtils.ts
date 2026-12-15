@@ -1,6 +1,6 @@
 import type { TrainingDay, TrainingProgram, TrainingWeek } from '../types'
 import {
-  formatDayMonthIT,
+  formatWeekRange,
   formatSeconds,
   getDayNameIT,
   getWeekNumber,
@@ -111,16 +111,6 @@ export function getWeekDateRange(program: TrainingProgram, weekNumber: number): 
 }
 
 /** "12–18 ott" / "26 ott – 1 nov": the seven days from `start` (YYYY-MM-DD) */
-export function formatWeekRange(start: string): string {
-  const monday = parseLocalDate(start)
-  const sunday = new Date(monday)
-  sunday.setDate(monday.getDate() + 6)
-  if (monday.getMonth() === sunday.getMonth()) {
-    return `${monday.getDate()}–${formatDayMonthIT(sunday)}`
-  }
-  return `${formatDayMonthIT(monday)} – ${formatDayMonthIT(sunday)}`
-}
-
 export function getDayDurationLabel(day: TrainingDay): string {
   return day.durationLabel ?? `~${formatSeconds(getTotalExerciseDuration(day))}`
 }

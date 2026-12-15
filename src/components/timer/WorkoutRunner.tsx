@@ -20,6 +20,7 @@ import {
   recordHistory,
   recordsOpen,
 } from '../../utils/setLog'
+import LastSetSheet from './LastSetSheet'
 import { formatWarmup, pairWarmups, warmupKgText, warmupSets } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { findHangRecords } from '../../utils/hangLoad'
@@ -232,6 +233,7 @@ export default function WorkoutRunner({
   const [showSkipConfirm, setShowSkipConfirm] = useState<false | 'exercise' | 'set'>(false)
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
+  const [fixingSet, setFixingSet] = useState(false)
 
   const openInfo = useCallback(() => {
     pauseForInfo()
@@ -469,6 +471,18 @@ export default function WorkoutRunner({
   const isRepsExercise = exercise.type === 'reps'
   const showRepsView = isRepsExercise && phase === 'hanging'
   const lastTime: SetLogEntry | undefined = historyOf(exercise)[0]
+  // Between sets of a lift: the set just logged (to correct it) and the kilos of the next one
+  const restPhase = phase === 'paused' ? wasPausedPhase : phase
+  const justLogged = restPhase === 'set_rest' && setLog ? thisRunOf(exercise)?.sets[currentSet - 1] : undefined
+  const next = pendingStep ?? (currentSet < exercise.sets ? { index: exerciseIndex, set: currentSet + 1 } : null)
+  const nextLift = next ? exercises[next.index] : undefined
+  const nextKg =
+    nextLift?.track && setLog && nextLift.type === 'reps'
+      ? (() => {
+          const s = suggestionFor(nextLift, next!.set)
+          return ` · ${warmupKgText(nextLift, s.kg)} × ${repsGoal(nextLift, next!.set)}`
+        })()
+      : ''
 
   return withNotes(
     <>
@@ -544,10 +558,15 @@ export default function WorkoutRunner({
           loadAdjust={loadAdjust[exerciseIndex] ?? 0}
           onChangeLoad={changeLoad}
           nextUp={
-            pendingStep
-              ? pendingStep.index === exerciseIndex
-                ? `Poi: serie ${pendingStep.set}`
-                : `Poi: ${exercises[pendingStep.index].name} · serie ${pendingStep.set}`
+            next && (pendingStep || nextKg)
+              ? next.index === exerciseIndex
+                ? `Poi: serie ${next.set}${nextKg}`
+                : `Poi: ${exercises[next.index].name} · serie ${next.set}${nextKg}`
+              : undefined
+          }
+          lastSet={
+            justLogged && exercise.track
+              ? { text: `Serie ${currentSet}: ${warmupKgText(exercise, justLogged.kg)} × ${justLogged.reps}`, onEdit: () => setFixingSet(true) }
               : undefined
           }
         />
@@ -599,6 +618,16 @@ export default function WorkoutRunner({
         onConfirm={confirmFinish}
         onCancel={() => setShowFinishConfirm(false)}
       />
+
+      {fixingSet && justLogged && setLog && (
+        <LastSetSheet
+          setNumber={currentSet}
+          initial={justLogged}
+          kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
+          onSave={(set) => setLog.onLogSet(exercise, currentSet, set)}
+          onClose={() => setFixingSet(false)}
+        />
+      )}
 
       <ExerciseInfoModal
         open={showInfo}

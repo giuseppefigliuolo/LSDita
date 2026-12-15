@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BodyEntry, CompletedWorkout, SetLogEntry, TrainingDay } from '../types'
-import { buildWeekReport, describeChange, formatKgChange, formatWeekRange } from './weekReport'
+import { buildWeekReport, describeChange, formatKgChange } from './weekReport'
+import { formatWeekRange } from './dateUtils'
 
 /**
  * The card started on Wednesday 2 Dec: week 1 is 2–8 Dec, week 2 is 9–15 Dec.
