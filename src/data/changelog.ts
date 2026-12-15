@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.38.2',
+    date: '2026-12-15',
+    title: 'Note a sinistra, salta a destra',
+    items: [
+      'Nella barra in basso le note ora stanno a sinistra e il tasto ▶| per saltare a destra.',
+      'Negli esercizi a tempo "Salta timer" ha la sua icona, ⏩, per non confondersi con ▶| che salta la serie.',
+    ],
+  },
+  {
     version: '1.38.1',
     date: '2026-12-15',
     title: 'Niente più allenamenti chiusi per sbaglio',

@@ -52,3 +52,14 @@ test('the skip button of the bar is not a second ×', async ({ page }) => {
   await expect(skip.locator('polygon')).toHaveCount(1)
   await expect(close(page).locator('polygon')).toHaveCount(0)
 })
+
+test('in the bar the notes sit on the left, the skip button on the right', async ({ page }) => {
+  await pt(page)
+  await page.goto('#/workout/1/b/active')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  const skip = (await page.getByRole('button', { name: 'Serie non fatta' }).boundingBox())!
+  const done = (await page.getByRole('button', { name: 'Serie fatta' }).boundingBox())!
+  const notes = (await page.getByRole('button', { name: 'Aggiungi nota' }).boundingBox())!
+  expect(notes.x).toBeLessThan(done.x)
+  expect(skip.x).toBeGreaterThan(done.x)
+})
