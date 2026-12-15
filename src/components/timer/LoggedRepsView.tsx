@@ -256,10 +256,8 @@ export default function LoggedRepsView({
           }
           actions={
             <>
-              {/* Set 1 hasn't started: the × skips this warm-up set, the warm-up or the whole lift */}
-              <SkipExerciseButton
-                onClick={() => (onSkipExerciseNow ? setAskSkipWarmup(true) : (onSkipWholeExercise ?? onSkipExercise)())}
-              />
+              {/* Set 1 hasn't started: the ▶| skips this warm-up set, the warm-up or the whole lift */}
+              <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
               <PrimaryBarButton
                 // A new button per warm-up set: each one settles when it shows
                 key={`warmup-${step.index}`}
@@ -272,7 +270,9 @@ export default function LoggedRepsView({
                 </svg>
                 Fatto
               </PrimaryBarButton>
-              <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+              <SkipExerciseButton
+                onClick={() => (onSkipExerciseNow ? setAskSkipWarmup(true) : (onSkipWholeExercise ?? onSkipExercise)())}
+              />
             </>
           }
         />
@@ -412,7 +412,7 @@ export default function LoggedRepsView({
           }
           actions={
             <>
-              <SkipExerciseButton onClick={onSkipWholeExercise ?? onSkipExercise} />
+              <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
               <PrimaryBarButton
                 // A new button per drop: each one settles when it shows
                 key={`extra-${step.index}`}
@@ -425,7 +425,7 @@ export default function LoggedRepsView({
                 </svg>
                 Fatto
               </PrimaryBarButton>
-              <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+              <SkipExerciseButton onClick={onSkipWholeExercise ?? onSkipExercise} />
             </>
           }
         />

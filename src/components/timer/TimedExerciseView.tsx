@@ -161,7 +161,7 @@ export default function TimedExerciseView({
         footer={showFinish ? finishButton : undefined}
         actions={
           <>
-            <SkipExerciseButton onClick={onSkipExercise} />
+            <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
             {phase === 'paused' ? (
               <PrimaryBarButton onClick={onResume} aria-label="Riprendi">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -178,11 +178,12 @@ export default function TimedExerciseView({
             )}
             <IconButton size="lg" tone="cream" onClick={onSkipTimer} aria-label="Salta timer">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polygon points="5 4 15 12 5 20" />
-                <line x1="19" y1="5" x2="19" y2="19" />
+                {/* Fast forward: ends the timer; the ▶| next to it skips the set */}
+                <polygon points="3 5 11 12 3 19 3 5" />
+                <polygon points="12 5 20 12 12 19 12 5" />
               </svg>
             </IconButton>
-            <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+            <SkipExerciseButton onClick={onSkipExercise} />
           </>
         }
       />
