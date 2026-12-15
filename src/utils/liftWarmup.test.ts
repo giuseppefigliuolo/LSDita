@@ -3,7 +3,7 @@ import type { Exercise, TrainingProgram } from '../types'
 import chiurazzi from '../data/training-program-chiurazzi-ottobre.json'
 import home from '../data/training-program.json'
 import lead from '../data/training-program-lead-autumn-2026.json'
-import { formatWarmup, warmupCue, warmupKind, warmupSets, WARMUP_REST, WARMUP_REST_HEAVY } from './liftWarmup'
+import { formatWarmup, pairWarmups, warmupCue, warmupKind, warmupSets, WARMUP_REST, WARMUP_REST_HEAVY } from './liftWarmup'
 import { repsForSet } from './setLog'
 
 /** Every lift of a program by track, alternatives included, first week it appears */
@@ -165,5 +165,30 @@ describe('warmupCue', () => {
     expect(warmupCue(lift('gc-trazioni'), { kg: 0, reps: 5 }, 0, 2)).toBe(
       'Trazioni zavorrate. Riscaldamento 1 di 2: corpo libero per 5',
     )
+  })
+})
+
+describe('pairWarmups', () => {
+  const set = (kg: number, reps: number, restAfter: number) => ({ kg, reps, restAfter })
+  const partner = { name: 'Spinte con manubri', equipment: 'dumbbells' as const }
+
+  it('alternates the two lifts, resting only after each pair, the longer rest', () => {
+    const paired = pairWarmups([set(0, 5, 60), set(5, 3, 90)], [set(14, 6, 60), set(18, 3, 60)], partner)
+    expect(paired.map((s) => [s.kg, s.restAfter, s.lift?.name ?? null])).toEqual([
+      [0, 0, null],
+      [14, 60, 'Spinte con manubri'],
+      [5, 0, null],
+      [18, 90, 'Spinte con manubri'],
+    ])
+  })
+
+  it('keeps the extra sets of the longer warm-up, with their own rest', () => {
+    const paired = pairWarmups([set(40, 8, 60), set(55, 4, 60), set(70, 2, 90)], [set(8, 10, 60)], partner)
+    expect(paired.map((s) => [s.kg, s.restAfter])).toEqual([
+      [40, 0],
+      [8, 60],
+      [55, 60],
+      [70, 90],
+    ])
   })
 })

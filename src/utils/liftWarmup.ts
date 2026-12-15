@@ -17,6 +17,8 @@ export type WarmupKind = 'heavy' | 'standard' | 'light' | 'ballast'
 export interface WarmupSet extends LoggedSet {
   /** Seconds of rest after it, before the next warm-up set or the first real set */
   restAfter: number
+  /** In a jumpset's shared warm-up: the partner's set (none = the lift on screen) */
+  lift?: Pick<Exercise, 'name' | 'equipment'>
 }
 
 /** Rest after a warm-up set */
@@ -163,7 +165,29 @@ export function warmupCue(
   set: LoggedSet,
   index: number,
   count: number,
+  /** Says the lift's name: on the first set, and on every set of a jumpset's shared warm-up */
+  named = index === 0,
 ): string {
   const line = `Riscaldamento ${index + 1} di ${count}: ${warmupKgText(exercise, set.kg)} per ${set.reps}`
-  return index === 0 ? `${exercise.name.trim()}. ${line}` : line
+  return named ? `${exercise.name.trim()}. ${line}` : line
+}
+
+/**
+ * A jumpset's warm-up, done like the jumpset: a set of the first lift, then
+ * one of the partner with no rest between them, then the rest (the longer of
+ * the two). The partner's sets carry `lift`.
+ */
+export function pairWarmups(
+  first: readonly WarmupSet[],
+  second: readonly WarmupSet[],
+  partner: Pick<Exercise, 'name' | 'equipment'>,
+): WarmupSet[] {
+  const out: WarmupSet[] = []
+  for (let i = 0; i < Math.max(first.length, second.length); i++) {
+    const a = first[i]
+    const b = second[i]
+    if (a) out.push({ ...a, restAfter: b ? 0 : a.restAfter })
+    if (b) out.push({ ...b, lift: partner, restAfter: Math.max(a?.restAfter ?? 0, b.restAfter) })
+  }
+  return out
 }
