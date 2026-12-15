@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import WorkoutRunner, {
@@ -24,6 +24,7 @@ import { getDayStatus } from '../utils/dayStatus'
 import { bestHangTotals } from '../utils/hangLoad'
 import { reachedMilestone } from '../utils/milestones'
 import MilestoneCelebration from '../components/MilestoneCelebration'
+import SkipConfirmDialog from '../components/timer/SkipConfirmDialog'
 
 /** The milestone stamp comes after the check stamp and the closing line */
 const MILESTONE_DELAY_MS = 1500
@@ -47,6 +48,10 @@ export default function ActiveWorkout() {
   // "Riprendi" asks for `{ resume: true }`; after a reload the entry also names
   // the run that was on screen (see the effect below).
   const navState = location.state as { resume?: boolean; startedAt?: number } | null
+
+  // The exit confirmation (see requestExit); a finished run leaves without it
+  const [askExit, setAskExit] = useState(false)
+  const finishedRef = useRef(false)
 
   // Picked once on mount.
   const [resumed] = useState(() => {
@@ -161,6 +166,7 @@ export default function ActiveWorkout() {
   }
 
   function saveProgress(data: WorkoutProgress, finished: boolean) {
+    finishedRef.current = finished
     upsertWorkout(buildRecord(data, finished))
   }
 
@@ -202,6 +208,12 @@ export default function ActiveWorkout() {
     navigate(-1)
   }
 
+  // The × at the top leaves the run: asked first, unless it's already over
+  function requestExit() {
+    if (finishedRef.current) handleExit()
+    else setAskExit(true)
+  }
+
   return (
     // Pinned to the layout viewport like the bottom nav, not sized with dvh:
     // in the iOS standalone PWA dvh can stay short after the keyboard closes
@@ -221,7 +233,7 @@ export default function ActiveWorkout() {
         header={
           <header className="flex items-center justify-between px-4 h-12">
             <button
-              onClick={handleExit}
+              onClick={requestExit}
               className="flex items-center justify-center w-9 h-9 rounded-full bg-paper/80 text-brown active:scale-95 transition-transform"
               aria-label="Chiudi"
             >
@@ -239,7 +251,7 @@ export default function ActiveWorkout() {
         onProgress={saveProgress}
         onCheckpoint={saveCheckpoint}
         onComplete={handleComplete}
-        onExit={handleExit}
+        onExit={requestExit}
         hangBest={hangBest}
         milestone={
           milestone != null && milestoneShown ? (
@@ -284,6 +296,17 @@ export default function ActiveWorkout() {
           plannedKg: (entry) =>
             entry.programId === selectedProgram ? plannedKgFor(program, entry.track, entry.weekNumber) : undefined,
         }}
+      />
+      <SkipConfirmDialog
+        open={askExit}
+        title="Uscire dall'allenamento?"
+        message="Le serie fatte restano salvate: dalla sessione puoi riprendere con «Riprendi»."
+        confirmLabel="Esci"
+        onConfirm={() => {
+          setAskExit(false)
+          handleExit()
+        }}
+        onCancel={() => setAskExit(false)}
       />
     </motion.div>
   )

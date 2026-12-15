@@ -428,13 +428,16 @@ function ExtendRestButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Cream 60px "×" button that opens the skip confirmation. */
+/**
+ * Cream 60px "skip forward" button that opens the skip confirmation. Not a
+ * "×": that one, at the top, leaves the whole run.
+ */
 export function SkipExerciseButton({ onClick }: { onClick: () => void }) {
   return (
     <IconButton size="lg" tone="cream" onClick={onClick} aria-label="Serie non fatta">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18" />
-        <line x1="6" y1="6" x2="18" y2="18" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polygon points="5 5 15 12 5 19 5 5" />
+        <line x1="19" y1="5" x2="19" y2="19" />
       </svg>
     </IconButton>
   )
