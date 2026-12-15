@@ -20,6 +20,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.36.0',
+    date: '2026-12-15',
+    title: 'Salta una serie sola',
+    items: [
+      'Con la × durante una serie a ripetizioni ora scegli: "Solo questa serie" o "Tutto l\'esercizio". La serie saltata non viene registrata e non conta tra quelle fatte: 2 serie su 3 restano 2.',
+    ],
+  },
+  {
     version: '1.35.0',
     date: '2026-12-14',
     title: 'La scala del volo e la piramide dei gradi',

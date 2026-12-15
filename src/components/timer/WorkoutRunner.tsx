@@ -126,6 +126,8 @@ export default function WorkoutRunner({
     pauseTimer,
     resumeTimer,
     repsSetDone,
+    skipSet,
+    setsSkipped,
     pauseForInfo,
     resumeFromInfo,
     completedExercises,
@@ -212,11 +214,13 @@ export default function WorkoutRunner({
       hangSeconds: getHangSeconds(),
       exercises: exerciseLog,
       loadAdjust,
+      setsSkipped,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeExerciseIndex, resumeSet, processedExercises, loggedInRun, loadAdjust])
+  }, [resumeExerciseIndex, resumeSet, processedExercises, loggedInRun, loadAdjust, setsSkipped])
 
-  const [showSkipConfirm, setShowSkipConfirm] = useState(false)
+  // "set": the × of a reps set, which can skip just that set
+  const [showSkipConfirm, setShowSkipConfirm] = useState<false | 'exercise' | 'set'>(false)
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
 
@@ -249,6 +253,11 @@ export default function WorkoutRunner({
     setShowSkipConfirm(false)
     skipExercise()
   }, [skipExercise])
+
+  const confirmSkipSet = useCallback(() => {
+    setShowSkipConfirm(false)
+    skipSet()
+  }, [skipSet])
 
   const confirmFinish = useCallback(() => {
     setShowFinishConfirm(false)
@@ -424,7 +433,8 @@ export default function WorkoutRunner({
           weekNumber={weekNumber}
           currentSet={currentSet}
           onSetDone={repsSetDone}
-          onSkipExercise={() => setShowSkipConfirm(true)}
+          onSkipExercise={() => setShowSkipConfirm(exercise.sets > 1 ? 'set' : 'exercise')}
+          onSkipWholeExercise={() => setShowSkipConfirm('exercise')}
           onOpenInfo={openInfo}
           onOpenNotes={openNotes}
           onClose={onExit}
@@ -437,7 +447,7 @@ export default function WorkoutRunner({
           weekNumber={weekNumber}
           currentSet={currentSet}
           onSetDone={repsSetDone}
-          onSkipExercise={() => setShowSkipConfirm(true)}
+          onSkipExercise={() => setShowSkipConfirm(exercise.sets > 1 ? 'set' : 'exercise')}
           onOpenInfo={openInfo}
           onOpenNotes={openNotes}
           onClose={onExit}
@@ -458,7 +468,7 @@ export default function WorkoutRunner({
           onResume={resumeTimer}
           onSkipTimer={skipTimer}
           onExtendRest={extendRest}
-          onSkipExercise={() => setShowSkipConfirm(true)}
+          onSkipExercise={() => setShowSkipConfirm('exercise')}
           onFinishExercise={() => setShowFinishConfirm(true)}
           onOpenInfo={openInfo}
           onOpenNotes={openNotes}
@@ -502,9 +512,15 @@ export default function WorkoutRunner({
       </AnimatePresence>
 
       <SkipConfirmDialog
-        open={showSkipConfirm}
+        open={showSkipConfirm !== false}
         onConfirm={confirmSkip}
         onCancel={() => setShowSkipConfirm(false)}
+        {...(showSkipConfirm === 'set' && {
+          title: 'Cosa salti?',
+          message: `Solo la serie ${currentSet} di ${exercise.sets}, o tutto l'esercizio. Una serie saltata non conta tra quelle fatte.`,
+          confirmLabel: "Tutto l'esercizio",
+          secondary: { label: 'Solo questa serie', onClick: confirmSkipSet },
+        })}
       />
 
       <SkipConfirmDialog

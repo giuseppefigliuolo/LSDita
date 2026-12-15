@@ -10,6 +10,11 @@ interface SkipConfirmDialogProps {
   confirmLabel?: string
   /** danger: red confirm (skipping); positive: teal confirm (finishing) */
   tone?: 'danger' | 'positive'
+  /**
+   * A second, narrower way out ("Solo questa serie"): shown above the confirm,
+   * the three buttons then stack
+   */
+  secondary?: { label: string; onClick: () => void }
 }
 
 export default function SkipConfirmDialog({
@@ -20,7 +25,10 @@ export default function SkipConfirmDialog({
   message = "L'esercizio verrà segnato come saltato.",
   confirmLabel = 'Salta',
   tone = 'danger',
+  secondary,
 }: SkipConfirmDialogProps) {
+  const btn = 'h-11 border-[2.5px] border-plum text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all'
+  const btnStyle = { borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }
   return (
     <AnimatePresence>
       {open && (
@@ -42,24 +50,32 @@ export default function SkipConfirmDialog({
           >
             <p className="text-plum font-semibold mb-1">{title}</p>
             <p className="text-sm text-plum-muted mb-5">{message}</p>
-            <div className="flex gap-3">
-              <button
-                onClick={onCancel}
-                className="flex-1 h-11 bg-cream border-[2.5px] border-plum text-sm font-medium text-plum active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
-                style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
-              >
-                Annulla
-              </button>
-              <button
-                onClick={onConfirm}
-                className={`flex-1 h-11 border-[2.5px] border-plum text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all ${
-                  tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-teal text-plum font-bold'
-                }`}
-                style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
-              >
-                {confirmLabel}
-              </button>
-            </div>
+            {secondary ? (
+              <div className="flex flex-col gap-3">
+                <button onClick={secondary.onClick} className={`${btn} bg-cream text-plum font-bold`} style={btnStyle}>
+                  {secondary.label}
+                </button>
+                <button onClick={onConfirm} className={`${btn} bg-danger/15 text-danger`} style={btnStyle}>
+                  {confirmLabel}
+                </button>
+                <button onClick={onCancel} className={`${btn} bg-paper text-plum-muted`} style={btnStyle}>
+                  Annulla
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-3">
+                <button onClick={onCancel} className={`flex-1 ${btn} bg-cream text-plum`} style={btnStyle}>
+                  Annulla
+                </button>
+                <button
+                  onClick={onConfirm}
+                  className={`flex-1 ${btn} ${tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-teal text-plum font-bold'}`}
+                  style={btnStyle}
+                >
+                  {confirmLabel}
+                </button>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
