@@ -20,7 +20,7 @@ import {
   recordHistory,
   recordsOpen,
 } from '../../utils/setLog'
-import { formatWarmup, warmupKgText, warmupSets } from '../../utils/liftWarmup'
+import { formatWarmup, pairWarmups, warmupKgText, warmupSets } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
@@ -114,6 +114,8 @@ export default function WorkoutRunner({
   const flow = useWorkoutFlow({ exercises: planned, initialState })
   const logEntries = useSetLogStore((s) => s.entries)
   const noWarmup = useLiftWarmupStore((s) => s.off)
+  // Lifts already warmed up with their jumpset partner in this run
+  const pairWarmed = useRef(new Set<number>())
   const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
   const barKg = useSettingsStore((s) => s.barKg)
   const {
@@ -392,6 +394,21 @@ export default function WorkoutRunner({
     return warmupSets(ex, first.kg, first.reps, barKg)
   }
 
+  /**
+   * The warm-up before the set starting now: a lift whose jumpset partner
+   * hasn't started warms up together with it, a set each; the partner then
+   * starts with no warm-up of its own
+   */
+  const warmupNow = (ex: Exercise, index: number) => {
+    if (pairWarmed.current.has(index)) return []
+    const own = ex.track && !noWarmup.includes(ex.track) ? warmupFor(ex) : []
+    const partner = jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? exercises[jumpsetPartner] : undefined
+    const theirs = partner?.track && !noWarmup.includes(partner.track) ? warmupFor(partner) : []
+    if (!partner || theirs.length === 0) return own
+    pairWarmed.current.add(jumpsetPartner!)
+    return pairWarmups(own, theirs, partner)
+  }
+
   if (phase === 'preview' && exercise) {
     const plannedHere = planned[exerciseIndex]
     const other = plannedHere?.alternative
@@ -459,7 +476,7 @@ export default function WorkoutRunner({
         <LoggedRepsView
           key={`${exerciseIndex}-${currentSet}`}
           initial={suggestionFor(exercise, currentSet)}
-          warmup={currentSet === 1 && !noWarmup.includes(exercise.track) ? warmupFor(exercise) : undefined}
+          warmup={currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined}
           hint={lastTimeHint(lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={

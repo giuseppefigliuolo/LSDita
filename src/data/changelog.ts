@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.38.3',
+    date: '2026-12-15',
+    title: 'Nel jumpset ci si scalda in coppia',
+    items: [
+      'In un jumpset il riscaldamento segue il jumpset: una serie di riscaldamento delle trazioni, subito una delle spinte, poi il recupero, e così via. Finito, parti con la serie 1 di tutti e due.',
+      'Ogni serie di riscaldamento mostra e dice il nome del suo esercizio, con i suoi chili.',
+    ],
+  },
+  {
     version: '1.38.2',
     date: '2026-12-15',
     title: 'Note a sinistra, salta a destra',

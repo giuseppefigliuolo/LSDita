@@ -197,7 +197,7 @@ test('the switch in the preview turns a lift\'s warm-up off for the sessions to 
   await expect(load(page)).toHaveText('40 kg')
 })
 
-test('a jumpset: each lift warms up right before its own first set, then no more', async ({ page }) => {
+test('a jumpset warms up like a jumpset: a set of each, no rest between, then the first sets', async ({ page }) => {
   await pt(page)
   await page.goto('#/workout/1/a/active')
 
@@ -208,23 +208,36 @@ test('a jumpset: each lift warms up right before its own first set, then no more
   await expect(plan.getByRole('listitem').nth(1)).toContainText('14 kg × 6 · 18 kg × 3')
   await expect(plan.getByRole('switch', { name: 'Riscaldamento di Spinte con manubri' })).toBeChecked()
 
-  // Pull-ups: bodyweight, then half the ballast, then set 1 with +10
+  const title = (name: string) => page.getByRole('button', { name: `Info esercizio: ${name}` })
   await page.getByRole('button', { name: /^Inizia/ }).click()
+
+  // Pull-ups bodyweight, straight on to the dumbbells (no rest), then the rest
+  await expect(title('Trazioni zavorrate')).toBeVisible()
   await expect(load(page)).toHaveText('Corpo libero')
   await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
-  await page.getByRole('button', { name: 'Vai subito' }).click()
-  await expect(load(page)).toHaveText('+5 kg')
+  await expect(title('Spinte con manubri')).toBeVisible()
+  await expect(load(page)).toHaveText('14 kg')
+  // No "poi +10 kg" here: that's the pull-ups' set
+  await expect(page.getByText('Riscaldamento 2 di 4', { exact: true })).toBeVisible()
+  await expect.poll(() => spoken(page)).toContain('Spinte con manubri. Riscaldamento 2 di 4: 14 chili per 6')
   await page.getByRole('button', { name: 'Riscaldamento 2 fatto' }).click()
+  await expect(page.getByText(/Trazioni zavorrate \+5 kg × 3/)).toBeVisible()
   await page.getByRole('button', { name: 'Vai subito' }).click()
+
+  // Half the ballast, then the heavier dumbbells
+  await expect(title('Trazioni zavorrate')).toBeVisible()
+  await expect(load(page)).toHaveText('+5 kg')
+  await page.getByRole('button', { name: 'Riscaldamento 3 fatto' }).click()
+  await expect(load(page)).toHaveText('18 kg')
+  await page.getByRole('button', { name: 'Riscaldamento 4 fatto' }).click()
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+
+  // Set 1 of the pull-ups, then the dumbbells' set 1 with no warm-up of their own
   await expect(kg(page)).toHaveValue('10')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
-
-  // Straight to the dumbbells: their warm-up first, named out loud
-  await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
-  await expect(load(page)).toHaveText('14 kg')
-  await expect.poll(() => spoken(page)).toContain('Spinte con manubri. Riscaldamento 1 di 2: 14 chili per 6')
-  await page.getByRole('button', { name: 'Salta riscaldamento' }).click()
+  await expect(title('Spinte con manubri')).toBeVisible()
   await expect(kg(page)).toHaveValue('24')
+  await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
   // The pair's rest, then set 2 of the pull-ups: no warm-up this time

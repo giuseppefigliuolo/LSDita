@@ -101,12 +101,15 @@ export default function LoggedRepsView({
 
   const plan = extraPlan(exercise, currentSet, exercise.sets)
   const isBarbell = exercise.equipment === 'barbell'
+  /** The lift of a warm-up set: the partner's in a jumpset's shared warm-up */
+  const liftOf = (set: WarmupSet | undefined) => set?.lift ?? exercise
+  const paired = warmup.some((s) => s.lift)
   /** The first real set, as the warm-up leads to it: "80 kg × 6" */
   const workText = `${warmupKgText(exercise, initial.kg)} × ${repsGoal(exercise, currentSet)}`
 
   // The first warm-up set says itself (the runner's "Vai!" just before is cut short)
   useEffect(() => {
-    if (warmup.length > 0) speak(warmupCue(exercise, warmup[0], 0, warmup.length))
+    if (warmup.length > 0) speak(warmupCue(liftOf(warmup[0]), warmup[0], 0, warmup.length))
     // Once, when the set opens
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -116,7 +119,7 @@ export default function LoggedRepsView({
     (index: number) => {
       if (index < warmup.length) {
         setStep({ kind: 'warmup', index })
-        speak(warmupCue(exercise, warmup[index], index, warmup.length))
+        speak(warmupCue(warmup[index].lift ?? exercise, warmup[index], index, warmup.length, index === 0 || paired))
       } else {
         setStep({ kind: 'main' })
         speak(getSetStartCue(exercise, currentSet))
@@ -124,7 +127,7 @@ export default function LoggedRepsView({
       beepStart()
       vibrateShort()
     },
-    [warmup, exercise, currentSet, speak, beepStart, vibrateShort],
+    [warmup, exercise, currentSet, speak, beepStart, vibrateShort, paired],
   )
 
   const doneWarmup = (index: number) => {
@@ -224,10 +227,11 @@ export default function LoggedRepsView({
       go()
     }
     const set = warmup[step.index]
+    const lift = liftOf(set)
     return (
       <>
         <ActiveExerciseScreen
-          title={exercise.name}
+          title={lift.name}
           exerciseIndex={exerciseIndex}
           weekNumber={weekNumber}
           onClose={onClose}
@@ -243,14 +247,20 @@ export default function LoggedRepsView({
           value={set.reps}
           label="Ripetizioni"
           caption={
-            <CaptionParts parts={[`Riscaldamento ${step.index + 1} di ${warmup.length}`, `poi ${workText}`]} />
+            <CaptionParts
+              parts={[
+                `Riscaldamento ${step.index + 1} di ${warmup.length}`,
+                // The first set to come is this lift's, not the partner's
+                ...(set.lift ? [] : [`poi ${workText}`]),
+              ]}
+            />
           }
           compact
           footer={
             <WarmupFooter
-              exercise={exercise}
+              exercise={lift}
               kg={set.kg}
-              onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
+              onShowPlates={lift.equipment === 'barbell' ? () => setShowPlates(true) : undefined}
               onSkip={skipWarmup}
             />
           }
@@ -325,7 +335,10 @@ export default function LoggedRepsView({
             <CaptionParts
               parts={
                 next
-                  ? [`Poi riscaldamento ${step.index + 1} di ${warmup.length}`, `${warmupKgText(exercise, next.kg)} × ${next.reps}`]
+                  ? [
+                      `Poi riscaldamento ${step.index + 1} di ${warmup.length}`,
+                      `${paired ? `${liftOf(next).name} ` : ''}${warmupKgText(liftOf(next), next.kg)} × ${next.reps}`,
+                    ]
                   : [`Poi serie ${currentSet}`, workText]
               }
             />
