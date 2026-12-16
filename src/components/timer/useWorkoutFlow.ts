@@ -58,6 +58,11 @@ export interface WorkoutResumePoint {
 interface UseWorkoutFlowArgs {
   exercises: Exercise[]
   initialState?: WorkoutResumeState
+  /**
+   * The rest between two sets is over (it ran out or was skipped), just
+   * before the next set starts: what was being changed during it is saved now
+   */
+  onSetRestEnd?: () => void
 }
 
 /**
@@ -67,7 +72,7 @@ interface UseWorkoutFlowArgs {
  * The exposed handlers are the only "actions" the UI should call; all state
  * derivations (labels, totals, etc.) belong to the view components.
  */
-export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutFlowArgs) {
+export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd }: UseWorkoutFlowArgs) {
   const [phase, setPhase] = useState<WorkoutPhase>('preview')
   const [exerciseIndex, setExerciseIndex] = useState(
     initialState?.exerciseIndex ?? 0,
@@ -136,6 +141,11 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
   )
 
   const countdownDuration = useSettingsStore((s) => s.countdownDuration)
+
+  const onSetRestEndRef = useRef(onSetRestEnd)
+  useEffect(() => {
+    onSetRestEndRef.current = onSetRestEnd
+  }, [onSetRestEnd])
 
   const { beepStart, beepEnd, beepCountdown, beepComplete } = useAudio()
   const { speak } = useSpeech()
@@ -437,6 +447,8 @@ export function useWorkoutFlow({ exercises: planned, initialState }: UseWorkoutF
       }
       return
     }
+
+    if (phase === 'set_rest') onSetRestEndRef.current?.()
 
     if (phase === 'set_rest' && pendingStep) {
       // Jumpset: the rest leads to the partner's set (or this one's next)

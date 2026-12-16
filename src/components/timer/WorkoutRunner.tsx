@@ -21,7 +21,14 @@ import {
   recordsOpen,
 } from '../../utils/setLog'
 import LastSetSheet from './LastSetSheet'
-import { formatWarmup, pairWarmups, warmupKgText, warmupSets } from '../../utils/liftWarmup'
+import {
+  formatWarmup,
+  liftSetText,
+  pairWarmups,
+  warmupKgText,
+  warmupSets,
+  type WarmupSet,
+} from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
@@ -112,11 +119,27 @@ export default function WorkoutRunner({
   milestone,
   setLog,
 }: WorkoutRunnerProps) {
-  const flow = useWorkoutFlow({ exercises: planned, initialState })
+  // "Correggi la serie": the set it was opened on, as logged and as being changed
+  const [fix, setFix] = useState<SetFix | null>(null)
+  // The rest ends with the sheet still open (its time ran out): the numbers
+  // changed in it are kept before the next set starts from them, and it goes
+  const keepFix = () => {
+    if (!fix) return
+    if (setLog && (fix.draft.kg !== fix.initial.kg || fix.draft.reps !== fix.initial.reps))
+      setLog.onLogSet(fix.exercise, fix.set, fix.draft)
+    setFix(null)
+  }
+  const flow = useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd: keepFix })
   const logEntries = useSetLogStore((s) => s.entries)
   const noWarmup = useLiftWarmupStore((s) => s.off)
-  // Lifts already warmed up with their jumpset partner in this run
-  const pairWarmed = useRef(new Set<number>())
+  // Lifts already warmed up with their jumpset partner in this run: marked
+  // once that shared warm-up is over, not when it starts (the partner skipped
+  // whole in the middle of it leaves the lift its own warm-up)
+  const [pairWarmed, setPairWarmed] = useState<ReadonlySet<number>>(() => new Set())
+  const markPairWarmed = useCallback(
+    (index: number) => setPairWarmed((s) => (s.has(index) ? s : new Set(s).add(index))),
+    [],
+  )
   const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
   const barKg = useSettingsStore((s) => s.barKg)
   const {
@@ -233,7 +256,6 @@ export default function WorkoutRunner({
   const [showSkipConfirm, setShowSkipConfirm] = useState<false | 'exercise' | 'set'>(false)
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
-  const [fixingSet, setFixingSet] = useState(false)
 
   const openInfo = useCallback(() => {
     pauseForInfo()
@@ -398,17 +420,17 @@ export default function WorkoutRunner({
 
   /**
    * The warm-up before the set starting now: a lift whose jumpset partner
-   * hasn't started warms up together with it, a set each; the partner then
-   * starts with no warm-up of its own
+   * hasn't started warms up together with it, a set each (`partner`: its
+   * index); once that warm-up is over the partner starts with none of its own
    */
-  const warmupNow = (ex: Exercise, index: number) => {
-    if (pairWarmed.current.has(index)) return []
+  const warmupNow = (ex: Exercise, index: number): { sets: WarmupSet[]; partner?: number } => {
+    if (pairWarmed.has(index)) return { sets: [] }
     const own = ex.track && !noWarmup.includes(ex.track) ? warmupFor(ex) : []
-    const partner = jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? exercises[jumpsetPartner] : undefined
+    const partnerIndex = jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : undefined
+    const partner = partnerIndex != null ? exercises[partnerIndex] : undefined
     const theirs = partner?.track && !noWarmup.includes(partner.track) ? warmupFor(partner) : []
-    if (!partner || theirs.length === 0) return own
-    pairWarmed.current.add(jumpsetPartner!)
-    return pairWarmups(own, theirs, partner)
+    if (partnerIndex == null || !partner || theirs.length === 0) return { sets: own }
+    return { sets: pairWarmups(own, theirs, partner), partner: partnerIndex }
   }
 
   if (phase === 'preview' && exercise) {
@@ -423,7 +445,8 @@ export default function WorkoutRunner({
       currentSet === 1 ? exerciseIndex : null,
       jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : null,
     ]
-      .filter((i): i is number => i != null)
+      // A lift that warmed up with its partner already has nothing to show
+      .filter((i): i is number => i != null && !pairWarmed.has(i))
       .sort((a, b) => a - b)
       .flatMap((i) => {
         const ex = i === exerciseIndex ? exercise : exercises[i]
@@ -478,11 +501,11 @@ export default function WorkoutRunner({
   const nextLift = next ? exercises[next.index] : undefined
   const nextKg =
     nextLift?.track && setLog && nextLift.type === 'reps'
-      ? (() => {
-          const s = suggestionFor(nextLift, next!.set)
-          return ` · ${warmupKgText(nextLift, s.kg)} × ${repsGoal(nextLift, next!.set)}`
-        })()
+      ? ` · ${liftSetText(nextLift, suggestionFor(nextLift, next!.set).kg, repsGoal(nextLift, next!.set))}`
       : ''
+  // The warm-up of a lift's first set, fixed when the set opens (LoggedRepsView keeps the first one it gets)
+  const warmup = showRepsView && setLog && currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined
+  const warmedWith = warmup?.partner
 
   return withNotes(
     <>
@@ -490,7 +513,8 @@ export default function WorkoutRunner({
         <LoggedRepsView
           key={`${exerciseIndex}-${currentSet}`}
           initial={suggestionFor(exercise, currentSet)}
-          warmup={currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined}
+          warmup={warmup?.sets}
+          onWarmupDone={warmedWith != null ? () => markPairWarmed(warmedWith) : undefined}
           hint={lastTimeHint(lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
@@ -566,7 +590,11 @@ export default function WorkoutRunner({
           }
           lastSet={
             justLogged && exercise.track
-              ? { text: `Serie ${currentSet}: ${warmupKgText(exercise, justLogged.kg)} × ${justLogged.reps}`, onEdit: () => setFixingSet(true) }
+              ? {
+                  text: `Serie ${currentSet}: ${liftSetText(exercise, justLogged.kg, justLogged.reps)}`,
+                  onEdit: () =>
+                    setFix({ exercise, index: exerciseIndex, set: currentSet, initial: justLogged, draft: justLogged }),
+                }
               : undefined
           }
         />
@@ -619,13 +647,15 @@ export default function WorkoutRunner({
         onCancel={() => setShowFinishConfirm(false)}
       />
 
-      {fixingSet && justLogged && setLog && (
+      {/* Only over the rest of the set it was opened on */}
+      {fix && fix.index === exerciseIndex && fix.set === currentSet && justLogged && setLog && (
         <LastSetSheet
-          setNumber={currentSet}
-          initial={justLogged}
+          setNumber={fix.set}
+          value={fix.draft}
+          onChange={(draft) => setFix((f) => f && { ...f, draft })}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
-          onSave={(set) => setLog.onLogSet(exercise, currentSet, set)}
-          onClose={() => setFixingSet(false)}
+          onSave={(set) => setLog.onLogSet(fix.exercise, fix.set, set)}
+          onClose={() => setFix(null)}
         />
       )}
 
@@ -639,6 +669,17 @@ export default function WorkoutRunner({
       />
     </>
   )
+}
+
+/** "Correggi la serie" open on set `set` of the lift at `index` */
+interface SetFix {
+  exercise: Exercise
+  index: number
+  set: number
+  /** The set as logged when the sheet opened */
+  initial: LoggedSet
+  /** The numbers as they're being changed */
+  draft: LoggedSet
 }
 
 /** "Volta scorsa 85 kg × 8": the same set last time, or the whole session when it had fewer */

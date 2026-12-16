@@ -6,7 +6,8 @@ interface SetProgressDotsProps {
   /**
    * Warm-up sets before set 1, drawn as smaller dots ahead of the numbered
    * ones. `current` (1-based) is the one under way, or the one coming after
-   * a rest when `resting`; while they're there, no real set is under way.
+   * a rest when `resting`: past the last one (`total` + 1) in the rest before
+   * set 1. While they're there, no real set is under way.
    */
   warmup?: { total: number; current: number; resting?: boolean }
 }
@@ -22,7 +23,9 @@ export default function SetProgressDots({ total, current, activeState, warmup }:
     <div>
       <p className="sr-only">
         {warmup
-          ? `Riscaldamento ${warmup.current} di ${warmup.total}, poi ${total} serie`
+          ? warmup.current > warmup.total
+            ? `Riscaldamento fatto, poi ${total} serie`
+            : `Riscaldamento ${warmup.current} di ${warmup.total}, poi ${total} serie`
           : `Serie ${current} di ${total}`}
       </p>
       <ol
