@@ -47,6 +47,12 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
   warmup?: WarmupSet[]
   /** Skips the whole exercise with no question (the warm-up's × already asked) */
   onSkipExerciseNow?: () => void
+  /**
+   * The warm-up is over, done or skipped, and set 1 begins (not called when
+   * the whole lift is skipped in the middle of it). Taken when the set opens,
+   * like the warm-up
+   */
+  onWarmupDone?: () => void
 }
 
 /**
@@ -69,6 +75,7 @@ export default function LoggedRepsView({
   onSkipWholeExercise,
   warmup: warmupProp,
   onSkipExerciseNow,
+  onWarmupDone,
   ...rest
 }: LoggedRepsViewProps) {
   const { exercise, currentSet, exerciseIndex, weekNumber, onClose, onOpenInfo, onOpenNotes, onSkipExercise, actionsHidden } = rest
@@ -76,6 +83,7 @@ export default function LoggedRepsView({
   const [extra, setExtra] = useState<LoggedSet>(initial)
   // Fixed when the set opens: logging it or turning the warm-up off elsewhere doesn't move it
   const [warmup] = useState<WarmupSet[]>(() => warmupProp ?? [])
+  const warmupDoneRef = useRef(onWarmupDone)
   const [step, setStep] = useState<Step>(() => (warmup.length > 0 ? { kind: 'warmup', index: 0 } : { kind: 'main' }))
   const [showPlates, setShowPlates] = useState(false)
   const [askSkipWarmup, setAskSkipWarmup] = useState(false)
@@ -123,6 +131,7 @@ export default function LoggedRepsView({
       } else {
         setStep({ kind: 'main' })
         speak(getSetStartCue(exercise, currentSet))
+        warmupDoneRef.current?.()
       }
       beepStart()
       vibrateShort()
@@ -143,6 +152,7 @@ export default function LoggedRepsView({
   const skipWarmup = () => {
     setStep({ kind: 'main' })
     speak(getSetStartCue(exercise, currentSet))
+    warmupDoneRef.current?.()
   }
 
   const finish = useCallback(() => {

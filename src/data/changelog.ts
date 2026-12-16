@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.39.2',
+    date: '2026-12-16',
+    title: 'La serie corretta resta, anche a fine recupero',
+    items: [
+      'Se il recupero finisce mentre correggi la serie, i numeri cambiati restano: la serie dopo parte da quelli, e il foglio non si riapre più da solo al recupero successivo.',
+      'Jumpset: se durante il riscaldamento in coppia salti tutto il primo esercizio, il secondo fa il suo riscaldamento prima della serie 1.',
+      'Manubri senza chili segnati: nel recupero leggi "Serie 1: 12 ripetizioni" e "Poi: serie 2 · 12 ripetizioni", non più "0 kg × 12".',
+      'Con il lettore di schermo, il recupero dopo l\'ultimo riscaldamento dice "Riscaldamento fatto" invece di "Riscaldamento 4 di 3".',
+    ],
+  },
+  {
     version: '1.39.1',
     date: '2026-12-15',
     title: 'Nuovo carattere per il timer',

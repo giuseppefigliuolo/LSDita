@@ -150,6 +150,16 @@ export function warmupKgText(exercise: Pick<Exercise, 'equipment'>, kg: number):
   return kg > 0 ? `+${kgText(kg)} kg` : 'corpo libero'
 }
 
+/**
+ * A set of a lift: "80 kg × 8", "corpo libero × 8" on pull-ups; with no
+ * kilos (dumbbells never weighed, push-ups with no backpack) just the reps,
+ * "12 ripetizioni", never "0 kg × 12"
+ */
+export function liftSetText(exercise: Pick<Exercise, 'equipment'>, kg: number, reps: number | string): string {
+  if (kg <= 0 && exercise.equipment !== 'pull_up_bar') return `${reps} ${String(reps) === '1' ? 'ripetizione' : 'ripetizioni'}`
+  return `${warmupKgText(exercise, kg)} × ${reps}`
+}
+
 /** "40 kg × 8 · 55 kg × 4 · 70 kg × 2" */
 export function formatWarmup(exercise: Pick<Exercise, 'equipment'>, sets: readonly LoggedSet[]): string {
   return sets.map((s) => `${warmupKgText(exercise, s.kg)} × ${s.reps}`).join(' · ')
