@@ -8,6 +8,12 @@ import { compressPhoto, putPhoto } from '../../utils/photoStore'
 import { toLocalISODate } from '../../utils/dateUtils'
 import { RADIUS, SHADOW } from '../../styles/tokens'
 
+/**
+ * "body-1765900000000": an id from the clock at save time. Kept out of the component:
+ * react-hooks/purity reads Date.now() inside `save` as a call during render
+ */
+const clockId = (prefix: string) => `${prefix}-${Date.now()}`
+
 /** "Nuova misura": weight, circumferences and an optional photo, for one day */
 export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
   const addEntry = useBodyStore((s) => s.addEntry)
@@ -58,11 +64,11 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
 
   async function save(dismiss: () => void) {
     setBusy(true)
-    const id = `body-${Date.now()}`
+    const id = clockId('body')
     let photoId: string | undefined
     if (photo) {
       try {
-        photoId = `photo-${Date.now()}`
+        photoId = clockId('photo')
         await putPhoto({ id: photoId, date, blob: photo })
       } catch {
         setBusy(false)

@@ -110,7 +110,7 @@ export function getWeekDateRange(program: TrainingProgram, weekNumber: number): 
   return formatWeekRange(toLocalISODate(monday))
 }
 
-/** "12–18 ott" / "26 ott – 1 nov": the seven days from `start` (YYYY-MM-DD) */
+/** The day's own `durationLabel` ("60-90 min") or, failing that, its hang and rest time ("~1:20") */
 export function getDayDurationLabel(day: TrainingDay): string {
   return day.durationLabel ?? `~${formatSeconds(getTotalExerciseDuration(day))}`
 }

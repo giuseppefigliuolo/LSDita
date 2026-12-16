@@ -142,9 +142,6 @@ export function buildWeekReport({
   }
 }
 
-
-/** "7–13 dic", "28 dic – 3 gen" */
-
 /** "+0,8 kg", "−1,2 kg", "=" */
 export function formatKgChange(kg: number): string {
   if (kg === 0) return '='

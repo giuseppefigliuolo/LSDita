@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.39.3',
+    date: '2026-12-16',
+    title: 'Il range delle ripetizioni riempie lo schermo',
+    items: [
+      'Il range delle ripetizioni ("10–12") ha le misure giuste per il nuovo carattere: in palestra è più grande e riempie lo schermo, ma resta dentro i margini anche sui telefoni più stretti.',
+      'In pausa il timer si ferma sul secondo giusto, così "+30″" aggiunge esattamente 30 secondi a quelli che vedi.',
+      'Dietro le quinte: aggiornati i pezzi su cui è costruita l\'app, con le ultime correzioni di sicurezza.',
+    ],
+  },
+  {
     version: '1.39.2',
     date: '2026-12-16',
     title: 'La serie corretta resta, anche a fine recupero',
