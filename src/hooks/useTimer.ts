@@ -87,6 +87,9 @@ export function useTimer(onComplete: () => void): UseTimerReturn {
   const pause = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
     stoppedAtRef.current = performance.now()
+    // What is left at the pause, not at the last frame: a second can run out in
+    // between, and "+30″" while paused counts from here
+    setTimeRemaining(Math.max(0, durationRef.current - (stoppedAtRef.current - startTimeRef.current) / 1000))
     isRunningRef.current = false
     setIsRunning(false)
   }, [])

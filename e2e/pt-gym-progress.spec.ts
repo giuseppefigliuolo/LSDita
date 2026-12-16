@@ -190,8 +190,9 @@ test('"Andamento": the heaviest set and the estimated max of every session, expl
 
   // A tap on the left edge reads the first session; the arrows move from there
   const plot = chart.getByRole('img')
+  // A locator click waits for the sheet to stop sliding up; a raw mouse click could land under the plot
   const box = (await plot.boundingBox())!
-  await page.mouse.click(box.x + 40, box.y + box.height / 2)
+  await plot.click({ position: { x: 40, y: box.height / 2 } })
   await expect(readout).toContainText('11 nov · sett. 1')
   await expect(readout).toContainText('Carico 80 kg × 6')
   await plot.press('ArrowRight')

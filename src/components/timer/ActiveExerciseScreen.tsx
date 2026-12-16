@@ -275,14 +275,16 @@ export default function ActiveExerciseScreen({
               <span
                 data-testid="reps-range"
                 className={`whitespace-nowrap font-clock italic font-black leading-[0.9] text-poster-red tabular-nums ${
-                  // Shrikhand: "10–12" is ~2.75em wide with the small dash, ~2.4 times "12".
-                  // Sized to fit 402px less the margins, and 320px (narrow wins over tiny);
-                  // a side marker (~90px each edge) takes a size more
+                  // Chivo Mono gives every digit 0.6em: "10–12" with its small dash is 2.8em.
+                  // The widest range keeps the 20px margins at 390px and up, at 375 and 360
+                  // (max-[389px]) and at 320 (narrow). Short and tiny screens win over the
+                  // width sizes: there the compact range is no taller than the single number.
+                  // A side marker (88px from each edge, 68 on short screens) takes a size more
                   side
-                    ? 'text-[64px] tiny:text-[56px]'
+                    ? 'text-[64px] max-[389px]:text-[60px] narrow:text-[56px]'
                     : compact
-                      ? 'text-[96px] short:text-[72px] tiny:text-[64px] narrow:text-[72px]'
-                      : 'text-[120px] tiny:text-[96px] narrow:text-[92px]'
+                      ? 'text-[120px] max-[389px]:text-[112px] short:text-[80px] tiny:text-[72px] narrow:text-[72px]'
+                      : 'text-[120px] max-[389px]:text-[112px] narrow:text-[96px]'
                 }`}
                 style={{
                   WebkitTextStroke: `3px ${COLOR.plum}`,
