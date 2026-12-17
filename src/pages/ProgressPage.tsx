@@ -19,6 +19,7 @@ import { computeStreak } from '../utils/streak'
 import { formatVolume, listRecords, setLogTotals } from '../utils/setLog'
 import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import type { SetLogEntry } from '../types'
+import PageTitle from '../components/ui/PageTitle'
 
 export default function ProgressPage() {
   const notes = useWorkoutStore((s) => s.notes)
@@ -38,13 +39,14 @@ export default function ProgressPage() {
 
   return (
     <motion.div
-      className="px-4 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
+      className="px-5 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <h1 className="text-3xl mb-1" style={{ fontFamily: 'var(--font-display)' }}>Progressi</h1>
-      <p className="text-brown text-sm mb-6">Il tuo percorso di allenamento</p>
+      <PageTitle eyebrow="Allenamento" subtitle="Il tuo percorso di allenamento">
+        Progressi
+      </PageTitle>
 
       {ptMode ? (
         <GymTotals sessions={totals.sessions} entries={setLogEntries} />

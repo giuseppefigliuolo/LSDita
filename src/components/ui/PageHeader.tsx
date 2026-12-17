@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR } from '../../styles/tokens'
+import IconButton from './IconButton'
 
 interface PageHeaderProps {
   title: string
@@ -26,36 +27,22 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
-        <div className="flex items-center gap-3">
-          {backButton && (
-            <motion.button
-              onClick={() => navigate(-1)}
-              aria-label="Indietro"
-              className="flex items-center justify-center w-9 h-9 border-[2.5px] border-line cursor-pointer"
-              style={{
-                backgroundColor: COLOR.page,
-                borderRadius: RADIUS.backBtn,
-                boxShadow: SHADOW.xs,
-              }}
-              whileTap={{ x: 2, y: 2, boxShadow: `0px 0px 0px ${COLOR.shadow}` }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </motion.button>
-          )}
-          <div>
-            <h1
-              className="text-base text-ink"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {title}
-            </h1>
-            {subtitle && <p className="text-xs text-brown">{subtitle}</p>}
-          </div>
+      {/* Same row as the session page's header: back blob, centred Shrikhand title */}
+      <div className="flex items-center gap-3 h-16 px-5 max-w-lg mx-auto">
+        {backButton ? (
+          <IconButton size="sm" onClick={() => navigate(-1)} aria-label="Indietro">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </IconButton>
+        ) : (
+          <span className="size-11 shrink-0" aria-hidden="true" />
+        )}
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate font-poster text-[20px] leading-[1.15] text-ink">{title}</h1>
+          {subtitle && <p className="truncate text-[12px] font-semibold text-ink-muted">{subtitle}</p>}
         </div>
-        {rightAction && <div>{rightAction}</div>}
+        {rightAction ?? <span className="size-11 shrink-0" aria-hidden="true" />}
       </div>
     </motion.header>
   )

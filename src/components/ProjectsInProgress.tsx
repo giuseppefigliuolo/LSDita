@@ -23,8 +23,7 @@ export default function ProjectsInProgress({ projects, onAttempt, onClose, onOpe
       <div className="flex items-baseline gap-2 mb-2 px-1">
         <h2
           id="projects-heading"
-          className="text-lg text-ink"
-          style={{ fontFamily: 'var(--font-display)' }}
+          className="font-poster text-[20px] leading-tight text-ink"
         >
           Progetti in corso
         </h2>

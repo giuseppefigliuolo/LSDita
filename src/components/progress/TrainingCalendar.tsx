@@ -205,7 +205,7 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
             </svg>
           </IconButton>
           <div className="min-w-0 text-center" aria-live="polite">
-            <p data-testid="calendar-month" className="font-display text-[24px] leading-tight">
+            <p data-testid="calendar-month" className="font-poster text-[22px] leading-tight">
               {getMonthNameIT(shown.month)}
             </p>
             <p className="font-mono text-xs font-bold tracking-[0.2em] text-ink-muted">{shown.year}</p>

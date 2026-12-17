@@ -59,12 +59,8 @@ export default function ExerciseDetailBody({
             {sessionTitle}
           </p>
           <h2
-            className="font-bold text-ink leading-tight mb-2.5"
-            style={{
-              fontSize: 24,
-              fontFamily: 'var(--font-display)',
-              overflowWrap: 'anywhere'
-            }}
+            className="font-poster text-[24px] text-ink leading-[1.1] mb-2.5"
+            style={{ overflowWrap: 'anywhere' }}
           >
             {exercise.name}
           </h2>

@@ -70,7 +70,7 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">Piramide</p>
-          <h2 id="pyramid-title" className="text-2xl leading-tight text-ink" style={{ fontFamily: 'var(--font-display)' }}>
+          <h2 id="pyramid-title" className="mt-0.5 font-poster text-[22px] leading-tight text-ink">
             Verso {gradeWithArticle(pyramid.goal)}
           </h2>
         </div>

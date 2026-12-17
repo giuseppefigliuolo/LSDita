@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { COLOR, RADIUS, SHADOW } from '../styles/tokens'
 import MuteButton from '../components/ui/MuteButton'
+import PageTitle from '../components/ui/PageTitle'
 import Button from '../components/ui/Button'
 import { NumberStepper, SecondsRuler } from '../components/ui/ValueEditors'
 import { useTimer } from '../hooks/useTimer'
@@ -141,23 +142,14 @@ export default function TimerPage() {
 
   return (
     <motion.div
-      className="px-4 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
+      className="px-5 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <div className="flex items-center justify-between mb-1">
-        <h1
-          className="text-3xl"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          Timer
-        </h1>
-        <MuteButton />
-      </div>
-      <p className="text-brown text-sm mb-6">
-        Timer personalizzato per repeaters
-      </p>
+      <PageTitle eyebrow="Cronometro" subtitle="Timer personalizzato per repeaters" action={<MuteButton />}>
+        Timer
+      </PageTitle>
 
       {/* Timer display */}
       <div
