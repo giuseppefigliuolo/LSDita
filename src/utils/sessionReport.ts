@@ -1,4 +1,4 @@
-import type { LoggedSet, SetLogEntry } from '../types'
+import type { Exercise, LoggedSet, SetLogEntry } from '../types'
 import { listRecords, topSet, type RecordEvent } from './setLog'
 import { describeChange, type WeekChange } from './weekReport'
 
@@ -6,6 +6,8 @@ import { describeChange, type WeekChange } from './weekReport'
 export interface SessionLift {
   track: string
   name: string
+  /** How its sets read: "+5 kg" of ballast on the bar, the reps alone with no kilos (see liftSetText) */
+  equipment: Exercise['equipment']
   /** Today's top set: the most kilos, then the most reps (see topSet) */
   best: LoggedSet
   /** The top set of the lift's last session before this one; null the first time */
@@ -22,17 +24,20 @@ const before = (a: SetLogEntry, b: SetLogEntry) =>
 
 /**
  * The end of a gym session: every lift logged in run `runId`, in the order of
- * `tracks` (the day's exercises), with its best set against the last time
- * and the records it set. A lift with no set logged today is left out.
+ * `exercises` (the day's), with its best set against the last time and the
+ * records it set. A lift with no set logged today is left out.
  */
 export function buildSessionReport(
   entries: readonly SetLogEntry[],
   runId: string,
-  tracks: readonly string[],
+  exercises: readonly Pick<Exercise, 'track' | 'equipment'>[],
 ): SessionLift[] {
   const records = listRecords(entries).filter((r) => r.runId === runId)
   const lifts: SessionLift[] = []
-  for (const track of new Set(tracks)) {
+  const seen = new Set<string>()
+  for (const { track, equipment } of exercises) {
+    if (!track || seen.has(track)) continue
+    seen.add(track)
     const today = entries.find((e) => e.track === track && e.runId === runId)
     const best = today && topSet([today])
     if (!today || !best) continue
@@ -45,6 +50,7 @@ export function buildSessionReport(
     lifts.push({
       track,
       name: today.exerciseName,
+      equipment,
       best,
       previous,
       change: describeChange(previous, best),

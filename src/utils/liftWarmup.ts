@@ -145,7 +145,7 @@ function withRests(sets: LoggedSet[], kind: WarmupKind): WarmupSet[] {
  * The kilos of a warm-up set as the lift writes them: "50 kg", "+5 kg" of
  * ballast, "corpo libero" for none
  */
-export function warmupKgText(exercise: Pick<Exercise, 'equipment'>, kg: number): string {
+export function warmupKgText(exercise: Partial<Pick<Exercise, 'equipment'>>, kg: number): string {
   if (exercise.equipment !== 'pull_up_bar') return `${kgText(kg)} kg`
   return kg > 0 ? `+${kgText(kg)} kg` : 'corpo libero'
 }
@@ -153,9 +153,10 @@ export function warmupKgText(exercise: Pick<Exercise, 'equipment'>, kg: number):
 /**
  * A set of a lift: "80 kg × 8", "corpo libero × 8" on pull-ups; with no
  * kilos (dumbbells never weighed, push-ups with no backpack) just the reps,
- * "12 ripetizioni", never "0 kg × 12"
+ * "12 ripetizioni", never "0 kg × 12". A lift the card no longer has (no
+ * equipment known) reads its kilos plain.
  */
-export function liftSetText(exercise: Pick<Exercise, 'equipment'>, kg: number, reps: number | string): string {
+export function liftSetText(exercise: Partial<Pick<Exercise, 'equipment'>>, kg: number, reps: number | string): string {
   if (kg <= 0 && exercise.equipment !== 'pull_up_bar') return `${reps} ${String(reps) === '1' ? 'ripetizione' : 'ripetizioni'}`
   return `${warmupKgText(exercise, kg)} × ${reps}`
 }

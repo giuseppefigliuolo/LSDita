@@ -1,4 +1,4 @@
-import type { TrainingDay, TrainingProgram, TrainingWeek } from '../types'
+import type { Exercise, TrainingDay, TrainingProgram, TrainingWeek } from '../types'
 import {
   formatWeekRange,
   formatSeconds,
@@ -57,6 +57,20 @@ export function plannedKgFor(program: TrainingProgram, track: string, weekNumber
     for (const exercise of day.exercises) {
       for (const lift of [exercise, exercise.alternative]) {
         if (lift?.track === track) return lift.targetKg
+      }
+    }
+  }
+  return undefined
+}
+
+/** The lift `track` as the card writes it (the exercise or an "oppure" alternative), the first it finds */
+export function findLift(program: TrainingProgram, track: string): Exercise | undefined {
+  for (const week of program.weeks) {
+    for (const day of week.days) {
+      for (const exercise of day.exercises) {
+        for (const lift of [exercise, exercise.alternative]) {
+          if (lift?.track === track) return lift
+        }
       }
     }
   }

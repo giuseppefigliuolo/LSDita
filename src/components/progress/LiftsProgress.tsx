@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { useModeSetLog } from '../../hooks/useModeWorkouts'
 import type { SetLogEntry, TrainingProgram } from '../../types'
 import { trackPlaces, type LiftGroup, type TrackPlace } from '../../utils/liftGroups'
-import { liftKgStep } from '../../utils/programUtils'
+import { findLift, liftKgStep } from '../../utils/programUtils'
+import { liftSetText } from '../../utils/liftWarmup'
 import { describeChange } from '../../utils/weekReport'
 import ChangePill from '../pt/ChangePill'
 import { dayPastel } from '../pt/dayPastel'
-import { kgText } from '../../utils/plates'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import {
   describeRecord,
@@ -121,10 +121,10 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
       )}
       <ul className="space-y-2.5">
         {shown.map((lift) => (
-          <LiftRow key={lift.track} lift={lift} onOpen={() => setOpen(lift)} />
+          <LiftRow key={lift.track} lift={lift} program={program} onOpen={() => setOpen(lift)} />
         ))}
       </ul>
-      <RecordsList records={listRecords(entries)} />
+      <RecordsList records={listRecords(entries)} program={program} />
       {sheet}
     </section>
   )
@@ -167,7 +167,7 @@ function FilterChip({
 const RECORDS_SHOWN = 5
 
 /** "Record personali": every set that beat the lift's best, newest first */
-function RecordsList({ records }: { records: RecordEvent[] }) {
+function RecordsList({ records, program }: { records: RecordEvent[]; program: TrainingProgram }) {
   const [all, setAll] = useState(false)
   if (records.length === 0) return null
   const shown = all ? records : records.slice(0, RECORDS_SHOWN)
@@ -193,7 +193,7 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
               </p>
             </div>
             <span className="shrink-0 font-mono text-[13px] font-bold text-plum">
-              {kgText(r.set.kg)} kg × {r.set.reps}
+              {liftSetText(findLift(program, r.track) ?? {}, r.set.kg, r.set.reps)}
             </span>
           </li>
         ))}
@@ -211,7 +211,7 @@ function RecordsList({ records }: { records: RecordEvent[] }) {
   )
 }
 
-function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
+function LiftRow({ lift, program, onOpen }: { lift: Lift; program: TrainingProgram; onOpen: () => void }) {
   const last = lift.history[0]
   const best = getBestSet(lift.history)
   // The last session's top set against the one before's (none the first time)
@@ -239,7 +239,7 @@ function LiftRow({ lift, onOpen }: { lift: Lift; onOpen: () => void }) {
             {formatDayMonthIT(parseLocalDate(last.date))}
             {best && (
               <>
-                {' · '}migliore {kgText(best.set.kg)} kg × {best.set.reps}
+                {' · '}migliore {liftSetText(findLift(program, lift.track) ?? {}, best.set.kg, best.set.reps)}
               </>
             )}
           </p>

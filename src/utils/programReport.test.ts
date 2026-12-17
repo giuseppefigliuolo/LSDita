@@ -67,7 +67,7 @@ describe('Bilancio del programma', () => {
         entry('t', '2026-12-08', [{ kg: 12, reps: 5 }]),
         entry('gc', '2026-12-08', [{ kg: 80, reps: 6 }], 'chiurazzi_ottobre'),
       ],
-      'lead_autumn_2026',
+      program,
     )
     expect(lifts).toEqual([{ name: 'Trazioni zavorrate', from: '8 kg × 5', to: '14 kg × 5', change: '+6 kg', trend: 'better' }])
   })

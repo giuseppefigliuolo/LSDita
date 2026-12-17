@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.40.0',
+    date: '2026-12-17',
+    title: 'Ogni pagina parte dall\'inizio, e l\'app si apre più in fretta',
+    items: [
+      'Cambiando scheda dalla barra in basso la pagina nuova parte dall\'inizio, non più all\'altezza di quella di prima. Con "Indietro" la ritrovi dove l\'avevi lasciata.',
+      'Esercizi senza chili segnati (manubri mai pesati, piegamenti senza zaino): a fine allenamento, nel bilancio, nei record di Progressi e nello storico leggi "12 ripetizioni", non più "0 kg × 12".',
+      'L\'app si apre più in fretta: all\'avvio carica solo la Home, le altre pagine arrivano quando le apri. Restano tutte sul telefono, quindi funzionano anche senza rete.',
+    ],
+  },
+  {
     version: '1.39.3',
     date: '2026-12-16',
     title: 'Il range delle ripetizioni riempie lo schermo',

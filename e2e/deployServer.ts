@@ -30,9 +30,10 @@ export interface DeployServer {
   version: string
   /**
    * Publishes the next version (the patch after package.json's): a new hashed
-   * bundle where the version, and the changelog entry of the current one,
-   * read `nextVersion`, the same in changelog.json, a new index.html and a
-   * new sw.js precache list.
+   * copy of every chunk (they import one another, the pages the entry bundle),
+   * where the version, and the changelog entry of the current one, read
+   * `nextVersion`, the same in changelog.json, a new index.html and a new
+   * sw.js precache list.
    */
   deploy(options?: { ignoreSkipWaiting?: boolean }): string
   /** While set, requests for the next version's files fail (bad signal) */
@@ -43,11 +44,15 @@ export interface DeployServer {
 export async function startDeployServer(): Promise<DeployServer> {
   const root = mkdtempSync(join(tmpdir(), 'lsdita-deploy-'))
   cpSync(DIST, root, { recursive: true })
-  const bundle = readdirSync(join(root, 'assets')).find((f) => /^index-.*\.js$/.test(f))!
+  const chunks = readdirSync(join(root, 'assets')).filter((f) => f.endsWith('.js'))
+  const bundle = chunks.find((f) => /^index-.*\.js$/.test(f))!
   const version = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
   const [major, minor, patch] = version.split('.').map(Number)
   const nextVersion = `${major}.${minor}.${patch + 1}`
-  const nextBundle = bundle.replace(/\.js$/, '-next.js')
+  const next = (name: string) => name.replace(/\.js$/, '-next.js')
+  /** Every chunk's name where a file names it ("./TimerPage-x.js", "assets/TimerPage-x.js"), for the next version's */
+  const chunkNames = new RegExp(`(?<=[/"'\`])(${chunks.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=["'\`])`, 'g')
+  const renameChunks = (text: string) => text.replace(chunkNames, (name) => next(name))
 
   const server: Server = createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)
@@ -60,7 +65,7 @@ export async function startDeployServer(): Promise<DeployServer> {
       // not there
     }
     if (!found) return void res.writeHead(404).end()
-    const nextVersionFile = path.endsWith(nextBundle) || /index\.html\?__WB_REVISION__=next/.test(req.url ?? '')
+    const nextVersionFile = path.endsWith('-next.js') || /index\.html\?__WB_REVISION__=next/.test(req.url ?? '')
     if (api.failNextVersionFiles && nextVersionFile) return void res.writeHead(503).end()
     // GitHub Pages caches for 10 minutes too
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'max-age=600' })
@@ -77,24 +82,26 @@ export async function startDeployServer(): Promise<DeployServer> {
     version,
     failNextVersionFiles: false,
     deploy({ ignoreSkipWaiting = false } = {}) {
-      const code = readFileSync(join(root, 'assets', bundle), 'utf8')
-      if (!code.includes(`\`${version}\``)) throw new Error('version not found in the bundle')
-      writeFileSync(join(root, 'assets', nextBundle), code.replaceAll(`\`${version}\``, `\`${nextVersion}\``))
+      if (!readFileSync(join(root, 'assets', bundle), 'utf8').includes(`\`${version}\``)) {
+        throw new Error('version not found in the bundle')
+      }
+      for (const chunk of chunks) {
+        const code = readFileSync(join(root, 'assets', chunk), 'utf8')
+        writeFileSync(join(root, 'assets', next(chunk)), renameChunks(code).replaceAll(`\`${version}\``, `\`${nextVersion}\``))
+      }
       edit('changelog.json', (json) => {
         if (!json.includes(`"version":"${version}"`)) throw new Error('version not found in changelog.json')
         return json.replace(`"version":"${version}"`, `"version":"${nextVersion}"`)
       })
-      edit('index.html', (html) => html.replace(bundle, nextBundle))
+      edit('index.html', (html) => html.replace(bundle, next(bundle)))
       edit('sw.js', (sw) => {
         const shape = [`"assets/${bundle}"`, 'url:"index.html",revision:"', '"SKIP_WAITING"===']
         if (!shape.every((part) => sw.includes(part))) {
           throw new Error('sw.js changed shape: update e2e/deployServer.ts')
         }
-        const next = sw
-          .replace(`"assets/${bundle}"`, `"assets/${nextBundle}"`)
-          .replace(/url:"index\.html",revision:"[^"]+"/, 'url:"index.html",revision:"next"')
+        const nextSw = renameChunks(sw).replace(/url:"index\.html",revision:"[^"]+"/, 'url:"index.html",revision:"next"')
         // A worker that never answers SKIP_WAITING: the automatic apply can't work
-        return ignoreSkipWaiting ? next.replace('"SKIP_WAITING"===', '"NEVER"===') : next
+        return ignoreSkipWaiting ? nextSw.replace('"SKIP_WAITING"===', '"NEVER"===') : nextSw
       })
       return nextVersion
     },

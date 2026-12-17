@@ -8,6 +8,7 @@ import { getExerciseTechLine, getExerciseVolume } from '../../utils/exerciseLabe
 import { changeSet, doneExercise, type ManualExercise } from '../../utils/manualLog'
 import { DEFAULT_KG_STEP } from '../../utils/setLog'
 import { kgText } from '../../utils/plates'
+import { liftSetText } from '../../utils/liftWarmup'
 import { formatLoadKg } from '../../utils/benchmarks'
 import { canAdjustLoad, describeAdjust, hangStepFor, MAX_HANG_ADJUST, roundAdjust } from '../../utils/hangLoad'
 import { useSetLogStore } from '../../store/useSetLogStore'
@@ -163,7 +164,7 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
                   }`}
                 >
                   <span className="text-[10px] text-plum-muted">S{i + 1}</span>
-                  {kgText(set.kg)} kg × {set.reps}
+                  {liftSetText(exercise, set.kg, set.reps)}
                 </button>
               </li>
             ))}

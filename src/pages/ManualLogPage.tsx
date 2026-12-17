@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import IconButton from '../components/ui/IconButton'
 import Button from '../components/ui/Button'
@@ -57,9 +57,6 @@ export default function ManualLogPage() {
   const { weekNumber, dayOfWeek } = useParams<{ weekNumber: string; dayOfWeek: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
   const [barRef, barHeight] = useElementHeight<HTMLDivElement>(96)
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
   const programStartDate = useProgramStartDate(selectedProgram)

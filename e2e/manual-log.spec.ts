@@ -60,14 +60,14 @@ test("the same evening: today's gym session written down, set 1 carries to the s
 
   // Weighted pull-ups start from the card: +10 kg, then set 1 changed to 12 × 9
   const pulls = card(page, 'Trazioni zavorrate')
-  await expect(pulls.getByRole('button', { name: /^Serie \d/ })).toHaveText(['S110 kg × 10', 'S210 kg × 10', 'S310 kg × 10'])
+  await expect(pulls.getByRole('button', { name: /^Serie \d/ })).toHaveText(['S1+10 kg × 10', 'S2+10 kg × 10', 'S3+10 kg × 10'])
   await pulls.getByRole('button', { name: /^Serie 1/ }).click()
   await pulls.getByRole('textbox', { name: 'Chili' }).fill('12')
   await pulls.getByRole('textbox', { name: 'Chili' }).blur()
   await pulls.getByRole('textbox', { name: 'Ripetizioni' }).fill('9')
   await pulls.getByRole('textbox', { name: 'Ripetizioni' }).blur()
   await pulls.getByRole('button', { name: 'OK' }).click()
-  await expect(pulls.getByRole('button', { name: /^Serie \d/ })).toHaveText(['S112 kg × 9', 'S212 kg × 9', 'S312 kg × 9'])
+  await expect(pulls.getByRole('button', { name: /^Serie \d/ })).toHaveText(['S1+12 kg × 9', 'S2+12 kg × 9', 'S3+12 kg × 9'])
 
   // The last set was a rep short
   await pulls.getByRole('button', { name: /^Serie 3/ }).click()
