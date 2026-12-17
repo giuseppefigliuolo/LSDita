@@ -20,7 +20,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.41.2',
+    version: '1.42.1',
     date: '2026-12-17',
     title: 'Tema notte: tutto leggibile',
     items: [
