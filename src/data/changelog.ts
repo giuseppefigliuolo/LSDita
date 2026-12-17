@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.46.0',
+    date: '2026-12-17',
+    title: 'Dietro le quinte della beta',
+    items: [
+      'Le schede di ogni account e gli inviti alla beta ora si gestiscono dall\'app: le tue schede arrivano più in fretta.',
+      'Per te non cambia nulla: continui ad allenarti come sempre.',
+    ],
+  },
+  {
     version: '1.45.0',
     date: '2026-12-17',
     title: 'Le tue schede, appena entri',

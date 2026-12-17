@@ -78,3 +78,6 @@ create policy "own programs: read" on public.user_programs
 -- Read only for the app: who gets what is decided in the dashboard
 revoke all on public.user_programs from anon, authenticated;
 grant select on public.user_programs to authenticated;
+
+-- The admin page (v1.46.0): supabase/admin.sql and the Edge Function in
+-- supabase/functions/admin-users (see SETUP.md › "The admin page")

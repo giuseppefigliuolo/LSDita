@@ -1,5 +1,6 @@
-import type { Page, Route } from '@playwright/test'
-import { E2E_CLOUD, expect, test } from './fixtures'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { CODE, mockProject, signIn, signInAndEnter, USER } from './cloudMock'
 
 /**
  * The account: login screen with "Salta", sign in with an emailed code, and
@@ -8,77 +9,6 @@ import { E2E_CLOUD, expect, test } from './fixtures'
  */
 
 test.use({ loginSkipped: false })
-
-const USER = { id: '6c1f9c1e-0000-4000-8000-000000000001', email: 'amico@beta.it' }
-const CODE = '482193'
-
-function b64url(obj: object) {
-  return Buffer.from(JSON.stringify(obj)).toString('base64url')
-}
-
-function session() {
-  const exp = Math.floor(Date.now() / 1000) + 3600
-  const accessToken = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ sub: USER.id, email: USER.email, exp, role: 'authenticated', aud: 'authenticated' })}.sig`
-  return {
-    access_token: accessToken,
-    token_type: 'bearer',
-    expires_in: 3600,
-    expires_at: exp,
-    refresh_token: 'refresh-e2e',
-    user: { id: USER.id, aud: 'authenticated', role: 'authenticated', email: USER.email, app_metadata: {}, user_metadata: {}, created_at: '2026-12-01T00:00:00Z' },
-  }
-}
-
-interface Row {
-  user_id: string
-  data: Record<string, unknown>
-  updated_at: string
-}
-
-/** The fake project: the invited user, their row, and what the app sent */
-async function mockProject(page: Page, { row = null as Row | null, programs = [] as string[] } = {}) {
-  const state = { row, writes: [] as { method: string; body: unknown }[], codesSent: [] as string[] }
-  let clock = 0
-  const stamp = () => `2026-12-17T10:00:${String(++clock).padStart(2, '0')}.000000+00:00`
-  const json = (route: Route, status: number, body: unknown) =>
-    route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
-
-  await page.route(`${E2E_CLOUD.url}/**`, async (route) => {
-    const req = route.request()
-    const url = new URL(req.url())
-    const body = req.postDataJSON?.() as Record<string, unknown> | null
-    if (url.pathname === '/auth/v1/otp') {
-      if (body?.email !== USER.email) return json(route, 422, { code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' })
-      state.codesSent.push(String(body.email))
-      return json(route, 200, {})
-    }
-    if (url.pathname === '/auth/v1/verify') {
-      if (body?.token !== CODE) return json(route, 403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' })
-      return json(route, 200, session())
-    }
-    if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 })
-    // The programs assigned to the account
-    if (url.pathname === '/rest/v1/user_programs') return json(route, 200, programs.map((program_id) => ({ program_id })))
-    if (url.pathname === '/rest/v1/user_data') {
-      const method = req.method()
-      const filter = (name: string) => url.searchParams.get(name)?.replace(/^eq\./, '')
-      const matches = state.row != null && (!filter('updated_at') || filter('updated_at') === state.row.updated_at)
-      if (method === 'GET') return json(route, 200, matches ? [state.row] : [])
-      state.writes.push({ method, body })
-      const prefer = req.headers()['prefer'] ?? ''
-      if (method === 'PATCH') {
-        if (!matches) return json(route, 200, [])
-        state.row = { ...state.row!, data: (body as { data: Row['data'] }).data, updated_at: stamp() }
-      } else if (method === 'POST') {
-        if (state.row && !prefer.includes('merge-duplicates')) return json(route, 409, { code: '23505', message: 'duplicate key' })
-        state.row = { ...(body as unknown as Row), updated_at: stamp() }
-      }
-      return json(route, method === 'POST' ? 201 : 200, [{ updated_at: state.row!.updated_at }])
-    }
-    return json(route, 404, {})
-  })
-  return state
-}
 
 const DONE_SESSION = {
   id: 'cloud-w1',
@@ -94,20 +24,6 @@ const DONE_SESSION = {
   skippedExercises: [],
 }
 
-/** Email, then the code in one go (as iOS fills it): the ticket gets stamped */
-async function signIn(page: Page) {
-  await page.getByLabel('La tua email').fill(USER.email)
-  await page.getByRole('button', { name: 'Inviami il codice' }).click()
-  await page.getByLabel('Codice di 6 cifre').fill(CODE)
-  await expect(page.getByTestId('stamp')).toBeVisible()
-}
-
-/** Signed in, past "Entra" */
-async function signInAndEnter(page: Page) {
-  await signIn(page)
-  await page.getByRole('button', { name: 'Entra' }).click()
-  await expect(page.getByTestId('login-page')).toBeHidden()
-}
 
 test('first launch opens on the login screen; "Salta" opens the app and is remembered', async ({ page }) => {
   await mockProject(page)

@@ -21,6 +21,10 @@ export interface SyncQuestion {
 interface CloudStore {
   status: CloudStatus
   email: string | null
+  /** The signed-in account's id */
+  userId: string | null
+  /** The beta's admin: Impostazioni › Account shows "Gestisci la beta" */
+  isAdmin: boolean
   /** When this phone last matched the cloud */
   lastSyncedAt: string | null
   question: SyncQuestion | null
@@ -29,6 +33,8 @@ interface CloudStore {
 export const useCloudStore = create<CloudStore>()(() => ({
   status: 'off',
   email: null,
+  userId: null,
+  isAdmin: false,
   lastSyncedAt: null,
   question: null,
 }))

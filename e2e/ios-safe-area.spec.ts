@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { betaUser, mockProject, seedSession, USER } from './cloudMock'
 
 /**
  * The iPhone's safe areas, in the app added to the Home screen from Safari.
@@ -677,3 +678,24 @@ for (const phone of PHONES) {
     expect(gap, '"Salta" off the bottom edge').toBeGreaterThanOrEqual(phone.ios ? 12 : phone.bottom + 12)
   })
 }
+
+for (const phone of PHONES) {
+  test(`${phone.name}: the beta's admin page, scrolled to the end, keeps its last account clear of the home indicator`, async ({ page }) => {
+    const users = Array.from({ length: 12 }, (_, i) =>
+      betaUser({ id: `6c1f9c1e-0000-4000-8000-${String(i + 10).padStart(12, '0')}`, email: `amico${i}@beta.it` })
+    )
+    await mockProject(page, { admin: true, users: [betaUser({ id: USER.id, email: USER.email }), ...users] })
+    await seedSession(page)
+    await openOn(page, phone, '#/admin')
+    await expect(page.getByTestId('beta-user')).toHaveCount(13)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(400)
+    const last = page.getByTestId('beta-user').last()
+    const box = (await last.boundingBox())!
+    // The card's own border and shadow sit just outside its content
+    const gap = SCREEN.height - (box.y + box.height)
+    expect(gap, 'the last account off the bottom edge').toBeGreaterThanOrEqual(phone.ios ? 24 : phone.bottom + 24)
+    await expectSpacing(page, phone, 'admin')
+  })
+}
+
