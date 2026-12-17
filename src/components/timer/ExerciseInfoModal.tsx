@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
-import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageColor, stageRay } from '../../utils/exerciseColors'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
 import { COLOR } from '../../styles/tokens'
@@ -130,7 +130,7 @@ export default function ExerciseInfoModal({
           >
             <div
               className="relative isolate h-[124px] shrink-0 overflow-hidden border-b-2 border-line"
-              style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}
+              style={{ backgroundColor: stageColor(color.bg) }}
             >
               <Sunburst
                 ray={stageRay(color.ray, color.bg)}

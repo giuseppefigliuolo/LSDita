@@ -433,7 +433,7 @@ export default function Dashboard() {
       {!programStartDate && !program.startDate && (
         <motion.section
           variants={fadeUp}
-          className={`night-card poster-card rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-ink ${ptMode ? '' : 'mb-6'}`}
+          className={`night-hero poster-card rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-ink ${ptMode ? '' : 'mb-6'}`}
         >
           <p className="night-eyebrow font-mono text-[11px] uppercase tracking-[0.08em]">
             Si parte
@@ -458,7 +458,7 @@ export default function Dashboard() {
       {showReport && reportPeriod && (
         <motion.section
           variants={fadeUp}
-          className="night-card poster-card mb-6 rounded-[20px] bg-pastel-lavender px-4 pt-4 pb-5 text-center text-ink"
+          className="night-hero poster-card mb-6 rounded-[20px] bg-pastel-lavender px-4 pt-4 pb-5 text-center text-ink"
           data-testid="report-card"
         >
           <p className="night-eyebrow font-mono text-[11px] uppercase tracking-[0.08em]">

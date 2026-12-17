@@ -59,7 +59,7 @@ export default function HourglassTimer({ remaining, total, color, running, class
         </clipPath>
       </defs>
 
-      <g fill={COLOR.mustard} stroke={COLOR.line} strokeWidth={3} strokeLinejoin="round">
+      <g fill={COLOR.mustard} stroke={COLOR.glassLine} strokeWidth={3} strokeLinejoin="round">
         <rect x={8} y={16} width={12} height={248} />
         <rect x={160} y={16} width={12} height={248} />
       </g>
@@ -97,10 +97,10 @@ export default function HourglassTimer({ remaining, total, color, running, class
         />
       )}
 
-      <path d={GLASS} fill="none" stroke={COLOR.line} strokeWidth={3} />
+      <path d={GLASS} fill="none" stroke={COLOR.glassLine} strokeWidth={3} />
       <path d="M44 40 C46 76 62 96 74 110" fill="none" stroke={COLOR.onPlum} strokeWidth={5} strokeLinecap="round" style={{ opacity: GLINT_OPACITY }} />
 
-      <g fill={COLOR.mustard} stroke={COLOR.line} strokeWidth={3}>
+      <g fill={COLOR.mustard} stroke={COLOR.glassLine} strokeWidth={3}>
         <rect x={0} y={4} width={180} height={20} rx={6} />
         <rect x={0} y={256} width={180} height={20} rx={6} />
       </g>

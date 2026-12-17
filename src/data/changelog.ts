@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.41.1',
+    date: '2026-12-17',
+    title: 'Il tema notte prende colore',
+    items: [
+      'Di notte le card del bilancio e "Pronto per iniziare?" hanno un bordo e un\'ombra colorati, lilla o giallo, al posto della fascia in alto.',
+      'Durante l\'esercizio, di notte, dietro numero e clessidra si accendono raggi e un alone del colore dell\'esercizio, con i bordi dello schermo più scuri.',
+      'La clessidra di notte ha un contorno scuro e netto.',
+    ],
+  },
+  {
     version: '1.41.0',
     date: '2026-12-17',
     title: 'Arriva il tema notte',

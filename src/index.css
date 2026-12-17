@@ -36,6 +36,7 @@
   --color-shadow:           #3B1746;   /* flat offset shadows, poster lettering outline */
   --color-shadow-accent:    #3B1746;   /* only the Home "Oggi" card */
   --color-gloss:            #FFFFFF;   /* the inset highlight along a card's top edge */
+  --color-glass-line:       var(--color-line);   /* the hourglass outline (near-black at night) */
   --color-today:            #3B1746;   /* today's number in the Progressi calendar */
   --color-on-today:         #FDF5E4;
   --color-switch-on:        var(--color-poster-red);   /* Switch track, on and off */
@@ -124,6 +125,21 @@
   --color-choice-ink:       var(--color-poster-red);   /* 5.5:1 on the raised surface */
   --color-choice-hint:      #A98FB5;
   --focus-ring:             2px;
+
+  /* Colour on small surfaces only: borders, hard shadows, rays. Never mixed
+     into a fill, where yellow, peach and orange over dark violet turn brown */
+  --hero-lilla:             #D9C2E0;   /* border and label of the lilac hero cards */
+  --hero-lilla-shadow:      #7A3B9B;
+  --hero-giallo:            #FFC93A;   /* border and label of the yellow hero cards */
+  --hero-giallo-shadow:     #C2461F;
+  --vignette:               rgb(11 5 16 / 0.55);   /* dark edges of the exercise screens */
+  /* Sunburst rays per exercise colour: a saturated shade of the same family */
+  --ray-peach:              rgb(255 122 69 / 0.13);   /* #FF7A45 */
+  --ray-mint:               rgb(47 211 192 / 0.13);   /* #2FD3C0 */
+  --ray-sage:               rgb(140 203 74 / 0.13);   /* #8CCB4A */
+  --ray-butter:             rgb(255 201 58 / 0.12);   /* #FFC93A */
+  --ray-lavender:           rgb(179 92 224 / 0.15);   /* #B35CE0 */
+  --color-glass-line:       var(--color-shadow);   /* the hourglass outline */
   --color-sand:             #4A2E55;   /* dividers and sunken wells */
   --color-sun:              #2E1838;   /* sunburst rays on the page */
 
@@ -186,21 +202,12 @@
   }
 }
 
-/* Big cards with a light fill (Il bilancio, Si parte, the lavender boxes…) are
-   the brightest thing on a dark screen: at night they turn into a raised
-   surface, their colour kept as a 6px band along the top and on the small
-   label above the title (.night-eyebrow). Chips, badges and buttons stay full. */
-.night-card {
-  --card-accent: var(--color-pastel-lavender);
-}
-.night-card.bg-pastel-butter { --card-accent: var(--color-mustard); }   /* 9.3:1 on the raised surface */
-.night-card.bg-pastel-peach { --card-accent: var(--color-pastel-peach); }
-.night-card.bg-pastel-mint { --card-accent: var(--color-pastel-mint); }
-.night-card.bg-pastel-sage { --card-accent: var(--color-pastel-sage); }
-
-:root[data-theme="dark"] .night-card.night-card {
-  position: relative;
-  overflow: hidden;
+/* Cards with a light fill are the brightest thing on a dark screen: at night
+   they turn into a neutral raised surface (line border, plain shadow).
+   The hero cards (.night-hero: Il bilancio, Si parte, Bilancio del programma)
+   keep their colour "off the register": a full-colour border, a hard shadow
+   in a deeper shade and the small label above the title, never in the fill. */
+:root[data-theme="dark"] :is(.night-card, .night-hero):is(.night-card, .night-hero) {
   background-color: var(--color-surface-raised);
   border-color: var(--color-line);
   /* Text as on any night surface: the fill's dark text doesn't apply here */
@@ -214,21 +221,34 @@
   --color-teal-ink:         #3FD0C8;
   --color-green-ink:        #8CCB4A;
 }
-:root[data-theme="dark"] .night-card.night-card :where(*) {
+:root[data-theme="dark"] :is(.night-card, .night-hero):is(.night-card, .night-hero) :where(*) {
   --color-violet:           #C08BE0;
   --color-danger:           #FF6B5E;
 }
-:root[data-theme="dark"] .night-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 6px;
-  background-color: var(--card-accent);
-  pointer-events: none;
-  z-index: 1;
+
+.night-hero { --hero: var(--hero-lilla); --hero-shadow: var(--hero-lilla-shadow); --hero-drop: 6px; }
+.night-hero.bg-pastel-butter { --hero: var(--hero-giallo); --hero-shadow: var(--hero-giallo-shadow); }
+.night-hero-sm { --hero-drop: 4px; }   /* small cards and rows */
+:root[data-theme="dark"] .night-hero.night-hero {
+  border: 2px solid var(--hero);
+  box-shadow: var(--hero-drop) var(--hero-drop) 0 var(--hero-shadow) !important;
 }
-:root[data-theme="dark"] .night-card .night-eyebrow {
-  color: var(--card-accent);
+:root[data-theme="dark"] .night-hero .night-eyebrow {
+  color: var(--hero);
+}
+
+/* Exercise screens (.stage, exerciseColors stageStyle), from the bottom:
+   the page, full rays in a saturated shade of the exercise colour, a glow of
+   the colour itself, a vignette. The rays sit behind the hourglass / number. */
+:root[data-theme="dark"] .stage {
+  --stage-center: 50% 44%;
+  background-image:
+    radial-gradient(ellipse at var(--stage-center), transparent 45%, var(--vignette) 100%),
+    radial-gradient(circle at var(--stage-center), color-mix(in srgb, var(--stage-color) 30%, transparent) 0%, color-mix(in srgb, var(--stage-color) 10%, transparent) 32%, transparent 60%),
+    repeating-conic-gradient(from 0deg at var(--stage-center), var(--stage-ray) 0deg 7.5deg, transparent 7.5deg 15deg);
+}
+:root[data-theme="dark"] .stage .poster-sunburst {
+  display: none;
 }
 
 /* The LSDITA logo (a PNG, left as it is): a cream rim and a dark drop at

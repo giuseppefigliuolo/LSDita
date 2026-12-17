@@ -15,7 +15,7 @@ import { useVibration } from '../../hooks/useVibration'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { formatKg, roundToHalf } from '../../utils/benchmarks'
 import { describeTotalLoad } from '../../utils/loadTag'
-import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageRay, stageStyle } from '../../utils/exerciseColors'
 import { fireConfetti } from '../../utils/confetti'
 import { COLOR } from '../../styles/tokens'
 
@@ -270,7 +270,7 @@ function Header({ onClose }: { onClose: () => void }) {
 function Verdict({ title, detail, onClose, children }: { title: string; detail: string; onClose: () => void; children: ReactNode }) {
   const color = getExerciseColor(0)
   return (
-    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}>
+    <div className="stage relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={stageStyle(color)}>
       <div className="px-5 pt-14 ios-app:pt-5 tiny:pt-3">
         <Header onClose={onClose} />
       </div>
