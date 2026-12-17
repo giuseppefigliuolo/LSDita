@@ -32,7 +32,8 @@ export default function GuideSectionCard({
           >
             <span
               className="text-sm font-bold font-timer text-on-plum"
-              style={{ textShadow: `0 1px 2px ${alpha(COLOR.shadow, 60)}` }}
+              // Paper with a soft shadow by day; at night the number turns dark on the bright fill and the shadow goes
+              style={{ textShadow: `0 1px 2px color-mix(in srgb, transparent calc(100% * var(--night, 0)), ${alpha(COLOR.shadow, 60)})` }}
             >
               {step + 1}
             </span>

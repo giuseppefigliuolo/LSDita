@@ -155,7 +155,7 @@ export default function FallLogSheet({
               // The band's strong colour, the number in paper with the poster outline (like a grade chip)
               checkedStyle={(a) => ({
                 backgroundColor: ANXIETY_TONES[anxietyBand(a)].border,
-                color: COLOR.onPlum,
+                color: COLOR.posterInk,
                 textShadow: posterOutline(1, 1.5),
               })}
             />

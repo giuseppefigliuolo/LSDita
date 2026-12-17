@@ -70,6 +70,8 @@ function dayLabel(day: CalendarDay): string {
 function DayCell({ day, onOpen }: { day: CalendarDay; onOpen: () => void }) {
   const tile = tileStyle(day)
   const busy = tile !== null
+  // A done day is a pastel tile: at night its number turns dark like on every fill
+  const filled = dayFills(day, false).length > 0
   return (
     <button
       type="button"
@@ -79,7 +81,7 @@ function DayCell({ day, onOpen }: { day: CalendarDay; onOpen: () => void }) {
       className="group relative h-[58px] w-full cursor-pointer p-[2px] focus-visible:outline-none"
     >
       <span
-        className="flex size-full flex-col items-stretch justify-between rounded-[10px] px-[3px] pt-[3px] pb-[4px] transition-[translate,box-shadow] duration-100 group-active:translate-x-[2px] group-active:translate-y-[2px] group-active:shadow-none! group-focus-visible:outline-3 group-focus-visible:outline-offset-1 group-focus-visible:outline-violet"
+        className={`${filled ? 'fill-scope ' : ''}flex size-full flex-col items-stretch justify-between rounded-[10px] px-[3px] pt-[3px] pb-[4px] transition-[translate,box-shadow] duration-100 group-active:translate-x-[2px] group-active:translate-y-[2px] group-active:shadow-none! group-focus-visible:outline-3 group-focus-visible:outline-offset-1 group-focus-visible:outline-violet`}
         style={tile ?? undefined}
       >
         <span className="flex items-start justify-between">

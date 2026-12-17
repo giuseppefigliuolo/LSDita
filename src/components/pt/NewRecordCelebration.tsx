@@ -30,7 +30,7 @@ export default function NewRecordCelebration({
       testId="new-record-celebration"
       announcement={`Nuovo record! ${liftName}: ${kgText(set.kg)} chili per ${set.reps}, ${what}. Prima ${kgText(previous.kg)} chili per ${previous.reps}.`}
       speech={`Nuovo record! ${liftName}, ${kgText(set.kg)} kg per ${set.reps}`}
-      tone={{ bg: COLOR.mustard, text: COLOR.onAccent }}
+      tone={{ bg: COLOR.mustard, text: COLOR.posterInk }}
       tileLabel="Record"
       tileValue={value}
       // At most 48px ("85kg×8"), smaller to fit the tile ("102,5kg×10", a short phone's smaller tile)

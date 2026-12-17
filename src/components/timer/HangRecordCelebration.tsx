@@ -21,7 +21,7 @@ export default function HangRecordCelebration({ record, onClose }: { record: Han
         percent != null ? `, il ${Math.round(percent)}% del peso corporeo` : ''
       }. Prima ${formatLoadKg(previous)} chili.`}
       speech={`Allez! Nuovo record alla trave, ${kg} kg`}
-      tone={{ bg: COLOR.mustard, text: COLOR.onAccent }}
+      tone={{ bg: COLOR.mustard, text: COLOR.posterInk }}
       tileLabel="Trave"
       tileValue={`${kg}kg`}
       // At most 56px ("72kg"), smaller to fit the tile ("102,5kg", a short phone's smaller tile)

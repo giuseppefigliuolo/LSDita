@@ -111,7 +111,7 @@ export default function PicasassTour({ onClose }: { onClose: () => void }) {
       <div className="flex min-h-0 w-full max-w-[400px] flex-1 flex-col items-center justify-evenly gap-2 pb-2">
         <motion.div className="flex flex-col items-center" {...pop(0.05, { scale: 0.4, y: -30 })}>
           <h2
-            className="text-[clamp(46px,15.5vw,66px)] leading-[0.95] tracking-wide text-on-plum"
+            className="text-[clamp(46px,15.5vw,66px)] leading-[0.95] tracking-wide text-poster-ink"
             style={{ fontFamily: 'var(--font-display)', textShadow: posterOutline(2, 6) }}
           >
             PICASASS
@@ -169,7 +169,7 @@ export default function PicasassTour({ onClose }: { onClose: () => void }) {
 
       <div className="relative flex w-full shrink-0 flex-col items-center gap-1 pt-1 pb-safe-[26px]">
         <motion.p
-          className="-rotate-2 font-poster text-[clamp(22px,7vw,28px)] leading-none text-on-plum"
+          className="-rotate-2 font-poster text-[clamp(22px,7vw,28px)] leading-none text-poster-ink"
           style={{ textShadow: posterOutline(1.5, 3) }}
           {...pop(0.65, { scale: 0.6 })}
         >

@@ -210,7 +210,7 @@ function MetaPill({
       style={{
         borderRadius: RADIUS.pill,
         backgroundColor: isAccent ? COLOR.posterRed : COLOR.surface,
-        color: isAccent ? COLOR.onAccent : COLOR.ink,
+        color: isAccent ? COLOR.posterInk : COLOR.ink,
         textShadow: isAccent ? posterOutline(1, 1) : undefined
       }}
     >

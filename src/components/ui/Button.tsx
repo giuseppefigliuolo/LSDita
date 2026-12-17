@@ -69,10 +69,8 @@ export default function Button({
       style={{
         backgroundColor: v.bg,
         color: v.text,
-        // A filled button's border melts into its fill at night (--night 1); by day it's the line
-        ...(FILLED.has(variant) && {
-          borderColor: `color-mix(in srgb, ${v.bg} calc(100% * var(--night, 0)), ${COLOR.line})`,
-        }),
+        // A filled button's border: the line by day, near-black at night like its shadow
+        ...(FILLED.has(variant) && { borderColor: COLOR.fillBorder }),
         borderRadius: pill ? 9999 : s.radius,
         boxShadow: disabled ? 'none' : pill ? v.shadow : `${v.shadow}, inset 0 2px 0 ${gloss(40)}`,
       }}

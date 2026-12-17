@@ -36,7 +36,7 @@ export default function ExerciseNotesButton({ exerciseId, onClick, size = 'sm' }
           style={{
             borderColor: COLOR.line,
             backgroundColor: COLOR.posterRed,
-            color: COLOR.onPlum,
+            color: COLOR.posterInk,
             textShadow: posterOutline(1, 1),
             borderRadius: RADIUS.pill,
             boxShadow: SHADOW.xxs,

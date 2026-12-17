@@ -125,7 +125,7 @@ export default function TestsPage() {
                 key={p.id}
                 type="button"
                 onClick={() => setPhaseIndex(i)}
-                className="px-2 py-2 border-[2.5px] border-line text-center cursor-pointer transition-colors"
+                className={`px-2 py-2 border-[2.5px] border-line text-center cursor-pointer transition-colors ${active ? 'fill-scope' : ''}`}
                 style={{
                   borderRadius: RADIUS.btnSm,
                   backgroundColor: active ? COLOR.mustard : COLOR.surface,

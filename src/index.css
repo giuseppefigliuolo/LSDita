@@ -32,10 +32,12 @@
   --color-on-fill:          #3B1746;   /* text and icons on yellow, orange, mint, peach and the pastels */
   --color-on-plum:          #FDF5E4;   /* text on plum fills (bg-plum) */
   --color-on-accent:        #FDF5E4;   /* text on the strong accent fills (red, teal, violet, danger and their -ink shades) */
+  --color-poster-ink:       #FDF5E4;   /* light lettering with posterOutline() on any fill: stays light at night */
   --color-line:             #3B1746;   /* 2px / 1.5px borders, dividers, drawing outlines */
   --color-shadow:           #3B1746;   /* flat offset shadows, poster lettering outline */
   --color-shadow-accent:    #3B1746;   /* only the Home "Oggi" card */
   --color-gloss:            #FFFFFF;   /* the inset highlight along a card's top edge */
+  --color-fill-border:      var(--color-line);   /* a filled button's border (near-black at night, like its shadow) */
   --color-glass-line:       var(--color-line);   /* the hourglass outline (near-black at night) */
   --color-today:            #3B1746;   /* today's number in the Progressi calendar */
   --color-on-today:         #FDF5E4;
@@ -109,6 +111,7 @@
   --color-surface-raised:   #3A2142;
   --color-line:             #6B4A7A;   /* 2.6:1 on page, 2.3:1 on surface */
   --color-on-accent:        #1A0D20;   /* the accents are bright at night: dark text on them */
+  --color-poster-ink:       #F4E7C5;   /* the poster outline is near-black: the lettering inside it stays cream */
   --tint-scale:             0.35;      /* tint() washes: a pastel at 60% over the night surface would glare */
   --color-shadow:           #0B0510;
   --color-shadow-accent:    #7A3B9B;
@@ -139,6 +142,7 @@
   --ray-sage:               rgb(140 203 74 / 0.13);   /* #8CCB4A */
   --ray-butter:             rgb(255 201 58 / 0.12);   /* #FFC93A */
   --ray-lavender:           rgb(179 92 224 / 0.15);   /* #B35CE0 */
+  --color-fill-border:      var(--color-shadow);   /* the line would melt into the orange and teal fills */
   --color-glass-line:       var(--color-shadow);   /* the hourglass outline */
   --color-sand:             #4A2E55;   /* dividers and sunken wells */
   --color-sun:              #2E1838;   /* sunburst rays on the page */
