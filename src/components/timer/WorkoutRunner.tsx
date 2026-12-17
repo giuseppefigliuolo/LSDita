@@ -25,7 +25,6 @@ import {
   formatWarmup,
   liftSetText,
   pairWarmups,
-  warmupKgText,
   warmupSets,
   type WarmupSet,
 } from '../../utils/liftWarmup'
@@ -366,7 +365,7 @@ export default function WorkoutRunner({
                 setLog.runId,
                 // Both lifts of an "oppure", whichever was done: the planned
                 // list holds each with its alternative (the run's list only the one picked)
-                planned.flatMap((e) => [e.track, e.alternative?.track]).filter((t): t is string => t != null),
+                planned.flatMap((e) => [e, e.alternative]).filter((e): e is Exercise => e?.track != null),
               )
             : undefined
         }
@@ -460,7 +459,7 @@ export default function WorkoutRunner({
             id: track,
             name: ex.name,
             plan: formatWarmup(ex, sets),
-            then: `${warmupKgText(ex, first.kg)} × ${repsGoal(ex, 1)}`,
+            then: liftSetText(ex, first.kg, repsGoal(ex, 1)),
             on,
             onToggle: () => setWarmup(track, !on),
           },

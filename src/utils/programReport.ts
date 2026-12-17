@@ -8,6 +8,8 @@ import { parseLocalDate, toLocalISODate } from './dateUtils'
 import { hangHistories, roundAdjust } from './hangLoad'
 import { loggedSets, sortEntries, topSet } from './setLog'
 import { kgText } from './plates'
+import { liftSetText } from './liftWarmup'
+import { findLift } from './programUtils'
 
 /** A test from its first result to its last one */
 export interface ReportTest {
@@ -119,10 +121,6 @@ export function reportTests(program: TrainingProgram, results: BenchmarkResults)
   return out
 }
 
-function setText(set: LoggedSet): string {
-  return `${kgText(set.kg)} kg × ${set.reps}`
-}
-
 /** "+4 kg", or the reps when the kilos stayed: "+2 rep", "=" */
 function liftChange(from: LoggedSet, to: LoggedSet): { change: string; trend: Trend } {
   const kg = Math.round((to.kg - from.kg) * 100) / 100
@@ -137,18 +135,20 @@ function liftChange(from: LoggedSet, to: LoggedSet): { change: string; trend: Tr
  * set against the best one since (not the last: an easier week at the end,
  * a deload or a sore finger, is not a step back)
  */
-export function reportLifts(entries: readonly SetLogEntry[], programId: ProgramId): ReportStep[] {
+export function reportLifts(entries: readonly SetLogEntry[], program: TrainingProgram): ReportStep[] {
   const byTrack = new Map<string, SetLogEntry[]>()
   // Oldest first
-  for (const e of [...sortEntries(entries.filter((e) => e.programId === programId))].reverse()) {
+  for (const e of [...sortEntries(entries.filter((e) => e.programId === program.id))].reverse()) {
     if (loggedSets(e).length === 0) continue
     byTrack.set(e.track, [...(byTrack.get(e.track) ?? []), e])
   }
   const out: ReportStep[] = []
-  for (const sessions of byTrack.values()) {
+  for (const [track, sessions] of byTrack) {
     if (sessions.length < 2) continue
     const from = topSet([sessions[0]])!
     const to = topSet(sessions.slice(1))!
+    const lift = findLift(program, track) ?? {}
+    const setText = (set: LoggedSet) => liftSetText(lift, set.kg, set.reps)
     out.push({ name: sessions[sessions.length - 1].exerciseName, from: setText(from), to: setText(to), ...liftChange(from, to) })
   }
   return out
@@ -209,7 +209,7 @@ export function buildProgramReport({
     sessions: mine.length,
     hangMinutes: Math.round(mine.reduce((s, w) => s + (w.hangSeconds ?? 0), 0) / 60),
     tests: reportTests(program, results),
-    lifts: reportLifts(entries, program.id as ProgramId),
+    lifts: reportLifts(entries, program),
     hangs: reportHangs(mine),
     climbs: { count: climbsIn.length, max: maxGrade([...climbsIn]), maxBefore: maxGrade([...before]) },
     next: program.next ?? [],

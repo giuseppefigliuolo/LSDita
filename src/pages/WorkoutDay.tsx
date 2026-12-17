@@ -1,4 +1,4 @@
-import { Fragment, useState, useLayoutEffect } from 'react'
+import { Fragment, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import IconButton from '../components/ui/IconButton'
@@ -60,10 +60,6 @@ export default function WorkoutDay() {
     null
   )
   const [editing, setEditing] = useState(false)
-  // The router keeps the previous page's scroll offset: always open a session from the top
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [weekNumber, dayOfWeek])
   // The fixed CTA bar must never cover the last of the page ("Fatta senza
   // telefono?", "Segna come completata"): pad the page by its height, plus
   // room so the last card doesn't sit right on the bar's border.

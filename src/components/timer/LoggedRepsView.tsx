@@ -15,7 +15,7 @@ import { detectRecord, repsGoal, type SetRecord } from '../../utils/setLog'
 import { extraLabel, extraPlan, suggestExtra } from '../../utils/extraSets'
 import { describeDuration, describeSetRest } from '../../utils/voiceCues'
 import { getSetStartCue } from '../../utils/sides'
-import { warmupCue, warmupKgText, type WarmupSet } from '../../utils/liftWarmup'
+import { liftSetText, warmupCue, warmupKgText, type WarmupSet } from '../../utils/liftWarmup'
 import WarmupFooter from './WarmupFooter'
 import SkipConfirmDialog from './SkipConfirmDialog'
 
@@ -113,7 +113,7 @@ export default function LoggedRepsView({
   const liftOf = (set: WarmupSet | undefined) => set?.lift ?? exercise
   const paired = warmup.some((s) => s.lift)
   /** The first real set, as the warm-up leads to it: "80 kg × 6" */
-  const workText = `${warmupKgText(exercise, initial.kg)} × ${repsGoal(exercise, currentSet)}`
+  const workText = liftSetText(exercise, initial.kg, repsGoal(exercise, currentSet))
 
   // The first warm-up set says itself (the runner's "Vai!" just before is cut short)
   useEffect(() => {

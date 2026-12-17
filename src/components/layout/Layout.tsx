@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom'
 import BottomNav from '../ui/BottomNav'
+import PageSuspense from './PageLoad'
 import { COLOR } from '../../styles/tokens'
 
 export default function Layout() {
@@ -18,7 +19,10 @@ export default function Layout() {
       {/* ── Page content ── */}
       {/* Room for the nav (64px tall, --nav-bottom over the screen edge) and 36px of air */}
       <main className="flex-1 pb-[calc(var(--nav-bottom)+100px)] relative z-10">
-        <Outlet />
+        {/* A tab's page still downloading: the bar stays, the page says so */}
+        <PageSuspense>
+          <Outlet />
+        </PageSuspense>
       </main>
 
       <BottomNav />

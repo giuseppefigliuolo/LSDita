@@ -49,7 +49,7 @@ test('the Home offers the bilancio in the last weeks, and it compares the start 
   // CR mano aperta: week 0 69,5 → deload 74 (the program's own results)
   await expect(report.getByTestId('report-row').filter({ hasText: 'CR mano aperta' })).toContainText('69,5 kg → 74 kg')
   // Pull-ups to their best (14), not the easier last week (12)
-  await expect(report.getByTestId('report-row').filter({ hasText: 'Trazioni zavorrate' })).toContainText('8 kg × 5 → 14 kg × 5+6 kg')
+  await expect(report.getByTestId('report-row').filter({ hasText: 'Trazioni zavorrate' })).toContainText('+8 kg × 5 → +14 kg × 5+6 kg')
   await expect(report.getByTestId('report-row').filter({ hasText: 'Trave mano aperta' })).toContainText('62 kg → 68 kg+6 kg')
   await expect(page.getByTestId('report-next')).toContainText('Mezza presa')
 

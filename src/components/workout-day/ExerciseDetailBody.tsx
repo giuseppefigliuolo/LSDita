@@ -7,7 +7,7 @@ import ProtocolCard from './ProtocolCard'
 import { getEquipmentLabel, getGripLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import { formatSets, getBestSet, getTrackHistory } from '../../utils/setLog'
-import { kgText } from '../../utils/plates'
+import { liftSetText } from '../../utils/liftWarmup'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import LiftHistorySheet from '../progress/LiftHistorySheet'
 
@@ -164,7 +164,7 @@ export default function ExerciseDetailBody({
         </>
       )}
 
-      {exercise.track && <TrackHistory track={exercise.track} name={exercise.name} kgStep={exercise.kgStep} />}
+      {exercise.track && <TrackHistory exercise={exercise} track={exercise.track} />}
 
       {/* Note pill */}
       {exercise.notes && (
@@ -266,7 +266,8 @@ function SideCard({
 }
 
 /** The lift's last sessions and its best set, from the set log; "Correggi" opens them all */
-function TrackHistory({ track, name, kgStep }: { track: string; name: string; kgStep?: number }) {
+function TrackHistory({ exercise, track }: { exercise: Exercise; track: string }) {
+  const { name, kgStep } = exercise
   const entries = useSetLogStore((s) => s.entries)
   const [editing, setEditing] = useState(false)
   const history = getTrackHistory(entries, track)
@@ -282,7 +283,7 @@ function TrackHistory({ track, name, kgStep }: { track: string; name: string; kg
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">Storico</p>
         {best && (
           <p className="font-mono text-[11px] font-bold text-plum">
-            Migliore: {kgText(best.set.kg)} kg × {best.set.reps}
+            Migliore: {liftSetText(exercise, best.set.kg, best.set.reps)}
           </p>
         )}
       </div>

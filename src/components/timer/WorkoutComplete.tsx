@@ -11,7 +11,7 @@ import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
 import type { Feeling } from '../../utils/feelings'
 import FeelingPicker from '../ui/FeelingPicker'
-import { kgText } from '../../utils/plates'
+import { liftSetText } from '../../utils/liftWarmup'
 import type { SessionLift } from '../../utils/sessionReport'
 import ChangePill from '../pt/ChangePill'
 
@@ -178,9 +178,6 @@ export default function WorkoutComplete({
   )
 }
 
-/** A set as the log writes it: "85 kg × 8" */
-const setText = (set: { kg: number; reps: number }) => `${kgText(set.kg)} kg × ${set.reps}`
-
 /**
  * "Com'è andata": every lift of the session with today's best
  * set, the last time's and how it changed; a 🏆 on the lifts with a record.
@@ -220,10 +217,10 @@ function SessionLifts({ lifts }: { lifts: SessionLift[] }) {
                 )}
                 {lift.name}
               </p>
-              <p className="mt-0.5 font-mono text-[12px] font-bold leading-snug">{setText(lift.best)}</p>
+              <p className="mt-0.5 font-mono text-[12px] font-bold leading-snug">{liftSetText(lift, lift.best.kg, lift.best.reps)}</p>
               {/* Its own line: on a 320px phone "prima 85 kg × 6" never breaks in the middle */}
               {lift.previous && (
-                <p className="font-mono text-[11px] leading-snug text-plum-muted">prima {setText(lift.previous)}</p>
+                <p className="font-mono text-[11px] leading-snug text-plum-muted">prima {liftSetText(lift, lift.previous.kg, lift.previous.reps)}</p>
               )}
             </div>
             <ChangePill change={lift.change} />
