@@ -18,8 +18,12 @@ const ALL_TRACKS: string[] = (() => {
   return [...tracks]
 })()
 
+/** The project every e2e run uses: never the real one (see the `cloud` fixture) */
+export const E2E_CLOUD = { url: 'https://e2e-test.supabase.co', key: 'e2e-anon-key' }
+
 declare global {
   interface Window {
+    __LSDITA_CLOUD__?: { url: string; key: string }
     /** Texts the app asked speechSynthesis to say during an e2e run */
     __spokenTexts?: string[]
   }
@@ -38,6 +42,8 @@ export const test = base.extend<{
   seedSeenVersion: void
   liftWarmupOff: string[] | null
   seedLiftWarmupOff: void
+  loginSkipped: boolean
+  cloud: void
 }>({
   /**
    * E2E_CPU_THROTTLE=4 runs every page on a CPU four times slower (Chrome
@@ -95,6 +101,38 @@ export const test = base.extend<{
           }
         }, liftWarmupOff)
       }
+      await provide()
+    },
+    { auto: true },
+  ],
+  /**
+   * Every run has the account on, pointed at a project that doesn't exist
+   * (E2E_CLOUD): whatever the build carries, no spec ever reaches the real
+   * one, and a request nobody mocked fails as offline. "Salta" is stored as
+   * tapped, so the app opens where the spec says and not on the login
+   * screen; e2e/cloud-login.spec.ts sets `loginSkipped` to false and mocks
+   * the project with page.route.
+   */
+  loginSkipped: [true, { option: true }],
+  cloud: [
+    async ({ context, loginSkipped }, provide) => {
+      await context.route((url) => url.hostname.endsWith('supabase.co'), (route) => route.abort())
+      await context.addInitScript(
+        ({ config, skipped }) => {
+          window.__LSDITA_CLOUD__ = config
+          if (!skipped) return
+          const seed = () => {
+            if (!localStorage.getItem('LSDita-auth-skipped')) localStorage.setItem('LSDita-auth-skipped', 'e2e')
+          }
+          seed()
+          const clear = Storage.prototype.clear
+          Storage.prototype.clear = function (this: Storage) {
+            clear.call(this)
+            if (this === localStorage) seed()
+          }
+        },
+        { config: E2E_CLOUD, skipped: loginSkipped },
+      )
       await provide()
     },
     { auto: true },

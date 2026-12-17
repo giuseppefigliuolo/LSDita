@@ -17,8 +17,18 @@ import Card from '../ui/Card'
 import Button from '../ui/Button'
 import FeedbackBanner, { type Feedback } from './FeedbackBanner'
 import { COLOR } from '../../styles/tokens'
+import { useCloudStore } from '../../cloud/useCloudStore'
 
 function BackupStatus({ lastBackupAt }: { lastBackupAt: string | null }) {
+  const inCloud = useCloudStore((s) => s.email != null && s.status === 'synced')
+  // With the account the data is safe already: the file is an extra
+  if (inCloud) {
+    return (
+      <p className="text-xs mt-0.5" style={{ color: COLOR.greenInk }}>
+        Salvato anche nel cloud
+      </p>
+    )
+  }
   if (!lastBackupAt) {
     return (
       <p className="text-xs mt-0.5" style={{ color: COLOR.danger }}>

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { CHANGELOG, type ChangelogEntry } from '../data/changelog'
 import { entriesUpTo, notesToShow, SEEN_VERSION_KEY } from '../utils/whatsNew'
+import { AUTH_SKIPPED_KEY } from '../cloud/config'
 
 export const APP_VERSION: string = import.meta.env.VITE_APP_VERSION
 
@@ -20,10 +21,13 @@ function writeSeenVersion() {
   }
 }
 
+/** Not data: the "Salta" of the login screen, tapped on a first install */
+const NOT_DATA = new Set([SEEN_VERSION_KEY, AUTH_SKIPPED_KEY])
+
 /** Any of the user's data from an earlier version (the persisted stores) */
-function hasAppData(): boolean {
+export function hasAppData(): boolean {
   try {
-    return Object.keys(localStorage).some((key) => key.startsWith('LSDita-') && key !== SEEN_VERSION_KEY)
+    return Object.keys(localStorage).some((key) => key.startsWith('LSDita-') && !NOT_DATA.has(key))
   } catch {
     return false
   }

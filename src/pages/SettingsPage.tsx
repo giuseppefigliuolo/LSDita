@@ -16,6 +16,8 @@ import RestClockPicker from '../components/settings/RestClockPicker'
 import ThemePicker from '../components/settings/ThemePicker'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
+import AccountSection from '../components/settings/AccountSection'
+import { useCloudStore } from '../cloud/useCloudStore'
 import PlatesSettings from '../components/settings/PlatesSettings'
 import VersionCard from '../components/settings/VersionCard'
 import { registerTap } from '../utils/picasass'
@@ -29,6 +31,7 @@ const PicasassTour = lazy(() => import('../components/PicasassTour'))
 
 export default function SettingsPage() {
   const settings = useSettingsStore()
+  const cloudOn = useCloudStore((s) => s.status !== 'off')
   const resetAll = useWorkoutStore((s) => s.resetAll)
   const clearSetLog = useSetLogStore((s) => s.clearAll)
   const clearSessions = useSessionProgressStore((s) => s.clearAll)
@@ -152,6 +155,12 @@ export default function SettingsPage() {
         <SettingsSection title="Volume">
           <VolumeSlider value={settings.volume} onChange={settings.setVolume} />
         </SettingsSection>
+
+        {cloudOn && (
+          <SettingsSection title="Account">
+            <AccountSection />
+          </SettingsSection>
+        )}
 
         <SettingsSection title="Dati">
           <DataSection />
