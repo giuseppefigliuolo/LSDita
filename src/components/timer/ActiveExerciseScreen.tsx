@@ -12,7 +12,7 @@ import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
-import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageRay, stageStyle } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { formatRest, spokenRest } from '../../utils/restClock'
@@ -146,8 +146,8 @@ export default function ActiveExerciseScreen({
 
   return (
     <div
-      className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-ink"
-      style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}
+      className="stage relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-ink"
+      style={stageStyle(color)}
     >
       {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
       <div className="flex flex-col gap-[22px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">

@@ -25,6 +25,7 @@ export const COLOR = {
   shadow: cssVar('shadow'),
   shadowAccent: cssVar('shadow-accent'),
   gloss: cssVar('gloss'),
+  glassLine: cssVar('glass-line'),
   // Brand colours: plum fills, and the canvas posters
   plum: cssVar('plum'),
   plumSoft: cssVar('plum-soft'),

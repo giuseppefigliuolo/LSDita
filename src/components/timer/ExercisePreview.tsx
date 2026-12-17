@@ -16,7 +16,7 @@ import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
 import Switch from '../ui/Switch'
 import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
-import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageColor, stageRay } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
 import { DEFAULT_KG_STEP, formatSets, readyToGoUp } from '../../utils/setLog'
@@ -209,7 +209,7 @@ export default function ExercisePreview({
         <div className="flex-1 overflow-y-auto overscroll-contain">
           <header
             className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-line px-5 pt-14 ios-app:pt-5 pb-6"
-            style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}
+            style={{ backgroundColor: stageColor(color.bg) }}
           >
             <div className="relative flex items-center justify-between">
               <IconButton onClick={onClose} aria-label="Chiudi">
