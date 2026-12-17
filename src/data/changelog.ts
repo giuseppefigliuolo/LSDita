@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.45.0',
+    date: '2026-12-17',
+    title: 'Le tue schede, appena entri',
+    items: [
+      'Con l\'account ritrovi le schede pensate per te: se il tuo PT ti ha dato la sua, l\'app si apre già in modalità PT con la tua scheda.',
+      'In Impostazioni vedi solo le schede del tuo account; il programma caricato da file resta sempre disponibile.',
+      'Senza account non cambia nulla: tutte le schede, come prima.',
+    ],
+  },
+  {
     version: '1.44.0',
     date: '2026-12-17',
     title: 'I tuoi progressi al sicuro nel cloud (beta)',

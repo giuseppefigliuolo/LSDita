@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { DEFAULT_PROGRAM, PT_DEFAULT_PROGRAM, useSettingsStore } from '../../store/useSettingsStore'
 import { getProgramOptions, prepareProgram } from '../../utils/getProgram'
+import { isProgramAllowed, programAccess } from '../../utils/programAccess'
+import { useAssignedProgramsStore } from '../../store/useAssignedProgramsStore'
 import { validateProgramJson } from '../../utils/validateProgram'
 import { readFileAsText } from '../../utils/readFile'
 import Card from '../ui/Card'
@@ -69,6 +71,8 @@ export default function ProgramSection() {
   const setSelectedProgram = useSettingsStore((s) => s.setSelectedProgram)
   const setCustomProgram = useSettingsStore((s) => s.setCustomProgram)
   const setCurrentWeek = useSettingsStore((s) => s.setCurrentWeek)
+  // The account's programs only, when it has some assigned
+  const access = programAccess(useAssignedProgramsStore((s) => s.programs))
   const inputRef = useRef<HTMLInputElement>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [loading, setLoading] = useState<ProgramId | null>(null)
@@ -142,7 +146,7 @@ export default function ProgramSection() {
 
   return (
     <div className="space-y-2">
-      {getProgramOptions(ptMode).map((opt) => (
+      {getProgramOptions(ptMode).filter((opt) => isProgramAllowed(access, opt.id)).map((opt) => (
         <RadioCard
           key={opt.id}
           selected={selectedProgram === opt.id}

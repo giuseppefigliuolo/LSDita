@@ -1,6 +1,8 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ptModeProgram, useSettingsStore } from '../store/useSettingsStore'
+import { useAssignedProgramsStore } from '../store/useAssignedProgramsStore'
+import { canSwitchMode, programAccess } from '../utils/programAccess'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
 import { getProgram, prepareProgram } from '../utils/getProgram'
 import { getActiveWeekNumber, startDateForWeek } from '../utils/programUtils'
@@ -31,6 +33,7 @@ const PicasassTour = lazy(() => import('../components/PicasassTour'))
 
 export default function SettingsPage() {
   const settings = useSettingsStore()
+  const access = programAccess(useAssignedProgramsStore((s) => s.programs))
   const cloudOn = useCloudStore((s) => s.status !== 'off')
   const resetAll = useWorkoutStore((s) => s.resetAll)
   const clearSetLog = useSetLogStore((s) => s.clearAll)
@@ -76,18 +79,21 @@ export default function SettingsPage() {
       </PageTitle>
 
       <div className="space-y-6">
-        <SettingsSection title="Modalità">
-          <ToggleRow
-            label={`${PT_NAME} PT`}
-            description={
-              settings.ptMode
-                ? 'App da sala pesi: schede del PT, log di kg e ripetizioni. Spegni per tornare all\'arrampicata.'
-                : 'Trasforma l\'app in quella del personal trainer: schede da sala pesi e log dei carichi'
-            }
-            enabled={settings.ptMode}
-            onToggle={() => void togglePtMode()}
-          />
-        </SettingsSection>
+        {/* An account given only one kind of program stays in its mode */}
+        {canSwitchMode(access) && (
+          <SettingsSection title="Modalità">
+            <ToggleRow
+              label={`${PT_NAME} PT`}
+              description={
+                settings.ptMode
+                  ? 'App da sala pesi: schede del PT, log di kg e ripetizioni. Spegni per tornare all\'arrampicata.'
+                  : 'Trasforma l\'app in quella del personal trainer: schede da sala pesi e log dei carichi'
+              }
+              enabled={settings.ptMode}
+              onToggle={() => void togglePtMode()}
+            />
+          </SettingsSection>
+        )}
 
         <SettingsSection title="Aspetto">
           <ThemePicker />
