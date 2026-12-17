@@ -20,7 +20,7 @@ export default function ToggleRow({
     <Card>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-plum">{label}</p>
+          <p className="text-sm font-medium text-ink">{label}</p>
           <p className="text-xs text-brown">{description}</p>
           {children}
         </div>

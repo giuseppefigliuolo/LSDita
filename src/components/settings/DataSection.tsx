@@ -47,7 +47,7 @@ function StorageProtectionLine() {
   return (
     <p
       data-testid="storage-protection"
-      className="mt-2.5 flex items-start gap-1.5 border-t border-dashed border-plum/30 pt-2.5 text-xs font-medium"
+      className="mt-2.5 flex items-start gap-1.5 border-t border-dashed border-line/30 pt-2.5 text-xs font-medium"
       style={{ color: kept ? COLOR.greenInk : COLOR.brown }}
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-px shrink-0">
@@ -146,7 +146,7 @@ export default function DataSection() {
       <Card>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-plum">Esporta Progressi</p>
+            <p className="text-sm font-medium text-ink">Esporta Progressi</p>
             <p className="text-xs text-brown">
               Allenamenti, note, test, logbook, carichi, misure, sessioni modificate e impostazioni
             </p>
@@ -161,7 +161,7 @@ export default function DataSection() {
       <Card>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-plum">Importa Progressi</p>
+            <p className="text-sm font-medium text-ink">Importa Progressi</p>
             <p className="text-xs text-brown">Ripristina da backup JSON</p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => inputRef.current?.click()}>

@@ -13,6 +13,7 @@ import VoiceLine from '../components/settings/VoiceLine'
 import WeekPicker from '../components/settings/WeekPicker'
 import CountdownStepper from '../components/settings/CountdownStepper'
 import RestClockPicker from '../components/settings/RestClockPicker'
+import ThemePicker from '../components/settings/ThemePicker'
 import VolumeSlider from '../components/settings/VolumeSlider'
 import DataSection from '../components/settings/DataSection'
 import PlatesSettings from '../components/settings/PlatesSettings'
@@ -83,6 +84,10 @@ export default function SettingsPage() {
             enabled={settings.ptMode}
             onToggle={() => void togglePtMode()}
           />
+        </SettingsSection>
+
+        <SettingsSection title="Aspetto">
+          <ThemePicker />
         </SettingsSection>
 
         <SettingsSection title="Programma Attivo">
@@ -156,7 +161,7 @@ export default function SettingsPage() {
           <Card>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-plum">Reset Programma</p>
+                <p className="text-sm font-medium text-ink">Reset Programma</p>
                 <p className="text-xs text-brown">Cancella tutti i progressi</p>
               </div>
               <Button
@@ -182,12 +187,12 @@ export default function SettingsPage() {
         </SettingsSection>
 
         <div className="text-center pt-4">
-          <p className="text-xs text-plum-muted">
+          <p className="text-xs text-ink-muted">
             {settings.ptMode
               ? `${PT_NAME} · Personal Trainer — powered by LSDita`
               : "LSDita — Fatto con ❤️ per l'arrampicata"}
           </p>
-          <p className="text-xs text-plum-muted mt-2">
+          <p className="text-xs text-ink-muted mt-2">
             Gruppo{' '}
             <b
               onClick={tapPicasass}

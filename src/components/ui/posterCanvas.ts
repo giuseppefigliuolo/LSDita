@@ -12,11 +12,20 @@ export const FONTS = {
   mono: '"Space Mono", "SF Mono", monospace',
 }
 
-/** The palette's colours as the canvas needs them: read from the CSS variables (src/index.css) */
+/**
+ * The palette's colours as the canvas needs them: read from the CSS variables
+ * (src/index.css). Always the day palette, in the night theme too: a probe
+ * element with .poster-palette takes back the accents the night changes, so
+ * a shared poster looks the same whoever made it.
+ */
 export function palette() {
-  const style = getComputedStyle(document.documentElement)
+  const probe = document.createElement('div')
+  probe.className = 'poster-palette'
+  probe.hidden = true
+  document.body.appendChild(probe)
+  const style = getComputedStyle(probe)
   const v = (name: string) => style.getPropertyValue(`--color-${name}`).trim() || 'black'
-  return {
+  const colours = {
     plum: v('plum'),
     plumMuted: v('plum-muted'),
     cream: v('cream'),
@@ -33,6 +42,8 @@ export function palette() {
     peach: v('pastel-peach'),
     lavender: v('pastel-lavender'),
   }
+  probe.remove()
+  return colours
 }
 export type Palette = ReturnType<typeof palette>
 

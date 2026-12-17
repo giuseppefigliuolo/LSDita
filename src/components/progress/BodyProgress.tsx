@@ -46,17 +46,17 @@ function MeasureTile({ entries, field, label, unit }: { entries: BodyEntry[]; fi
   if (series.latest == null) return null
   return (
     <div
-      className="flex flex-col gap-1 border-[2.5px] border-plum bg-paper px-3 py-2.5"
+      className="flex flex-col gap-1 border-[2.5px] border-line bg-surface px-3 py-2.5"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       data-testid={`measure-${field}`}
     >
-      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-plum-muted">{label}</p>
-      <p className="font-poster text-[24px] leading-none text-plum">
+      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-muted">{label}</p>
+      <p className="font-poster text-[24px] leading-none text-ink">
         {formatKg(series.latest)}
         <span className="ml-1 font-mono text-xs font-bold">{unit}</span>
       </p>
       <div className="flex items-end justify-between gap-1">
-        <span className="whitespace-nowrap font-mono text-[11px] font-bold text-plum-soft narrow:text-[10px]">
+        <span className="whitespace-nowrap font-mono text-[11px] font-bold text-ink-soft narrow:text-[10px]">
           {series.change != null ? `${signed(series.change)} ${unit}` : 'prima misura'}
         </span>
         {series.points.length >= 2 && (
@@ -79,10 +79,10 @@ function PhotoThumb({ entry, onOpen }: { entry: BodyEntry; onOpen: (url: string)
       className="flex shrink-0 cursor-pointer flex-col items-center gap-1"
       aria-label={`Foto del ${dayLabel(entry.date)}`}
     >
-      <span className="block size-20 overflow-hidden rounded-[16px] border-2 border-plum bg-cream shadow-[2px_2px_0_var(--color-plum)]">
+      <span className="block size-20 overflow-hidden rounded-[16px] border-2 border-line bg-page shadow-[2px_2px_0_var(--color-shadow)]">
         {url && <img src={url} alt="" className="size-full object-cover" />}
       </span>
-      <span className="font-mono text-[10px] font-bold text-plum-soft">{dayLabel(entry.date)}</span>
+      <span className="font-mono text-[10px] font-bold text-ink-soft">{dayLabel(entry.date)}</span>
     </button>
   )
 }
@@ -128,7 +128,7 @@ export default function BodyProgress() {
   return (
     <section className="mb-8" data-testid="body-progress">
       <div className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="font-poster text-[22px] leading-tight text-plum">Corpo</h2>
+        <h2 className="font-poster text-[22px] leading-tight text-ink">Corpo</h2>
         <Button variant="accent" size="sm" onClick={() => setAdding(true)}>
           + Nuova misura
         </Button>
@@ -136,7 +136,7 @@ export default function BodyProgress() {
       <p className="mb-3 text-xs text-brown">Peso e circonferenze: misurati sempre allo stesso modo, una volta a settimana.</p>
 
       {entries.length === 0 ? (
-        <p className="rounded-[20px] border-2 border-dashed border-plum bg-paper px-4 py-5 text-center text-sm text-brown">
+        <p className="rounded-[20px] border-2 border-dashed border-line bg-surface px-4 py-5 text-center text-sm text-brown">
           Ancora nessuna misura. Con la prima vedi qui peso, braccio, petto, vita, fianchi e coscia, e come cambiano.
         </p>
       ) : (
@@ -149,7 +149,7 @@ export default function BodyProgress() {
 
           {withPhoto.length > 0 && (
             <div className="mt-4">
-              <h3 className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-muted">Foto</h3>
+              <h3 className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Foto</h3>
               <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
                 {withPhoto.map((e) => (
                   <PhotoThumb key={e.id} entry={e} onOpen={setViewing} />
@@ -163,23 +163,23 @@ export default function BodyProgress() {
           )}
 
           <div className="mt-4">
-            <h3 className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-muted">Storico</h3>
+            <h3 className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">Storico</h3>
             <ul
-              className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-plum bg-paper px-4"
+              className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-line bg-surface px-4"
               style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
             >
               {history.map((e) => (
                 <li key={e.id} className="flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-plum">{dayLabel(e.date)}</p>
+                    <p className="text-sm font-extrabold text-ink">{dayLabel(e.date)}</p>
                     {/* Every measure of the day, on as many lines as it takes */}
-                    <p className="text-xs text-plum-soft">{summary(e)}</p>
+                    <p className="text-xs text-ink-soft">{summary(e)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => remove(e)}
                     aria-label={`Elimina la misura del ${dayLabel(e.date)}`}
-                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-plum bg-cream text-plum"
+                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-line bg-page text-ink"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12" />
@@ -192,7 +192,7 @@ export default function BodyProgress() {
               <button
                 type="button"
                 onClick={() => setAllHistory((a) => !a)}
-                className="mt-2 cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 text-xs font-bold text-plum shadow-[2px_2px_0_var(--color-plum)]"
+                className="mt-2 cursor-pointer rounded-full border-2 border-line bg-surface px-3 py-1 text-xs font-bold text-ink shadow-[2px_2px_0_var(--color-shadow)]"
               >
                 {allHistory ? 'Mostra meno' : `Mostra tutte (${entries.length})`}
               </button>
@@ -206,7 +206,7 @@ export default function BodyProgress() {
         <BottomSheet onClose={() => setViewing(null)} showCloseButton dragFrom="sheet">
           {() => (
             <div className="px-4 pb-safe-[20px]">
-              <img src={viewing} alt="Foto dei progressi" className="mx-auto max-h-[75dvh] rounded-[20px] border-2 border-plum object-contain" />
+              <img src={viewing} alt="Foto dei progressi" className="mx-auto max-h-[75dvh] rounded-[20px] border-2 border-line object-contain" />
             </div>
           )}
         </BottomSheet>

@@ -23,18 +23,18 @@ export default function WarmupFooter({ exercise, kg, onShowPlates, onSkip }: War
       <div className="flex w-full max-w-[360px] items-stretch justify-center gap-3 narrow:gap-2">
         <p
           data-testid="warmup-kg"
-          className="flex min-h-[60px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[22px] border-2 border-plum bg-paper px-4 shadow-[3px_3px_0_var(--color-plum)]"
+          className="flex min-h-[60px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[22px] border-2 border-line bg-surface px-4 shadow-[3px_3px_0_var(--color-shadow)]"
         >
           {ballast && kg <= 0 ? (
-            <span className="font-poster text-[24px] leading-none text-plum">Corpo libero</span>
+            <span className="font-poster text-[24px] leading-none text-ink">Corpo libero</span>
           ) : (
             <>
-              <span className="font-clock italic font-black text-[30px] leading-none text-plum tabular-nums">
+              <span className="font-clock italic font-black text-[30px] leading-none text-ink tabular-nums">
                 {ballast ? '+' : ''}
                 {kgText(kg)}
               </span>
               {' '}
-              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-soft">kg</span>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">kg</span>
             </>
           )}
         </p>
@@ -43,7 +43,7 @@ export default function WarmupFooter({ exercise, kg, onShowPlates, onSkip }: War
             type="button"
             whileTap={{ scale: 0.94 }}
             onClick={onShowPlates}
-            className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[22px] border-2 border-plum bg-paper px-4 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-plum shadow-[3px_3px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[22px] border-2 border-line bg-surface px-4 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-ink shadow-[3px_3px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
@@ -57,7 +57,7 @@ export default function WarmupFooter({ exercise, kg, onShowPlates, onSkip }: War
         type="button"
         whileTap={{ scale: 0.95 }}
         onClick={onSkip}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-dashed border-plum bg-paper/70 px-4 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-dashed border-line bg-surface/70 px-4 font-mono text-[12px] font-bold uppercase tracking-[0.1em] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
       >
         Salta riscaldamento
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

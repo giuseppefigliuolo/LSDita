@@ -208,8 +208,8 @@ function ApplyUpdate({ watcher, status }: { watcher: UpdateWatcher; status: Upda
             <motion.button
               type="button"
               onClick={applyNow}
-              whileTap={{ x: 2, y: 2, boxShadow: '0 0 0 var(--color-plum)' }}
-              className="pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-plum bg-mustard py-1.5 pr-1.5 pl-3.5 font-mono text-xs font-bold text-plum uppercase tracking-[0.1em] shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
+              whileTap={{ x: 2, y: 2, boxShadow: '0 0 0 var(--color-shadow)' }}
+              className="pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-mustard py-1.5 pr-1.5 pl-3.5 font-mono text-xs font-bold text-ink uppercase tracking-[0.1em] shadow-[2px_2px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
             >
               <span aria-hidden>✺</span>
               Nuova versione pronta
@@ -221,13 +221,13 @@ function ApplyUpdate({ watcher, status }: { watcher: UpdateWatcher; status: Upda
                 initial={{ y: -6, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                className="mt-1.5 max-w-[18.5rem] rotate-3 border-2 border-plum bg-paper px-3 py-2 text-center shadow-[2px_2px_0_var(--color-plum)]"
+                className="mt-1.5 max-w-[18.5rem] rotate-3 border-2 border-line bg-surface px-3 py-2 text-center shadow-[2px_2px_0_var(--color-shadow)]"
                 style={{ borderRadius: RADIUS.card }}
               >
-                <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-plum-muted">
+                <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
                   In arrivo · v{headline.version}
                 </span>
-                <span className="mt-0.5 block text-[13px] font-bold leading-snug text-plum">{headline.title}</span>
+                <span className="mt-0.5 block text-[13px] font-bold leading-snug text-ink">{headline.title}</span>
               </motion.p>
             )}
           </div>

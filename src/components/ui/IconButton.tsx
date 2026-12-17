@@ -31,10 +31,10 @@ export default function IconButton({
       onClick={onClick}
       aria-label={rest['aria-label']}
       aria-pressed={pressed}
-      className={`flex shrink-0 cursor-pointer items-center justify-center border-[2.5px] text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${SIZES[size]} ${
-        tone === 'cream' ? 'bg-cream' : 'bg-paper'
+      className={`flex shrink-0 cursor-pointer items-center justify-center border-[2.5px] text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${SIZES[size]} ${
+        tone === 'cream' ? 'bg-page' : 'bg-surface'
       } ${className}`}
-      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
+      style={{ borderColor: COLOR.line, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
       whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
     >

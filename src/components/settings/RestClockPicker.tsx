@@ -18,7 +18,7 @@ export default function RestClockPicker({
     <Card>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-plum">Recuperi in</p>
+          <p className="text-sm font-medium text-ink">Recuperi in</p>
           <p className="text-xs text-brown">Come contano i recuperi da un minuto in su</p>
         </div>
         <div role="radiogroup" aria-label="Recuperi in" className="flex shrink-0 gap-1.5">
@@ -33,12 +33,12 @@ export default function RestClockPicker({
                 onClick={() => onChange(o.value)}
                 className={`flex h-11 flex-col items-center justify-center rounded-lg border-2 px-2.5 text-xs font-bold transition-colors ${
                   active
-                    ? 'border-poster-red bg-poster-red/10 text-poster-red-ink'
-                    : 'border-plum bg-cream text-plum hover:border-poster-red/40'
+                    ? 'border-poster-red bg-choice-picked text-choice-ink'
+                    : 'border-line bg-choice text-ink hover:border-poster-red/40'
                 }`}
               >
                 {o.label}
-                <span className="font-timer text-[11px] font-bold opacity-80">{o.example}</span>
+                <span className={`font-timer text-[11px] font-bold ${active ? '' : 'text-choice-hint'}`}>{o.example}</span>
               </button>
             )
           })}

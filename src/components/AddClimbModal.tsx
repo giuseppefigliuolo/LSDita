@@ -108,7 +108,7 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
       {(dismiss) => (
           <div className="px-5 pb-8">
             <h2
-              className="text-lg font-bold text-plum text-center mb-1"
+              className="text-lg font-bold text-ink text-center mb-1"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {initial ? 'Modifica scalata' : 'Aggiungi scalata'}
@@ -154,10 +154,10 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                       key={opt.value}
                       type="button"
                       onClick={() => setAscentType(opt.value)}
-                      className="border-[2px] border-plum px-2 py-2 text-xs font-bold cursor-pointer"
+                      className="border-[2px] border-line px-2 py-2 text-xs font-bold cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.violet.ring : TONES.violet.soft,
-                        color: active ? COLOR.paper : TONES.violet.label,
+                        color: active ? COLOR.onAccent : TONES.violet.label,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: active ? SHADOW.pressed : SHADOW.xs,
                       }}
@@ -219,14 +219,14 @@ export default function AddClimbModal({ initial, onClose, onNewMax }: Props) {
                       key={n}
                       type="button"
                       onClick={() => setRating(n as 1 | 2 | 3 | 4 | 5)}
-                      className="w-10 h-10 flex items-center justify-center border-[2px] border-plum cursor-pointer"
+                      className="w-10 h-10 flex items-center justify-center border-[2px] border-line cursor-pointer"
                       style={{
                         backgroundColor: active ? TONES.accent.ring : TONES.accent.soft,
                         borderRadius: RADIUS.btnSm,
                         boxShadow: SHADOW.xs,
                       }}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? COLOR.plum : 'none'} stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill={active ? COLOR.ink : 'none'} stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                       </svg>
                     </button>
@@ -288,10 +288,10 @@ function CragChips({
             type="button"
             aria-pressed={active}
             onClick={() => onPick(crag.name)}
-            className="min-h-[36px] border-[2px] border-plum px-3 py-1.5 text-xs font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className="min-h-[36px] border-[2px] border-line px-3 py-1.5 text-xs font-bold cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
             style={{
               backgroundColor: active ? COLOR.greenInk : TONES.green.soft,
-              color: active ? COLOR.paper : TONES.green.label,
+              color: active ? COLOR.onAccent : TONES.green.label,
               borderRadius: RADIUS.btnSm,
               boxShadow: active ? SHADOW.pressed : SHADOW.xs,
             }}
@@ -312,7 +312,7 @@ function PinToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => vo
       role="switch"
       aria-checked={enabled}
       onClick={onToggle}
-      className="w-full flex items-center gap-3 mb-3 border-[2px] border-plum px-3 py-2.5 text-left cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      className="w-full flex items-center gap-3 mb-3 border-[2px] border-line px-3 py-2.5 text-left cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
       style={{
         backgroundColor: TONES.primary.soft,
         borderRadius: RADIUS.btnSm,
@@ -320,19 +320,19 @@ function PinToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => vo
       }}
     >
       <span className="flex-1 min-w-0">
-        <span className="block text-sm font-bold text-plum">Segui in Progetti in corso</span>
+        <span className="block text-sm font-bold text-ink">Segui in Progetti in corso</span>
         <span className="block text-xs text-brown">
           In cima al logbook, con +1 tentativo e Chiusa!
         </span>
       </span>
       <span
         aria-hidden
-        className={`relative shrink-0 w-11 h-6 rounded-full border-[2px] border-plum ${
+        className={`relative shrink-0 w-11 h-6 rounded-full border-[2px] border-line ${
           enabled ? 'bg-poster-red' : 'bg-plum-muted'
         }`}
       >
         <motion.span
-          className="absolute top-[1px] w-[18px] h-[18px] rounded-full bg-paper border-[1.5px] border-plum"
+          className="absolute top-[1px] w-[18px] h-[18px] rounded-full bg-surface border-[1.5px] border-line"
           initial={false}
           animate={{ left: enabled ? 20 : 1 }}
           transition={{ type: 'spring', stiffness: 500, damping: 30 }}

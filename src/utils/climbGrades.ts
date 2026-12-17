@@ -79,7 +79,7 @@ export interface GradeTone {
   text: string
 }
 
-const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.plum }
+const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.ink }
 
 /**
  * Colour bands, easiest first; each names its hardest grade. A warm ramp
@@ -88,13 +88,13 @@ const UNKNOWN_TONE: GradeTone = { bg: COLOR.sand, text: COLOR.plum }
  * paper on mustard or orange alone is under 3:1, against the plum outline it is 13.9:1.
  */
 const TONE_BANDS: { upTo: string; tone: GradeTone }[] = [
-  { upTo: '5c+', tone: { bg: COLOR.green, text: COLOR.paper } },
-  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.paper } },
-  { upTo: '6b+', tone: { bg: `color-mix(in srgb, ${COLOR.mustard}, ${COLOR.posterRed})`, text: COLOR.paper } },
-  { upTo: '6c+', tone: { bg: COLOR.posterRed, text: COLOR.paper } },
-  { upTo: '7b+', tone: { bg: COLOR.violet, text: COLOR.paper } },
+  { upTo: '5c+', tone: { bg: COLOR.green, text: COLOR.onAccent } },
+  { upTo: '6a+', tone: { bg: COLOR.mustard, text: COLOR.onAccent } },
+  { upTo: '6b+', tone: { bg: `color-mix(in srgb, ${COLOR.mustard}, ${COLOR.posterRed})`, text: COLOR.onAccent } },
+  { upTo: '6c+', tone: { bg: COLOR.posterRed, text: COLOR.onAccent } },
+  { upTo: '7b+', tone: { bg: COLOR.violet, text: COLOR.onAccent } },
 ]
-const TOP_TONE: GradeTone = { bg: COLOR.plum, text: COLOR.paper }
+const TOP_TONE: GradeTone = { bg: COLOR.plum, text: COLOR.onPlum }
 
 export function gradeTone(grade: string): GradeTone {
   const i = gradeIndex(grade)

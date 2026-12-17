@@ -16,9 +16,9 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
   return (
     <motion.header
       // Sticks under the status bar, not behind its cover (index.css body::before)
-      className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b-[3px] border-plum ios-app:pt-5"
+      className="sticky top-[env(safe-area-inset-top,0px)] z-40 border-b-[3px] border-line ios-app:pt-5"
       style={{
-        backgroundColor: `color-mix(in srgb, ${COLOR.cream} 92%, transparent)`,
+        backgroundColor: `color-mix(in srgb, ${COLOR.page} 92%, transparent)`,
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
       }}
@@ -32,22 +32,22 @@ export default function PageHeader({ title, subtitle, backButton, rightAction }:
             <motion.button
               onClick={() => navigate(-1)}
               aria-label="Indietro"
-              className="flex items-center justify-center w-9 h-9 border-[2.5px] border-plum cursor-pointer"
+              className="flex items-center justify-center w-9 h-9 border-[2.5px] border-line cursor-pointer"
               style={{
-                backgroundColor: COLOR.cream,
+                backgroundColor: COLOR.page,
                 borderRadius: RADIUS.backBtn,
                 boxShadow: SHADOW.xs,
               }}
-              whileTap={{ x: 2, y: 2, boxShadow: `0px 0px 0px ${COLOR.plum}` }}
+              whileTap={{ x: 2, y: 2, boxShadow: `0px 0px 0px ${COLOR.shadow}` }}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6" />
               </svg>
             </motion.button>
           )}
           <div>
             <h1
-              className="text-base text-plum"
+              className="text-base text-ink"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {title}

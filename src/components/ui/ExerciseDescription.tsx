@@ -35,7 +35,7 @@ export default function ExerciseDescription({
     : undefined
 
   const refRowClass = body
-    ? 'mt-2 block border-t border-plum/40 pt-2 text-[0.92em] leading-snug'
+    ? 'mt-2 block border-t border-line/40 pt-2 text-[0.92em] leading-snug'
     : 'block text-[0.92em] leading-snug'
 
   return (

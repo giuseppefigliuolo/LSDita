@@ -67,7 +67,7 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
       {(dismiss) => (
         <div className="px-5 pb-8">
           <h2
-            className="text-lg font-bold text-plum text-center mb-1"
+            className="text-lg font-bold text-ink text-center mb-1"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Modifica giornata
@@ -92,7 +92,7 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
             />
           </FieldBlock>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-plum-muted mb-2 mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2 mt-5">
             Esercizi ({edited.exercises.length})
           </p>
 

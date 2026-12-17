@@ -45,7 +45,7 @@ function CheckStamp() {
   return (
     <motion.span
       aria-hidden="true"
-      className="flex size-28 rounded-full border-2 border-plum bg-mustard p-[5px] shadow-[4px_4px_0_var(--color-plum)]"
+      className="flex size-28 rounded-full border-2 border-line bg-mustard p-[5px] shadow-[4px_4px_0_var(--color-shadow)]"
       initial={
         reduceMotion
           ? { opacity: 0, scale: 1, rotate: -8 }
@@ -58,7 +58,7 @@ function CheckStamp() {
           : { delay: 0.2, duration: 0.34, ease: [0.3, 1.6, 0.5, 1] }
       }
     >
-      <span className="flex size-full items-center justify-center rounded-full border-2 border-dashed border-plum">
+      <span className="flex size-full items-center justify-center rounded-full border-2 border-dashed border-line">
         <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
@@ -70,7 +70,7 @@ function CheckStamp() {
 function StatTile({ value, label, bg, tilt }: { value: string | number; label: string; bg: string; tilt: string }) {
   return (
     <div
-      className={`flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] border-2 border-plum px-1.5 py-3 shadow-[3px_3px_0_var(--color-plum)] ${tilt}`}
+      className={`fill-scope flex min-w-0 flex-col items-center gap-0.5 rounded-[18px] border-2 border-line px-1.5 py-3 shadow-[3px_3px_0_var(--color-shadow)] ${tilt}`}
       style={{ backgroundColor: bg }}
     >
       <p className="whitespace-nowrap font-poster text-[28px] leading-[1.15] tabular-nums">{value}</p>
@@ -99,7 +99,7 @@ export default function WorkoutComplete({
   const [feeling, setFeeling] = useState<Feeling>(3)
   return (
     <motion.div
-      className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden bg-cream text-plum"
+      className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden bg-page text-ink"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
@@ -126,14 +126,14 @@ export default function WorkoutComplete({
               {/* Snow only behind the sunburst: from above the screen's top edge down to the
                   stamp, faded out before the title, so nothing in front ever has a flake on it */}
               {snowing && <Snowfall top={-SNOW_ABOVE_STAMP} height={SNOW_ABOVE_STAMP + STAMP_SIZE} />}
-              <Sunburst ray={COLOR.sun} base={COLOR.cream} size={560} center={{ left: '50%', top: '50%' }} />
+              <Sunburst ray={COLOR.sun} base={COLOR.page} size={560} center={{ left: '50%', top: '50%' }} />
               <ConfettiBurst delay={0.4} className="left-1/2 top-1/2 -z-10" />
               <CheckStamp />
             </div>
             <h2 className="mt-2 font-poster text-[32px] leading-[1.1] [text-wrap:balance]">
               Allenamento Completato!
             </h2>
-            <p className="text-[15px] font-bold text-plum-muted">{dayTitle}</p>
+            <p className="text-[15px] font-bold text-ink-muted">{dayTitle}</p>
           </div>
 
           {/* Two by two, the times on the right: at 320px a row of three already
@@ -160,13 +160,13 @@ export default function WorkoutComplete({
             onChange={(e) => setNote(e.target.value)}
             aria-label="Note sull'allenamento"
             placeholder="Note sull'allenamento... (opzionale)"
-            className="min-h-[84px] w-full resize-none rounded-[18px] border-2 border-plum bg-paper px-3.5 py-3 text-[15px] leading-[1.4] text-plum placeholder:text-brown focus:shadow-[3px_3px_0_var(--color-plum)] focus:outline-none"
+            className="min-h-[84px] w-full resize-none rounded-[18px] border-2 border-line bg-surface px-3.5 py-3 text-[15px] leading-[1.4] text-ink placeholder:text-brown focus:shadow-[3px_3px_0_var(--color-shadow)] focus:outline-none"
           />
         </div>
       </div>
 
       {/* In flow, not fixed: with the keyboard open it never sits on top of the notes field */}
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-line bg-surface px-5 pt-[18px] pb-safe-[34px]">
         <Button variant="ghost" size="lg" onClick={onClose} className="h-[60px] min-w-0 flex-1 text-[17px]! font-extrabold!">
           Chiudi
         </Button>
@@ -188,7 +188,7 @@ function SessionLifts({ lifts }: { lifts: SessionLift[] }) {
     <section
       aria-labelledby="session-lifts-title"
       data-testid="session-lifts"
-      className="rounded-[22px] border-2 border-plum bg-paper px-4 pt-3.5 pb-1.5 shadow-[3px_3px_0_var(--color-plum)]"
+      className="rounded-[22px] border-2 border-line bg-surface px-4 pt-3.5 pb-1.5 shadow-[3px_3px_0_var(--color-shadow)]"
     >
       {/* The title stays whole: on a narrow phone the badge goes under it */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -198,7 +198,7 @@ function SessionLifts({ lifts }: { lifts: SessionLift[] }) {
         {records > 0 && (
           <span
             data-testid="session-records"
-            className="shrink-0 whitespace-nowrap rounded-full border-2 border-plum bg-mustard px-2 py-0.5 font-mono text-[11px] font-bold shadow-[2px_2px_0_var(--color-plum)]"
+            className="shrink-0 whitespace-nowrap rounded-full border-2 border-line bg-mustard px-2 py-0.5 font-mono text-[11px] font-bold shadow-[2px_2px_0_var(--color-shadow)]"
           >
             🏆 {records} record
           </span>
@@ -220,7 +220,7 @@ function SessionLifts({ lifts }: { lifts: SessionLift[] }) {
               <p className="mt-0.5 font-mono text-[12px] font-bold leading-snug">{liftSetText(lift, lift.best.kg, lift.best.reps)}</p>
               {/* Its own line: on a 320px phone "prima 85 kg × 6" never breaks in the middle */}
               {lift.previous && (
-                <p className="font-mono text-[11px] leading-snug text-plum-muted">prima {liftSetText(lift, lift.previous.kg, lift.previous.reps)}</p>
+                <p className="font-mono text-[11px] leading-snug text-ink-muted">prima {liftSetText(lift, lift.previous.kg, lift.previous.reps)}</p>
               )}
             </div>
             <ChangePill change={lift.change} />

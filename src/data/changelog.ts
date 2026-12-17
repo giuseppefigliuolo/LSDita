@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.41.0',
+    date: '2026-12-17',
+    title: 'Arriva il tema notte',
+    items: [
+      'Nuovo tema notte: sfondi viola scuri e testo crema, per allenarti la sera o in sala senza lo schermo che abbaglia. Lo scegli in Impostazioni › Aspetto: Sistema (segue il telefono), Chiaro o Notte.',
+      'Di notte, durante l\'esercizio, lo sfondo prende il colore dell\'esercizio solo in parte: numero, clessidra e pillole restano accesi.',
+      'Tema chiaro: le scritte gialle su fondo chiaro diventano color oro scuro, finalmente leggibili.',
+      'I poster da condividere restano quelli chiari, anche se li crei di notte.',
+    ],
+  },
+  {
     version: '1.40.0',
     date: '2026-12-17',
     title: 'Ogni pagina parte dall\'inizio, e l\'app si apre più in fretta',

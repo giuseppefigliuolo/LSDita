@@ -13,7 +13,7 @@ export default function MilestoneCelebration({ count, onClose }: { count: number
       testId="milestone-celebration"
       announcement={`Allez! ${count} allenamenti completati.`}
       speech={`Allez! ${count} allenamenti!`}
-      tone={{ bg: COLOR.posterRed, text: COLOR.paper }}
+      tone={{ bg: COLOR.posterRed, text: COLOR.onAccent }}
       tileLabel="Sessioni"
       tileValue={String(count)}
       tileValueClass="text-[72px] tiny:text-[60px]"
@@ -21,7 +21,7 @@ export default function MilestoneCelebration({ count, onClose }: { count: number
       title={`${count} allenamenti completati`}
       onClose={onClose}
     >
-      <span className="rounded-full border-2 border-plum bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+      <span className="rounded-full border-2 border-line bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
         {count === 50 ? 'Mezzo centinaio' : count === 100 ? 'Tripla cifra' : 'Doppio centinaio'}
       </span>
     </PosterCelebration>

@@ -1,7 +1,7 @@
 import Card from '../ui/Card'
 import { COLOR } from '../../styles/tokens'
 
-const ICON_COLOR = COLOR.plumMuted
+const ICON_COLOR = COLOR.inkMuted
 
 function SpeakerIcon({ loud }: { loud?: boolean }) {
   return (

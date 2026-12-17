@@ -60,13 +60,13 @@ export default function ProgressPage() {
       {!ptMode && (
         <Link
           to="/report"
-          className="mb-6 flex items-center gap-3 border-[2.5px] border-plum bg-pastel-lavender px-4 py-3 text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="night-card mb-6 flex items-center gap-3 border-[2.5px] border-line bg-pastel-lavender px-4 py-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
           style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
           data-testid="report-link"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-extrabold leading-tight">Bilancio del programma</span>
-            <span className="block text-xs text-plum-soft">Test, carichi, trave e scalate dall&apos;inizio a oggi</span>
+            <span className="block text-xs text-ink-soft">Test, carichi, trave e scalate dall&apos;inizio a oggi</span>
           </span>
           <span aria-hidden="true" className="font-mono text-lg font-bold">→</span>
         </Link>
@@ -105,13 +105,13 @@ export default function ProgressPage() {
 
       {completedWorkouts.length === 0 && (
         <div className="text-center py-12">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={COLOR.plumMuted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke={COLOR.inkMuted} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2">
             <circle cx="12" cy="5" r="2" />
             <path d="M7 21l3-9 2 3 2-3 3 9" />
             <path d="M9 12l-2-4h10l-2 4" />
           </svg>
           <p className="text-brown">Completa il tuo primo allenamento!</p>
-          <p className="text-xs text-plum-muted mt-1">Le statistiche appariranno qui</p>
+          <p className="text-xs text-ink-muted mt-1">Le statistiche appariranno qui</p>
         </div>
       )}
     </motion.div>
@@ -147,14 +147,14 @@ function StatBlock({
   outlined?: boolean
 }) {
   return (
-    <div className="bg-paper border-[2.5px] border-plum p-4" style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }}>
+    <div className="bg-surface border-[2.5px] border-line p-4" style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }}>
       <p
         className={`text-xl font-bold font-timer ${color}`}
         style={outlined ? { textShadow: posterOutline(1, 2) } : undefined}
       >
         {value}
       </p>
-      <p className="text-[11px] uppercase tracking-wider text-plum-muted mt-1">{label}</p>
+      <p className="text-[11px] uppercase tracking-wider text-ink-muted mt-1">{label}</p>
     </div>
   )
 }

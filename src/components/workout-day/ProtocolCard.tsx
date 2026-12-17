@@ -10,15 +10,15 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
   const showTimeline = !isReps
   return (
     <div
-      className="mb-3 border-[2.5px] border-plum overflow-hidden"
+      className="mb-3 border-[2.5px] border-line overflow-hidden"
       style={{
         borderRadius: RADIUS.card,
-        backgroundColor: COLOR.paper,
+        backgroundColor: COLOR.surface,
         boxShadow: SHADOW.sm
       }}
     >
       <div className="px-4 pt-3 pb-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">
+        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-ink-muted">
           Protocollo
         </p>
       </div>
@@ -56,7 +56,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
             hangTime={exercise.hangTime}
             restBetweenReps={exercise.restBetweenReps}
           />
-          <div className="flex items-center justify-between mt-2 text-[11px] text-plum-muted font-timer">
+          <div className="flex items-center justify-between mt-2 text-[11px] text-ink-muted font-timer">
             <span>
               1 serie = {exercise.repsPerSet} ripetizioni ×{' '}
               {exercise.hangTime}s hang
@@ -66,7 +66,7 @@ export default function ProtocolCard({ exercise }: { exercise: Exercise }) {
             </span>
             <span className="flex items-center gap-1">
               <span
-                className="inline-block w-1.5 h-1.5 rounded-full"
+                className="fill-scope inline-block w-1.5 h-1.5 rounded-full"
                 style={{ backgroundColor: HANG_COLOR }}
               />
               hang
@@ -95,7 +95,7 @@ function ProtocolStat({
       >
         {value}
       </span>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-plum-muted mt-1.5">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mt-1.5">
         {label}
       </span>
     </div>
@@ -108,7 +108,7 @@ function DashedDivider() {
       className="self-stretch my-2"
       style={{
         width: 0,
-        borderLeft: `1.5px dashed ${COLOR.plum}`,
+        borderLeft: `1.5px dashed ${COLOR.line}`,
         opacity: 0.4
       }}
     />
@@ -136,7 +136,7 @@ function RepTimeline({
 
   return (
     <div
-      className="flex w-full overflow-hidden border-[2px] border-plum"
+      className="flex w-full overflow-hidden border-[2px] border-line"
       style={{
         height: 22,
         borderRadius: RADIUS.pill,
@@ -145,12 +145,13 @@ function RepTimeline({
     >
       {segments.map((s, i) => (
         <div
+          className="fill-scope"
           key={i}
           style={{
             width: `${(s.weight / total) * 100}%`,
             backgroundColor: s.color,
             borderRight:
-              i < segments.length - 1 ? `1.5px solid ${COLOR.plum}` : 'none'
+              i < segments.length - 1 ? `1.5px solid ${COLOR.line}` : 'none'
           }}
         />
       ))}

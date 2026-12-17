@@ -27,7 +27,7 @@ export default function LoadTag({ tag, size = 'md' }: LoadTagProps) {
 
   const label = (
     <span
-      className={`inline-block whitespace-nowrap rounded-full border-2 border-plum font-mono font-bold uppercase leading-none tracking-[0.14em] ${
+      className={`inline-block whitespace-nowrap rounded-full border-2 border-line font-mono font-bold uppercase leading-none tracking-[0.14em] ${
         size === 'lg' ? 'px-2.5 py-[5px] text-[11px]' : 'px-2 py-1 text-[10px]'
       }`}
       style={{ backgroundColor: tone.label, color: tone.labelText }}
@@ -41,7 +41,7 @@ export default function LoadTag({ tag, size = 'md' }: LoadTagProps) {
       <p
         data-testid="load-tag"
         data-kind={tag.kind}
-        className={`inline-flex max-w-full items-center gap-2 border-2 border-plum py-1 pr-3.5 pl-1 shadow-[3px_3px_0_var(--color-plum)] ${border} ${
+        className={`inline-flex max-w-full items-center gap-2 border-2 border-line py-1 pr-3.5 pl-1 shadow-[3px_3px_0_var(--color-shadow)] ${border} ${
           long ? 'rounded-[18px]' : 'rounded-full'
         }`}
         style={{ backgroundColor: tone.fill }}
@@ -73,10 +73,10 @@ export default function LoadTag({ tag, size = 'md' }: LoadTagProps) {
       data-testid="load-tag"
       data-kind={tag.kind}
       // The label sits on the top edge, half outside: the margin keeps it in the box
-      className={`relative mt-3 inline-flex max-w-full flex-col border-plum ${border} ${
+      className={`relative mt-3 inline-flex max-w-full flex-col border-line ${border} ${
         lg
-          ? 'min-w-[200px] rounded-[22px] border-[2.5px] px-4 pt-5 pb-3 shadow-[4px_4px_0_var(--color-plum)]'
-          : 'min-w-[184px] rounded-[18px] border-2 px-4 pt-4 pb-2 shadow-[3px_3px_0_var(--color-plum)] short:mt-0 short:min-w-0 short:flex-row short:items-center short:gap-2.5 short:py-1.5 short:pl-1.5 short:pr-3.5'
+          ? 'min-w-[200px] rounded-[22px] border-[2.5px] px-4 pt-5 pb-3 shadow-[4px_4px_0_var(--color-shadow)]'
+          : 'min-w-[184px] rounded-[18px] border-2 px-4 pt-4 pb-2 shadow-[3px_3px_0_var(--color-shadow)] short:mt-0 short:min-w-0 short:flex-row short:items-center short:gap-2.5 short:py-1.5 short:pl-1.5 short:pr-3.5'
       }`}
       style={{ backgroundColor: tone.fill }}
     >
@@ -96,7 +96,7 @@ export default function LoadTag({ tag, size = 'md' }: LoadTagProps) {
       {tag.detail && (
         <span
           aria-hidden="true"
-          className={`mt-0.5 font-mono font-bold leading-snug text-plum-soft ${
+          className={`mt-0.5 font-mono font-bold leading-snug text-ink-soft ${
             lg ? 'text-xs' : 'text-[11px] short:mt-0 short:flex short:min-w-0 short:flex-col short:leading-tight'
           }`}
         >

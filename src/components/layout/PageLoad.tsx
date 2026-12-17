@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 /** The room a page takes while it can't show yet: cream, its message in the middle */
 export function PageStatus({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 bg-cream px-8 text-center text-plum">
+    <div role="status" className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 bg-page px-8 text-center text-ink">
       {children}
     </div>
   )

@@ -64,7 +64,7 @@ export default function LiftHistorySheet({
   return (
     <BottomSheet onClose={onClose} showCloseButton dragFrom="handle">
       {() => (
-        <div className="px-5 pb-safe-[24px] text-plum" data-testid="lift-history-sheet">
+        <div className="px-5 pb-safe-[24px] text-ink" data-testid="lift-history-sheet">
           <h2 className="mb-4 pr-10 font-poster text-[26px] leading-tight">{name}</h2>
 
           {history.length > 0 && (
@@ -88,11 +88,11 @@ export default function LiftHistorySheet({
               return (
                 <li
                   key={entry.id}
-                  className="rounded-[20px] border-2 border-plum bg-paper px-4 py-3 shadow-[3px_3px_0_var(--color-plum)]"
+                  className="rounded-[20px] border-2 border-line bg-surface px-4 py-3 shadow-[3px_3px_0_var(--color-shadow)]"
                   data-testid="lift-session"
                 >
                   <div className="mb-2 flex items-baseline justify-between gap-3">
-                    <p className="text-xs font-bold text-plum-muted">
+                    <p className="text-xs font-bold text-ink-muted">
                       {day} · sett. {entry.weekNumber}
                     </p>
                     <button
@@ -114,8 +114,8 @@ export default function LiftHistorySheet({
                           onClick={() =>
                             setEditing(open?.setNumber === i + 1 ? null : { entryId: entry.id, setNumber: i + 1, value: set })
                           }
-                          className={`cursor-pointer rounded-full border-2 border-plum px-3 py-1 font-mono text-[13px] font-bold ${
-                            open?.setNumber === i + 1 ? 'bg-plum text-cream' : 'bg-cream text-plum'
+                          className={`cursor-pointer rounded-full border-2 border-line px-3 py-1 font-mono text-[13px] font-bold ${
+                            open?.setNumber === i + 1 ? 'bg-plum text-cream' : 'bg-page text-ink'
                           }`}
                         >
                           {recordSets.has(set) && <span aria-hidden="true">🏆 </span>}
@@ -126,8 +126,8 @@ export default function LiftHistorySheet({
                   </div>
 
                   {open && (
-                    <div className="mt-3 flex flex-col gap-3 border-t-2 border-dashed border-plum/40 pt-3" data-testid="lift-set-editor">
-                      <p className="text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">
+                    <div className="mt-3 flex flex-col gap-3 border-t-2 border-dashed border-line/40 pt-3" data-testid="lift-set-editor">
+                      <p className="text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">
                         Serie {open.setNumber}
                       </p>
                       <SetLogger

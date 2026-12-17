@@ -73,12 +73,12 @@ export default function PosterShareSheet({
   return (
     <BottomSheet onClose={onClose} showCloseButton dragFrom="sheet">
       {() => (
-        <div className="px-5 pb-safe-[24px] text-plum" data-testid={testId}>
+        <div className="px-5 pb-safe-[24px] text-ink" data-testid={testId}>
           {/* Clear of the × in the corner, on one line down to 320 */}
           <h2 className="pr-10 font-poster text-[28px] leading-tight narrow:text-[24px]">{title}</h2>
           <p className="mb-3 text-sm text-brown">{subtitle}</p>
           <div
-            className="mx-auto h-[min(375px,calc(90dvh-310px))] max-w-full overflow-hidden rounded-[22px] border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]"
+            className="mx-auto h-[min(375px,calc(90dvh-310px))] max-w-full overflow-hidden rounded-[22px] border-2 border-line bg-surface shadow-[4px_4px_0_var(--color-shadow)]"
             // The sheet's height sets the image's: on a short phone the buttons,
             // and the line under them once the image is saved, stay in view
             style={{ aspectRatio: `${width} / ${height}` }}
@@ -88,7 +88,7 @@ export default function PosterShareSheet({
             ) : (
               <p
                 role="status"
-                className="flex size-full items-center justify-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-plum-muted"
+                className="flex size-full items-center justify-center font-mono text-xs font-bold uppercase tracking-[0.14em] text-ink-muted"
               >
                 {status === 'error' ? 'Immagine non riuscita' : 'Preparo l’immagine…'}
               </p>

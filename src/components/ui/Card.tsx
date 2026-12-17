@@ -12,7 +12,7 @@ interface CardProps {
 
 // Each variant has a warm tinted background that reads clearly on parchment
 const variantStyles: Record<string, string> = {
-  default: COLOR.paper,
+  default: COLOR.surface,
   primary: TONES.primary.soft,
   secondary: TONES.secondary.soft,
   violet: TONES.violet.soft
@@ -30,7 +30,7 @@ export default function Card({
   return (
     <Component
       onClick={onClick}
-      className={`border-[3px] border-plum p-4 text-left w-full
+      className={`border-[3px] border-line p-4 text-left w-full
         ${onClick ? 'cursor-pointer' : ''}
         ${className}`}
       style={{

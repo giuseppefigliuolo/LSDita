@@ -75,28 +75,28 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
     <section
       data-testid="manual-exercise"
       aria-label={name}
-      className={`rounded-[22px] border-2 border-plum px-4 pt-3.5 pb-4 text-plum transition-colors ${
-        state.done ? 'bg-paper shadow-[3px_3px_0_var(--color-plum)]' : 'border-dashed bg-cream'
+      className={`rounded-[22px] border-2 border-line px-4 pt-3.5 pb-4 text-ink transition-colors ${
+        state.done ? 'bg-surface shadow-[3px_3px_0_var(--color-shadow)]' : 'border-dashed bg-page'
       }`}
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-plum font-poster text-lg leading-none"
+          className="relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-line font-poster text-lg leading-none"
           style={{ backgroundColor: state.done ? getExerciseColor(index).bg : 'transparent' }}
         >
           {index + 1}
           {jumpsetWith && (
-            <span className="absolute -right-1.5 -bottom-1 rounded-full border-[1.5px] border-plum bg-mustard px-1 py-px font-mono text-[9px] font-bold leading-none">
+            <span className="absolute -right-1.5 -bottom-1 rounded-full border-[1.5px] border-line bg-mustard px-1 py-px font-mono text-[9px] font-bold leading-none">
               JS
             </span>
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className={`text-base font-extrabold leading-tight ${state.done ? '' : 'text-plum-muted line-through decoration-2'}`}>
+          <h3 className={`text-base font-extrabold leading-tight ${state.done ? '' : 'text-ink-muted line-through decoration-2'}`}>
             {name}
           </h3>
-          <p className="mt-0.5 text-[13px] text-plum-muted">
+          <p className="mt-0.5 text-[13px] text-ink-muted">
             {getExerciseTechLine(exercise)} · {getExerciseVolume(exercise)}
           </p>
           {jumpsetWith && <p className="mt-0.5 text-[12px] font-bold text-violet">⇄ jumpset con {jumpsetWith}</p>}
@@ -106,8 +106,8 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
           aria-pressed={state.done}
           aria-label={`${name}: ${state.done ? 'fatto' : 'saltato'}`}
           onClick={() => onChange({ ...state, done: !state.done })}
-          className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 border-plum px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.08em] narrow:size-8 narrow:justify-center narrow:p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-            state.done ? 'bg-pastel-mint shadow-[2px_2px_0_var(--color-plum)]' : 'bg-cream text-plum-muted'
+          className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-2 border-line px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.08em] narrow:size-8 narrow:justify-center narrow:p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+            state.done ? 'bg-pastel-mint shadow-[2px_2px_0_var(--color-shadow)]' : 'bg-page text-ink-muted'
           }`}
         >
           {state.done ? (
@@ -137,11 +137,11 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
                 role="radio"
                 aria-checked={selected}
                 onClick={() => switchAlternative(i === 1)}
-                className={`min-w-0 cursor-pointer rounded-2xl border-2 border-plum px-2 py-1.5 text-[13px] leading-tight focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-                  selected ? 'bg-pastel-butter font-extrabold shadow-[2px_2px_0_var(--color-plum)]' : 'bg-cream font-semibold'
+                className={`min-w-0 cursor-pointer rounded-2xl border-2 border-line px-2 py-1.5 text-[13px] leading-tight focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+                  selected ? 'bg-pastel-butter font-extrabold shadow-[2px_2px_0_var(--color-shadow)]' : 'bg-page font-semibold'
                 }`}
               >
-                {i === 1 && <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-plum-muted">oppure</span>}
+                {i === 1 && <span className="block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">oppure</span>}
                 {option.name}
               </button>
             )
@@ -159,11 +159,11 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
                   aria-expanded={openSet === i}
                   aria-label={`Serie ${i + 1}: ${kgText(set.kg)} kg per ${set.reps}`}
                   onClick={() => setOpenSet(openSet === i ? null : i)}
-                  className={`flex cursor-pointer items-baseline gap-1.5 rounded-full border-2 border-plum px-3 py-1.5 font-mono text-[13px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-                    openSet === i ? 'bg-pastel-butter shadow-[2px_2px_0_var(--color-plum)]' : 'bg-cream'
+                  className={`flex cursor-pointer items-baseline gap-1.5 rounded-full border-2 border-line px-3 py-1.5 font-mono text-[13px] font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+                    openSet === i ? 'bg-pastel-butter shadow-[2px_2px_0_var(--color-shadow)]' : 'bg-page'
                   }`}
                 >
-                  <span className="text-[10px] text-plum-muted">S{i + 1}</span>
+                  <span className="text-[10px] text-ink-muted">S{i + 1}</span>
                   {liftSetText(exercise, set.kg, set.reps)}
                 </button>
               </li>
@@ -173,7 +173,7 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
                 <button
                   type="button"
                   onClick={addSet}
-                  className="cursor-pointer rounded-full border-2 border-dashed border-plum px-3 py-1.5 font-mono text-[13px] font-bold text-plum-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+                  className="cursor-pointer rounded-full border-2 border-dashed border-line px-3 py-1.5 font-mono text-[13px] font-bold text-ink-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
                 >
                   + Serie
                 </button>
@@ -190,8 +190,8 @@ export default function ManualExerciseCard({ planned, index, state, onChange, on
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 flex flex-col items-center gap-3 border-t-2 border-dashed border-plum/40 pt-3" data-testid="manual-set-editor">
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">
+                <div className="mt-3 flex flex-col items-center gap-3 border-t-2 border-dashed border-line/40 pt-3" data-testid="manual-set-editor">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">
                     Serie {openSet + 1}
                     {touched.slice(openSet + 1).some((t) => !t) && openSet < state.sets.length - 1 ? ' · le successive la seguono' : ''}
                   </p>
@@ -271,12 +271,12 @@ function MiniStepper({
   incDisabled: boolean
 }) {
   const button =
-    'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-plum bg-cream font-mono text-lg font-bold shadow-[2px_2px_0_var(--color-plum)] disabled:cursor-default disabled:opacity-30 disabled:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet'
+    'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-line bg-page font-mono text-lg font-bold shadow-[2px_2px_0_var(--color-shadow)] disabled:cursor-default disabled:opacity-30 disabled:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet'
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
         <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{label}</p>
-        {hint && <p className="text-[12px] text-plum-muted">{hint}</p>}
+        {hint && <p className="text-[12px] text-ink-muted">{hint}</p>}
       </div>
       <button type="button" onClick={onDec} disabled={decDisabled} aria-label={`${name}: meno`} className={button}>
         −

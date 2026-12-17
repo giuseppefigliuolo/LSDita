@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useMotionValue, useTransform, animate as motionAnimate } from 'framer-motion'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, gloss, RADIUS, SHADOW } from '../../styles/tokens'
 
 interface Props {
   onClose: () => void
@@ -142,29 +142,29 @@ export default function BottomSheet({
       />
       <motion.div
         ref={sheetRef}
-        className="relative w-full max-w-lg overflow-hidden border-[3px] border-b-0 border-plum"
+        className="relative w-full max-w-lg overflow-hidden border-[3px] border-b-0 border-line"
         style={{
           maxHeight,
           borderRadius: RADIUS.sheetTop,
-          boxShadow: `0 -4px 0px ${COLOR.plum}, inset 0 2px 0 rgba(255,255,255,0.55)`,
+          boxShadow: `0 -4px 0px ${COLOR.shadow}, inset 0 2px 0 ${gloss(55)}`,
           y: dragY,
           scale: sheetScale,
           opacity: sheetOpacity
         }}
       >
-        <div ref={scrollRef} className="bg-cream overflow-y-auto overscroll-contain" style={{ maxHeight }}>
+        <div ref={scrollRef} className="bg-page overflow-y-auto overscroll-contain" style={{ maxHeight }}>
           <div
             ref={handleRef}
             className={
               dragFrom === 'handle'
-                ? 'sticky top-0 z-10 flex justify-center pt-3 pb-3 bg-cream cursor-grab active:cursor-grabbing touch-none'
-                : 'sticky top-0 z-10 flex justify-center pt-3 pb-2 bg-cream'
+                ? 'sticky top-0 z-10 flex justify-center pt-3 pb-3 bg-page cursor-grab active:cursor-grabbing touch-none'
+                : 'sticky top-0 z-10 flex justify-center pt-3 pb-2 bg-page'
             }
             style={dragFrom === 'handle' ? { touchAction: 'none' } : undefined}
           >
             <div
-              className="w-12 h-1.5 border-[1.5px] border-plum"
-              style={{ borderRadius: RADIUS.btnSm, backgroundColor: COLOR.cream, boxShadow: SHADOW.xxs }}
+              className="w-12 h-1.5 border-[1.5px] border-line"
+              style={{ borderRadius: RADIUS.btnSm, backgroundColor: COLOR.page, boxShadow: SHADOW.xxs }}
             />
           </div>
           {children(dismiss)}
@@ -177,13 +177,13 @@ export default function BottomSheet({
             aria-label="Chiudi"
             className="absolute top-3 right-3 z-20 w-9 h-9 flex items-center justify-center border-[2.5px] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
             style={{
-              borderColor: COLOR.plum,
-              backgroundColor: COLOR.paper,
+              borderColor: COLOR.line,
+              backgroundColor: COLOR.surface,
               borderRadius: RADIUS.backBtn,
               boxShadow: SHADOW.xs
             }}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>

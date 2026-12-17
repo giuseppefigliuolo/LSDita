@@ -1,10 +1,10 @@
 import { useRef, useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
+import { COLOR, gloss, RADIUS, SHADOW } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
 
-const INACTIVE_COLOR = COLOR.plumMuted
+const INACTIVE_COLOR = COLOR.inkMuted
 
 const ALL_TABS = [
   { path: '/', label: 'Home', icon: HomeIcon },
@@ -45,22 +45,22 @@ export default function BottomNav() {
       <div
         className="relative flex items-center h-16 max-w-lg mx-auto px-2 border-[3px]"
         style={{
-          backgroundColor: COLOR.paper,
-          borderColor: COLOR.plum,
+          backgroundColor: COLOR.surface,
+          borderColor: COLOR.line,
           borderRadius: RADIUS.nav,
           boxShadow: SHADOW.lg,
         }}
       >
         {blob !== null && (
           <motion.div
-            className="absolute inset-y-1 border-2 pointer-events-none"
+            className="fill-scope absolute inset-y-1 border-2 pointer-events-none"
             animate={{ left: blob.left, width: blob.width }}
             transition={{ type: 'spring', stiffness: 500, damping: 35 }}
             style={{
               backgroundColor: COLOR.mustard,
-              borderColor: COLOR.plum,
+              borderColor: COLOR.line,
               borderRadius: RADIUS.navIndicator,
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.5)',
+              boxShadow: `inset 0 1px 0 ${gloss(50)}`,
             }}
           />
         )}
@@ -81,7 +81,7 @@ export default function BottomNav() {
               </div>
               <span
                 className="relative z-10 whitespace-nowrap text-[11px] font-bold transition-colors"
-                style={{ color: isActive ? COLOR.plum : INACTIVE_COLOR }}
+                style={{ color: isActive ? COLOR.onFill : INACTIVE_COLOR }}
               >
                 {tab.label}
               </span>
@@ -100,7 +100,7 @@ function HomeIcon({ active }: { active: boolean }) {
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? COLOR.plum : INACTIVE_COLOR}
+      stroke={active ? COLOR.onFill : INACTIVE_COLOR}
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -118,7 +118,7 @@ function TimerIcon({ active }: { active: boolean }) {
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? COLOR.plum : INACTIVE_COLOR}
+      stroke={active ? COLOR.onFill : INACTIVE_COLOR}
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -137,8 +137,8 @@ function MountainIcon({ active }: { active: boolean }) {
       width="20"
       height="20"
       viewBox="0 0 24 24"
-      fill={active ? COLOR.plum : 'none'}
-      stroke={active ? COLOR.plum : INACTIVE_COLOR}
+      fill={active ? COLOR.onFill : 'none'}
+      stroke={active ? COLOR.onFill : INACTIVE_COLOR}
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -155,7 +155,7 @@ function ChartIcon({ active }: { active: boolean }) {
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? COLOR.plum : INACTIVE_COLOR}
+      stroke={active ? COLOR.onFill : INACTIVE_COLOR}
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -174,7 +174,7 @@ function SettingsIcon({ active }: { active: boolean }) {
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke={active ? COLOR.plum : INACTIVE_COLOR}
+      stroke={active ? COLOR.onFill : INACTIVE_COLOR}
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"

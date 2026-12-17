@@ -11,7 +11,7 @@ export default function DoneStamp({
   return (
     <motion.span
       aria-hidden="true"
-      className={`absolute ${className} h-[54px] w-[54px] rounded-full border-2 border-plum bg-mustard p-[3px] shadow-[2px_2px_0_var(--color-plum)]`}
+      className={`absolute ${className} h-[54px] w-[54px] rounded-full border-2 border-line bg-mustard p-[3px] shadow-[2px_2px_0_var(--color-shadow)]`}
       initial={
         reduceMotion
           ? { opacity: 0, scale: 1, rotate: -14 }
@@ -29,7 +29,7 @@ export default function DoneStamp({
           : { duration: 0.34, ease: [0.3, 1.6, 0.5, 1] }
       }
     >
-      <span className="flex h-full w-full items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-dashed border-plum font-poster text-[15px] leading-none text-plum">
+      <span className="flex h-full w-full items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-dashed border-line font-poster text-[15px] leading-none text-ink">
         Fatto
       </span>
     </motion.span>

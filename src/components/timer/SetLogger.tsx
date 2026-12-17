@@ -36,7 +36,7 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, own
       {(hint || onShowPlates) && (
         <div className="flex max-w-[360px] flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {hint && (
-            <p className="text-center text-balance font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">
+            <p className="text-center text-balance font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">
               {hint}
             </p>
           )}
@@ -45,7 +45,7 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, own
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onShowPlates}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-plum bg-paper px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-plum shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-line bg-surface px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink shadow-[2px_2px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
@@ -65,7 +65,7 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, own
                 whileTap={{ scale: 0.9 }}
                 onClick={() => onKgStepChange(nextKgStep(kgStep, ownKgStep))}
                 aria-label={`Passo dei chili: ${kgText(kgStep)}. Tocca per cambiarlo`}
-                className="-my-0.5 cursor-pointer whitespace-nowrap rounded-full border-[1.5px] border-plum bg-cream px-1.5 py-px font-mono text-[10px] font-bold uppercase tracking-[0.02em] text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+                className="-my-0.5 cursor-pointer whitespace-nowrap rounded-full border-[1.5px] border-line bg-page px-1.5 py-px font-mono text-[10px] font-bold uppercase tracking-[0.02em] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
               >
                 {/* "kg" goes on the narrowest phones: "±1,25 kg" would run under − and + */}
                 ±{kgText(kgStep)}
@@ -159,7 +159,7 @@ function Stepper({
   const round = (n: number) => Math.round(n * 100) / 100
   const text = draft ?? format(value)
   const button =
-    'flex size-10 narrow:size-9 shrink-0 cursor-pointer touch-none select-none items-center justify-center rounded-full border-2 border-plum bg-cream font-poster text-2xl leading-none text-plum disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet'
+    'flex size-10 narrow:size-9 shrink-0 cursor-pointer touch-none select-none items-center justify-center rounded-full border-2 border-line bg-page font-poster text-2xl leading-none text-ink disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet'
 
   // Hold −/+ to repeat: the latest value and step, read by the timer
   const latest = useRef({ value, step, onChange })
@@ -176,7 +176,7 @@ function Stepper({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-[22px] border-2 border-plum bg-paper px-1.5 py-1.5 shadow-[3px_3px_0_var(--color-plum)] narrow:px-1">
+    <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-[22px] border-2 border-line bg-surface px-1.5 py-1.5 shadow-[3px_3px_0_var(--color-shadow)] narrow:px-1">
       <RepeatButton
         className={button}
         aria-label={`${name}: meno ${format(step)}`}
@@ -203,10 +203,10 @@ function Stepper({
           onKeyDown={(e) => {
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
           }}
-          className="h-7 w-full min-w-0 bg-transparent text-center font-poster leading-none text-plum tabular-nums outline-none"
+          className="h-7 w-full min-w-0 bg-transparent text-center font-poster leading-none text-ink tabular-nums outline-none"
           style={{ fontSize: fitFontSize(text) }}
         />
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-plum-soft">{label}</span>
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">{label}</span>
       </div>
       <RepeatButton
         className={button}

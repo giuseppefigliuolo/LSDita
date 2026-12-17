@@ -179,7 +179,7 @@ export default function ManualLogPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream text-plum">
+    <div className="min-h-dvh bg-page text-ink">
       <header className="flex items-center gap-3 px-5 pt-4 pb-4 ios-app:pt-8">
         <IconButton onClick={leave} aria-label="Indietro">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -188,7 +188,7 @@ export default function ManualLogPage() {
         </IconButton>
         <div className="min-w-0 flex-1 text-center">
           <h1 className="font-poster text-[22px] leading-[1.1] narrow:text-[19px]">{editing ? 'Modifica la sessione' : 'Registra a mano'}</h1>
-          <p className="truncate text-[13px] font-semibold text-plum-muted">
+          <p className="truncate text-[13px] font-semibold text-ink-muted">
             {sessionLabel} · Settimana {week}
           </p>
         </div>
@@ -197,7 +197,7 @@ export default function ManualLogPage() {
       </header>
 
       <div className="mx-auto flex max-w-lg flex-col gap-7 px-5 pt-1" style={{ paddingBottom: barHeight + 24 }}>
-        <p className="text-[14px] leading-snug text-plum-soft">
+        <p className="text-[14px] leading-snug text-ink-soft">
           {editing
             ? 'Correggi giorno, chili, ripetizioni e serie: la sessione si aggiorna ovunque, Progressi e record compresi.'
             : 'Allenamento fatto senza telefono? Segna come è andato: conta come una sessione fatta col timer. Parte dal programma, cambia solo quello che è andato diversamente.'}
@@ -209,7 +209,7 @@ export default function ManualLogPage() {
           </h2>
           <DayChips chips={chips} value={date} onChange={setDate} max={today} labelledBy="log-date-title" />
           {outsideWeek && (
-            <p className="text-[13px] leading-snug text-plum-muted" data-testid="log-date-outside">
+            <p className="text-[13px] leading-snug text-ink-muted" data-testid="log-date-outside">
               È fuori dalla settimana {week}: la sessione resta comunque della settimana {week}.
             </p>
           )}
@@ -258,7 +258,7 @@ export default function ManualLogPage() {
           onChange={(e) => setNote(e.target.value)}
           aria-label="Note sull'allenamento"
           placeholder="Note sull'allenamento... (opzionale)"
-          className="min-h-[84px] w-full resize-none rounded-[18px] border-2 border-plum bg-paper px-3.5 py-3 text-[15px] leading-[1.4] text-plum placeholder:text-brown focus:shadow-[3px_3px_0_var(--color-plum)] focus:outline-none"
+          className="min-h-[84px] w-full resize-none rounded-[18px] border-2 border-line bg-surface px-3.5 py-3 text-[15px] leading-[1.4] text-ink placeholder:text-brown focus:shadow-[3px_3px_0_var(--color-shadow)] focus:outline-none"
         />
 
         {existing && (
@@ -272,7 +272,7 @@ export default function ManualLogPage() {
         )}
       </div>
 
-      <div ref={barRef} data-testid="manual-log-bar" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-safe-[14px]">
+      <div ref={barRef} data-testid="manual-log-bar" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-page px-5 pt-3.5 pb-safe-[14px]">
         <div className="mx-auto max-w-lg">
           <Button variant="primary" size="lg" fullWidth disabled={!anyDone} onClick={save} className="whitespace-nowrap narrow:px-4">
             {editing ? '✓ Salva le modifiche' : '✓ Salva la sessione'}

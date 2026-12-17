@@ -4,8 +4,8 @@ import type { WeekChange } from '../../utils/weekReport'
 const TONE: Record<WeekChange['tone'], string> = {
   up: 'bg-pastel-sage text-green-ink',
   down: 'bg-pastel-peach text-poster-red-ink',
-  same: 'bg-cream text-plum-soft',
-  new: 'bg-pastel-lavender text-plum-soft',
+  same: 'bg-page text-ink-soft',
+  new: 'bg-pastel-lavender text-ink-soft',
 }
 
 /**
@@ -17,7 +17,7 @@ export default function ChangePill({ change, className = '' }: { change: WeekCha
   return (
     <span
       data-testid="change-pill"
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[1.5px] border-plum px-2 py-0.5 font-mono text-[11px] font-bold leading-4 ${TONE[change.tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[1.5px] border-line px-2 py-0.5 font-mono text-[11px] font-bold leading-4 ${TONE[change.tone]} ${className}`}
     >
       {change.tone === 'same' ? (
         <>

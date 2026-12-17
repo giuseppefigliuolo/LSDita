@@ -76,7 +76,7 @@ export default function PtHomePlan({
             <>
               <p className={EYEBROW}>Ultima settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Scheda finita!</h2>
-              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
                 Hai chiuso l&apos;ultima settimana. Chiedi a {PT_NAME} la prossima scheda: intanto puoi rifare
                 le sessioni che vuoi.
               </p>
@@ -85,7 +85,7 @@ export default function PtHomePlan({
             <>
               <p className={EYEBROW}>Ultimo passo della scheda</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Progressione completata!</h2>
-              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
                 Hai fatto {steps ? `tutte e ${steps} le settimane` : 'tutte le settimane'} della scheda. Dalla
                 prossima si ripete l&apos;ultima, finché {PT_NAME} non ti dà la scheda nuova.
               </p>
@@ -94,7 +94,7 @@ export default function PtHomePlan({
             <>
               <p className={EYEBROW}>Questa settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Tutto fatto!</h2>
-              <p className="mt-1 text-[14px] font-semibold leading-snug text-plum-soft">
+              <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
                 {days.length === 1 ? 'La scheda è fatta' : `Tutte e ${days.length} le schede sono fatte`}. Ci vediamo
                 la settimana prossima.
               </p>
@@ -106,7 +106,7 @@ export default function PtHomePlan({
 
       <section className="flex flex-col gap-3" data-testid="pt-week">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-poster text-[24px] leading-tight text-plum">{title}</h2>
+          <h2 className="font-poster text-[24px] leading-tight text-ink">{title}</h2>
           {weekNav}
         </div>
         {subtitle}
@@ -129,8 +129,10 @@ export default function PtHomePlan({
 }
 
 /** The paper card of the Home: ink border, flat shadow */
-const CARD = 'rounded-[28px] border-2 border-plum bg-paper text-plum shadow-[4px_4px_0_var(--color-plum)]'
-const EYEBROW = 'font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-muted'
+const CARD = 'rounded-[28px] border-2 border-line bg-surface text-ink shadow-[4px_4px_0_var(--color-shadow)]'
+/** The "Oggi tocca a" card: raised, and the one place with the accent shadow (violet at night) */
+const TODAY_CARD = 'rounded-[28px] border-2 border-line bg-surface-raised text-ink shadow-[4px_4px_0_var(--color-shadow-accent)]'
+const EYEBROW = 'font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted'
 const FOCUS = 'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet'
 
 function dayLetter(day: TrainingDay, index: number): string {
@@ -183,12 +185,12 @@ function NextSession({
     <section
       data-testid="pt-next"
       aria-label={`${resume ? 'Da finire' : 'Oggi tocca a'} ${letter}: ${day.title}`}
-      className={`flex flex-col gap-4 p-[18px] narrow:p-3.5 ${CARD}`}
+      className={`flex flex-col gap-4 p-[18px] narrow:p-3.5 ${TODAY_CARD}`}
     >
       <div className="flex items-center gap-3.5 narrow:gap-3">
         <span
           aria-hidden
-          className={`flex h-20 w-[72px] shrink-0 -rotate-4 items-center justify-center rounded-[18px] border-2 border-plum font-poster text-[52px] leading-none shadow-[3px_3px_0_var(--color-plum)] ${dayPastel(index)}`}
+          className={`flex h-20 w-[72px] shrink-0 -rotate-4 items-center justify-center rounded-[18px] border-2 border-line font-poster text-[52px] leading-none shadow-[3px_3px_0_var(--color-shadow)] ${dayPastel(index)}`}
         >
           {letter}
         </span>
@@ -206,7 +208,7 @@ function NextSession({
           <button
             type="button"
             onClick={onOpenWarmup}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] border-2 border-dashed border-plum px-3 py-2.5 text-left transition-colors active:bg-cream ${FOCUS}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-[14px] border-2 border-dashed border-line px-3 py-2.5 text-left transition-colors active:bg-page ${FOCUS}`}
           >
             <FlameIcon className="size-5 shrink-0" />
             <span className="min-w-0 flex-1 text-[15px] font-bold leading-tight">Riscaldamento</span>
@@ -223,8 +225,8 @@ function NextSession({
             >
               <span
                 aria-hidden
-                className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] border-2 border-plum font-mono text-[12px] font-bold ${
-                  step.kind === 'jumpset' ? 'bg-pastel-peach' : 'bg-paper'
+                className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] border-2 border-line font-mono text-[12px] font-bold ${
+                  step.kind === 'jumpset' ? 'bg-pastel-peach' : 'bg-surface'
                 }`}
               >
                 {step.kind === 'jumpset' ? `J${step.number}` : String(step.position).padStart(2, '0')}
@@ -281,9 +283,9 @@ function DayTile({
       type="button"
       onClick={onOpen}
       aria-label={`${letter}: ${day.title}${isNext ? ', oggi' : ''}${done ? ', fatta' : status === 'partial' ? ', interrotta' : ''}`}
-      className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[18px] border-2 border-plum px-2.5 pt-2.5 pb-3 text-left text-plum ${FOCUS} ${dayPastel(index)} ${
+      className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[18px] border-2 border-line px-2.5 pt-2.5 pb-3 text-left text-ink ${FOCUS} ${dayPastel(index)} ${
         isNext
-          ? 'shadow-[3px_3px_0_var(--color-plum)] transition-[translate,box-shadow] duration-120 ease-out active:translate-[3px] active:shadow-none motion-reduce:transition-none'
+          ? 'shadow-[3px_3px_0_var(--color-shadow)] transition-[translate,box-shadow] duration-120 ease-out active:translate-[3px] active:shadow-none motion-reduce:transition-none'
           : ''
       }`}
     >
@@ -304,7 +306,7 @@ function DayTile({
           </span>
         )}
         {past && status === 'todo' && (
-          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-plum-muted">
+          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
             Da registrare?
           </span>
         )}

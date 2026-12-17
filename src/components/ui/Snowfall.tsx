@@ -53,7 +53,7 @@ function StarFlake({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="-12 -12 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" className="block">
       {arms.map((a) => (
-        <path key={`ink-${a}`} d={arm} transform={`rotate(${a})`} stroke={COLOR.plum} strokeWidth={3.6} />
+        <path key={`ink-${a}`} d={arm} transform={`rotate(${a})`} stroke={COLOR.line} strokeWidth={3.6} />
       ))}
       {arms.map((a) => (
         <path key={`paper-${a}`} d={arm} transform={`rotate(${a})`} stroke={COLOR.paper} strokeWidth={1.5} />
@@ -126,7 +126,7 @@ export default function Snowfall({ top, height, maxWidth = 560, count = 20, seed
               <StarFlake size={f.size} />
             ) : (
               <span
-                className="block rounded-full border-[1.5px] border-plum bg-paper"
+                className="block rounded-full border-[1.5px] border-line bg-surface"
                 style={{ width: f.size, height: f.size }}
               />
             )}

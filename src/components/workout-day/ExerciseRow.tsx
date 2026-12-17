@@ -27,12 +27,12 @@ export default function ExerciseRow({
     >
       <span
         aria-hidden="true"
-        className="relative flex size-[46px] shrink-0 items-center justify-center rounded-full border-2 border-plum font-poster text-xl leading-none"
+        className="fill-scope relative flex size-[46px] shrink-0 items-center justify-center rounded-full border-2 border-line font-poster text-xl leading-none"
         style={{ backgroundColor: getExerciseColor(index).bg }}
       >
         {index + 1}
         {jumpsetWith && (
-          <span className="absolute -right-1.5 -bottom-1 rounded-full border-[1.5px] border-plum bg-mustard px-1 py-px font-mono text-[9px] font-bold leading-none">
+          <span className="absolute -right-1.5 -bottom-1 rounded-full border-[1.5px] border-line bg-mustard px-1 py-px font-mono text-[9px] font-bold leading-none">
             JS
           </span>
         )}
@@ -41,7 +41,7 @@ export default function ExerciseRow({
         <span className="block text-base font-extrabold leading-tight">
           {exercise.name}
         </span>
-        <span className="mt-0.5 block text-[13px] text-plum-muted">
+        <span className="mt-0.5 block text-[13px] text-ink-muted">
           {getExerciseTechLine(exercise)}
         </span>
         {jumpsetWith && (
@@ -50,7 +50,7 @@ export default function ExerciseRow({
           </span>
         )}
         {exercise.alternative && (
-          <span className="mt-0.5 block text-[12px] font-bold text-plum-soft">
+          <span className="mt-0.5 block text-[12px] font-bold text-ink-soft">
             oppure {exercise.alternative.name} · {getExerciseVolume(exercise.alternative)}
           </span>
         )}

@@ -74,8 +74,8 @@ function DateChip({
       aria-hidden={ariaHidden}
       tabIndex={tabIndex}
       onClick={onClick}
-      className={`cursor-pointer whitespace-nowrap rounded-full border-2 border-plum px-3.5 py-2 text-[14px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-        selected ? 'bg-pastel-butter font-extrabold shadow-[2px_2px_0_var(--color-plum)]' : 'bg-paper font-semibold'
+      className={`cursor-pointer whitespace-nowrap rounded-full border-2 border-line px-3.5 py-2 text-[14px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+        selected ? 'bg-pastel-butter font-extrabold shadow-[2px_2px_0_var(--color-shadow)]' : 'bg-surface font-semibold'
       }`}
     >
       {children}

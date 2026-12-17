@@ -30,7 +30,7 @@ export default function NewRecordCelebration({
       testId="new-record-celebration"
       announcement={`Nuovo record! ${liftName}: ${kgText(set.kg)} chili per ${set.reps}, ${what}. Prima ${kgText(previous.kg)} chili per ${previous.reps}.`}
       speech={`Nuovo record! ${liftName}, ${kgText(set.kg)} kg per ${set.reps}`}
-      tone={{ bg: COLOR.mustard, text: COLOR.paper }}
+      tone={{ bg: COLOR.mustard, text: COLOR.onAccent }}
       tileLabel="Record"
       tileValue={value}
       // At most 48px ("85kg×8"), smaller to fit the tile ("102,5kg×10", a short phone's smaller tile)
@@ -40,7 +40,7 @@ export default function NewRecordCelebration({
       title={liftName}
       onClose={onClose}
     >
-      <span className="rounded-full border-2 border-plum bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
+      <span className="rounded-full border-2 border-line bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
         {what}
       </span>
       <ProgressionChip from={setLabel(previous)} to={value} testId="new-record-progression" />

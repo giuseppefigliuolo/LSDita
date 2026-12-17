@@ -14,7 +14,7 @@ interface Props {
   onClose: () => void
 }
 
-const SECTION_TITLE = 'mb-2.5 font-poster text-[20px] leading-tight text-plum'
+const SECTION_TITLE = 'mb-2.5 font-poster text-[20px] leading-tight text-ink'
 
 function ClimbRow({ climb }: { climb: Climb }) {
   const g = gradeTone(climb.grade)
@@ -22,17 +22,17 @@ function ClimbRow({ climb }: { climb: Climb }) {
   return (
     <li
       data-testid="day-climb"
-      className="flex items-stretch overflow-hidden border-[2.5px] border-plum bg-paper"
+      className="flex items-stretch overflow-hidden border-[2.5px] border-line bg-surface"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
     >
       <span
-        className="flex w-14 shrink-0 items-center justify-center border-r-2 border-plum font-timer text-base"
+        className="flex w-14 shrink-0 items-center justify-center border-r-2 border-line font-timer text-base"
         style={{ backgroundColor: g.bg, color: g.text, textShadow: posterOutline(1, 2) }}
       >
         {frenchGrade(climb.grade)}
       </span>
       <div className="min-w-0 flex-1 px-3 py-2.5">
-        <p className="truncate text-sm font-extrabold text-plum">{climb.name}</p>
+        <p className="truncate text-sm font-extrabold text-ink">{climb.name}</p>
         <p className="flex items-center gap-1 truncate text-xs text-brown">
           <span className="font-bold">{STYLE_LABELS[climb.style] ?? climb.style}</span>
           {climb.location && (
@@ -69,13 +69,13 @@ function EmptyDay({ day }: { day: CalendarDay }) {
     <div data-testid="day-empty" className="flex flex-col items-center px-4 py-6 text-center">
       <span
         aria-hidden="true"
-        className="mb-3 flex size-16 items-center justify-center rounded-full border-2 border-plum bg-pastel-lavender shadow-[3px_3px_0_var(--color-plum)]"
+        className="mb-3 flex size-16 items-center justify-center rounded-full border-2 border-line bg-pastel-lavender shadow-[3px_3px_0_var(--color-shadow)]"
       >
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         </svg>
       </span>
-      <p className="font-poster text-[22px] leading-tight text-plum">{copy.title}</p>
+      <p className="font-poster text-[22px] leading-tight text-ink">{copy.title}</p>
       <p className="mt-1 max-w-[260px] text-sm text-brown">{copy.body}</p>
     </div>
   )
@@ -92,11 +92,11 @@ export default function CalendarDaySheet({ day, notes, onClose }: Props) {
       {() => (
         <div data-testid="calendar-day-sheet" className="px-5 pb-safe-[28px]">
           <header className="mb-4 pr-12">
-            <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-plum-muted">
+            <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-ink-muted">
               {weekday}
               {day.isToday && <PosterPill variant="ink">Oggi</PosterPill>}
             </p>
-            <h2 className="font-poster text-[28px] leading-[1.1] text-plum">{rest.join(' ')}</h2>
+            <h2 className="font-poster text-[28px] leading-[1.1] text-ink">{rest.join(' ')}</h2>
           </header>
 
           {empty && <EmptyDay day={day} />}

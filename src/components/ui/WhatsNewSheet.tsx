@@ -29,26 +29,26 @@ function EntryCard({ entry, band, isCurrent }: { entry: ChangelogEntry; band: st
   return (
     <li
       data-testid="whats-new-entry"
-      className="overflow-hidden border-[2.5px] border-plum bg-paper"
+      className="overflow-hidden border-[2.5px] border-line bg-surface"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
     >
       <div
-        className="flex items-center justify-between gap-2 border-b-2 border-plum px-3.5 py-1.5"
+        className="fill-scope flex items-center justify-between gap-2 border-b-2 border-line px-3.5 py-1.5"
         style={{ backgroundColor: band }}
       >
-        <span className="font-mono text-[13px] font-bold tracking-[0.04em] text-plum">v{entry.version}</span>
+        <span className="font-mono text-[13px] font-bold tracking-[0.04em] text-ink">v{entry.version}</span>
         <span className="flex items-center gap-1.5">
           {isCurrent && <PosterPill variant="ink">Adesso</PosterPill>}
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-plum-soft">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-ink-soft">
             {formatDate(parseLocalDate(entry.date))}
           </span>
         </span>
       </div>
       <div className="px-3.5 pt-2.5 pb-3">
-        <h3 className="text-[16px] font-extrabold leading-snug text-plum">{entry.title}</h3>
+        <h3 className="text-[16px] font-extrabold leading-snug text-ink">{entry.title}</h3>
         <ul className="mt-2 space-y-1.5">
           {entry.items.map((item) => (
-            <li key={item} className="flex gap-2 text-[14px] leading-snug text-plum-soft">
+            <li key={item} className="flex gap-2 text-[14px] leading-snug text-ink-soft">
               <span aria-hidden="true" className="mt-px shrink-0 font-bold text-poster-red-ink">
                 ✺
               </span>
@@ -68,14 +68,14 @@ export default function WhatsNewSheet({ entries, current, mode, onClose }: Props
       {(dismiss) => (
         <section aria-labelledby="whats-new-title" data-testid="whats-new-sheet">
           <header className="relative isolate overflow-hidden px-5 pt-1 pb-4">
-            <Sunburst ray={COLOR.sun} base={COLOR.cream} size={300} center={{ top: 22, right: 34 }} />
+            <Sunburst ray={COLOR.sun} base={COLOR.page} size={300} center={{ top: 22, right: 34 }} />
             <PosterPill variant="ink" className="-rotate-2 shadow-[2px_2px_0_var(--color-mustard)]">
               {mode === 'history' ? '✺ Diario delle versioni' : '✺ Aggiornamento fatto'}
             </PosterPill>
-            <h2 id="whats-new-title" className="mt-3 font-poster text-[30px] leading-[1.15] text-plum">
+            <h2 id="whats-new-title" className="mt-3 font-poster text-[30px] leading-[1.15] text-ink">
               Novità della{' '}
               <span
-                className="inline-block -rotate-2 border-[2.5px] border-plum bg-mustard px-2 py-0.5 align-[0.12em] font-mono text-[20px] font-bold leading-none tracking-tight"
+                className="inline-block -rotate-2 border-[2.5px] border-line bg-mustard px-2 py-0.5 align-[0.12em] font-mono text-[20px] font-bold leading-none tracking-tight"
                 style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
               >
                 v{current}
@@ -95,7 +95,7 @@ export default function WhatsNewSheet({ entries, current, mode, onClose }: Props
             ))}
           </ol>
 
-          <div className="sticky bottom-0 z-10 border-t-2 border-dashed border-sand bg-cream px-5 pt-3 pb-safe-[1rem]">
+          <div className="sticky bottom-0 z-10 border-t-2 border-dashed border-sand bg-page px-5 pt-3 pb-safe-[1rem]">
             <Button size="lg" fullWidth onClick={dismiss}>
               Allez!
             </Button>

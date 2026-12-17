@@ -166,7 +166,7 @@ export default function TimedExerciseView({
             <button
               type="button"
               onClick={lastSet.onEdit}
-              className="cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 font-mono text-[13px] font-bold text-plum"
+              className="cursor-pointer rounded-full border-2 border-line bg-surface px-3 py-1 font-mono text-[13px] font-bold text-ink"
               data-testid="last-set"
             >
               {lastSet.text} ✎

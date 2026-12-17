@@ -21,7 +21,7 @@ export default function HangLoadsProgress({ workouts }: { workouts: CompletedWor
   if (histories.length === 0) return null
   return (
     <section className="mb-8" data-testid="hang-progress">
-      <h2 className="mb-1 font-poster text-[22px] leading-tight text-plum">Trave</h2>
+      <h2 className="mb-1 font-poster text-[22px] leading-tight text-ink">Trave</h2>
       <p className="mb-3 text-xs text-brown">
         Il carico dell&apos;ultima sessione di ogni presa, come l&apos;hai appeso, e in % del peso corporeo (PC) di
         quel giorno. La linea segue la %.
@@ -37,13 +37,13 @@ export default function HangLoadsProgress({ workouts }: { workouts: CompletedWor
           return (
             <li
               key={h.name}
-              className="flex items-center gap-3 border-[2.5px] border-plum bg-paper px-4 py-3"
+              className="flex items-center gap-3 border-[2.5px] border-line bg-surface px-4 py-3"
               style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
               data-testid="hang-row"
             >
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-plum">{h.name}</p>
-                <p className="mt-0.5 font-mono text-[13px] font-bold text-plum" data-testid="hang-row-load">
+                <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-ink">{h.name}</p>
+                <p className="mt-0.5 font-mono text-[13px] font-bold text-ink" data-testid="hang-row-load">
                   <span className="whitespace-nowrap">{formatLoadKg(last.total)} kg tot</span>
                   {lastPercent != null && (
                     <>
@@ -54,7 +54,7 @@ export default function HangLoadsProgress({ workouts }: { workouts: CompletedWor
                     </>
                   )}
                 </p>
-                <p className="mt-0.5 text-[11px] text-plum-muted">
+                <p className="mt-0.5 text-[11px] text-ink-muted">
                   {describeOffload(last.offload)} · {formatDayMonthIT(parseLocalDate(last.date))}
                   {last.planned != null && last.planned !== last.total && ` · ${describeAdjust(last.total - last.planned)}`}
                 </p>

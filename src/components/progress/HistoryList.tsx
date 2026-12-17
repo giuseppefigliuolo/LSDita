@@ -29,7 +29,7 @@ function WeekHeader({ week }: { week: HistoryWeek }) {
     >
       <span
         aria-hidden="true"
-        className="flex size-14 shrink-0 -rotate-3 flex-col items-center justify-center border-[2.5px] border-plum bg-sun text-plum"
+        className="flex size-14 shrink-0 -rotate-3 flex-col items-center justify-center border-[2.5px] border-line bg-sun text-ink"
         style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }}
       >
         <span className="font-mono text-[9px] font-bold uppercase leading-none tracking-[0.14em]">Sett.</span>
@@ -37,11 +37,11 @@ function WeekHeader({ week }: { week: HistoryWeek }) {
       </span>
       <span aria-hidden="true" className="min-w-0 flex-1">
         {week.dateRange && (
-          <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-plum-muted">
+          <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             {week.dateRange}
           </span>
         )}
-        <span className="block font-poster text-[19px] leading-[1.15] text-plum">{title}</span>
+        <span className="block font-poster text-[19px] leading-[1.15] text-ink">{title}</span>
       </span>
       <PosterPill variant={complete ? 'ink' : 'paper'} className="shrink-0">
         <span aria-hidden="true">{count}</span>
@@ -62,7 +62,7 @@ export default function HistoryList({ workouts, notes, program }: Props) {
 
   return (
     <section aria-labelledby="history-title" data-testid="history">
-      <h2 id="history-title" className="mb-3 font-poster text-[22px] leading-tight text-plum">
+      <h2 id="history-title" className="mb-3 font-poster text-[22px] leading-tight text-ink">
         Storico
       </h2>
       <div className="space-y-6">
@@ -89,7 +89,7 @@ export default function HistoryList({ workouts, notes, program }: Props) {
             type="button"
             onClick={() => setShowAll((v) => !v)}
             aria-expanded={showAll}
-            className="flex h-11 cursor-pointer items-center gap-1.5 border-2 border-plum bg-pastel-butter px-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="flex h-11 cursor-pointer items-center gap-1.5 border-2 border-line bg-pastel-butter px-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
             style={{ borderRadius: RADIUS.pill, boxShadow: SHADOW.sm }}
           >
             {showAll ? 'Mostra meno' : `Mostra tutto · ${hidden === 1 ? 'un’altra settimana' : `altre ${hidden} settimane`}`}

@@ -129,7 +129,7 @@ export default function ActiveWorkout() {
 
   if (!day) {
     return (
-      <div className="flex items-center justify-center min-h-dvh bg-cream">
+      <div className="flex items-center justify-center min-h-dvh bg-page">
         <p className="text-brown">Workout non trovato</p>
       </div>
     )
@@ -221,7 +221,7 @@ export default function ActiveWorkout() {
     // which lifts the action bar and shows the page background under it.
     <motion.div
       data-testid="workout-screen"
-      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] overflow-hidden overscroll-none bg-cream flex flex-col"
+      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] overflow-hidden overscroll-none bg-page flex flex-col"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -234,14 +234,14 @@ export default function ActiveWorkout() {
           <header className="flex items-center justify-between px-4 h-12">
             <button
               onClick={requestExit}
-              className="flex items-center justify-center w-9 h-9 rounded-full bg-paper/80 text-brown active:scale-95 transition-transform"
+              className="flex items-center justify-center w-9 h-9 rounded-full bg-surface/80 text-brown active:scale-95 transition-transform"
               aria-label="Chiudi"
             >
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                 <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
               </svg>
             </button>
-            <p className="text-xs text-plum-muted font-medium uppercase tracking-wider">
+            <p className="text-xs text-ink-muted font-medium uppercase tracking-wider">
               Settimana {week}
             </p>
             <MuteButton />
@@ -261,7 +261,7 @@ export default function ActiveWorkout() {
         completeExtra={
           weekComplete ? (
             <div
-              className="rounded-[22px] border-2 border-plum bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-plum)]"
+              className="night-card rounded-[22px] border-2 border-line bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-shadow)]"
               data-testid="week-complete"
             >
               <p className="font-poster text-[20px] leading-tight">
@@ -271,7 +271,7 @@ export default function ActiveWorkout() {
                     ? 'Progressione completata!'
                     : 'Scheda finita!'}
               </p>
-              <p className="mb-3 text-sm text-plum-soft">Manda il riepilogo al tuo PT</p>
+              <p className="mb-3 text-sm text-ink-soft">Manda il riepilogo al tuo PT</p>
               <ShareWeekButton
                 week={{
                   programId: selectedProgram,
