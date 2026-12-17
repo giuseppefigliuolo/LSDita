@@ -13,6 +13,8 @@ const server = {
   writes: [] as string[],
   /** The account's rows in user_programs; null: the table isn't there */
   programs: [] as string[] | null,
+  /** What rpc('is_admin') answers; an Error: the call fails */
+  admin: false as boolean | Error,
 }
 
 function stamp() {
@@ -80,6 +82,11 @@ function programsQuery() {
 
 const fakeClient = {
   from,
+  rpc: async (name: string) => {
+    if (name !== 'is_admin') return { data: null, error: { code: '42883' } }
+    if (server.admin instanceof Error) throw server.admin
+    return { data: server.admin, error: null }
+  },
   auth: {
     getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'a@b.it' } } } }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
@@ -147,6 +154,7 @@ beforeEach(() => {
   server.clock = 0
   server.writes = []
   server.programs = []
+  server.admin = false
   for (const k of Object.keys(listeners)) delete listeners[k]
   storage = memoryStorage()
   vi.stubGlobal('localStorage', storage.storage)
@@ -334,6 +342,27 @@ describe('cloud sync', () => {
       await sync.startCloudSync()
       await sync.signOut()
       expect(useAssignedProgramsStore.getState().programs).toEqual([])
+    })
+  })
+
+  describe('the admin', () => {
+    it('the admin’s account is told so; "Esci" forgets it', async () => {
+      server.admin = true
+      const { sync, useCloudStore } = await load()
+      await sync.startCloudSync()
+      await vi.advanceTimersByTimeAsync(10)
+      expect(useCloudStore.getState()).toMatchObject({ isAdmin: true, userId: 'u1' })
+      await sync.signOut()
+      expect(useCloudStore.getState()).toMatchObject({ isAdmin: false, userId: null })
+    })
+
+    it('anyone else, or a failed call: not the admin', async () => {
+      server.admin = new Error('network')
+      const { sync, useCloudStore } = await load()
+      await sync.startCloudSync()
+      await vi.advanceTimersByTimeAsync(10)
+      expect(useCloudStore.getState().isAdmin).toBe(false)
+      expect(useCloudStore.getState().status).toBe('synced')
     })
   })
 })

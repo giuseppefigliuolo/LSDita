@@ -21,7 +21,7 @@ function statusLine(status: CloudStatus, lastSyncedAt: string | null): { text: s
 /** Impostazioni › Account: the way in (after "Salta"), or who is signed in and how the sync is doing */
 export default function AccountSection() {
   const navigate = useNavigate()
-  const { status, email, lastSyncedAt } = useCloudStore()
+  const { status, email, lastSyncedAt, isAdmin } = useCloudStore()
 
   if (status === 'signedOut' || !email) {
     return (
@@ -70,6 +70,13 @@ export default function AccountSection() {
         </Button>
       </div>
       <p className="mt-3 text-xs text-ink-muted">Le foto delle misure restano solo su questo telefono.</p>
+      {isAdmin && (
+        <div className="mt-3 border-t-2 border-dashed border-line pt-3">
+          <Button size="sm" variant="secondary" onClick={() => navigate('/admin')}>
+            Gestisci la beta
+          </Button>
+        </div>
+      )}
     </Card>
   )
 }

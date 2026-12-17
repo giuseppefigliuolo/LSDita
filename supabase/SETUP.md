@@ -58,6 +58,28 @@ where program_id = 'margherita'
   and user_id = (select id from auth.users where email = 'someone@example.com');
 ```
 
+## The admin page
+
+Impostazioni › Account › **Gestisci la beta**, for the admin only: every
+account with its programs and activity, programs to tick, invites, "Togli
+dalla beta". Set up once:
+
+1. **SQL Editor**: run `supabase/admin.sql`, then make yourself the admin:
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'you@example.com' on conflict do nothing;
+   ```
+2. **Edge Functions › Deploy a new function › Via Editor**: name it
+   `admin-users`, paste `supabase/functions/admin-users/index.ts`, deploy.
+   Leave "Verify JWT" on. It uses the project's own secret key, which
+   Supabase hands to the function: nothing to set, nothing to copy.
+3. Open the app signed in as yourself: the button shows in Impostazioni ›
+   Account (after a relaunch).
+
+"Togli dalla beta" is a ban, not a deletion: the account can't sign in or
+save, its data stays, "Riammetti" undoes it. Deleting an account for good
+stays in Authentication › Users.
+
 ## Undoing an overwrite
 
 Every update of a `user_data` row copies the previous version into

@@ -31,6 +31,7 @@ import { useBodyStore } from '../store/useBodyStore'
 import { useFallStore } from '../store/useFallStore'
 import { useAssignedProgramsStore } from '../store/useAssignedProgramsStore'
 import { enforceProgramAccess, fetchAssignments } from './programAssignments'
+import { fetchIsAdmin } from './admin'
 
 const TABLE = 'user_data'
 /** A change goes up this long after the last one */
@@ -333,16 +334,20 @@ export async function startCloudSync(): Promise<void> {
     const user = data.session?.user
     if (!user) {
       started = false
-      useCloudStore.setState({ status: 'signedOut', email: null })
+      useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false })
       return
     }
     userId = user.id
-    useCloudStore.setState({ email: user.email ?? null })
+    useCloudStore.setState({ email: user.email ?? null, userId: user.id })
+    // Alongside the sync: only the admin's Impostazioni changes with it
+    void fetchIsAdmin().then((isAdmin) => {
+      if (userId === user.id) useCloudStore.setState({ isAdmin })
+    })
     const { data: listener } = client.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
         useAssignedProgramsStore.getState().clear()
         stop()
-        useCloudStore.setState({ status: 'signedOut', email: null, question: null })
+        useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false, question: null })
       }
     })
     stops.push(() => listener.subscription.unsubscribe())
@@ -364,7 +369,7 @@ export async function signOut(): Promise<void> {
   // Without an account every program is there again
   useAssignedProgramsStore.getState().clear()
   stop()
-  useCloudStore.setState({ status: 'signedOut', email: null, question: null, lastSyncedAt: null })
+  useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false, question: null, lastSyncedAt: null })
 }
 
 /** Test hook: forget the module's state between unit tests */
