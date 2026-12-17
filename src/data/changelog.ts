@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.42.0',
+    date: '2026-12-17',
+    title: 'Tutte le pagine con lo stile della Home',
+    items: [
+      'Timer, Progressi, Logbook e Impostazioni hanno il titolo grande come la Home, con l\'etichetta sopra.',
+      'Riscaldamento, Test e Bilancio hanno in alto lo stesso tasto indietro e titolo centrato della pagina sessione.',
+      'Anche i titoli di sezioni e finestre usano il font della Home.',
+    ],
+  },
+  {
     version: '1.41.1',
     date: '2026-12-17',
     title: 'Il tema notte prende colore',

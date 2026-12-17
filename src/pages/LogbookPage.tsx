@@ -95,20 +95,17 @@ export default function LogbookPage() {
 
   return (
     <motion.div
-      className="px-4 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
+      className="px-5 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
       <div className="flex items-end justify-between mb-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             Il tuo logbook
           </p>
-          <h1
-            className="text-3xl flex items-baseline gap-2"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
+          <h1 className="mt-1 flex items-baseline gap-2 font-poster text-[30px] leading-[1.1] text-ink narrow:text-[26px]">
             Climbs
             <span className="text-base text-poster-red-ink">·{climbs.length}</span>
           </h1>
@@ -414,8 +411,7 @@ function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Falesia</p>
           <h2
-            className="text-2xl leading-tight text-ink [overflow-wrap:anywhere]"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="mt-0.5 font-poster text-[22px] leading-tight text-ink [overflow-wrap:anywhere]"
           >
             {crag.name}
           </h2>

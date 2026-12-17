@@ -22,6 +22,7 @@ import { registerTap } from '../utils/picasass'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useSessionProgressStore } from '../store/useSessionProgressStore'
 import { PT_NAME } from '../components/pt/brand'
+import PageTitle from '../components/ui/PageTitle'
 
 // Loaded (with its photo) only when someone finds it
 const PicasassTour = lazy(() => import('../components/PicasassTour'))
@@ -62,15 +63,14 @@ export default function SettingsPage() {
 
   return (
     <motion.div
-      className="px-4 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
+      className="px-5 pt-6 pb-6 max-w-lg mx-auto ios-app:pt-8"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <h1 className="text-3xl mb-1" style={{ fontFamily: 'var(--font-display)' }}>
+      <PageTitle eyebrow="La tua app" subtitle="Personalizza la tua esperienza">
         Impostazioni
-      </h1>
-      <p className="text-brown text-sm mb-6">Personalizza la tua esperienza</p>
+      </PageTitle>
 
       <div className="space-y-6">
         <SettingsSection title="Modalità">

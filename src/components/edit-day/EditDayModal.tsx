@@ -67,8 +67,7 @@ export default function EditDayModal({ day, weekNumber, programId, onClose }: Pr
       {(dismiss) => (
         <div className="px-5 pb-8">
           <h2
-            className="text-lg font-bold text-ink text-center mb-1"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="font-poster text-[22px] leading-tight text-ink text-center mb-1"
           >
             Modifica giornata
           </h2>
