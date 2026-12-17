@@ -55,6 +55,67 @@ export function warmupKind(
   return 'standard'
 }
 
+/**
+ * The muscle group a lift works the most. Arms are two groups (a curl
+ * doesn't warm up a push down); the core and the forearms never warm
+ * anything up.
+ */
+export type MuscleGroup = 'dorso' | 'petto' | 'spalle' | 'gambe' | 'bicipiti' | 'tricipiti' | 'core' | 'avambracci'
+
+/** Checked in this order: the first match wins ("leg curl" is legs, "curl alla lat machine" biceps) */
+const MUSCLE_GROUPS: [MuscleGroup, RegExp][] = [
+  ['core', /leg.?raise|ginocchia al petto|russian twist|crunch|plank|addominal/i],
+  ['avambracci', /polso|wrist/i],
+  [
+    'gambe',
+    /squat|affond|lunge|stacc|deadlift|rdl|leg.?(press|ext|curl)|hip.?thrust|glute|calf|polpacc|pistol|hyperextension|good.?morning/i,
+  ],
+  ['bicipiti', /curl|bicip/i],
+  ['tricipiti', /push.?down|tricip|tricep|kickback|french|bench.?dip/i],
+  ['spalle', /alzat|raise|delt|shoulder|military|lento avanti|arnold|face.?pull/i],
+  ['dorso', /trazion|pull.?up|chin.?up|lat.?machine|pulldown|rematore|row|pulley|pullover/i],
+  ['petto', /panca|bench|spint|press|push.?up|piegament|dip|croci|fly|chest/i],
+]
+
+/** The muscle group of a lift, by name or drawing; null when it can't tell */
+export function muscleGroup(exercise: Pick<Exercise, 'name' | 'illustration'>): MuscleGroup | null {
+  const text = `${exercise.name} ${exercise.illustration}`
+  return MUSCLE_GROUPS.find(([, re]) => re.test(text))?.[0] ?? null
+}
+
+/** How much a kind of lift warms up its muscles: a light lift doesn't ready them for a heavy one */
+const KIND_RANK: Record<WarmupKind, number> = { light: 1, standard: 2, ballast: 2, heavy: 3 }
+
+/** The kind a lift would warm up as, logged or not (a bodyweight pull-up warms the back up too) */
+function liftKind(exercise: Pick<Exercise, 'type' | 'equipment' | 'name' | 'illustration'>): WarmupKind | null {
+  if (exercise.type !== 'reps' || exercise.equipment === 'hangboard') return null
+  if (exercise.equipment === 'pull_up_bar') return 'ballast'
+  if (ONE_JOINT.test(`${exercise.name} ${exercise.illustration}`)) return 'light'
+  return exercise.equipment === 'barbell' ? 'heavy' : 'standard'
+}
+
+/**
+ * The lift done earlier in the session that already warmed up the muscles of
+ * `exercise`, so it needs no warm-up of its own: same muscle group and at
+ * least as demanding (pull-ups → lat machine or rows, lat machine →
+ * pullover; never lateral raises → shoulder press, nor leg curls → squats).
+ * Core and forearms don't count.
+ */
+export function warmedUpBy<T extends Pick<Exercise, 'type' | 'equipment' | 'name' | 'illustration'>>(
+  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration'>,
+  done: readonly T[],
+): T | null {
+  const kind = warmupKind(exercise)
+  const group = muscleGroup(exercise)
+  if (!kind || !group || group === 'core' || group === 'avambracci') return null
+  return (
+    done.find((d) => {
+      const dKind = liftKind(d)
+      return dKind != null && muscleGroup(d) === group && KIND_RANK[dKind] >= KIND_RANK[kind]
+    }) ?? null
+  )
+}
+
 type Ramp = { percent: number; reps: number }[]
 
 /** The ramps, as a share of the first set's kilos */

@@ -39,7 +39,7 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
   onLog: (set: LoggedSet) => void
   /** Saves drop or mini-set `index` (1-based) of this set */
   onLogExtra: (index: number, set: LoggedSet) => void
-  /** What follows with no rest, e.g. "poi subito Spinte con manubri" (a jumpset) */
+  /** What follows this set in a jumpset, e.g. "poi Spinte con manubri" */
   then?: string
   /** The × during a drop or mini-set: the set is already logged, only the whole exercise can go */
   onSkipWholeExercise?: () => void

@@ -360,9 +360,9 @@ export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd 
 
   /**
    * A set of a jumpset exercise is done (or the exercise is over: skipped
-   * sets count as done). From the first exercise of the pair it goes
-   * straight to the second; otherwise it rests, then goes to the partner's
-   * next set, this exercise's next set, or past the pair.
+   * sets count as done). It rests (a minute from the first exercise of the
+   * pair to the second, the set rest otherwise; "Salta" cuts it), then goes
+   * to the partner's next set, this exercise's next set, or past the pair.
    */
   const completeJumpsetSet = useCallback(
     (setsDone: number) => {
@@ -375,7 +375,7 @@ export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd 
         startJumpsetStep(next, `Subito ${exercises[next.index].name}, serie ${next.set}.`, true)
       } else if (next) {
         setPendingStep(next)
-        const rest = describeSetRest(exercise.restBetweenSets)
+        const rest = describeSetRest(next.restSeconds ?? exercise.restBetweenSets)
         speak(next.index === exerciseIndex ? rest : `${rest}. Poi ${exercises[next.index].name}`)
         setPhase('set_rest')
       } else {
@@ -531,7 +531,8 @@ export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd 
       timerStart(exercise.restBetweenReps)
       lastCountdownRef.current = 0
     } else if (phase === 'set_rest') {
-      timerStart(exercise.restBetweenSets)
+      // A jumpset's rest from A to B is shorter than the set rest
+      timerStart(pendingStep?.restSeconds ?? exercise.restBetweenSets)
       lastCountdownRef.current = 0
     }
   }, [
@@ -543,6 +544,7 @@ export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd 
     isRepsExercise,
     countdownDuration,
     timerStart,
+    pendingStep,
   ])
 
   useEffect(() => {

@@ -76,7 +76,8 @@ export interface Exercise {
   kgStep?: number
   /**
    * Done as a jumpset with the exercise next to it that has the same key:
-   * one set of each in turn, each followed by its own rest.
+   * one set of each in turn, a minute's rest between the two, the set rest
+   * after the second.
    */
   jumpset?: string
   /** "Oppure": an exercise that can be done in place of this one */

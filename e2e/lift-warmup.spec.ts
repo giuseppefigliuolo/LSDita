@@ -232,9 +232,10 @@ test('a jumpset warms up like a jumpset: a set of each, no rest between, then th
   await page.getByRole('button', { name: 'Riscaldamento 4 fatto' }).click()
   await page.getByRole('button', { name: 'Vai subito' }).click()
 
-  // Set 1 of the pull-ups, then the dumbbells' set 1 with no warm-up of their own
+  // Set 1 of the pull-ups, a minute's rest, then the dumbbells' set 1 with no warm-up of their own
   await expect(kg(page)).toHaveValue('10')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
+  await page.getByLabel('Salta timer').click()
   await expect(title('Spinte con manubri')).toBeVisible()
   await expect(kg(page)).toHaveValue('24')
   await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
@@ -244,6 +245,44 @@ test('a jumpset warms up like a jumpset: a set of each, no rest between, then th
   await page.getByRole('button', { name: /Salta/ }).first().click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Trazioni zavorrate' })).toBeVisible()
   await expect(kg(page)).toHaveValue('10')
+  await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
+})
+
+test('after the pull-ups the lat machine is already warm: no warm-up, unless switched back on', async ({ page }) => {
+  // Day A cut down to one set of pull-ups (out of their jumpset) and the lat machine of day B
+  const a = CARD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'a')
+  const b = CARD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'b')
+  const pullUps = { ...a.exercises.find((e: { track?: string }) => e.track === 'gc-trazioni'), sets: 1, jumpset: undefined }
+  const lat = b.exercises.find((e: { track?: string }) => e.track === 'gc-lat-machine')
+  await pt(page, { dayOverrides: { 'chiurazzi_ottobre:1:a': { ...a, exercises: [pullUps, lat] } } })
+  await page.goto('#/workout/1/a/active')
+
+  // The pull-ups warm up as always
+  await expect(page.getByTestId('warmup-plan')).toContainText('corpo libero × 5')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await page.getByRole('button', { name: 'Salta riscaldamento' }).click()
+  await page.getByRole('button', { name: 'Serie fatta' }).click()
+  await page.getByRole('button', { name: 'Passa al prossimo esercizio' }).click()
+
+  // The lat machine: same muscles, already warm
+  await expect(page.getByRole('heading', { name: 'Lat machine' })).toBeVisible()
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan).toContainText('Già caldo dopo Trazioni zavorrate: parti dalla prima serie')
+  const toggle = plan.getByRole('switch', { name: 'Riscaldamento' })
+  await expect(toggle).not.toBeChecked()
+
+  // Back on for this time only: not remembered as a choice
+  await toggle.click()
+  await expect(toggle).toBeChecked()
+  await expect(plan).toContainText('poi la prima serie, 90 kg × 5')
+  expect(await warmupOff(page)).toEqual([])
+  // And off again
+  await toggle.click()
+  await expect(toggle).not.toBeChecked()
+  expect(await warmupOff(page)).toEqual([])
+
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(kg(page)).toHaveValue('90')
   await expect(page.getByTestId('warmup-dots')).toHaveCount(0)
 })
 

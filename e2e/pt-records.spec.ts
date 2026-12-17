@@ -67,7 +67,8 @@ test('a record on the 4th day of a lift shows its kilos with the unit', async ({
 test('no record in the first 3 days of a lift, however long ago the first one was', async ({ page }) => {
   // A try-out session two months ago and one last week: today is only the 3rd day
   await beatLastTime(page, ['2026-10-07', '2026-12-02'])
-  // On to the jumpset partner, no poster
+  // On to the jumpset partner after its minute's rest, no poster
+  await page.getByLabel('Salta timer').click()
   await expect(page.getByText('Spinte con manubri').first()).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Chili' })).toHaveValue('24')
   expect(await sawRecord(page)).toBe(false)

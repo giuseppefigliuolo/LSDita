@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.47.0',
+    date: '2026-12-17',
+    title: 'Un minuto nel jumpset, niente riscaldamento a muscoli caldi',
+    items: [
+      'Nel jumpset ora c\'è un minuto di recupero anche tra il primo e il secondo esercizio: se non ti serve, tocca "Salta".',
+      'Dopo le trazioni la lat machine o il rematore partono senza riscaldamento: gli stessi muscoli sono già caldi.',
+      'Lo vedi nell\'anteprima, "Già caldo dopo…": se vuoi farlo lo stesso, riaccendi l\'interruttore.',
+    ],
+  },
+  {
     version: '1.46.0',
     date: '2026-12-17',
     title: 'Dietro le quinte della beta',

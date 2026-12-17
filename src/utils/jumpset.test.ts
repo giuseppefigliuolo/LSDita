@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getBlock, getIndexAfter, getJumpsetPartner, getNextJumpsetStep, moveBlock } from './jumpset'
+import { getBlock, getIndexAfter, getJumpsetPartner, getNextJumpsetStep, JUMPSET_REST, moveBlock } from './jumpset'
 
-const ex = (jumpset?: string, sets = 3) => ({ jumpset, sets })
+const ex = (jumpset?: string, sets = 3, restBetweenSets = 0) => ({ jumpset, sets, restBetweenSets })
 
 describe('getJumpsetPartner', () => {
   it('pairs two neighbours with the same key', () => {
@@ -40,10 +40,26 @@ describe('getNextJumpsetStep', () => {
   const list = [ex('a', 3), ex('a', 3)]
   const sets = (i: number) => list[i].sets
 
-  it('alternates A1 → B1, rest, A2 → B2 …', () => {
+  it('alternates A1 → B1, rest, A2 → B2 … (straight to B with no set rest)', () => {
     expect(getNextJumpsetStep(list, 0, sets, { 0: 1 })).toEqual({ index: 1, set: 1, rest: false })
     expect(getNextJumpsetStep(list, 1, sets, { 0: 1, 1: 1 })).toEqual({ index: 0, set: 2, rest: true })
     expect(getNextJumpsetStep(list, 0, sets, { 0: 2, 1: 1 })).toEqual({ index: 1, set: 2, rest: false })
+  })
+
+  it('rests a minute from A to B, the set rest from B back to A', () => {
+    const gym = [{ jumpset: 'a', sets: 3, restBetweenSets: 120 }, { jumpset: 'a', sets: 3, restBetweenSets: 120 }]
+    const s = (i: number) => gym[i].sets
+    expect(JUMPSET_REST).toBe(60)
+    expect(getNextJumpsetStep(gym, 0, s, { 0: 1 })).toEqual({ index: 1, set: 1, rest: true, restSeconds: 60 })
+    // Back to A: no restSeconds, the exercise's own set rest
+    expect(getNextJumpsetStep(gym, 1, s, { 0: 1, 1: 1 })).toEqual({ index: 0, set: 2, rest: true })
+  })
+
+  it('never rests longer from A to B than the set rest, none when that is 0', () => {
+    const short = [{ jumpset: 'a', sets: 2, restBetweenSets: 45 }, { jumpset: 'a', sets: 2, restBetweenSets: 45 }]
+    expect(getNextJumpsetStep(short, 0, (i) => short[i].sets, { 0: 1 })).toEqual({ index: 1, set: 1, rest: true, restSeconds: 45 })
+    // No set rest at all: straight to B, as before
+    expect(getNextJumpsetStep(list, 0, sets, { 0: 1 })).toEqual({ index: 1, set: 1, rest: false })
   })
 
   it('ends after the last set of both', () => {
