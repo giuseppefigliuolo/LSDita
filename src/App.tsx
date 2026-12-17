@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import { PAGE_ROUTES, type PageRoute } from './pages/pageRoutes'
 import AppUpdater from './components/ui/AppUpdater'
 import WhatsNew from './components/ui/WhatsNew'
+import AnniversaryParty from './components/AnniversaryParty'
 import { ConfettiLayer } from './components/ui/Confetti'
 import { useSettingsStore } from './store/useSettingsStore'
 import { PT_TITLE } from './components/pt/brand'
@@ -50,6 +51,7 @@ export default function App() {
       </PageSuspense>
       <AppUpdater />
       <WhatsNew />
+      <AnniversaryParty />
       <ConfettiLayer />
       {syncQuestion && (
         <Suspense fallback={null}>

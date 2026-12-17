@@ -18,10 +18,30 @@ const changelogJson = (): Plugin => ({
   },
 })
 
+/** A library's files in node_modules, by package name */
+const libs = (...names: string[]) => new RegExp(`[\\\\/]node_modules[\\\\/](${names.join('|')})[\\\\/]`)
+
 export default defineConfig({
   base: '/LSDita/',
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(pkg.version),
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        // The big libraries get chunks of their own (Rolldown's manualChunks):
+        // their hashed names change only when the libraries do, so after a
+        // deploy the phone downloads the app's code again, not React. The PWA
+        // still precaches them with everything else (globPatterns).
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: libs('react', 'react-dom', 'scheduler'), priority: 3 },
+            { name: 'vendor-router', test: libs('react-router', 'react-router-dom', 'cookie', 'set-cookie-parser'), priority: 2 },
+            { name: 'vendor-motion', test: libs('framer-motion', 'motion-dom', 'motion-utils'), priority: 1 },
+          ],
+        },
+      },
+    },
   },
   plugins: [
     react(),
