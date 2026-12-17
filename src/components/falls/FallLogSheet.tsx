@@ -165,7 +165,7 @@ export default function FallLogSheet({
           </Question>
 
           {after && (
-            <p className="rounded-2xl border-2 border-line bg-pastel-lavender px-4 py-3 text-[14px] leading-snug" data-testid="fall-next">
+            <p className="night-card rounded-2xl border-2 border-line bg-pastel-lavender px-4 py-3 text-[14px] leading-snug" data-testid="fall-next">
               La prossima volta: <span className="font-extrabold">livello {after.level}</span> · {fallLevel(after.level).title}
             </p>
           )}

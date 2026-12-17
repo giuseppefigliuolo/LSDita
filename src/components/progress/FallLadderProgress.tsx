@@ -50,7 +50,7 @@ export default function FallLadderProgress({ program, programId }: { program: Tr
       </p>
 
       <div
-        className="border-[2.5px] border-line bg-pastel-lavender px-4 py-3"
+        className="night-card border-[2.5px] border-line bg-pastel-lavender px-4 py-3"
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       >
         <p className="text-sm text-ink" data-testid="fall-progress-next">

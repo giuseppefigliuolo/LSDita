@@ -123,7 +123,7 @@ export default function ProgramReportPage() {
         {report.next.length > 0 && (
           <section className="mb-6" data-testid="report-next">
             <h2 className="mb-2 font-poster text-[22px] leading-tight text-ink">E adesso</h2>
-            <ul className="space-y-2 border-[2.5px] border-line bg-pastel-lavender px-4 py-3" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}>
+            <ul className="night-card space-y-2 border-[2.5px] border-line bg-pastel-lavender px-4 py-3" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}>
               {report.next.map((n) => (
                 <li key={n} className="flex gap-2 text-sm leading-snug text-ink">
                   <span aria-hidden="true">→</span>

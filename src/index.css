@@ -36,6 +36,17 @@
   --color-shadow:           #3B1746;   /* flat offset shadows, poster lettering outline */
   --color-shadow-accent:    #3B1746;   /* only the Home "Oggi" card */
   --color-gloss:            #FFFFFF;   /* the inset highlight along a card's top edge */
+  --color-today:            #3B1746;   /* today's number in the Progressi calendar */
+  --color-on-today:         #FDF5E4;
+  --color-switch-on:        var(--color-poster-red);   /* Switch track, on and off */
+  --color-switch-off:       var(--color-page);
+  --color-knob-on:          var(--color-surface);
+  --color-knob-off:         color-mix(in oklab, #4B2A52 40%, transparent);
+  --color-focus:            #7B3A9E;   /* focus rings (the day violet) */
+  --color-choice:           var(--color-page);   /* option buttons (Tema, Recuperi in), not picked */
+  --color-choice-picked:    color-mix(in oklab, #E2572B 10%, transparent);
+  --color-choice-ink:       var(--color-poster-red-ink);   /* the picked option's text, hint included (5.8:1) */
+  --color-choice-hint:      color-mix(in srgb, #3B1746 80%, transparent);   /* an option's hint, not picked */
 
   /* Poster accents */
   --color-mustard:          #E9B425;   /* gold accent: active nav, stars, highlights */
@@ -101,6 +112,18 @@
   --color-shadow:           #0B0510;
   --color-shadow-accent:    #7A3B9B;
   --color-gloss:            color-mix(in srgb, #F4E7C5 30%, transparent);
+  --color-today:            #FFC93A;   /* like the active nav item: 12.2:1 with on-fill */
+  --color-on-today:         #1A0D20;
+  --color-switch-on:        #9FD8D0;
+  --color-switch-off:       var(--color-surface);
+  --color-knob-on:          #1A0D20;
+  --color-knob-off:         #A98FB5;
+  --color-focus:            #FFC93A;
+  --color-choice:           var(--color-surface);
+  --color-choice-picked:    var(--color-surface-raised);
+  --color-choice-ink:       var(--color-poster-red);   /* 5.5:1 on the raised surface */
+  --color-choice-hint:      #A98FB5;
+  --focus-ring:             2px;
   --color-sand:             #4A2E55;   /* dividers and sunken wells */
   --color-sun:              #2E1838;   /* sunburst rays on the page */
 
@@ -163,6 +186,57 @@
   }
 }
 
+/* Big cards with a light fill (Il bilancio, Si parte, the lavender boxes…) are
+   the brightest thing on a dark screen: at night they turn into a raised
+   surface, their colour kept as a 6px band along the top and on the small
+   label above the title (.night-eyebrow). Chips, badges and buttons stay full. */
+.night-card {
+  --card-accent: var(--color-pastel-lavender);
+}
+.night-card.bg-pastel-butter { --card-accent: var(--color-mustard); }   /* 9.3:1 on the raised surface */
+.night-card.bg-pastel-peach { --card-accent: var(--color-pastel-peach); }
+.night-card.bg-pastel-mint { --card-accent: var(--color-pastel-mint); }
+.night-card.bg-pastel-sage { --card-accent: var(--color-pastel-sage); }
+
+:root[data-theme="dark"] .night-card.night-card {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-line);
+  /* Text as on any night surface: the fill's dark text doesn't apply here */
+  --color-ink:              #F4E7C5;
+  --color-ink-soft:         #A98FB5;
+  --color-ink-muted:        #A98FB5;
+  --color-brown:            #D4B48C;
+  --color-on-plum:          #F4E7C5;
+  --color-poster-red-ink:   #FF8F63;
+  --color-mustard-ink:      #FFC93A;
+  --color-teal-ink:         #3FD0C8;
+  --color-green-ink:        #8CCB4A;
+}
+:root[data-theme="dark"] .night-card.night-card :where(*) {
+  --color-violet:           #C08BE0;
+  --color-danger:           #FF6B5E;
+}
+:root[data-theme="dark"] .night-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background-color: var(--card-accent);
+  pointer-events: none;
+  z-index: 1;
+}
+:root[data-theme="dark"] .night-card .night-eyebrow {
+  color: var(--card-accent);
+}
+
+/* The LSDITA logo (a PNG, left as it is): a cream rim and a dark drop at
+   night, so its plum half doesn't sink into the background */
+:root[data-theme="dark"] .logo-night {
+  filter: drop-shadow(0 0 1.5px #F4E7C5) drop-shadow(3px 3px 0 #0B0510);
+}
+
 /* The big background daisies (Layout) glow softer at night */
 :root[data-theme="dark"] .decor {
   filter: brightness(0.6) saturate(0.85);
@@ -191,6 +265,7 @@
 
 :root {
   color-scheme: light;
+  --focus-ring: 3px;   /* focus outline width of the Switch (2px at night) */
   --night: 0;   /* 1 in the night theme: for calc() in colour mixes (exerciseColors stageColor) */
   /* The bottom inset (home indicator, gesture bar) is spent one way on
      Android and in browsers, another in the app added to an iPhone's Home

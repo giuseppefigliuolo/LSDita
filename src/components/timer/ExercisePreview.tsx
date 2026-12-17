@@ -16,7 +16,7 @@ import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
 import Switch from '../ui/Switch'
 import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
-import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
 import { DEFAULT_KG_STEP, formatSets, readyToGoUp } from '../../utils/setLog'
@@ -209,7 +209,7 @@ export default function ExercisePreview({
         <div className="flex-1 overflow-y-auto overscroll-contain">
           <header
             className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-line px-5 pt-14 ios-app:pt-5 pb-6"
-            style={{ backgroundColor: stageColor(color.bg) }}
+            style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}
           >
             <div className="relative flex items-center justify-between">
               <IconButton onClick={onClose} aria-label="Chiudi">
@@ -242,7 +242,7 @@ export default function ExercisePreview({
                 >
                   <Sunburst
                     ray={stageRay(color.ray, color.bg)}
-                    base={stageColor(color.bg)}
+                    base={stageBase(color.bg)}
                     size={700}
                     center={{ left: '50%', top: '50%' }}
                   />
@@ -404,7 +404,7 @@ export default function ExercisePreview({
             )}
 
             {exercise.notes && (
-              <p className="mt-4 rounded-[18px] border-2 border-line bg-pastel-butter px-3.5 py-3 text-sm leading-normal">
+              <p className="night-card mt-4 rounded-[18px] border-2 border-line bg-pastel-butter px-3.5 py-3 text-sm leading-normal">
                 {exercise.notes}
               </p>
             )}
@@ -644,7 +644,7 @@ function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: War
   return (
     <div
       data-testid="warmup-plan"
-      className="rounded-[20px] border-2 border-line bg-pastel-peach px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-shadow)]"
+      className="night-card rounded-[20px] border-2 border-line bg-pastel-peach px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-shadow)]"
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Riscaldamento ↗</p>
       <ul className={pair ? 'space-y-2.5' : ''}>

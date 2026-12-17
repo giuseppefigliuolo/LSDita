@@ -33,12 +33,12 @@ export default function RestClockPicker({
                 onClick={() => onChange(o.value)}
                 className={`flex h-11 flex-col items-center justify-center rounded-lg border-2 px-2.5 text-xs font-bold transition-colors ${
                   active
-                    ? 'border-poster-red bg-poster-red/10 text-poster-red-ink'
-                    : 'border-line bg-page text-ink hover:border-poster-red/40'
+                    ? 'border-poster-red bg-choice-picked text-choice-ink'
+                    : 'border-line bg-choice text-ink hover:border-poster-red/40'
                 }`}
               >
                 {o.label}
-                <span className="font-timer text-[11px] font-bold opacity-80">{o.example}</span>
+                <span className={`font-timer text-[11px] font-bold ${active ? '' : 'text-choice-hint'}`}>{o.example}</span>
               </button>
             )
           })}

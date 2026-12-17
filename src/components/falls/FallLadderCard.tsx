@@ -58,11 +58,11 @@ export default function FallLadderCard({
   return (
     <section
       aria-labelledby="fall-card-title"
-      className="border-[2.5px] border-line bg-pastel-lavender px-4 py-3.5"
+      className="night-card border-[2.5px] border-line bg-pastel-lavender px-4 py-3.5"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       data-testid="fall-ladder-card"
     >
-      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">Scala del volo</p>
+      <p className="night-eyebrow font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">Scala del volo</p>
       {done ? (
         <>
           <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-ink">

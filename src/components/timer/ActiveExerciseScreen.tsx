@@ -12,7 +12,7 @@ import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
-import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { formatRest, spokenRest } from '../../utils/restClock'
@@ -147,7 +147,7 @@ export default function ActiveExerciseScreen({
   return (
     <div
       className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-ink"
-      style={{ backgroundColor: stageColor(color.bg) }}
+      style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}
     >
       {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
       <div className="flex flex-col gap-[22px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
@@ -199,7 +199,7 @@ export default function ActiveExerciseScreen({
       >
         <Sunburst
           ray={stageRay(color.ray, color.bg)}
-          base={stageColor(color.bg)}
+          base={stageBase(color.bg)}
           size={820}
           center={{ left: '50%', top: '50%' }}
         />

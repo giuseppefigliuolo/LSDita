@@ -34,12 +34,12 @@ export default function ThemePicker() {
                 onClick={() => pick(o.value)}
                 className={`flex h-11 flex-col items-center justify-center rounded-lg border-2 px-2 text-xs font-bold transition-colors ${
                   active
-                    ? 'border-poster-red bg-poster-red/10 text-poster-red-ink'
-                    : 'border-line bg-page text-ink hover:border-poster-red/40'
+                    ? 'border-poster-red bg-choice-picked text-choice-ink'
+                    : 'border-line bg-choice text-ink hover:border-poster-red/40'
                 }`}
               >
                 {o.label}
-                <span className="text-[11px] font-semibold opacity-80">{o.hint}</span>
+                <span className={`text-[11px] font-semibold ${active ? '' : 'text-choice-hint'}`}>{o.hint}</span>
               </button>
             )
           })}

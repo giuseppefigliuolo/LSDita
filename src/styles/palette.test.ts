@@ -107,9 +107,35 @@ describe('palette', () => {
       expect(nightRoot).toMatch(/--color-gloss:\s*color-mix\(in srgb, #F4E7C5/)
     })
 
+    it('makes the big light cards raised surfaces, the colour kept on the label', () => {
+      atLeast('pastel-lavender', 'surface-raised', 8)
+      atLeast('mustard', 'surface-raised', 9)
+      atLeast('pastel-peach', 'surface-raised', 4.5)
+    })
+
+    it('marks today in the calendar like the active nav item', () => {
+      atLeast('on-today', 'today', 12)
+    })
+
+    it('shows the switch as a switch, on and off', () => {
+      // Non-text contrast (WCAG 1.4.11): the knob against its track, the ring against the page
+      atLeast('knob-off', 'surface', 3)
+      atLeast('knob-on', 'switch-on', 3)
+      atLeast('focus', 'page', 3)
+    })
+
     it('fixes yellow as text in the day theme', () => {
       atLeast('mustard-ink', 'paper', 6, day)
       atLeast('mustard-ink', 'cream', 5.4, day)
+    })
+
+    it("keeps the picked option's text readable in the day theme", () => {
+      // poster-red-ink over bg-poster-red/10 on the paper card, hint at full colour
+      const mix = (a: string, b: string, t: number) =>
+        '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('')
+      const pickedBg = mix(day['poster-red'], day.paper, 0.1)
+      const ink = mix(day['poster-red'], day.plum, 0.55)
+      expect(contrast(ink, pickedBg)).toBeGreaterThanOrEqual(4.5)
     })
   })
 })

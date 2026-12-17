@@ -345,7 +345,7 @@ export default function Dashboard() {
           <img
             src={`${import.meta.env.BASE_URL}icons/logo-straight.png`}
             alt="LSDita"
-            className="relative h-[83.5px] mx-auto"
+            className="logo-night relative h-[83.5px] mx-auto"
           />
           <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-plum px-4 py-1.5 text-[13px] font-bold text-cream">
             {currentWeek ? (
@@ -433,9 +433,9 @@ export default function Dashboard() {
       {!programStartDate && !program.startDate && (
         <motion.section
           variants={fadeUp}
-          className={`poster-card rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-ink ${ptMode ? '' : 'mb-6'}`}
+          className={`night-card poster-card rounded-[20px] bg-pastel-butter px-4 pt-4 pb-5 text-center text-ink ${ptMode ? '' : 'mb-6'}`}
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+          <p className="night-eyebrow font-mono text-[11px] uppercase tracking-[0.08em]">
             Si parte
           </p>
           <h2 className="mt-1 font-poster text-[26px] leading-tight">
@@ -458,10 +458,10 @@ export default function Dashboard() {
       {showReport && reportPeriod && (
         <motion.section
           variants={fadeUp}
-          className="poster-card mb-6 rounded-[20px] bg-pastel-lavender px-4 pt-4 pb-5 text-center text-ink"
+          className="night-card poster-card mb-6 rounded-[20px] bg-pastel-lavender px-4 pt-4 pb-5 text-center text-ink"
           data-testid="report-card"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
+          <p className="night-eyebrow font-mono text-[11px] uppercase tracking-[0.08em]">
             {today > reportPeriod.end ? 'Programma finito' : `Finisce il ${formatDayMonthIT(parseLocalDate(reportPeriod.end))}`}
           </p>
           <h2 className="mt-1 font-poster text-[26px] leading-tight">Il bilancio</h2>

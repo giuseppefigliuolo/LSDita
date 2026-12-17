@@ -60,7 +60,7 @@ export default function ProgressPage() {
       {!ptMode && (
         <Link
           to="/report"
-          className="mb-6 flex items-center gap-3 border-[2.5px] border-line bg-pastel-lavender px-4 py-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="night-card mb-6 flex items-center gap-3 border-[2.5px] border-line bg-pastel-lavender px-4 py-3 text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
           style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
           data-testid="report-link"
         >

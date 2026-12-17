@@ -261,7 +261,7 @@ export default function ActiveWorkout() {
         completeExtra={
           weekComplete ? (
             <div
-              className="rounded-[22px] border-2 border-line bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-shadow)]"
+              className="night-card rounded-[22px] border-2 border-line bg-pastel-butter px-4 py-3.5 text-center shadow-[3px_3px_0_var(--color-shadow)]"
               data-testid="week-complete"
             >
               <p className="font-poster text-[20px] leading-tight">

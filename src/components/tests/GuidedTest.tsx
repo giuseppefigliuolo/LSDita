@@ -15,7 +15,7 @@ import { useVibration } from '../../hooks/useVibration'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { formatKg, roundToHalf } from '../../utils/benchmarks'
 import { describeTotalLoad } from '../../utils/loadTag'
-import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
+import { getExerciseColor, stageBase, stageColor, stageHalo, stageRay } from '../../utils/exerciseColors'
 import { fireConfetti } from '../../utils/confetti'
 import { COLOR } from '../../styles/tokens'
 
@@ -270,12 +270,12 @@ function Header({ onClose }: { onClose: () => void }) {
 function Verdict({ title, detail, onClose, children }: { title: string; detail: string; onClose: () => void; children: ReactNode }) {
   const color = getExerciseColor(0)
   return (
-    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: stageColor(color.bg) }}>
+    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: stageColor(color.bg), backgroundImage: stageHalo(color.bg) }}>
       <div className="px-5 pt-14 ios-app:pt-5 tiny:pt-3">
         <Header onClose={onClose} />
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-5 text-center">
-        <Sunburst ray={stageRay(color.ray, color.bg)} base={stageColor(color.bg)} size={820} center={{ left: '50%', top: '50%' }} />
+        <Sunburst ray={stageRay(color.ray, color.bg)} base={stageBase(color.bg)} size={820} center={{ left: '50%', top: '50%' }} />
         <h1
           className="font-poster text-[72px] leading-none text-poster-red tiny:text-[56px]"
           style={{ WebkitTextStroke: `2.5px ${COLOR.shadow}`, textShadow: `5px 5px 0 ${COLOR.shadow}` }}

@@ -86,7 +86,7 @@ function DayCell({ day, onOpen }: { day: CalendarDay; onOpen: () => void }) {
           <span
             className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full font-mono text-[11px] leading-none tabular-nums ${
               day.isToday
-                ? 'bg-plum font-bold text-on-plum'
+                ? 'bg-today font-bold text-on-today'
                 : busy
                   ? 'font-bold text-ink'
                   : 'text-ink-muted'

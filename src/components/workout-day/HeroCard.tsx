@@ -35,7 +35,7 @@ export default function HeroCard({
 }) {
   return (
     <div className="overflow-hidden rounded-3xl border-2 border-line bg-surface shadow-[4px_4px_0_var(--color-shadow)]">
-      <div className="relative isolate flex flex-col gap-3 overflow-hidden border-b-2 border-line bg-pastel-lavender px-5 pt-[22px] pb-5">
+      <div className="night-card relative isolate flex flex-col gap-3 overflow-hidden border-b-2 border-line bg-pastel-lavender px-5 pt-[22px] pb-5">
         <Sunburst
           ray={COLOR.rayLavender}
           base={COLOR.pastelLavender}
@@ -47,7 +47,7 @@ export default function HeroCard({
           className="pointer-events-none absolute right-[28px] top-[28px] size-[64px] rounded-full border-2 border-line"
           style={SUN_STYLE}
         />
-        <p className="relative font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
+        <p className="night-eyebrow relative font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
           {typeLabel}
         </p>
         <h2 className="relative max-w-[230px] font-poster text-[34px] leading-[1.05]">
