@@ -33,6 +33,31 @@ password (never used), **Auto Confirm User** ticked. No email is sent: they
 open the app, type their email and get the code. An email not added gets
 "Questa email non è abilitata alla beta" and can go on without an account.
 
+## Giving someone their programs
+
+Table `user_programs` (in `schema.sql`): one row per program an account may
+use. No rows: every program, as without an account. The uploaded "custom"
+program is always there. Only the coach's programs (`chiurazzi_ottobre`): the
+app goes to PT mode and the PT switch disappears; only climbing programs: no
+PT mode. The phone applies it at its next check, never during a session.
+
+Program ids: `home`, `travel`, `hypertrophy`, `girl_workout`,
+`lead_autumn_2026`, `margherita`, `chiurazzi_ottobre`. In the SQL Editor:
+
+```sql
+-- give one
+insert into user_programs (user_id, program_id)
+select id, 'chiurazzi_ottobre' from auth.users where email = 'someone@example.com';
+
+-- who has what
+select u.email, p.program_id from user_programs p join auth.users u on u.id = p.user_id order by 1, 2;
+
+-- take one away (no rows left: every program again)
+delete from user_programs
+where program_id = 'margherita'
+  and user_id = (select id from auth.users where email = 'someone@example.com');
+```
+
 ## Undoing an overwrite
 
 Every update of a `user_data` row copies the previous version into
@@ -54,7 +79,7 @@ minutes), unless it has changes of its own: then it asks which to keep.
 
 ## Checks
 
-With the publishable key and no session, both tables must refuse:
+With the publishable key and no session, every table must refuse:
 
 ```sh
 curl -s "$URL/rest/v1/user_data?select=user_id&limit=1" -H "apikey: $KEY"

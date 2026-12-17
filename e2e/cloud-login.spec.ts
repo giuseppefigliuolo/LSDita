@@ -36,7 +36,7 @@ interface Row {
 }
 
 /** The fake project: the invited user, their row, and what the app sent */
-async function mockProject(page: Page, { row = null as Row | null } = {}) {
+async function mockProject(page: Page, { row = null as Row | null, programs = [] as string[] } = {}) {
   const state = { row, writes: [] as { method: string; body: unknown }[], codesSent: [] as string[] }
   let clock = 0
   const stamp = () => `2026-12-17T10:00:${String(++clock).padStart(2, '0')}.000000+00:00`
@@ -57,6 +57,8 @@ async function mockProject(page: Page, { row = null as Row | null } = {}) {
       return json(route, 200, session())
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 })
+    // The programs assigned to the account
+    if (url.pathname === '/rest/v1/user_programs') return json(route, 200, programs.map((program_id) => ({ program_id })))
     if (url.pathname === '/rest/v1/user_data') {
       const method = req.method()
       const filter = (name: string) => url.searchParams.get(name)?.replace(/^eq\./, '')
@@ -251,5 +253,51 @@ test.describe('with reduced motion', () => {
     await expect(page.getByTestId('stamp')).toBeVisible({ timeout: 2_000 })
     await page.getByRole('button', { name: 'Entra' }).click()
     await expect(page.getByTestId('login-page')).toBeHidden()
+  })
+})
+
+test.describe('the account’s programs', () => {
+  const settingsState = (page: Page) =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-settings') ?? '{}').state ?? {})
+
+  test('the coach’s athlete signs in: PT mode with his program, no switch, no climbing programs', async ({ page }) => {
+    await mockProject(page, { programs: ['chiurazzi_ottobre'] })
+    await page.goto('')
+    await signInAndEnter(page)
+    await expect.poll(() => settingsState(page)).toMatchObject({ ptMode: true, selectedProgram: 'chiurazzi_ottobre' })
+
+    await page.goto('#/settings')
+    await expect(page.getByText('Scheda Ottobre')).toBeVisible()
+    await expect(page.getByText('Margherita · 4 settimane')).toHaveCount(0)
+    await expect(page.getByText('Giovanni Chiurazzi PT')).toHaveCount(0)
+
+    // Signed out, every program and the switch are back
+    page.once('dialog', (d) => void d.accept())
+    await page.getByRole('button', { name: 'Esci' }).click()
+    // (still in PT mode, now by choice: the list is the coach's until it's turned off)
+    await expect(page.getByText('Giovanni Chiurazzi PT')).toBeVisible()
+  })
+
+  test('both kinds assigned: the switch stays, the lists hold only the assigned ones', async ({ page }) => {
+    await mockProject(page, { programs: ['margherita', 'chiurazzi_ottobre'] })
+    await page.goto('')
+    await signInAndEnter(page)
+    await expect.poll(() => settingsState(page)).toMatchObject({ ptMode: false, selectedProgram: 'margherita' })
+
+    await page.goto('#/settings')
+    await expect(page.getByText('Giovanni Chiurazzi PT')).toBeVisible()
+    await expect(page.getByText('Margherita · 4 settimane')).toBeVisible()
+    await expect(page.getByText('Lead Ott–Dic 2026')).toHaveCount(0)
+  })
+
+  test('nothing assigned: every program, as without an account', async ({ page }) => {
+    await mockProject(page)
+    await page.goto('')
+    await signInAndEnter(page)
+    await page.goto('#/settings')
+    await expect(page.getByTestId('account-email')).toBeVisible()
+    await expect(page.getByText('Lead Ott–Dic 2026')).toBeVisible()
+    await expect(page.getByText('Margherita · 4 settimane')).toBeVisible()
+    await expect(page.getByText('Giovanni Chiurazzi PT')).toBeVisible()
   })
 })

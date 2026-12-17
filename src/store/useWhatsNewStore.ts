@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { CHANGELOG, type ChangelogEntry } from '../data/changelog'
 import { entriesUpTo, notesToShow, SEEN_VERSION_KEY } from '../utils/whatsNew'
 import { AUTH_SKIPPED_KEY } from '../cloud/config'
+import { ASSIGNED_PROGRAMS_KEY } from './useAssignedProgramsStore'
 
 export const APP_VERSION: string = import.meta.env.VITE_APP_VERSION
 
@@ -21,8 +22,8 @@ function writeSeenVersion() {
   }
 }
 
-/** Not data: the "Salta" of the login screen, tapped on a first install */
-const NOT_DATA = new Set([SEEN_VERSION_KEY, AUTH_SKIPPED_KEY])
+/** Not data: the "Salta" of the login screen, tapped on a first install; the account's programs */
+const NOT_DATA = new Set([SEEN_VERSION_KEY, AUTH_SKIPPED_KEY, ASSIGNED_PROGRAMS_KEY])
 
 /** Any of the user's data from an earlier version (the persisted stores) */
 export function hasAppData(): boolean {

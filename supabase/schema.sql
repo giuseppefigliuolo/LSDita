@@ -58,3 +58,23 @@ alter function public.user_data_touch() security definer set search_path = publi
 -- through the policies above; nobody gets the history, and anonymous visitors nothing
 revoke all on public.user_data, public.user_data_history from anon, authenticated;
 grant select, insert, update on public.user_data to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- The programs each account may use (v1.45.0). No row for a user: every
+-- program, as without an account. Only the coach's programs: the app stays
+-- in PT mode. Assigned from the dashboard for now (see SETUP.md).
+create table if not exists public.user_programs (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  program_id text not null,
+  primary key (user_id, program_id)
+);
+
+alter table public.user_programs enable row level security;
+
+drop policy if exists "own programs: read" on public.user_programs;
+create policy "own programs: read" on public.user_programs
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+-- Read only for the app: who gets what is decided in the dashboard
+revoke all on public.user_programs from anon, authenticated;
+grant select on public.user_programs to authenticated;

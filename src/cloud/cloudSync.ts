@@ -29,6 +29,8 @@ import { useSetLogStore } from '../store/useSetLogStore'
 import { useLiftWarmupStore } from '../store/useLiftWarmupStore'
 import { useBodyStore } from '../store/useBodyStore'
 import { useFallStore } from '../store/useFallStore'
+import { useAssignedProgramsStore } from '../store/useAssignedProgramsStore'
+import { enforceProgramAccess, fetchAssignments } from './programAssignments'
 
 const TABLE = 'user_data'
 /** A change goes up this long after the last one */
@@ -254,6 +256,21 @@ export async function check({ force = false }: { force?: boolean } = {}): Promis
   } catch {
     setStatus(isOffline() ? 'offline' : 'error')
   }
+  await refreshPrograms()
+}
+
+/**
+ * The account's programs, then the mode and program they allow. Not while
+ * the user is choosing whose data stays: the answer may bring other settings.
+ */
+async function refreshPrograms(): Promise<void> {
+  if (!userId) return
+  try {
+    await fetchAssignments(await getClient(), userId)
+  } catch {
+    // The ones known stay
+  }
+  if (!useCloudStore.getState().question && safeNow()) await enforceProgramAccess()
 }
 
 /** The answer to SyncConflictSheet: whose data stays */
@@ -268,6 +285,7 @@ export async function resolveQuestion(keep: 'cloud' | 'phone'): Promise<void> {
   } catch {
     setStatus(isOffline() ? 'offline' : 'error')
   }
+  if (userId) await enforceProgramAccess()
 }
 
 function stop() {
@@ -322,6 +340,7 @@ export async function startCloudSync(): Promise<void> {
     useCloudStore.setState({ email: user.email ?? null })
     const { data: listener } = client.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
+        useAssignedProgramsStore.getState().clear()
         stop()
         useCloudStore.setState({ status: 'signedOut', email: null, question: null })
       }
@@ -342,6 +361,8 @@ export async function signOut(): Promise<void> {
   await client.auth.signOut({ scope: 'local' })
   // Who signed out chose to: the login screen doesn't come back at launch
   markLoginSkipped()
+  // Without an account every program is there again
+  useAssignedProgramsStore.getState().clear()
   stop()
   useCloudStore.setState({ status: 'signedOut', email: null, question: null, lastSyncedAt: null })
 }
