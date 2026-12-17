@@ -1,7 +1,7 @@
 {
   "name": "lsdita",
   "private": true,
-  "version": "1.42.1",
+  "version": "1.44.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.5",
     "framer-motion": "^12.43.0",
     "react": "^19.3.1",

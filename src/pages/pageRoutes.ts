@@ -26,6 +26,7 @@ export const PAGE_ROUTES: PageRoute[] = [
   { path: '/warmup', page: lazyPage(() => import('./WarmupPage')), program: true },
   { path: '/tests', page: lazyPage(() => import('./TestsPage')), program: true },
   { path: '/report', page: lazyPage(() => import('./ProgramReportPage')), program: true },
+  { path: '/login', page: lazyPage(() => import('./LoginPage')) },
 ]
 
 /**

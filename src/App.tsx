@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import Layout from './components/layout/Layout'
@@ -12,6 +12,10 @@ import { ConfettiLayer } from './components/ui/Confetti'
 import { useSettingsStore } from './store/useSettingsStore'
 import { PT_TITLE } from './components/pt/brand'
 import ProgramGate from './components/layout/ProgramGate'
+import { useCloudStore } from './cloud/useCloudStore'
+
+// Only when the account and this phone both have changes (src/cloud/cloudSync.ts)
+const SyncConflictSheet = lazy(() => import('./components/settings/SyncConflictSheet'))
 
 const DEFAULT_TITLE = document.title
 
@@ -24,6 +28,7 @@ const pageRoute = ({ path, page: Page, program }: PageRoute) => (
 
 export default function App() {
   const ptMode = useSettingsStore((s) => s.ptMode)
+  const syncQuestion = useCloudStore((s) => s.question)
   useEffect(() => {
     document.title = ptMode ? PT_TITLE : DEFAULT_TITLE
   }, [ptMode])
@@ -46,6 +51,11 @@ export default function App() {
       <AppUpdater />
       <WhatsNew />
       <ConfettiLayer />
+      {syncQuestion && (
+        <Suspense fallback={null}>
+          <SyncConflictSheet />
+        </Suspense>
+      )}
     </>
   )
 }

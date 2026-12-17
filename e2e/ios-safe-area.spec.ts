@@ -430,7 +430,7 @@ async function edgeButtons(page: Page, statusBar: number) {
  *   on Android, on top of the gesture bar; on iPhone 12px into the 34px inset
  *   (bottomRange)
  */
-async function expectSpacing(page: Page, phone: Phone, screen: string, { topRoom, bottomRoom }: { topRoom?: number; bottomRoom?: number }) {
+async function expectSpacing(page: Page, phone: Phone, screen: string, { topRoom, bottomRoom }: { topRoom?: number; bottomRoom?: number } = {}) {
   const iPhone = phone.ios
   const { top, low } = await edgeButtons(page, phone.top)
   expect(top.top - phone.top, `${screen}: "${top.name}" under the status bar`).toBeGreaterThanOrEqual(0)
@@ -660,5 +660,20 @@ for (const phone of PHONES.filter((p) => p.ios)) {
       const { top } = await edgeButtons(page, phone.top)
       expect(top.top - phone.top, `${name}: "${top.name}" in the blur under the status bar`).toBeGreaterThanOrEqual(28)
     }
+  })
+}
+
+for (const phone of PHONES) {
+  test(`${phone.name}: the login ticket sits under the status bar, "Salta" clear of the home indicator`, async ({ page }) => {
+    await openOn(page, phone, '#/login')
+    const skip = page.getByRole('button', { name: /^Salta/ })
+    await settled(skip)
+    await page.waitForTimeout(1_000) // the ticket's fall
+    await expectSpacing(page, phone, 'login')
+    const ticket = (await page.getByTestId('ticket').boundingBox())!
+    expect(ticket.y - phone.top, 'the ticket under the status bar').toBeGreaterThanOrEqual(40)
+    const box = (await skip.boundingBox())!
+    const gap = SCREEN.height - (box.y + box.height)
+    expect(gap, '"Salta" off the bottom edge').toBeGreaterThanOrEqual(phone.ios ? 12 : phone.bottom + 12)
   })
 }

@@ -1,0 +1,529 @@
+/*
+ * The login ticket (src/components/login/Ticket.tsx, src/pages/LoginPage.tsx):
+ * a '70s admission ticket that falls on a turning sun, flips for the code
+ * and gets stamped AMMESSO. Only transform, opacity, background-position and
+ * mask-position are animated.
+ */
+
+/* The ticket's own colours, one place: the same in both themes but the yellow */
+.lsd-login {
+  --ticket-yellow: #e9b425;
+  /* Both faces are the same yellow ticket */
+  --ticket-back: var(--ticket-yellow);
+  --ticket-paper: #fdf5e4;
+  --ticket-stamp: #c2461f;
+  --ticket-ink: var(--color-on-fill);
+  --ticket-line: var(--color-line);
+  --ticket-shadow: var(--color-shadow);
+  --ticket-orange: var(--color-poster-red);
+  --ticket-foil: repeating-linear-gradient(112deg, #ffb3c1 0, #ffe3a3 14px, #b9f5d0 28px, #a9d3ff 42px, #d8b6ff 56px, #ffb3c1 70px);
+  /* Light and iridescence: swaying, and still (code, check, stamp) */
+  --ticket-sheen: 1;
+  --ticket-sheen-still: 0.7;
+  --ticket-foil-opacity: 0.16;
+  --ticket-foil-still: 0.14;
+}
+:root[data-theme='dark'] .lsd-login {
+  --ticket-yellow: #ffc93a;
+  --ticket-line: #0b0510;
+  --ticket-shadow: var(--color-shadow-accent);
+  --ticket-sheen: 0.75;
+}
+
+.lsd-login {
+  position: relative;
+  isolation: isolate;
+}
+.lsd-login :is(input, button, a):focus-visible {
+  outline: 3px solid var(--ticket-yellow);
+  outline-offset: 3px;
+}
+
+/* ─── Background: the sun, its halo at night, the fade ─── */
+.tk-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--color-page);
+}
+.tk-sun-pos {
+  /* The sun, its halo and its fade travel with the ticket's centre */
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateY(var(--sun-y, 250px));
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.tk-sun {
+  position: absolute;
+  left: -650px;
+  top: -650px;
+  width: 1300px;
+  height: 1300px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--color-surface) 0deg 7.5deg, var(--color-page) 7.5deg 15deg);
+  animation: tk-spin 70s linear infinite;
+  will-change: transform;
+}
+.tk-halo {
+  display: none;
+}
+.tk-fade {
+  position: absolute;
+  left: -1600px;
+  top: -1600px;
+  width: 3200px;
+  height: 3200px;
+  background: radial-gradient(circle at center, transparent 190px, color-mix(in srgb, var(--color-page) 90%, transparent) 470px);
+}
+:root[data-theme='dark'] .tk-sun {
+  background: repeating-conic-gradient(rgba(255, 122, 69, 0.12) 0deg 7.5deg, transparent 7.5deg 15deg);
+}
+:root[data-theme='dark'] .tk-halo {
+  display: block;
+  position: absolute;
+  left: -260px;
+  top: -260px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle 260px at center, rgba(255, 201, 58, 0.22), transparent 70%);
+}
+@keyframes tk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── The ticket ─── */
+.tk-frame {
+  position: relative;
+  margin: 0 auto;
+}
+.tk-scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 330px;
+  height: 210px;
+  transform-origin: 0 0;
+}
+.tk-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  transform: rotate(-4deg);
+  animation: tk-fall 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.3) 0.1s both;
+  touch-action: none;
+}
+.tk-stage.tk-thud {
+  animation: tk-thud 0.35s ease-out 0.55s both;
+}
+@keyframes tk-fall {
+  from {
+    transform: translateY(-320px) rotate(14deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes tk-thud {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(-4deg) translateY(6px) scale(0.98);
+  }
+}
+
+.tk-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+}
+.tk-swaying .tk-tilt {
+  animation: tk-sway 7s ease-in-out infinite;
+}
+@keyframes tk-sway {
+  0%,
+  100% {
+    transform: rotateY(-6deg) rotateX(2deg);
+  }
+  50% {
+    transform: rotateY(6deg) rotateX(-2deg);
+  }
+}
+
+.tk-flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.5, -0.3, 0.3, 1.3);
+}
+.tk-flipper[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.tk-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border: 2.5px solid var(--ticket-line);
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--ticket-shadow);
+  color: var(--ticket-ink);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tk-front {
+  background: var(--ticket-yellow);
+}
+.tk-back {
+  background: var(--ticket-back);
+  transform: rotateY(180deg);
+}
+.tk-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px 11px;
+  text-align: center;
+}
+.tk-mono {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tk-logo {
+  width: 196px;
+  max-width: 100%;
+  height: auto;
+  filter: drop-shadow(3px 3px 0 var(--ticket-shadow));
+}
+.tk-tour {
+  font-family: var(--font-poster);
+  font-size: 20px;
+  line-height: 1;
+  margin-top: -2px;
+}
+
+/* The stub: dashed tear line with a punched hole at each end */
+.tk-stub {
+  position: relative;
+  width: 78px;
+  flex: none;
+  border-left: 2.5px dashed var(--ticket-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tk-stub-text {
+  transform: rotate(90deg);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+.tk-hole {
+  position: absolute;
+  left: -13.25px;
+  width: 24px;
+  height: 12px;
+  background: var(--ticket-line);
+}
+.tk-hole-top {
+  top: -2.5px;
+  border-radius: 0 0 12px 12px;
+}
+.tk-hole-bottom {
+  bottom: -2.5px;
+  border-radius: 12px 12px 0 0;
+}
+
+/* ─── The code: six boxes on the back ─── */
+.tk-boxes {
+  position: relative;
+  display: flex;
+  gap: 5px;
+}
+.tk-box {
+  width: 34px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ticket-ink);
+  border-radius: 8px;
+  background: var(--ticket-paper);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--ticket-ink);
+}
+.tk-box[data-active='true'] {
+  box-shadow: 0 0 0 2px var(--ticket-orange);
+}
+.tk-digit {
+  display: inline-block;
+  animation: tk-pop 0.3s ease-out both;
+}
+@keyframes tk-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.tk-checking .tk-box {
+  animation: tk-bob 0.5s ease-in-out infinite alternate;
+}
+.tk-checking .tk-box:nth-child(2) { animation-delay: 0.08s; }
+.tk-checking .tk-box:nth-child(3) { animation-delay: 0.16s; }
+.tk-checking .tk-box:nth-child(4) { animation-delay: 0.24s; }
+.tk-checking .tk-box:nth-child(5) { animation-delay: 0.32s; }
+.tk-checking .tk-box:nth-child(6) { animation-delay: 0.4s; }
+@keyframes tk-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+/* The one real field, over the boxes: invisible, 16px so iOS doesn't zoom */
+.tk-code-input {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  opacity: 0;
+  font-size: 16px;
+  color: transparent;
+  caret-color: transparent;
+  background: transparent;
+  border: 0;
+}
+
+/* ─── The stamp, and its sparks ─── */
+.tk-stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  width: 132px;
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid var(--ticket-stamp);
+  border-radius: 14px;
+  color: var(--ticket-stamp);
+  transform: rotate(-14deg);
+  mix-blend-mode: multiply;
+  animation: tk-stamp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s both;
+  z-index: 2;
+}
+.tk-stamp-word {
+  font-family: var(--font-poster);
+  /* 30px of Shrikhand is wider than the 132px stamp */
+  font-size: 25px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tk-stamp-date {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+@keyframes tk-stamp {
+  from {
+    transform: rotate(-14deg) scale(2.8);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-14deg) scale(1);
+    opacity: 1;
+  }
+}
+.tk-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: var(--ticket-orange);
+  font-size: 16px;
+  line-height: 1;
+  margin: -8px 0 0 -6px;
+  opacity: 0;
+  animation: tk-spark 0.8s ease-out 0.6s both;
+}
+@keyframes tk-spark {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-70px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ─── The holographic light, on both faces ─── */
+.tk-sheen,
+.tk-foil {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 3;
+}
+.tk-sheen {
+  background: linear-gradient(112deg, transparent 25%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0.12) 56%, transparent 72%);
+  background-size: 260% 100%;
+  background-position: var(--tk-light, 70%) 0;
+  mix-blend-mode: soft-light;
+  opacity: var(--ticket-sheen-still);
+}
+.tk-foil {
+  background: var(--ticket-foil);
+  mix-blend-mode: color-dodge;
+  opacity: var(--ticket-foil-still);
+  -webkit-mask-image: linear-gradient(112deg, transparent 30%, #000 46%, #000 52%, transparent 68%);
+  mask-image: linear-gradient(112deg, transparent 30%, #000 46%, #000 52%, transparent 68%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: var(--tk-light, 70%) 0;
+  mask-position: var(--tk-light, 70%) 0;
+}
+/* Moving with the sway (same 7s, same phase), or with the finger */
+.tk-swaying .tk-sheen,
+.tk-tilting .tk-sheen {
+  opacity: var(--ticket-sheen);
+}
+.tk-swaying .tk-foil,
+.tk-tilting .tk-foil {
+  opacity: var(--ticket-foil-opacity);
+}
+.tk-swaying .tk-sheen {
+  animation: tk-sheen 7s ease-in-out infinite;
+}
+.tk-swaying .tk-foil {
+  animation: tk-foil 7s ease-in-out infinite;
+}
+.tk-tilting .tk-sheen,
+.tk-tilting .tk-foil {
+  transition: background-position 0.25s ease-out, mask-position 0.25s ease-out, -webkit-mask-position 0.25s ease-out;
+}
+@keyframes tk-sheen {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+@keyframes tk-foil {
+  0%,
+  100% {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  50% {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+/* ─── The texts of each step, and the shakes ─── */
+.tk-rise {
+  animation: tk-rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes tk-rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+/* Two names, so a second error just like the first shakes again */
+.tk-shake-a {
+  animation: tk-shake-a 0.4s ease-in-out;
+}
+.tk-shake-b {
+  animation: tk-shake-b 0.4s ease-in-out;
+}
+@keyframes tk-shake-a {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes tk-shake-b {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+.tk-skip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--color-ink-soft);
+}
+
+/* ─── Reduced motion: everything in place, nothing moving ─── */
+@media (prefers-reduced-motion: reduce) {
+  .tk-sun-pos {
+    transition: none;
+  }
+  .tk-sun,
+  .tk-stage,
+  .tk-stage.tk-thud,
+  .tk-swaying .tk-tilt,
+  .tk-swaying .tk-sheen,
+  .tk-swaying .tk-foil,
+  .tk-digit,
+  .tk-checking .tk-box,
+  .tk-rise,
+  .tk-shake-a,
+  .tk-shake-b {
+    animation: none;
+  }
+  .tk-flipper,
+  .tk-tilt {
+    transition: none;
+  }
+  .tk-stamp {
+    animation: none;
+  }
+  .tk-spark,
+  .tk-sheen,
+  .tk-foil {
+    display: none;
+  }
+}

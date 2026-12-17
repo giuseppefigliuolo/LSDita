@@ -73,6 +73,15 @@ describe('useWhatsNewStore', () => {
     expect(data[SEEN_VERSION_KEY]).toBe(pkg.version)
   })
 
+  it('a first install where "Salta" was tapped is still a first install', async () => {
+    const { storage, data } = createBrowserLikeStorage({ 'LSDita-auth-skipped': '2026-12-17T10:00:00Z' })
+    vi.stubGlobal('localStorage', storage)
+
+    const { useWhatsNewStore } = await import('./useWhatsNewStore')
+    expect(useWhatsNewStore.getState().pending).toEqual([])
+    expect(data[SEEN_VERSION_KEY]).toBe(pkg.version)
+  })
+
   it('shows current release notes when upgrading from a pre-changelog version with user data', async () => {
     const { storage, data } = createBrowserLikeStorage({
       'LSDita-workout-store': '{"state":{},"version":0}',

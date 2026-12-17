@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.44.0',
+    date: '2026-12-17',
+    title: 'I tuoi progressi al sicuro nel cloud (beta)',
+    items: [
+      'Con l\'invito alla beta entri con la tua email: ti arriva un codice di 6 cifre, niente password.',
+      'Da lì sessioni, carichi, logbook e impostazioni si salvano da soli e li ritrovi su un altro telefono. Le foto delle misure restano sul telefono.',
+      'Non ti serve? "Salta" e l\'app resta com\'è: puoi accedere quando vuoi da Impostazioni › Account.',
+    ],
+  },
+  {
     version: '1.42.1',
     date: '2026-12-17',
     title: 'Tema notte: tutto leggibile',
