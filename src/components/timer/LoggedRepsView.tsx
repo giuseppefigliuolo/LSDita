@@ -488,7 +488,7 @@ function PlatesBarButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-[60px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[22px] border-[3px] border-plum bg-paper px-4 font-bold shadow-[4px_4px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+      className="flex h-[60px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[22px] border-[3px] border-line bg-surface px-4 font-bold shadow-[4px_4px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
     >
       Dischi
     </button>

@@ -93,7 +93,7 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
 
   return (
     <section className="mb-8" data-testid="lifts-progress">
-      <h2 className="mb-1 font-poster text-[22px] leading-tight text-plum">Carichi</h2>
+      <h2 className="mb-1 font-poster text-[22px] leading-tight text-ink">Carichi</h2>
       <p className="mb-3 text-xs text-brown">
         Ultima sessione di ogni esercizio e come è cambiata dalla volta prima. La linea segue il massimale
         stimato. Tocca un esercizio per il grafico, tutte le serie e le correzioni.
@@ -115,7 +115,7 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
         </div>
       )}
       {active != null && active !== OTHERS && (
-        <p className="mb-2 text-sm font-bold text-plum-soft" data-testid="lift-filter-title">
+        <p className="mb-2 text-sm font-bold text-ink-soft" data-testid="lift-filter-title">
           {groups.find((g) => g.key === active)?.title}
         </p>
       )}
@@ -134,7 +134,7 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
 function FilterChip({
   label,
   title,
-  pastel = 'bg-paper',
+  pastel = 'bg-surface',
   pressed,
   onClick,
 }: {
@@ -151,11 +151,11 @@ function FilterChip({
       aria-pressed={pressed}
       aria-label={title ? `${label}: ${title}` : undefined}
       onClick={onClick}
-      className={`min-h-9 min-w-11 cursor-pointer rounded-full border-2 border-plum px-3.5 text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+      className={`min-h-9 min-w-11 cursor-pointer rounded-full border-2 border-line px-3.5 text-sm font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
         // Pressed: ink-filled and pushed in, so the one shown never rests on colour alone
         pressed
           ? 'translate-x-[2px] translate-y-[2px] bg-plum text-cream'
-          : `${pastel} text-plum shadow-[2px_2px_0_var(--color-plum)]`
+          : `${pastel} text-ink shadow-[2px_2px_0_var(--color-shadow)]`
       }`}
     >
       {label}
@@ -173,26 +173,26 @@ function RecordsList({ records, program }: { records: RecordEvent[]; program: Tr
   const shown = all ? records : records.slice(0, RECORDS_SHOWN)
   return (
     <div className="mt-5" data-testid="records-list">
-      <h3 className="mb-2 flex items-center gap-2 font-poster text-[19px] leading-tight text-plum">
+      <h3 className="mb-2 flex items-center gap-2 font-poster text-[19px] leading-tight text-ink">
         Record personali
-        <span className="rounded-full border-2 border-plum bg-mustard px-2 font-mono text-xs leading-5 shadow-[2px_2px_0_var(--color-plum)]">
+        <span className="rounded-full border-2 border-line bg-mustard px-2 font-mono text-xs leading-5 shadow-[2px_2px_0_var(--color-shadow)]">
           {records.length}
         </span>
       </h3>
       <ul
-        className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-plum bg-paper px-4"
+        className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-line bg-surface px-4"
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       >
         {shown.map((r, i) => (
           <li key={`${r.track}-${r.date}-${i}`} className="flex items-center gap-3 py-2.5">
             <span aria-hidden="true" className="text-xl leading-none">🏆</span>
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm font-extrabold leading-tight text-plum">{r.exerciseName}</p>
-              <p className="text-[11px] text-plum-muted">
+              <p className="line-clamp-2 text-sm font-extrabold leading-tight text-ink">{r.exerciseName}</p>
+              <p className="text-[11px] text-ink-muted">
                 {formatDayMonthIT(parseLocalDate(r.date))} · {describeRecord(r)}
               </p>
             </div>
-            <span className="shrink-0 font-mono text-[13px] font-bold text-plum">
+            <span className="shrink-0 font-mono text-[13px] font-bold text-ink">
               {liftSetText(findLift(program, r.track) ?? {}, r.set.kg, r.set.reps)}
             </span>
           </li>
@@ -202,7 +202,7 @@ function RecordsList({ records, program }: { records: RecordEvent[]; program: Tr
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="mt-2 cursor-pointer rounded-full border-2 border-plum bg-paper px-3 py-1 text-xs font-bold text-plum shadow-[2px_2px_0_var(--color-plum)]"
+          className="mt-2 cursor-pointer rounded-full border-2 border-line bg-surface px-3 py-1 text-xs font-bold text-ink shadow-[2px_2px_0_var(--color-shadow)]"
         >
           {all ? 'Mostra meno' : `Mostra tutti (${records.length})`}
         </button>
@@ -229,13 +229,13 @@ function LiftRow({ lift, program, onOpen }: { lift: Lift; program: TrainingProgr
         type="button"
         onClick={onOpen}
         aria-label={`${lift.name}: storico e correzioni`}
-        className="flex w-full cursor-pointer items-center gap-3 border-[2.5px] border-plum bg-paper px-4 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+        className="flex w-full cursor-pointer items-center gap-3 border-[2.5px] border-line bg-surface px-4 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       >
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-plum">{lift.name}</p>
-          <p className="mt-0.5 font-mono text-[13px] font-bold text-plum">{formatSets(last.sets)}</p>
-          <p className="mt-0.5 text-[11px] text-plum-muted">
+          <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-ink">{lift.name}</p>
+          <p className="mt-0.5 font-mono text-[13px] font-bold text-ink">{formatSets(last.sets)}</p>
+          <p className="mt-0.5 text-[11px] text-ink-muted">
             {formatDayMonthIT(parseLocalDate(last.date))}
             {best && (
               <>

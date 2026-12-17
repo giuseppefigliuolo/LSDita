@@ -27,11 +27,11 @@ export const LOAD_TAG_TONES: Record<
   LoadTagKind,
   { fill: string; label: string; labelText: string; value: string }
 > = {
-  offload:    { fill: tint(COLOR.pastelMint, 35),     label: COLOR.tealInk,      labelText: COLOR.paper, value: COLOR.tealInk },
-  ballast:    { fill: tint(COLOR.pastelPeach, 35),    label: COLOR.posterRedInk, labelText: COLOR.paper, value: COLOR.posterRedInk },
-  bodyweight: { fill: tint(COLOR.pastelButter, 35),   label: COLOR.mustardInk,   labelText: COLOR.paper, value: COLOR.mustardInk },
-  missing:    { fill: COLOR.paper,                    label: COLOR.danger,       labelText: COLOR.paper, value: COLOR.plum },
-  free:       { fill: tint(COLOR.pastelLavender, 35), label: COLOR.violet,       labelText: COLOR.paper, value: COLOR.plum },
+  offload:    { fill: tint(COLOR.pastelMint, 35),     label: COLOR.tealInk,      labelText: COLOR.onAccent, value: COLOR.tealInk },
+  ballast:    { fill: tint(COLOR.pastelPeach, 35),    label: COLOR.posterRedInk, labelText: COLOR.onAccent, value: COLOR.posterRedInk },
+  bodyweight: { fill: tint(COLOR.pastelButter, 35),   label: COLOR.mustardInk,   labelText: COLOR.onAccent, value: COLOR.mustardInk },
+  missing:    { fill: COLOR.surface,                    label: COLOR.danger,       labelText: COLOR.onAccent, value: COLOR.ink },
+  free:       { fill: tint(COLOR.pastelLavender, 35), label: COLOR.violet,       labelText: COLOR.onAccent, value: COLOR.ink },
 }
 
 /** The falls' anxiety: calm in green, the middle in gold, a bad fall in red (the rules' three bands) */

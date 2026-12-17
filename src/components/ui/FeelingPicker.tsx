@@ -47,10 +47,10 @@ export default function FeelingPicker({
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(f.value)}
               onKeyDown={(e) => handleChipKey(e, i)}
-              className={`flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-plum px-0.5 pt-2.5 pb-2 transition-[translate,box-shadow] duration-[120ms] ease-out motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${
+              className={`flex min-w-0 cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-line px-0.5 pt-2.5 pb-2 transition-[translate,box-shadow] duration-[120ms] ease-out motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${
                 selected
-                  ? '-translate-x-0.5 -translate-y-0.5 bg-pastel-butter shadow-[3px_3px_0_var(--color-plum)]'
-                  : 'bg-paper'
+                  ? '-translate-x-0.5 -translate-y-0.5 bg-pastel-butter shadow-[3px_3px_0_var(--color-shadow)]'
+                  : 'bg-surface'
               }`}
             >
               <span aria-hidden="true" className="text-[26px] leading-none">{f.emoji}</span>

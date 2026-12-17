@@ -60,7 +60,7 @@ export default function TestsPage() {
 
   if (!config) {
     return (
-      <div className="bg-cream min-h-dvh">
+      <div className="bg-page min-h-dvh">
         <PageHeader title="Test" backButton />
         <p className="text-brown text-center mt-12">
           Il programma attivo non ha test
@@ -75,7 +75,7 @@ export default function TestsPage() {
   const usesCR = config.tests.some((t) => t.percentOfBodyweight)
 
   return (
-    <div className="bg-cream min-h-dvh">
+    <div className="bg-page min-h-dvh">
       <PageHeader title={usesCR ? 'Test e CR' : 'Test'} subtitle={program.name} backButton />
 
       <motion.div
@@ -94,15 +94,15 @@ export default function TestsPage() {
         {usesCR && (
           <motion.div
             variants={fadeUp}
-            className="flex items-center justify-between gap-3 px-4 py-3 mb-6 border-[2.5px] border-plum"
+            className="flex items-center justify-between gap-3 px-4 py-3 mb-6 border-[2.5px] border-line"
             style={{
               borderRadius: RADIUS.card,
-              backgroundColor: COLOR.paper,
+              backgroundColor: COLOR.surface,
               boxShadow: SHADOW.sm
             }}
           >
             <div>
-              <p className="text-sm font-bold text-plum">Peso corporeo</p>
+              <p className="text-sm font-bold text-ink">Peso corporeo</p>
               <p className="text-xs text-brown">
                 Usato per il peso da togliere sulla trave
               </p>
@@ -113,7 +113,7 @@ export default function TestsPage() {
 
         <motion.p
           variants={fadeUp}
-          className="text-[11px] font-bold uppercase tracking-[0.25em] text-plum-muted mb-2"
+          className="text-[11px] font-bold uppercase tracking-[0.25em] text-ink-muted mb-2"
         >
           Risultati
         </motion.p>
@@ -125,14 +125,14 @@ export default function TestsPage() {
                 key={p.id}
                 type="button"
                 onClick={() => setPhaseIndex(i)}
-                className="px-2 py-2 border-[2.5px] border-plum text-center cursor-pointer transition-colors"
+                className="px-2 py-2 border-[2.5px] border-line text-center cursor-pointer transition-colors"
                 style={{
                   borderRadius: RADIUS.btnSm,
-                  backgroundColor: active ? COLOR.mustard : COLOR.paper,
+                  backgroundColor: active ? COLOR.mustard : COLOR.surface,
                   boxShadow: active ? SHADOW.pressed : SHADOW.xs
                 }}
               >
-                <p className="text-xs font-bold text-plum leading-tight">
+                <p className="text-xs font-bold text-ink leading-tight">
                   {p.label}
                 </p>
                 <p className="text-[10px] text-brown mt-0.5">
@@ -217,22 +217,22 @@ function TestRow({
 
   return (
     <div
-      className="px-4 py-3 border-[2.5px] border-plum"
+      className="px-4 py-3 border-[2.5px] border-line"
       style={{
         borderRadius: RADIUS.card,
-        backgroundColor: COLOR.paper,
+        backgroundColor: COLOR.surface,
         boxShadow: SHADOW.sm
       }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-plum">{test.label}</p>
+          <p className="text-sm font-bold text-ink">{test.label}</p>
           <p className="text-xs text-brown leading-snug mt-0.5">
             {test.howTo}
           </p>
         </div>
         <label
-          className="shrink-0 flex items-center gap-1 px-2.5 h-10 border-[2px] border-plum bg-cream"
+          className="shrink-0 flex items-center gap-1 px-2.5 h-10 border-[2px] border-line bg-page"
           style={{ borderRadius: RADIUS.btnSm }}
         >
           <input
@@ -242,12 +242,12 @@ function TestRow({
             onChange={(e) => onChange(e.target.value)}
             placeholder="—"
             aria-label={test.label}
-            className={`bg-transparent outline-none font-bold font-timer text-plum text-right ${
+            className={`bg-transparent outline-none font-bold font-timer text-ink text-right ${
               isNumeric ? 'w-12' : 'w-28'
             }`}
           />
           {test.unit && (
-            <span className="text-xs font-bold text-plum-muted">
+            <span className="text-xs font-bold text-ink-muted">
               {test.unit}
             </span>
           )}
@@ -281,7 +281,7 @@ function TestRow({
 const TREND_LOOK: Record<Trend, { glyph: string; word: string; bg: string; text: string }> = {
   better: { glyph: '▲', word: 'Migliorato', bg: TONES.green.soft, text: COLOR.greenInk },
   worse: { glyph: '▼', word: 'Peggiorato', bg: tint(COLOR.danger, 14), text: COLOR.danger },
-  same: { glyph: '=', word: 'Invariato', bg: COLOR.cream, text: COLOR.plumMuted },
+  same: { glyph: '=', word: 'Invariato', bg: COLOR.page, text: COLOR.inkMuted },
 }
 
 /**
@@ -309,7 +309,7 @@ function TestProgressRow({
   return (
     <ol
       className="mt-3 flex items-stretch gap-1 border-t border-dashed pt-2.5"
-      style={{ borderColor: alpha(COLOR.plum, 25) }}
+      style={{ borderColor: alpha(COLOR.line, 25) }}
       data-testid="test-progress"
     >
       {steps.map(({ phase, value }, i) => {
@@ -318,7 +318,7 @@ function TestProgressRow({
         return (
           <li key={phase.id} className="flex min-w-0 flex-1 items-center gap-1">
             {i > 0 && (
-              <span aria-hidden="true" className="shrink-0 text-[11px] font-bold text-plum-muted">
+              <span aria-hidden="true" className="shrink-0 text-[11px] font-bold text-ink-muted">
                 →
               </span>
             )}
@@ -326,20 +326,20 @@ function TestProgressRow({
               className="flex min-w-0 flex-1 flex-col items-start gap-1 self-stretch rounded-[10px] px-2 py-1.5"
               style={current ? { backgroundColor: TONES.accent.soft, boxShadow: `inset 0 0 0 1.5px ${COLOR.mustard}` } : undefined}
             >
-              <p className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.08em] text-plum-muted">
+              <p className="text-[9.5px] font-bold uppercase leading-tight tracking-[0.08em] text-ink-muted">
                 {phase.shortLabel ?? phase.label}
               </p>
               <p
                 className={`font-timer text-[13px] font-bold leading-snug ${
                   numeric ? 'whitespace-nowrap' : '[overflow-wrap:anywhere]'
-                } ${value ? 'text-plum' : 'text-plum-muted'}`}
+                } ${value ? 'text-ink' : 'text-ink-muted'}`}
               >
                 {value ? shown(value) : '—'}
               </p>
               {/* How the latest result compares with the one before, on the latest */}
               {delta && look && delta.to.id === phase.id && (
                 <span
-                  className="whitespace-nowrap rounded-full border-[1.5px] border-plum px-1.5 py-px font-timer text-[11px] font-bold"
+                  className="whitespace-nowrap rounded-full border-[1.5px] border-line px-1.5 py-px font-timer text-[11px] font-bold"
                   style={{ backgroundColor: look.bg, color: look.text }}
                   data-trend={delta.trend}
                 >
@@ -388,7 +388,7 @@ function LoadTables({
     <>
       <motion.p
         variants={fadeUp}
-        className="text-[11px] font-bold uppercase tracking-[0.25em] text-plum-muted mb-2"
+        className="text-[11px] font-bold uppercase tracking-[0.25em] text-ink-muted mb-2"
       >
         Carichi trave
       </motion.p>
@@ -407,15 +407,15 @@ function LoadTables({
             <motion.div
               key={test.id}
               variants={fadeUp}
-              className="border-[2.5px] border-plum overflow-hidden"
+              className="border-[2.5px] border-line overflow-hidden"
               style={{
                 borderRadius: RADIUS.card,
-                backgroundColor: COLOR.paper,
+                backgroundColor: COLOR.surface,
                 boxShadow: SHADOW.sm
               }}
             >
               <div className="px-4 pt-3 pb-2">
-                <p className="text-sm font-bold text-plum">{test.label}</p>
+                <p className="text-sm font-bold text-ink">{test.label}</p>
                 <p className="text-xs text-brown">
                   {latest
                     ? `CR ${formatKg(latest.value)} kg (${latest.phase.label}) · peso ${formatKg(bodyweight)} kg`
@@ -424,7 +424,7 @@ function LoadTables({
               </div>
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider text-plum-muted">
+                  <tr className="text-[10px] uppercase tracking-wider text-ink-muted">
                     <th className="text-left font-bold px-4 py-1.5">Sett.</th>
                     <th className="text-right font-bold px-2 py-1.5">%</th>
                     <th className="text-right font-bold px-2 py-1.5">Totale</th>
@@ -443,20 +443,20 @@ function LoadTables({
                         key={week.weekNumber}
                         className="border-t border-dashed"
                         style={{
-                          borderColor: alpha(COLOR.plum, 20),
+                          borderColor: alpha(COLOR.line, 20),
                           backgroundColor: isCurrent ? TONES.accent.soft : undefined
                         }}
                       >
-                        <td className="px-4 py-1.5 font-bold font-timer text-plum">
+                        <td className="px-4 py-1.5 font-bold font-timer text-ink">
                           {week.weekNumber}
                           {isCurrent && (
                             <span className="ml-1 text-poster-red-ink">●</span>
                           )}
                         </td>
-                        <td className="text-right px-2 py-1.5 font-timer text-plum">
+                        <td className="text-right px-2 py-1.5 font-timer text-ink">
                           {ex.load.percent}%
                         </td>
-                        <td className="text-right px-2 py-1.5 font-bold font-timer text-plum whitespace-nowrap">
+                        <td className="text-right px-2 py-1.5 font-bold font-timer text-ink whitespace-nowrap">
                           {total != null ? `${formatKg(total)} kg` : '—'}
                         </td>
                         <td className="text-right px-2 py-1.5 text-brown whitespace-nowrap">
@@ -464,7 +464,7 @@ function LoadTables({
                             ? describeOffload(roundToHalf(bodyweight - total))
                             : '—'}
                         </td>
-                        <td className="text-right px-4 py-1.5 font-timer text-plum whitespace-nowrap">
+                        <td className="text-right px-4 py-1.5 font-timer text-ink whitespace-nowrap">
                           {ex.sets}×{ex.hangTime}"
                         </td>
                       </tr>

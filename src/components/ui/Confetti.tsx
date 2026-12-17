@@ -60,7 +60,7 @@ export function ConfettiBurst({ seed = 11, delay = 0, fall = [260, 380], classNa
       {pieces.map((p, i) => (
         <motion.span
           key={i}
-          className="absolute border-[1.5px] border-plum"
+          className="absolute border-[1.5px] border-line"
           style={{
             width: p.width,
             height: p.height,

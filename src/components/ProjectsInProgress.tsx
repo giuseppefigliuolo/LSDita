@@ -23,7 +23,7 @@ export default function ProjectsInProgress({ projects, onAttempt, onClose, onOpe
       <div className="flex items-baseline gap-2 mb-2 px-1">
         <h2
           id="projects-heading"
-          className="text-lg text-plum"
+          className="text-lg text-ink"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           Progetti in corso
@@ -73,11 +73,11 @@ function ProjectCard({
   return (
     <div
       data-testid="project-card"
-      className="flex items-stretch border-[3px] border-plum overflow-hidden"
-      style={{ backgroundColor: COLOR.paper, borderRadius: RADIUS.card, boxShadow: SHADOW.md }}
+      className="flex items-stretch border-[3px] border-line overflow-hidden"
+      style={{ backgroundColor: COLOR.surface, borderRadius: RADIUS.card, boxShadow: SHADOW.md }}
     >
       <div
-        className="flex items-center justify-center w-14 shrink-0 font-timer font-bold text-lg border-r-[2px] border-plum"
+        className="flex items-center justify-center w-14 shrink-0 font-timer font-bold text-lg border-r-[2px] border-line"
         style={{ backgroundColor: g.bg, color: g.text, textShadow: posterOutline(1, 2) }}
       >
         {frenchGrade(climb.grade)}
@@ -90,7 +90,7 @@ function ProjectCard({
             className="flex-1 min-w-0 text-left cursor-pointer"
             aria-label={`Modifica ${climb.name}`}
           >
-            <p className="text-sm font-bold text-plum truncate">{climb.name}</p>
+            <p className="text-sm font-bold text-ink truncate">{climb.name}</p>
             <p className="text-[11px] text-brown truncate">{climb.location}</p>
           </button>
           <div className="shrink-0 flex flex-col items-end leading-none" aria-live="polite">
@@ -105,7 +105,7 @@ function ProjectCard({
             >
               {attempts}
             </motion.span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-plum-muted mt-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mt-1">
               {attempts === 1 ? 'tentativo' : 'tentativi'}
             </span>
           </div>
@@ -115,7 +115,7 @@ function ProjectCard({
             type="button"
             onClick={onAttempt}
             whileTap={reduce ? undefined : { scale: 0.94 }}
-            className="min-h-11 px-2 text-sm font-bold text-plum border-[2px] border-plum cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className="min-h-11 px-2 text-sm font-bold text-ink border-[2px] border-line cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
             style={{ backgroundColor: TONES.accent.soft, borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
           >
             +1 tentativo
@@ -124,10 +124,10 @@ function ProjectCard({
             type="button"
             onClick={onClose}
             whileTap={reduce ? undefined : { scale: 0.94 }}
-            className="min-h-11 px-2 text-[15px] font-bold border-[2px] border-plum cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+            className="fill-scope min-h-11 px-2 text-[15px] font-bold border-[2px] border-line cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
             style={{
               backgroundColor: COLOR.green,
-              color: COLOR.paper,
+              color: COLOR.onPlum,
               // Paper on green alone is under 4.5:1: the plum outline carries it
               textShadow: posterOutline(1, 1.5),
               borderRadius: RADIUS.btnSm,

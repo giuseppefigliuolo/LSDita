@@ -21,14 +21,14 @@ export default function PtCoachHeader({ week }: PtCoachHeaderProps) {
           (e2e/ios-safe-area.spec.ts). Over the rays, under the header. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-[60px] -left-[220px] -z-[5] h-9 w-[520px] bg-linear-to-b from-cream to-transparent"
+        className="pointer-events-none absolute -top-[60px] -left-[220px] -z-[5] h-9 w-[520px] bg-linear-to-b from-page to-transparent"
       />
 
       <span className="relative shrink-0">
         {/* Centred on the logo, whatever its size and place in the row; the
             burst's own mask fades it out ~140px from the centre */}
-        <Sunburst ray={COLOR.sun} base={COLOR.cream} size={460} center={{ top: '50%', left: '50%' }} />
-        <span className="block size-[76px] overflow-hidden rounded-full border-2 border-plum bg-paper shadow-[3px_3px_0_var(--color-plum)] narrow:size-16">
+        <Sunburst ray={COLOR.sun} base={COLOR.page} size={460} center={{ top: '50%', left: '50%' }} />
+        <span className="block size-[76px] overflow-hidden rounded-full border-2 border-line bg-surface shadow-[3px_3px_0_var(--color-shadow)] narrow:size-16">
           {/* Fills the frame: the logo's own hand-drawn ring (and its offset
               shadow) stay outside, the frame's border takes their place. In the
               logo's 444-unit box the disc is centred 7 and 10 units up-left of
@@ -45,10 +45,10 @@ export default function PtCoachHeader({ week }: PtCoachHeaderProps) {
 
       <div className="flex min-w-0 flex-col items-start gap-1">
         <h1 className="flex flex-col gap-1">
-          <span className="font-mono text-[11px] font-bold uppercase leading-tight tracking-[0.12em] text-plum-muted">
+          <span className="font-mono text-[11px] font-bold uppercase leading-tight tracking-[0.12em] text-ink-muted">
             Il programma di
           </span>
-          <span className="font-poster text-[23px] leading-[1.1] text-balance text-plum narrow:text-[20px]">
+          <span className="font-poster text-[23px] leading-[1.1] text-balance text-ink narrow:text-[20px]">
             {PT_NAME}
           </span>
         </h1>

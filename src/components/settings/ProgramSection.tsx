@@ -29,7 +29,7 @@ function RadioCard({
       <div className="flex items-center gap-3" aria-busy={loading || undefined}>
         <div
           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-            selected ? 'border-poster-red' : 'border-plum'
+            selected ? 'border-poster-red' : 'border-line'
           }`}
         >
           {selected && <div className="w-2.5 h-2.5 rounded-full bg-poster-red" />}
@@ -53,7 +53,7 @@ function RadioCard({
 
 function UploadIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
       <polyline points="17 8 12 3 7 8" />
       <line x1="12" y1="3" x2="12" y2="15" />
@@ -149,7 +149,7 @@ export default function ProgramSection() {
           loading={loading === opt.id}
           onSelect={() => void selectProgram(opt.id)}
         >
-          <p className="text-sm font-medium text-plum">{opt.label}</p>
+          <p className="text-sm font-medium text-ink">{opt.label}</p>
           <p className="text-xs text-brown">{opt.description}</p>
         </RadioCard>
       ))}
@@ -160,13 +160,13 @@ export default function ProgramSection() {
           onSelect={() => void selectProgram('custom')}
         >
           <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-sm font-medium text-plum truncate">{customProgram.name}</p>
+            <p className="text-sm font-medium text-ink truncate">{customProgram.name}</p>
             <span
               className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 border-[2px]"
               style={{
-                color: COLOR.plum,
+                color: COLOR.ink,
                 backgroundColor: TONES.violet.soft,
-                borderColor: COLOR.plum,
+                borderColor: COLOR.line,
                 borderRadius: RADIUS.pill,
                 boxShadow: SHADOW.xxs
               }}
@@ -182,14 +182,14 @@ export default function ProgramSection() {
 
       <motion.div
         className="p-4 border-[3px] border-dashed w-full text-left"
-        style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, backgroundColor: COLOR.paper }}
+        style={{ borderColor: COLOR.line, borderRadius: RADIUS.blob, backgroundColor: COLOR.surface }}
         initial={false}
       >
         <div className="flex items-start gap-3">
           <div
             className="w-10 h-10 flex items-center justify-center shrink-0 border-[2.5px]"
             style={{
-              borderColor: COLOR.plum,
+              borderColor: COLOR.line,
               backgroundColor: TONES.secondary.soft,
               borderRadius: RADIUS.blob,
               boxShadow: SHADOW.xs
@@ -199,7 +199,7 @@ export default function ProgramSection() {
             <UploadIcon />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-plum">Carica un programma</p>
+            <p className="text-sm font-medium text-ink">Carica un programma</p>
             <p className="text-xs text-brown mb-3">
               Importa un file JSON dal tuo dispositivo. Verrà validato prima dell'uso.
             </p>

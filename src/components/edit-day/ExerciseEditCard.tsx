@@ -54,7 +54,7 @@ export default function ExerciseEditCard({
 
   return (
     <div
-      className="border-[3px] border-plum overflow-hidden"
+      className="border-[3px] border-line overflow-hidden"
       style={{
         backgroundColor: t.soft,
         borderRadius: RADIUS.card,
@@ -63,7 +63,7 @@ export default function ExerciseEditCard({
     >
       <div className="flex items-stretch">
         <div
-          className="flex flex-col justify-center gap-1 p-2 border-r-[2px] border-plum"
+          className="flex flex-col justify-center gap-1 p-2 border-r-[2px] border-line"
           style={{ backgroundColor: alpha(t.ring, 20) }}
         >
           <ArrowButton disabled={!canMoveUp} onClick={onMoveUp} direction="up" label={`Sposta su ${exercise.name}`} />
@@ -79,10 +79,10 @@ export default function ExerciseEditCard({
           className="flex-1 flex items-center gap-3 p-3 text-left cursor-pointer"
         >
           <div
-            className="shrink-0 flex items-center justify-center w-8 h-8 text-sm font-bold font-timer border-[2px] border-plum"
+            className="fill-scope shrink-0 flex items-center justify-center w-8 h-8 text-sm font-bold font-timer border-[2px] border-line"
             style={{
               backgroundColor: t.ring,
-              color: COLOR.paper,
+              color: COLOR.onPlum,
               borderRadius: RADIUS.pill,
               boxShadow: SHADOW.xs,
             }}
@@ -90,12 +90,12 @@ export default function ExerciseEditCard({
             {index + 1}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-plum truncate">{exercise.name}</p>
+            <p className="text-sm font-bold text-ink truncate">{exercise.name}</p>
             <p className="text-[11px] truncate" style={{ color: t.label }}>
               {exercise.sets} set · {exercise.hangTime}s
             </p>
             {jumpsetWith && (
-              <p className="text-[11px] font-bold truncate text-plum" data-testid="edit-jumpset">
+              <p className="text-[11px] font-bold truncate text-ink" data-testid="edit-jumpset">
                 ⇄ Jumpset con {jumpsetWith}: si spostano insieme
               </p>
             )}
@@ -105,7 +105,7 @@ export default function ExerciseEditCard({
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={COLOR.plum}
+            stroke={COLOR.line}
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -118,8 +118,8 @@ export default function ExerciseEditCard({
 
       {expanded && (
         <div
-          className="border-t-[2px] border-plum p-4 space-y-3"
-          style={{ backgroundColor: COLOR.paper }}
+          className="border-t-[2px] border-line p-4 space-y-3"
+          style={{ backgroundColor: COLOR.surface }}
         >
           <FieldBlock label="Nome" tone="primary">
             <TextInput
@@ -254,16 +254,16 @@ function ArrowButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center justify-center w-8 h-8 border-[2px] border-plum cursor-pointer"
+      className="flex items-center justify-center w-8 h-8 border-[2px] border-line cursor-pointer"
       style={{
-        backgroundColor: COLOR.paper,
+        backgroundColor: COLOR.surface,
         borderRadius: RADIUS.btnSm,
         boxShadow: disabled ? 'none' : SHADOW.xs,
         opacity: disabled ? 0.3 : 1,
       }}
       whileTap={disabled ? {} : { x: 1, y: 1, boxShadow: SHADOW.pressed }}
     >
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         {direction === 'up' ? (
           <polyline points="18 15 12 9 6 15" />
         ) : (

@@ -14,13 +14,13 @@ export default function GradeChip({ grade, size = 'sm' }: { grade: string | null
   const tone = grade ? gradeTone(grade) : null
   return (
     <span
-      className={`inline-flex items-center justify-center border-plum font-mono font-bold leading-none ${
+      className={`inline-flex items-center justify-center border-line font-mono font-bold leading-none ${
         size === 'md' ? 'h-6 min-w-9 border-2 px-1.5 text-[13px]' : 'h-[15px] min-w-[26px] border-[1.5px] px-[3px] text-[10px]'
       }`}
       style={{
         borderRadius: RADIUS.pill,
         backgroundColor: tone?.bg ?? COLOR.sand,
-        color: tone?.text ?? COLOR.plum,
+        color: tone?.text ?? COLOR.ink,
         textShadow: tone ? posterOutline(1, size === 'md' ? 1.5 : 1) : undefined,
       }}
     >

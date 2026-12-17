@@ -185,17 +185,17 @@ export function SecondsRuler({ value, onChange, min, max, color, label, classNam
       <div className="flex flex-col items-center py-3">
         <div className="flex items-baseline gap-1 mb-3">
           <span data-testid="ruler-value" className={`text-3xl font-bold font-timer ${c.text}`}>{shown}</span>
-          <span className="text-sm text-plum-muted font-timer">s</span>
+          <span className="text-sm text-ink-muted font-timer">s</span>
         </div>
 
         <div className="relative w-full">
           <div
-            className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] rounded-full z-20 opacity-70"
+            className="fill-scope absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[3px] rounded-full z-20 opacity-70"
             style={{ backgroundColor: c.css }}
           />
 
-          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-cream to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-cream to-transparent z-10 pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-linear-to-r from-page to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-linear-to-l from-page to-transparent z-10 pointer-events-none" />
 
           <div
             ref={scrollRef}
@@ -221,7 +221,7 @@ export function SecondsRuler({ value, onChange, min, max, color, label, classNam
                   >
                     {isMajor && (
                       <span
-                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? `${c.text} opacity-80` : 'text-plum-muted/60'}`}
+                        className={`text-[8px] font-timer mb-1 select-none ${isActive ? `${c.text} opacity-80` : 'text-ink-muted/60'}`}
                       >
                         {tickValue}
                       </span>
@@ -231,7 +231,7 @@ export function SecondsRuler({ value, onChange, min, max, color, label, classNam
                       style={{
                         width: 4,
                         height: isMajor ? 28 : isMid ? 20 : 14,
-                        backgroundColor: isActive ? c.css : 'var(--color-paper)',
+                        backgroundColor: isActive ? c.css : 'var(--color-surface)',
                         boxShadow: isActive ? `0 0 6px color-mix(in srgb, ${c.css} 30%, transparent)` : 'none',
                       }}
                     />

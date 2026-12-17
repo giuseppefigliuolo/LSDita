@@ -20,12 +20,12 @@ export default function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-plum shadow-[2px_2px_0_var(--color-plum)] transition-[background-color,box-shadow,translate] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-        checked ? 'bg-poster-red' : 'bg-cream'
+      className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-line shadow-[2px_2px_0_var(--color-shadow)] transition-[background-color,box-shadow,translate] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+        checked ? 'bg-poster-red' : 'bg-page'
       } ${className}`}
     >
       <motion.div
-        className={`absolute top-[2px] h-[20px] w-[20px] rounded-full border-2 border-plum ${checked ? 'bg-paper' : 'bg-plum-soft/40'}`}
+        className={`absolute top-[2px] h-[20px] w-[20px] rounded-full border-2 border-line ${checked ? 'bg-surface' : 'bg-plum-soft/40'}`}
         animate={{ left: checked ? '22px' : '2px' }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
       />

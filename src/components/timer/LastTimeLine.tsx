@@ -21,12 +21,12 @@ export default function LastTimeLine({ exercise }: { exercise: Pick<Exercise, 'i
     // Drawn like the load tag above it: the label on the top edge, the facts in one row (wrapping on narrow screens)
     <div
       data-testid="last-time"
-      className="relative mt-3 inline-flex max-w-full rounded-[18px] border-2 border-plum bg-paper px-3 pt-3.5 pb-1.5 shadow-[3px_3px_0_var(--color-plum)]"
+      className="relative mt-3 inline-flex max-w-full rounded-[18px] border-2 border-line bg-surface px-3 pt-3.5 pb-1.5 shadow-[3px_3px_0_var(--color-shadow)]"
     >
       <span className="sr-only">L&apos;ultima volta: {facts.join(', ')}</span>
       <span
         aria-hidden="true"
-        className="absolute -top-3 left-3 whitespace-nowrap rounded-full border-2 border-plum bg-plum px-2 py-1 font-mono text-[10px] font-bold uppercase leading-none tracking-[0.14em] text-cream"
+        className="absolute -top-3 left-3 whitespace-nowrap rounded-full border-2 border-line bg-plum px-2 py-1 font-mono text-[10px] font-bold uppercase leading-none tracking-[0.14em] text-cream"
       >
         L&apos;ultima volta
       </span>
@@ -34,7 +34,7 @@ export default function LastTimeLine({ exercise }: { exercise: Pick<Exercise, 'i
         {facts.map((fact, i) => (
           <span key={fact} className="whitespace-nowrap">
             {fact}
-            {i < facts.length - 1 && <span className="ml-1.5 text-plum-muted">·</span>}
+            {i < facts.length - 1 && <span className="ml-1.5 text-ink-muted">·</span>}
           </span>
         ))}
       </p>

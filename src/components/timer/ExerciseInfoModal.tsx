@@ -6,7 +6,7 @@ import Button from '../ui/Button'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
-import { getExerciseColor } from '../../utils/exerciseColors'
+import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import { getEquipmentLabel, getGripLabel } from '../../utils/exerciseLabels'
 import { COLOR } from '../../styles/tokens'
@@ -108,7 +108,7 @@ export default function ExerciseInfoModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 bg-plum/60 text-plum"
+          className="fixed inset-0 z-50 bg-plum/60 text-ink"
           onClick={onClose}
         >
           <motion.div
@@ -120,7 +120,7 @@ export default function ExerciseInfoModal({
             animate={{ opacity: 1, y: 0, rotate: -1.5 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, rotate: 0 }}
             transition={{ duration: 0.26, ease: 'easeOut' }}
-            className="absolute inset-x-[22px] top-[calc(96px+env(safe-area-inset-top,0px))] mx-auto flex max-w-md flex-col overflow-hidden rounded-[28px] border-2 border-plum bg-paper shadow-[6px_6px_0_var(--color-plum)]"
+            className="absolute inset-x-[22px] top-[calc(96px+env(safe-area-inset-top,0px))] mx-auto flex max-w-md flex-col overflow-hidden rounded-[28px] border-2 border-line bg-surface shadow-[6px_6px_0_var(--color-shadow)]"
             // Leaves room for the resume row (34px offset + 56px button + gap) below the sheet.
             style={{
               maxHeight:
@@ -129,12 +129,12 @@ export default function ExerciseInfoModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="relative isolate h-[124px] shrink-0 overflow-hidden border-b-2 border-plum"
-              style={{ backgroundColor: color.bg }}
+              className="relative isolate h-[124px] shrink-0 overflow-hidden border-b-2 border-line"
+              style={{ backgroundColor: stageColor(color.bg) }}
             >
               <Sunburst
-                ray={color.ray}
-                base={color.bg}
+                ray={stageRay(color.ray, color.bg)}
+                base={stageColor(color.bg)}
                 size={420}
                 center={{ left: '50%', top: '50%' }}
               />
@@ -142,13 +142,13 @@ export default function ExerciseInfoModal({
                 aria-hidden="true"
                 className="absolute top-2.5 left-4 font-poster text-[44px] leading-none text-poster-red"
                 style={{
-                  WebkitTextStroke: `2px ${COLOR.plum}`,
-                  textShadow: `3px 3px 0 ${COLOR.plum}`
+                  WebkitTextStroke: `2px ${COLOR.shadow}`,
+                  textShadow: `3px 3px 0 ${COLOR.shadow}`
                 }}
               >
                 {exerciseIndex + 1}
               </span>
-              <div className="absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-plum bg-paper shadow-[3px_3px_0_var(--color-plum)]">
+              <div className="absolute top-1/2 left-1/2 flex size-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-line bg-surface shadow-[3px_3px_0_var(--color-shadow)]">
                 <ExerciseIllustration name={exercise.illustration} size={52} />
               </div>
               <div ref={closeRef} className="absolute top-3 right-3">
@@ -212,7 +212,7 @@ export default function ExerciseInfoModal({
                   href={refHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 max-w-full items-center gap-2 self-start rounded-full border-[1.5px] border-dashed border-plum px-3.5 py-2 text-xs font-bold text-plum"
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 self-start rounded-full border-[1.5px] border-dashed border-line px-3.5 py-2 text-xs font-bold text-ink"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
@@ -226,7 +226,7 @@ export default function ExerciseInfoModal({
               )}
 
               {exercise.notes && (
-                <p className="rounded-2xl border-2 border-plum bg-pastel-butter px-3 py-2.5 text-[13px] leading-normal">
+                <p className="rounded-2xl border-2 border-line bg-pastel-butter px-3 py-2.5 text-[13px] leading-normal">
                   {exercise.notes}
                 </p>
               )}

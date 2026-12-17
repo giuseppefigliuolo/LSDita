@@ -20,8 +20,8 @@ export default function PlusThirtyButton({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-paper px-2.5 font-poster text-lg leading-none text-plum focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${className}`}
-      style={{ borderColor: COLOR.plum, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
+      className={`flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-[2.5px] bg-surface px-2.5 font-poster text-lg leading-none text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${className}`}
+      style={{ borderColor: COLOR.line, borderRadius: RADIUS.blob, boxShadow: SHADOW.sm }}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}

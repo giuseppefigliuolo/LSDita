@@ -30,8 +30,8 @@ export default function PosterPill({
     variant === 'ink'
       ? `bg-plum text-cream uppercase ${tracking}`
       : variant === 'status'
-        ? `border-2 border-plum bg-paper text-plum uppercase ${tracking}`
-        : 'border-[1.5px] border-plum bg-paper text-plum'
+        ? `border-2 border-line bg-surface text-ink uppercase ${tracking}`
+        : 'border-[1.5px] border-line bg-surface text-ink'
   const scale = size === 'md' ? 'px-3 py-[5px] text-xs' : 'px-2.5 py-1 text-[11px]'
   return (
     <span

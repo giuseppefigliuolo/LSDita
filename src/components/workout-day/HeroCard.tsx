@@ -13,7 +13,7 @@ const intensityLabels: Record<DayIntensity, string> = {
 const SUN_STYLE = {
   background: `radial-gradient(circle at 36% 34%, ${tint(COLOR.pastelButter, 50)} 0 20%, ${COLOR.pastelButter} 21%)`,
   boxShadow:
-    `3px 3px 0 ${COLOR.plum}, 0 0 0 12px color-mix(in srgb, ${COLOR.paper} 30%, transparent), 0 0 0 24px color-mix(in srgb, ${COLOR.paper} 14%, transparent)`
+    `3px 3px 0 ${COLOR.shadow}, 0 0 0 12px color-mix(in srgb, ${COLOR.paper} 30%, transparent), 0 0 0 24px color-mix(in srgb, ${COLOR.paper} 14%, transparent)`
 }
 
 /** Poster-style session header: type, title, chips and description */
@@ -34,8 +34,8 @@ export default function HeroCard({
   intensity?: DayIntensity
 }) {
   return (
-    <div className="overflow-hidden rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]">
-      <div className="relative isolate flex flex-col gap-3 overflow-hidden border-b-2 border-plum bg-pastel-lavender px-5 pt-[22px] pb-5">
+    <div className="overflow-hidden rounded-3xl border-2 border-line bg-surface shadow-[4px_4px_0_var(--color-shadow)]">
+      <div className="relative isolate flex flex-col gap-3 overflow-hidden border-b-2 border-line bg-pastel-lavender px-5 pt-[22px] pb-5">
         <Sunburst
           ray={COLOR.rayLavender}
           base={COLOR.pastelLavender}
@@ -44,7 +44,7 @@ export default function HeroCard({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[28px] top-[28px] size-[64px] rounded-full border-2 border-plum"
+          className="pointer-events-none absolute right-[28px] top-[28px] size-[64px] rounded-full border-2 border-line"
           style={SUN_STYLE}
         />
         <p className="relative font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
@@ -59,7 +59,7 @@ export default function HeroCard({
           {intensity && <PosterPill>{intensityLabels[intensity]}</PosterPill>}
         </div>
       </div>
-      <p className="px-5 pt-4 pb-5 text-[15px] leading-[1.55] text-plum-soft [text-wrap:pretty]">
+      <p className="px-5 pt-4 pb-5 text-[15px] leading-[1.55] text-ink-soft [text-wrap:pretty]">
         <ExerciseDescription text={description} />
       </p>
     </div>

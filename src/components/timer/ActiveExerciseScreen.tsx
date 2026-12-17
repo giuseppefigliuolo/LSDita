@@ -12,7 +12,7 @@ import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
-import { getExerciseColor } from '../../utils/exerciseColors'
+import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { formatRest, spokenRest } from '../../utils/restClock'
@@ -33,9 +33,9 @@ const TITLE = 'mx-auto min-h-11 max-w-[310px] text-center font-poster text-[26px
 
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
-  rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.plum },
-  prep: { label: 'Preparati', color: COLOR.pastelCoral, text: COLOR.plum },
-  work: { label: 'Esecuzione', color: COLOR.posterRed, text: COLOR.paper },
+  rest: { label: 'Recupero', color: COLOR.pastelMint, text: COLOR.onFill },
+  prep: { label: 'Preparati', color: COLOR.pastelCoral, text: COLOR.onFill },
+  work: { label: 'Esecuzione', color: COLOR.posterRed, text: COLOR.onAccent },
 } as const
 
 /** Size of the clock: alone, or beside the "+30″" by how wide it gets ("45", "150"/"2:30", "10:00") */
@@ -146,8 +146,8 @@ export default function ActiveExerciseScreen({
 
   return (
     <div
-      className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-plum"
-      style={{ backgroundColor: color.bg }}
+      className="relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-ink"
+      style={{ backgroundColor: stageColor(color.bg) }}
     >
       {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
       <div className="flex flex-col gap-[22px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
@@ -179,7 +179,7 @@ export default function ActiveExerciseScreen({
             type="button"
             onClick={onOpenInfo}
             aria-label={`Info esercizio: ${title}`}
-            className={`${TITLE} cursor-pointer underline decoration-plum decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet`}
+            className={`${TITLE} cursor-pointer underline decoration-ink decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet`}
             style={{ overflowWrap: 'anywhere' }}
           >
             {title}
@@ -198,8 +198,8 @@ export default function ActiveExerciseScreen({
         }`}
       >
         <Sunburst
-          ray={color.ray}
-          base={color.bg}
+          ray={stageRay(color.ray, color.bg)}
+          base={stageColor(color.bg)}
           size={820}
           center={{ left: '50%', top: '50%' }}
         />
@@ -250,8 +250,8 @@ export default function ActiveExerciseScreen({
                     }`}
                     style={{
                       color: timerLook.color,
-                      WebkitTextStroke: `3px ${COLOR.plum}`,
-                      textShadow: `5px 5px 0 ${COLOR.plum}`,
+                      WebkitTextStroke: `3px ${COLOR.shadow}`,
+                      textShadow: `5px 5px 0 ${COLOR.shadow}`,
                     }}
                   >
                     {shown}
@@ -265,7 +265,7 @@ export default function ActiveExerciseScreen({
             ) : value == null ? (
               <span
                 aria-hidden="true"
-                className="flex size-36 items-center justify-center rounded-full border-2 border-plum bg-poster-red text-paper shadow-[6px_6px_0_var(--color-plum)]"
+                className="flex size-36 items-center justify-center rounded-full border-2 border-line bg-poster-red text-on-accent shadow-[6px_6px_0_var(--color-shadow)]"
               >
                 <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
@@ -287,8 +287,8 @@ export default function ActiveExerciseScreen({
                       : 'text-[120px] max-[389px]:text-[112px] narrow:text-[96px]'
                 }`}
                 style={{
-                  WebkitTextStroke: `3px ${COLOR.plum}`,
-                  textShadow: `6px 6px 0 ${COLOR.plum}`,
+                  WebkitTextStroke: `3px ${COLOR.shadow}`,
+                  textShadow: `6px 6px 0 ${COLOR.shadow}`,
                 }}
               >
                 <span aria-hidden="true">
@@ -312,8 +312,8 @@ export default function ActiveExerciseScreen({
                         : 'text-[120px] tiny:text-[96px]'
                 }`}
                 style={{
-                  WebkitTextStroke: `3px ${COLOR.plum}`,
-                  textShadow: `6px 6px 0 ${COLOR.plum}`,
+                  WebkitTextStroke: `3px ${COLOR.shadow}`,
+                  textShadow: `6px 6px 0 ${COLOR.shadow}`,
                 }}
               >
                 {value}
@@ -362,7 +362,7 @@ export default function ActiveExerciseScreen({
                     <LoadTag tag={timerLoadTag} size="md" />
                     <span
                       aria-hidden="true"
-                      className="absolute -right-2.5 -top-0.5 flex size-7 items-center justify-center rounded-full border-2 border-plum bg-paper shadow-[2px_2px_0_var(--color-plum)] short:-top-2"
+                      className="absolute -right-2.5 -top-0.5 flex size-7 items-center justify-center rounded-full border-2 border-line bg-surface shadow-[2px_2px_0_var(--color-shadow)] short:-top-2"
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 20h9" />
@@ -406,7 +406,7 @@ export default function ActiveExerciseScreen({
       </div>
 
       <div
-        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px] narrow:gap-2 tiny:pt-3 tiny:pb-safe-[14px] ${
+        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-line bg-surface px-5 pt-[18px] pb-safe-[34px] narrow:gap-2 tiny:pt-3 tiny:pb-safe-[14px] ${
           actionsHidden ? 'invisible' : ''
         }`}
       >

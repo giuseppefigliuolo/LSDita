@@ -27,7 +27,7 @@ export default function LastSetSheet({
   return (
     <BottomSheet onClose={onClose} showCloseButton>
       {(dismiss) => (
-        <div className="px-5 pb-safe-[24px] text-plum" data-testid="last-set-sheet">
+        <div className="px-5 pb-safe-[24px] text-ink" data-testid="last-set-sheet">
           <h2 className="pr-10 font-poster text-[26px] leading-tight">Correggi la serie {setNumber}</h2>
           <p className="mb-4 text-sm text-brown">Il recupero continua: la prossima serie parte da questi numeri.</p>
           <SetLogger value={value} onChange={onChange} kgStep={kgStep} />

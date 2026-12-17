@@ -32,10 +32,10 @@ export function FallRungs({ next, best }: { next: number; best: number }) {
             aria-current={isNext ? 'step' : undefined}
             className={`flex size-8 items-center justify-center rounded-[9px] border-2 font-mono text-[13px] font-bold ${
               isNext
-                ? 'border-plum bg-mustard text-plum shadow-[2px_2px_0_var(--color-plum)]'
+                ? 'border-line bg-mustard text-ink shadow-[2px_2px_0_var(--color-shadow)]'
                 : reached
-                  ? 'border-plum bg-plum text-paper'
-                  : 'border-dashed border-plum-muted text-plum-muted'
+                  ? 'border-line bg-plum text-on-plum'
+                  : 'border-dashed border-line text-ink-muted'
             }`}
           >
             {level}

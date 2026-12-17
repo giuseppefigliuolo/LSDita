@@ -7,7 +7,7 @@ export default function Layout() {
   const { pathname } = useLocation()
 
   return (
-    <div className="flex flex-col min-h-dvh bg-cream relative overflow-x-hidden">
+    <div className="flex flex-col min-h-dvh bg-page relative overflow-x-hidden">
       {/* Safe-area handling is global — see #root padding-top and body::before
           cover in index.css. Works on ALL routes (incl. WorkoutDay/ActiveWorkout
           which render outside this Layout). */}
@@ -37,7 +37,7 @@ function PsychedelicDecor() {
 
       {/* ── Top-right: Large sunflower (12 outer + 8 inner petals + 3 rings) ── */}
       <svg viewBox="0 0 260 260" width={260} height={260}
-        className="fixed -top-16 -right-16 z-0 opacity-35">
+        className="decor fixed -top-16 -right-16 z-0 opacity-35">
         <g transform="translate(130,130)">
           {/* Sun rays */}
           {Array.from({ length: 16 }, (_, i) => (
@@ -65,13 +65,13 @@ function PsychedelicDecor() {
           <circle r={32} fill={COLOR.violet} />
           <circle r={23} fill={COLOR.posterRed} />
           <circle r={14} fill={COLOR.mustard} />
-          <circle r={7}  fill={COLOR.plum} />
+          <circle r={7}  fill={COLOR.ink} />
         </g>
       </svg>
 
       {/* ── Bottom-left: Large cosmic flower (teal + violet) ── */}
       <svg viewBox="0 0 240 240" width={240} height={240}
-        className="fixed bottom-14 -left-16 z-0 opacity-30">
+        className="decor fixed bottom-14 -left-16 z-0 opacity-30">
         <g transform="translate(120,120)">
           {/* Outer petals — violet */}
           {Array.from({ length: 8 }, (_, i) => (
@@ -90,26 +90,26 @@ function PsychedelicDecor() {
           <circle r={28} fill={COLOR.green} />
           <circle r={18} fill={COLOR.teal} />
           <circle r={9}  fill={COLOR.mustard} />
-          <circle r={4}  fill={COLOR.plum} />
+          <circle r={4}  fill={COLOR.ink} />
         </g>
       </svg>
 
       {/* ── Top-left: Peace symbol ── */}
       <svg viewBox="0 0 130 130" width={130} height={130}
-        className="fixed -top-4 -left-4 z-0 opacity-28">
+        className="decor fixed -top-4 -left-4 z-0 opacity-28">
         <g transform="translate(65,65)">
           <circle cx={0} cy={0} r={52} fill={COLOR.green} opacity={0.6} />
-          <circle cx={0} cy={0} r={52} fill="none" stroke={COLOR.plum} strokeWidth={6} />
-          <line x1={0} y1={-52} x2={0} y2={52} stroke={COLOR.plum} strokeWidth={6} />
-          <line x1={-45} y1={26} x2={0} y2={0} stroke={COLOR.plum} strokeWidth={6} />
-          <line x1={45} y1={26} x2={0} y2={0} stroke={COLOR.plum} strokeWidth={6} />
+          <circle cx={0} cy={0} r={52} fill="none" stroke={COLOR.line} strokeWidth={6} />
+          <line x1={0} y1={-52} x2={0} y2={52} stroke={COLOR.line} strokeWidth={6} />
+          <line x1={-45} y1={26} x2={0} y2={0} stroke={COLOR.line} strokeWidth={6} />
+          <line x1={45} y1={26} x2={0} y2={0} stroke={COLOR.line} strokeWidth={6} />
           <circle cx={0} cy={0} r={42} fill={COLOR.green} opacity={0.4} />
         </g>
       </svg>
 
       {/* ── Mid-right: Small star flower (coral + gold) ── */}
       <svg viewBox="0 0 160 160" width={160} height={160}
-        className="fixed top-[42%] -right-10 z-0 opacity-25">
+        className="decor fixed top-[42%] -right-10 z-0 opacity-25">
         <g transform="translate(80,80)">
           {Array.from({ length: 6 }, (_, i) => (
             <ellipse key={`sf-${i}`}
@@ -130,19 +130,19 @@ function PsychedelicDecor() {
 
       {/* ── Bottom-right: Peace symbol (small) ── */}
       <svg viewBox="0 0 100 100" width={100} height={100}
-        className="fixed bottom-24 -right-3 z-0 opacity-22">
+        className="decor fixed bottom-24 -right-3 z-0 opacity-22">
         <g transform="translate(50,50)">
           <circle cx={0} cy={0} r={40} fill={COLOR.mustard} opacity={0.5} />
-          <circle cx={0} cy={0} r={40} fill="none" stroke={COLOR.plum} strokeWidth={5} />
-          <line x1={0} y1={-40} x2={0} y2={40} stroke={COLOR.plum} strokeWidth={5} />
-          <line x1={-34.6} y1={20} x2={0} y2={0} stroke={COLOR.plum} strokeWidth={5} />
-          <line x1={34.6} y1={20} x2={0} y2={0} stroke={COLOR.plum} strokeWidth={5} />
+          <circle cx={0} cy={0} r={40} fill="none" stroke={COLOR.line} strokeWidth={5} />
+          <line x1={0} y1={-40} x2={0} y2={40} stroke={COLOR.line} strokeWidth={5} />
+          <line x1={-34.6} y1={20} x2={0} y2={0} stroke={COLOR.line} strokeWidth={5} />
+          <line x1={34.6} y1={20} x2={0} y2={0} stroke={COLOR.line} strokeWidth={5} />
         </g>
       </svg>
 
       {/* ── Mid-left: Daisy accent ── */}
       <svg viewBox="0 0 120 120" width={120} height={120}
-        className="fixed top-[18%] -left-8 z-0 opacity-22">
+        className="decor fixed top-[18%] -left-8 z-0 opacity-22">
         <g transform="translate(60,60)">
           {Array.from({ length: 8 }, (_, i) => (
             <ellipse key={`da-${i}`}

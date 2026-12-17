@@ -15,7 +15,7 @@ import { useVibration } from '../../hooks/useVibration'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { formatKg, roundToHalf } from '../../utils/benchmarks'
 import { describeTotalLoad } from '../../utils/loadTag'
-import { getExerciseColor } from '../../utils/exerciseColors'
+import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
 import { fireConfetti } from '../../utils/confetti'
 import { COLOR } from '../../styles/tokens'
 
@@ -205,7 +205,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-14 ios-app:pt-5 pb-6 tiny:pt-3">
           <Header onClose={close} />
           <h1 className="mt-5 font-poster text-[30px] leading-[1.1] [text-wrap:balance]">{test.label}</h1>
-          <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-plum-muted">{phaseLabel}</p>
+          <p className="mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">{phaseLabel}</p>
           <p className="mt-3 text-sm leading-relaxed text-brown">{test.howTo}</p>
 
           <Stepper
@@ -224,7 +224,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
             unit="un secondo"
           />
         </div>
-        <div className="shrink-0 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-safe-[14px]">
+        <div className="shrink-0 border-t-2 border-line bg-page px-5 pt-3.5 pb-safe-[14px]">
           <Button size="lg" fullWidth onClick={begin} className="h-[60px]">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon points="5 3 19 12 5 21" />
@@ -242,7 +242,7 @@ export default function GuidedTest({ test, phaseLabel, initialLoad, bodyweight, 
       role="dialog"
       aria-modal="true"
       aria-label={`Test guidato: ${test.label}`}
-      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] z-50 flex flex-col overflow-hidden bg-cream text-plum"
+      className="fixed inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] z-50 flex flex-col overflow-hidden bg-page text-ink"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
@@ -270,23 +270,23 @@ function Header({ onClose }: { onClose: () => void }) {
 function Verdict({ title, detail, onClose, children }: { title: string; detail: string; onClose: () => void; children: ReactNode }) {
   const color = getExerciseColor(0)
   return (
-    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: color.bg }}>
+    <div className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden" style={{ backgroundColor: stageColor(color.bg) }}>
       <div className="px-5 pt-14 ios-app:pt-5 tiny:pt-3">
         <Header onClose={onClose} />
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-5 text-center">
-        <Sunburst ray={color.ray} base={color.bg} size={820} center={{ left: '50%', top: '50%' }} />
+        <Sunburst ray={stageRay(color.ray, color.bg)} base={stageColor(color.bg)} size={820} center={{ left: '50%', top: '50%' }} />
         <h1
           className="font-poster text-[72px] leading-none text-poster-red tiny:text-[56px]"
-          style={{ WebkitTextStroke: `2.5px ${COLOR.plum}`, textShadow: `5px 5px 0 ${COLOR.plum}` }}
+          style={{ WebkitTextStroke: `2.5px ${COLOR.shadow}`, textShadow: `5px 5px 0 ${COLOR.shadow}` }}
         >
           {title}
         </h1>
-        <p className="max-w-[300px] rounded-[16px] border-2 border-plum bg-paper px-3.5 py-2 font-mono text-sm font-bold [text-wrap:balance] shadow-[3px_3px_0_var(--color-plum)]">
+        <p className="max-w-[300px] rounded-[16px] border-2 border-line bg-surface px-3.5 py-2 font-mono text-sm font-bold [text-wrap:balance] shadow-[3px_3px_0_var(--color-shadow)]">
           {detail}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-plum bg-paper px-5 pt-[18px] pb-safe-[34px] tiny:pb-safe-[14px]">
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-line bg-surface px-5 pt-[18px] pb-safe-[34px] tiny:pb-safe-[14px]">
         {children}
       </div>
     </div>

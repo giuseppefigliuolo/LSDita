@@ -28,10 +28,10 @@ export default function LatestNoteSlip({ exerciseId, onOpen, className = '' }: L
       onClick={onOpen}
       data-testid="latest-note-slip"
       aria-label={`Ultima nota${date ? ` del ${date}` : ''}: ${latest.note.text}. Apri ${more}`}
-      className={`flex w-full min-h-11 -rotate-1 cursor-pointer flex-col gap-1.5 rounded-[16px] border-2 border-plum bg-paper px-3.5 py-2.5 text-left text-plum shadow-[3px_3px_0_var(--color-plum)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${className}`}
+      className={`flex w-full min-h-11 -rotate-1 cursor-pointer flex-col gap-1.5 rounded-[16px] border-2 border-line bg-surface px-3.5 py-2.5 text-left text-ink shadow-[3px_3px_0_var(--color-shadow)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${className}`}
     >
       <span className="flex items-start gap-2.5" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke={COLOR.plum} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke={COLOR.line} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0">
           <path d="M4 3h8l4 4v10H4z" />
           <path d="M12 3v4h4" />
           <path d="M7 11h6M7 14h4" />

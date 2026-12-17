@@ -16,7 +16,7 @@ import Sunburst from '../ui/Sunburst'
 import LoadTag from '../ui/LoadTag'
 import Switch from '../ui/Switch'
 import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
-import { getExerciseColor } from '../../utils/exerciseColors'
+import { getExerciseColor, stageColor, stageRay } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
 import { DEFAULT_KG_STEP, formatSets, readyToGoUp } from '../../utils/setLog'
@@ -199,7 +199,7 @@ export default function ExercisePreview({
   return (
     <>
       <motion.div
-        className="flex flex-col flex-1 min-h-0 self-stretch w-full overflow-hidden bg-cream text-plum"
+        className="flex flex-col flex-1 min-h-0 self-stretch w-full overflow-hidden bg-page text-ink"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -208,8 +208,8 @@ export default function ExercisePreview({
         {/* Scrollable content (the coloured header scrolls with it) */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
           <header
-            className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-plum px-5 pt-14 ios-app:pt-5 pb-6"
-            style={{ backgroundColor: color.bg }}
+            className="relative isolate flex flex-col gap-[18px] overflow-hidden rounded-b-[36px] border-b-2 border-line px-5 pt-14 ios-app:pt-5 pb-6"
+            style={{ backgroundColor: stageColor(color.bg) }}
           >
             <div className="relative flex items-center justify-between">
               <IconButton onClick={onClose} aria-label="Chiudi">
@@ -236,13 +236,13 @@ export default function ExercisePreview({
                     exerciseIndex + 1 >= 10 ? 'text-[96px]' : 'text-[120px]'
                   }`}
                   style={{
-                    WebkitTextStroke: `2.5px ${COLOR.plum}`,
-                    textShadow: `5px 5px 0 ${COLOR.plum}`,
+                    WebkitTextStroke: `2.5px ${COLOR.shadow}`,
+                    textShadow: `5px 5px 0 ${COLOR.shadow}`,
                   }}
                 >
                   <Sunburst
-                    ray={color.ray}
-                    base={color.bg}
+                    ray={stageRay(color.ray, color.bg)}
+                    base={stageColor(color.bg)}
                     size={700}
                     center={{ left: '50%', top: '50%' }}
                   />
@@ -252,7 +252,7 @@ export default function ExercisePreview({
                   di {totalExercises}
                 </span>
               </div>
-              <div className="flex size-24 shrink-0 items-center justify-center rounded-3xl border-2 border-plum bg-paper shadow-[4px_4px_0_var(--color-plum)]">
+              <div className="flex size-24 shrink-0 items-center justify-center rounded-3xl border-2 border-line bg-surface shadow-[4px_4px_0_var(--color-shadow)]">
                 <ExerciseIllustration name={exercise.illustration} size={72} />
               </div>
             </div>
@@ -321,7 +321,7 @@ export default function ExercisePreview({
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
                     <span className="font-mono text-[15px] font-bold">{formatSets(lastTime.sets)}</span>
-                    <span className="mt-0.5 block text-xs text-plum-soft">
+                    <span className="mt-0.5 block text-xs text-ink-soft">
                       {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
                     </span>
                     {goUp && (
@@ -353,9 +353,9 @@ export default function ExercisePreview({
                   </InfoCard>
                 )}
                 {alternative && (
-                  <div className="flex items-center gap-3 rounded-[20px] border-2 border-dashed border-plum bg-paper px-4 py-3">
+                  <div className="flex items-center gap-3 rounded-[20px] border-2 border-dashed border-line bg-surface px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">
                         {alternative.active ? 'Al posto di' : 'Oppure'}
                       </p>
                       <p className="text-[15px] font-extrabold leading-tight">{alternative.name}</p>
@@ -390,7 +390,7 @@ export default function ExercisePreview({
                 href={refHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] border-dashed border-plum px-3.5 py-2 text-xs font-bold text-plum"
+                className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border-[1.5px] border-dashed border-line px-3.5 py-2 text-xs font-bold text-ink"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
@@ -404,7 +404,7 @@ export default function ExercisePreview({
             )}
 
             {exercise.notes && (
-              <p className="mt-4 rounded-[18px] border-2 border-plum bg-pastel-butter px-3.5 py-3 text-sm leading-normal">
+              <p className="mt-4 rounded-[18px] border-2 border-line bg-pastel-butter px-3.5 py-3 text-sm leading-normal">
                 {exercise.notes}
               </p>
             )}
@@ -428,7 +428,7 @@ export default function ExercisePreview({
         </div>
 
         {/* Fixed bottom action bar */}
-        <div className="flex shrink-0 gap-3 border-t-2 border-plum bg-cream px-5 pt-3.5 pb-safe-[14px]">
+        <div className="flex shrink-0 gap-3 border-t-2 border-line bg-page px-5 pt-3.5 pb-safe-[14px]">
           <Button
             variant="ghost"
             size="lg"
@@ -513,25 +513,25 @@ export default function ExercisePreview({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              className="bg-paper border-[3px] border-plum p-5 w-full max-w-xs text-center"
+              className="bg-surface border-[3px] border-line p-5 w-full max-w-xs text-center"
               style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-plum font-semibold mb-1">Saltare esercizio?</p>
-              <p className="text-sm text-plum-muted mb-5">
+              <p className="text-ink font-semibold mb-1">Saltare esercizio?</p>
+              <p className="text-sm text-ink-muted mb-5">
                 L&apos;esercizio verrà segnato come saltato.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowSkipConfirm(false)}
-                  className="flex-1 h-11 bg-cream border-[2.5px] border-plum text-sm font-medium text-plum active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                  className="flex-1 h-11 bg-page border-[2.5px] border-line text-sm font-medium text-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
                 >
                   Annulla
                 </button>
                 <button
                   onClick={onSkip}
-                  className="flex-1 h-11 bg-danger/15 border-[2.5px] border-plum text-sm font-medium text-danger active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+                  className="flex-1 h-11 bg-danger/15 border-[2.5px] border-line text-sm font-medium text-danger active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
                 >
                   Salta
@@ -574,8 +574,8 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
       onClick={onClick}
       aria-pressed={active}
       aria-label={`${label}: ${value}${suffix ?? ''}. Tocca per modificare`}
-      className={`@container flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[20px] border-2 border-plum px-4 py-3 text-left text-plum shadow-[4px_4px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
-        active ? 'outline-3 outline-offset-2 outline-plum' : ''
+      className={`fill-scope @container flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[20px] border-2 border-line px-4 py-3 text-left text-ink shadow-[4px_4px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet ${rotate} ${
+        active ? 'outline-3 outline-offset-2 outline-line' : ''
       } ${className}`}
       style={{ backgroundColor: bg }}
     >
@@ -601,7 +601,7 @@ function StatTile({ value, suffix, label, bg, rotate = '', className = '', activ
 function UpcomingCard({ exercise, number }: { exercise: Exercise; number: number }) {
   return (
     <li
-      className="flex min-h-[140px] w-[150px] flex-none flex-col justify-between rounded-[20px] border-2 border-plum p-3 text-plum shadow-[3px_3px_0_var(--color-plum)]"
+      className="fill-scope flex min-h-[140px] w-[150px] flex-none flex-col justify-between rounded-[20px] border-2 border-line p-3 text-ink shadow-[3px_3px_0_var(--color-shadow)]"
       style={{ backgroundColor: getExerciseColor(number - 1).bg }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -627,7 +627,7 @@ function InfoCard({
   return (
     <div
       data-testid={testId}
-      className={`rounded-[20px] border-2 border-plum px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-plum)] ${className}`}
+      className={`rounded-[20px] border-2 border-line px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-shadow)] ${className}`}
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{eyebrow}</p>
       {children}
@@ -644,7 +644,7 @@ function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: War
   return (
     <div
       data-testid="warmup-plan"
-      className="rounded-[20px] border-2 border-plum bg-pastel-peach px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-plum)]"
+      className="rounded-[20px] border-2 border-line bg-pastel-peach px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-shadow)]"
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Riscaldamento ↗</p>
       <ul className={pair ? 'space-y-2.5' : ''}>
@@ -652,7 +652,7 @@ function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: War
           <li key={row.id} className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               {pair && <p className="text-[13px] font-extrabold leading-tight">{row.name}</p>}
-              <p className={`font-mono text-[14px] font-bold ${row.on ? '' : 'text-plum-soft line-through decoration-2'}`}>
+              <p className={`font-mono text-[14px] font-bold ${row.on ? '' : 'text-ink-soft line-through decoration-2'}`}>
                 {/* A line breaks between two sets, never inside one ("70 kg ×" over "2") */}
                 {row.plan.split(' · ').map((set, i, all) => (
                   <span key={i}>
@@ -664,7 +664,7 @@ function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: War
                   </span>
                 ))}
               </p>
-              <p className="mt-0.5 text-xs text-plum-soft">
+              <p className="mt-0.5 text-xs text-ink-soft">
                 {row.on ? `poi la prima serie, ${row.then}` : 'Spento: parti dalla prima serie'}
               </p>
             </div>

@@ -10,7 +10,7 @@ export default function VoiceLine() {
   const voice = useChosenVoice()
   return (
     <>
-      <p className="mt-1 text-xs text-plum" data-testid="voice-name">
+      <p className="mt-1 text-xs text-ink" data-testid="voice-name">
         Voce: {voice ? voice.name : 'quella di sistema'}
       </p>
       {isBasicVoice(voice) && (

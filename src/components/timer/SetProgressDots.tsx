@@ -42,14 +42,14 @@ export default function SetProgressDots({ total, current, activeState, warmup }:
               return (
                 <span
                   key={i}
-                  className={`block rounded-full border-2 border-plum ${
+                  className={`block rounded-full border-2 border-line ${
                     compact || narrowCompact ? 'size-4 narrow:size-3.5' : 'size-5'
                   } ${
                     isDone
                       ? 'bg-plum'
                       : isCurrent
-                        ? 'bg-mustard shadow-[2px_2px_0_var(--color-plum)]'
-                        : 'border-dashed bg-paper'
+                        ? 'bg-mustard shadow-[2px_2px_0_var(--color-shadow)]'
+                        : 'border-dashed bg-surface'
                   }`}
                 />
               )
@@ -63,7 +63,7 @@ export default function SetProgressDots({ total, current, activeState, warmup }:
           return (
             <li
               key={i}
-              className={`flex items-center justify-center rounded-full border-2 border-plum font-poster leading-none ${
+              className={`flex items-center justify-center rounded-full border-2 border-line font-poster leading-none ${
                 compact
                   ? 'size-7 text-sm narrow:size-6 narrow:text-xs'
                   : narrowCompact
@@ -73,8 +73,8 @@ export default function SetProgressDots({ total, current, activeState, warmup }:
                 isDone
                   ? 'bg-plum text-cream'
                   : isCurrent
-                    ? 'bg-mustard text-plum shadow-[2px_2px_0_var(--color-plum)]'
-                    : 'bg-paper text-plum'
+                    ? 'bg-mustard text-ink shadow-[2px_2px_0_var(--color-shadow)]'
+                    : 'bg-surface text-ink'
               }`}
             >
               {i + 1}

@@ -4,12 +4,16 @@ import { HashRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 import { installIOSViewportFix, markIOSApp } from './utils/iosViewportFix'
+import { applyTheme, readThemeChoice, resolveTheme, watchSystemTheme } from './utils/theme'
 import { watchStorageProtection } from './store/useStorageProtectionStore'
 import { useSettingsStore } from './store/useSettingsStore'
 import { prepareProgram } from './utils/getProgram'
 import { preloadPage } from './pages/pageRoutes'
 
 markIOSApp()
+// index.html has set the theme already; this covers a page without that script (tests) and follows the system
+applyTheme(resolveTheme(readThemeChoice()))
+watchSystemTheme()
 installIOSViewportFix()
 watchStorageProtection()
 

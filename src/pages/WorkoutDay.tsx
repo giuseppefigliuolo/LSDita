@@ -152,7 +152,7 @@ export default function WorkoutDay() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream text-plum">
+    <div className="min-h-dvh bg-page text-ink">
       <header className="flex items-center gap-3 px-5 pt-4 pb-4 ios-app:pt-8">
         <IconButton onClick={() => navigate(-1)} aria-label="Indietro">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -162,7 +162,7 @@ export default function WorkoutDay() {
         <div className="min-w-0 flex-1 text-center">
           <h1 className="font-poster text-[22px] leading-[1.1]">{sessionLabel}</h1>
           {/* One line: "Settimana 12 · Oltre la scheda" must not grow the header at 320 */}
-          <p className="truncate text-[13px] font-semibold text-plum-muted">{headerSubtitle}</p>
+          <p className="truncate text-[13px] font-semibold text-ink-muted">{headerSubtitle}</p>
         </div>
         <IconButton onClick={() => setEditing(true)} aria-label="Modifica sessione">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -235,7 +235,7 @@ export default function WorkoutDay() {
                 </span>
               </div>
               {day.exercisesNote && (
-                <p className="mt-1 text-xs leading-relaxed text-plum-soft">
+                <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                   {day.exercisesNote}
                 </p>
               )}
@@ -254,7 +254,7 @@ export default function WorkoutDay() {
             <div className="relative">
               <div
                 aria-hidden="true"
-                className="absolute bottom-[30px] top-[30px] left-[22px] border-l-2 border-dashed border-plum"
+                className="absolute bottom-[30px] top-[30px] left-[22px] border-l-2 border-dashed border-line"
               />
               <ul className="relative">
                 {day.exercises.map((exercise, index) => (
@@ -293,11 +293,11 @@ export default function WorkoutDay() {
               type="button"
               data-testid="manual-log-link"
               onClick={() => navigate(`/workout/${weekNumber}/${dayOfWeek}/log`)}
-              className="flex w-full min-h-11 cursor-pointer items-center gap-3 rounded-[20px] border-2 border-dashed border-plum px-3.5 py-3 text-left text-plum transition-colors active:bg-paper focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
+              className="flex w-full min-h-11 cursor-pointer items-center gap-3 rounded-[20px] border-2 border-dashed border-line px-3.5 py-3 text-left text-ink transition-colors active:bg-surface focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-plum bg-pastel-butter"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-line bg-pastel-butter"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 20h9" />
@@ -306,7 +306,7 @@ export default function WorkoutDay() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-extrabold leading-tight">{manualLink.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-snug text-plum-muted">{manualLink.subtitle}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-muted">{manualLink.subtitle}</span>
               </span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                 <polyline points="9 18 15 12 9 6" />

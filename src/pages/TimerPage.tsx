@@ -132,7 +132,7 @@ export default function TimerPage() {
   }[phase]
 
   const phaseColor = {
-    idle: 'text-plum',
+    idle: 'text-ink',
     countdown: 'text-mustard-ink',
     work: 'text-poster-red-ink',
     rest: 'text-teal-ink',
@@ -163,19 +163,19 @@ export default function TimerPage() {
       <div
         className="flex flex-col items-center py-8 mb-6 border-[3px]"
         style={{
-          borderColor: COLOR.plum,
-          backgroundColor: COLOR.paper,
+          borderColor: COLOR.line,
+          backgroundColor: COLOR.surface,
           borderRadius: RADIUS.card,
           boxShadow: SHADOW.lg,
         }}
       >
         {phase === 'idle' ? (
           <>
-            <p className="text-xs uppercase tracking-widest text-plum-muted mb-2">
+            <p className="text-xs uppercase tracking-widest text-ink-muted mb-2">
               Durata totale
             </p>
             <p
-              className="text-6xl font-bold font-timer text-plum"
+              className="text-6xl font-bold font-timer text-ink"
               style={{ fontVariantNumeric: 'tabular-nums' }}
             >
               {formatClock(totalSeconds)}
@@ -204,7 +204,7 @@ export default function TimerPage() {
               </motion.div>
             )}
             {phase !== 'done' && (
-              <p className="text-sm text-plum-muted mt-2">
+              <p className="text-sm text-ink-muted mt-2">
                 Rep {currentRep} / {reps}
               </p>
             )}
@@ -219,21 +219,21 @@ export default function TimerPage() {
             whileTap={{ scale: 0.9 }}
             onClick={phase === 'done' ? handleStop : handleStart}
             aria-label={phase === 'done' ? 'Ricomincia' : 'Avvia'}
-            className="w-16 h-16 flex items-center justify-center border-[3px]"
+            className="fill-scope w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
-              borderColor: COLOR.plum,
+              borderColor: COLOR.line,
               backgroundColor: phase === 'done' ? COLOR.mustard : COLOR.green,
               borderRadius: RADIUS.controlLg,
               boxShadow: SHADOW.md,
             }}
           >
             {phase === 'done' ? (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={COLOR.plum} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={COLOR.line} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="1 4 1 10 7 10" />
                 <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
               </svg>
             ) : (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill={COLOR.plum}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill={COLOR.ink}>
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
             )}
@@ -243,15 +243,15 @@ export default function TimerPage() {
             whileTap={{ scale: 0.9 }}
             onClick={handleStop}
             aria-label="Ferma"
-            className="w-16 h-16 flex items-center justify-center border-[3px]"
+            className="fill-scope w-16 h-16 flex items-center justify-center border-[3px]"
             style={{
-              borderColor: COLOR.plum,
+              borderColor: COLOR.line,
               backgroundColor: COLOR.danger,
               borderRadius: RADIUS.controlLg,
               boxShadow: SHADOW.md,
             }}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill={COLOR.plum}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill={COLOR.ink}>
               <rect x="4" y="4" width="16" height="16" rx="2" />
             </svg>
           </motion.button>
@@ -303,7 +303,7 @@ export default function TimerPage() {
       {/* Presets */}
       {phase === 'idle' && !editing && (
         <div className="mt-6 max-w-xs mx-auto">
-          <p className="text-xs uppercase tracking-widest text-plum-muted mb-3 text-center">
+          <p className="text-xs uppercase tracking-widest text-ink-muted mb-3 text-center">
             Preset
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -348,7 +348,7 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
   return (
     <motion.button
       onClick={onClick}
-      className={`bg-paper border-[2px] border-plum p-3 text-center transition-all ${active ? `ring-2 ${ringColor} bg-paper` : 'hover:bg-paper'
+      className={`bg-surface border-[2px] border-line p-3 text-center transition-all ${active ? `ring-2 ${ringColor} bg-surface` : 'hover:bg-surface'
         }`}
       style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
       whileTap={{ scale: 0.95 }}
@@ -356,7 +356,7 @@ function ParamBox({ value, suffix, label, color, ringColor, active, onClick }: {
       <p className={`text-lg font-bold font-timer ${color}`}>
         {value}{suffix}
       </p>
-      <p className="text-[11px] uppercase tracking-wider text-plum-muted">{label}</p>
+      <p className="text-[11px] uppercase tracking-wider text-ink-muted">{label}</p>
     </motion.button>
   )
 }
@@ -373,18 +373,18 @@ function PresetButton({ label, sub, onClick, onDelete }: {
       <motion.button
         whileTap={{ scale: 0.95 }}
         onClick={onClick}
-        className={`w-full bg-paper border-[2.5px] border-plum p-3 text-center hover:ring-2 ring-poster-red/20 transition-all ${onDelete ? 'px-7' : ''}`}
+        className={`w-full bg-surface border-[2.5px] border-line p-3 text-center hover:ring-2 ring-poster-red/20 transition-all ${onDelete ? 'px-7' : ''}`}
         style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }}
       >
-        <p className="text-sm font-semibold text-plum">{label}</p>
-        <p className="text-[11px] text-plum-muted">{sub}</p>
+        <p className="text-sm font-semibold text-ink">{label}</p>
+        <p className="text-[11px] text-ink-muted">{sub}</p>
       </motion.button>
       {onDelete && (
         <button
           type="button"
           onClick={onDelete}
           aria-label={`Elimina preset ${label}`}
-          className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-[2px] border-plum bg-paper cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-[2px] border-line bg-surface cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
           style={{ boxShadow: SHADOW.xxs }}
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={COLOR.danger} strokeWidth="4" strokeLinecap="round" aria-hidden>

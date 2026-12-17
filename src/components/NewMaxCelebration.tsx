@@ -39,7 +39,7 @@ export default function NewMaxCelebration({
       onClose={onClose}
     >
       <span
-        className="border-[2px] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+        className="fill-scope border-[2px] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
         style={{
           backgroundColor: ascent.bg,
           color: ascent.text,

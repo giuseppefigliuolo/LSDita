@@ -32,7 +32,7 @@ function splitFill(colors: string[]): string {
 
 /** Interrupted only: the session colour hatched over paper */
 function hatch(color: string): string {
-  return `repeating-linear-gradient(135deg, ${color} 0 4px, ${COLOR.paper} 4px 8px)`
+  return `repeating-linear-gradient(135deg, ${color} 0 4px, ${COLOR.surface} 4px 8px)`
 }
 
 function tileStyle(day: CalendarDay): CSSProperties | null {
@@ -40,16 +40,16 @@ function tileStyle(day: CalendarDay): CSSProperties | null {
   if (done.length > 0) {
     return {
       background: splitFill(done),
-      border: `2px solid ${COLOR.plum}`,
-      boxShadow: `2px 2px 0 ${COLOR.plum}`,
+      border: `2px solid ${COLOR.line}`,
+      boxShadow: `2px 2px 0 ${COLOR.shadow}`,
     }
   }
   const partial = dayFills(day, true)
   if (partial.length > 0) {
-    return { background: hatch(partial[0]), border: `2px dashed ${COLOR.plum}` }
+    return { background: hatch(partial[0]), border: `2px dashed ${COLOR.line}` }
   }
   if (day.climbs.length > 0) {
-    return { background: COLOR.paper, border: `2px solid ${COLOR.plum}` }
+    return { background: COLOR.surface, border: `2px solid ${COLOR.line}` }
   }
   return null
 }
@@ -86,10 +86,10 @@ function DayCell({ day, onOpen }: { day: CalendarDay; onOpen: () => void }) {
           <span
             className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full font-mono text-[11px] leading-none tabular-nums ${
               day.isToday
-                ? 'bg-plum font-bold text-paper'
+                ? 'bg-plum font-bold text-on-plum'
                 : busy
-                  ? 'font-bold text-plum'
-                  : 'text-plum-muted'
+                  ? 'font-bold text-ink'
+                  : 'text-ink-muted'
             }`}
           >
             {day.dayNum}
@@ -99,7 +99,7 @@ function DayCell({ day, onOpen }: { day: CalendarDay; onOpen: () => void }) {
               {day.workouts.slice(0, 3).map((w) => (
                 <span
                   key={w.id}
-                  className={`size-[5px] rounded-full border-[1.25px] border-plum ${w.partial ? 'bg-paper' : 'bg-plum'}`}
+                  className={`size-[5px] rounded-full border-[1.25px] border-line ${w.partial ? 'bg-surface' : 'bg-plum'}`}
                 />
               ))}
             </span>
@@ -119,7 +119,7 @@ function SummaryStat({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex min-w-0 flex-col items-center">
       <span className="font-poster text-[22px] leading-tight tabular-nums">{value}</span>
-      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-plum-muted">{label}</span>
+      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-ink-muted">{label}</span>
     </div>
   )
 }
@@ -190,12 +190,12 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
 
   return (
     <section aria-labelledby="calendar-title" data-testid="training-calendar">
-      <h2 id="calendar-title" className="mb-3 font-poster text-[22px] leading-tight text-plum">
+      <h2 id="calendar-title" className="mb-3 font-poster text-[22px] leading-tight text-ink">
         Calendario
       </h2>
 
       <div
-        className="border-[3px] border-plum bg-paper px-2 pt-3 pb-2"
+        className="border-[3px] border-line bg-surface px-2 pt-3 pb-2"
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
       >
         <div className="flex items-center justify-between gap-2 px-1">
@@ -208,7 +208,7 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
             <p data-testid="calendar-month" className="font-display text-[24px] leading-tight">
               {getMonthNameIT(shown.month)}
             </p>
-            <p className="font-mono text-xs font-bold tracking-[0.2em] text-plum-muted">{shown.year}</p>
+            <p className="font-mono text-xs font-bold tracking-[0.2em] text-ink-muted">{shown.year}</p>
           </div>
           <IconButton size="sm" onClick={() => go(1)} aria-label="Mese successivo">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -239,7 +239,7 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
             <span
               key={d}
               className={`py-1 text-center font-mono text-[10px] font-bold uppercase tracking-[0.06em] ${
-                i >= 5 ? 'text-poster-red-ink' : 'text-plum-muted'
+                i >= 5 ? 'text-poster-red-ink' : 'text-ink-muted'
               }`}
             >
               {d}
@@ -277,18 +277,18 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
 
         <ul
           data-testid="calendar-legend"
-          className="mx-1 mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 border-t-2 border-dashed border-sand px-1 pt-2.5 text-xs text-plum"
+          className="mx-1 mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 border-t-2 border-dashed border-sand px-1 pt-2.5 text-xs text-ink"
           aria-label="Legenda"
         >
           {legendGroups.map((g) => (
             <li key={g.className} className="flex items-center gap-1.5">
-              <LegendSwatch style={{ backgroundColor: g.color, border: `2px solid ${COLOR.plum}` }} />
+              <LegendSwatch style={{ backgroundColor: g.color, border: `2px solid ${COLOR.line}` }} />
               {g.present.map(getDayTypeLabel).join(' · ')}
             </li>
           ))}
           {(hasPartial || legendGroups.length === 0) && (
             <li className="flex items-center gap-1.5">
-              <LegendSwatch style={{ background: hatch(firstPartial ? sessionPastel(firstPartial.dayType) : COLOR.sand), border: `2px dashed ${COLOR.plum}` }} />
+              <LegendSwatch style={{ background: hatch(firstPartial ? sessionPastel(firstPartial.dayType) : COLOR.sand), border: `2px dashed ${COLOR.line}` }} />
               Interrotta
             </li>
           )}
@@ -299,21 +299,21 @@ export default function TrainingCalendar({ showClimbs = true }: { showClimbs?: b
             </li>
           )}
           <li className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="w-4 text-center font-mono text-[11px] text-plum-muted">7</span>
+            <span aria-hidden="true" className="w-4 text-center font-mono text-[11px] text-ink-muted">7</span>
             Riposo
           </li>
         </ul>
 
         <div className="flex h-12 items-center justify-center">
           {isCurrentMonth ? (
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-plum-muted">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-muted">
               Tocca un giorno per i dettagli
             </p>
           ) : (
             <button
               type="button"
               onClick={goToday}
-              className="flex h-11 cursor-pointer items-center gap-1.5 border-2 border-plum bg-pastel-butter px-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              className="flex h-11 cursor-pointer items-center gap-1.5 border-2 border-line bg-pastel-butter px-4 font-mono text-xs font-bold uppercase tracking-[0.1em] text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
               style={{ borderRadius: RADIUS.pill, boxShadow: SHADOW.xs }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

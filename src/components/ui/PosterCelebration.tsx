@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Sunburst from './Sunburst'
-import { COLOR, posterOutline, RADIUS } from '../../styles/tokens'
+import { COLOR, gloss, posterOutline, RADIUS } from '../../styles/tokens'
 import { useSpeech } from '../../hooks/useSpeech'
 import { useVibration } from '../../hooks/useVibration'
 import { fireConfetti } from '../../utils/confetti'
@@ -117,7 +117,7 @@ export default function PosterCelebration({
   }, [])
 
   // Rays tinted with the tile colour, faded into the cream paper
-  const ray = `color-mix(in srgb, ${tone.bg} 38%, var(--color-cream))`
+  const ray = `color-mix(in srgb, ${tone.bg} 38%, var(--color-page))`
 
   return createPortal(
     <motion.div
@@ -128,7 +128,7 @@ export default function PosterCelebration({
       tabIndex={-1}
       onClick={() => onCloseRef.current()}
       data-testid={testId}
-      className="fixed inset-0 z-[90] isolate flex cursor-pointer select-none flex-col items-center overflow-hidden bg-cream px-6 pt-[env(safe-area-inset-top,0px)] text-plum outline-none"
+      className="fixed inset-0 z-[90] isolate flex cursor-pointer select-none flex-col items-center overflow-hidden bg-page px-6 pt-[env(safe-area-inset-top,0px)] text-ink outline-none"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -141,10 +141,10 @@ export default function PosterCelebration({
       {/* The group is centred in the space above the close hint; the rays are centred on the group */}
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">
         <div className="relative flex w-full max-w-[360px] flex-col items-center text-center">
-          <Sunburst ray={ray} base="var(--color-cream)" size={1280} center={{ left: '50%', top: '50%' }} />
+          <Sunburst ray={ray} base="var(--color-page)" size={1280} center={{ left: '50%', top: '50%' }} />
 
           <motion.span
-            className="relative z-10 -mb-3 rounded-full border-2 border-plum bg-mustard px-3.5 py-1 font-mono text-sm font-bold uppercase tracking-[0.16em] shadow-[3px_3px_0_var(--color-plum)]"
+            className="relative z-10 -mb-3 rounded-full border-2 border-line bg-mustard px-3.5 py-1 font-mono text-sm font-bold uppercase tracking-[0.16em] shadow-[3px_3px_0_var(--color-shadow)]"
             initial={reduceMotion ? { opacity: 0, rotate: -7 } : { opacity: 0, y: 14, rotate: -18 }}
             animate={{ opacity: 1, y: 0, rotate: -7 }}
             transition={
@@ -156,12 +156,12 @@ export default function PosterCelebration({
 
           <motion.div
             ref={tileRef}
-            className="@container flex size-44 flex-col items-center justify-center border-[3px] border-plum tiny:size-36"
+            className="fill-scope @container flex size-44 flex-col items-center justify-center border-[3px] border-line tiny:size-36"
             style={{
               backgroundColor: tone.bg,
               color: tone.text,
               borderRadius: RADIUS.stat,
-              boxShadow: `7px 7px 0 ${COLOR.plum}, inset 0 3px 0 rgba(255,255,255,0.45)`,
+              boxShadow: `7px 7px 0 ${COLOR.shadow}, inset 0 3px 0 ${gloss(45)}`,
             }}
             initial={reduceMotion ? { opacity: 0, rotate: -3 } : { scale: 0, rotate: -40 }}
             animate={{ opacity: 1, scale: 1, rotate: -3 }}
@@ -213,9 +213,9 @@ export default function PosterCelebration({
           Tocca per chiudere
         </p>
         {!reduceMotion && (
-          <span aria-hidden="true" className="block h-2 w-24 overflow-hidden rounded-full border-[1.5px] border-plum bg-paper">
+          <span aria-hidden="true" className="block h-2 w-24 overflow-hidden rounded-full border-[1.5px] border-line bg-surface">
             <motion.span
-              className="block h-full origin-left"
+              className="fill-scope block h-full origin-left"
               style={{ backgroundColor: tone.bg }}
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
@@ -235,8 +235,8 @@ export function ProgressionChip({ from, to, testId }: { from: string; to: string
     <span
       aria-hidden="true"
       data-testid={testId}
-      className="inline-flex items-center gap-1.5 border-[2px] border-plum bg-paper px-2.5 py-0.5 font-mono text-[11px] font-bold"
-      style={{ borderRadius: RADIUS.pill, boxShadow: `1px 1px 0px ${COLOR.plum}` }}
+      className="inline-flex items-center gap-1.5 border-[2px] border-line bg-surface px-2.5 py-0.5 font-mono text-[11px] font-bold"
+      style={{ borderRadius: RADIUS.pill, boxShadow: `1px 1px 0px ${COLOR.shadow}` }}
     >
       <span className="text-brown">{from}</span>
       <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

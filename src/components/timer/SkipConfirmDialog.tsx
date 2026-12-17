@@ -32,7 +32,7 @@ export default function SkipConfirmDialog({
   tone = 'danger',
   secondary,
 }: SkipConfirmDialogProps) {
-  const btn = 'h-11 border-[2.5px] border-plum text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all'
+  const btn = 'h-11 border-[2.5px] border-line text-sm font-medium active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all'
   const btnStyle = { borderRadius: RADIUS.btnSm, boxShadow: SHADOW.sm }
   return (
     <AnimatePresence>
@@ -49,34 +49,34 @@ export default function SkipConfirmDialog({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="bg-paper border-[3px] border-plum p-5 w-full max-w-xs text-center"
+            className="bg-surface border-[3px] border-line p-5 w-full max-w-xs text-center"
             style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-plum font-semibold mb-1">{title}</p>
-            <p className="text-sm text-plum-muted mb-5">{message}</p>
+            <p className="text-ink font-semibold mb-1">{title}</p>
+            <p className="text-sm text-ink-muted mb-5">{message}</p>
             {secondary ? (
               <div className="flex flex-col gap-3">
                 {[secondary].flat().map((choice) => (
-                  <button key={choice.label} onClick={choice.onClick} className={`${btn} bg-cream text-plum font-bold`} style={btnStyle}>
+                  <button key={choice.label} onClick={choice.onClick} className={`${btn} bg-page text-ink font-bold`} style={btnStyle}>
                     {choice.label}
                   </button>
                 ))}
                 <button onClick={onConfirm} className={`${btn} bg-danger/15 text-danger`} style={btnStyle}>
                   {confirmLabel}
                 </button>
-                <button onClick={onCancel} className={`${btn} bg-paper text-plum-muted`} style={btnStyle}>
+                <button onClick={onCancel} className={`${btn} bg-surface text-ink-muted`} style={btnStyle}>
                   Annulla
                 </button>
               </div>
             ) : (
               <div className="flex gap-3">
-                <button onClick={onCancel} className={`flex-1 ${btn} bg-cream text-plum`} style={btnStyle}>
+                <button onClick={onCancel} className={`flex-1 ${btn} bg-page text-ink`} style={btnStyle}>
                   Annulla
                 </button>
                 <button
                   onClick={onConfirm}
-                  className={`flex-1 ${btn} ${tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-teal text-plum font-bold'}`}
+                  className={`flex-1 ${btn} ${tone === 'danger' ? 'bg-danger/15 text-danger' : 'bg-teal text-ink font-bold'}`}
                   style={btnStyle}
                 >
                   {confirmLabel}

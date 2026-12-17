@@ -17,7 +17,7 @@ import { RADIUS, SHADOW } from '../styles/tokens'
 const TREND_TONE: Record<Trend, string> = {
   better: 'bg-pastel-sage text-green-ink',
   worse: 'bg-pastel-peach text-poster-red-ink',
-  same: 'bg-cream text-plum-soft',
+  same: 'bg-page text-ink-soft',
 }
 
 /**
@@ -41,7 +41,7 @@ export default function ProgramReportPage() {
 
   if (!report) {
     return (
-      <div className="min-h-dvh bg-cream">
+      <div className="min-h-dvh bg-page">
         <PageHeader title="Bilancio" backButton />
         <p className="mt-12 px-6 text-center text-brown">Il bilancio parte dalla prima settimana: inizia il programma.</p>
       </div>
@@ -53,7 +53,7 @@ export default function ProgramReportPage() {
   const newMax = isNewMax(report)
 
   return (
-    <div className="min-h-dvh bg-cream">
+    <div className="min-h-dvh bg-page">
       <PageHeader title="Bilancio" subtitle={report.programName} backButton />
       <motion.div
         className="mx-auto max-w-lg px-4 pb-12 pt-4"
@@ -94,8 +94,8 @@ export default function ProgramReportPage() {
               ))}
               {freeTests.map((t) => (
                 <li key={t.id} className="py-2.5">
-                  <p className="text-sm font-extrabold leading-tight text-plum">{t.label}</p>
-                  <p className="mt-0.5 font-mono text-[12px] font-bold text-plum-soft">
+                  <p className="text-sm font-extrabold leading-tight text-ink">{t.label}</p>
+                  <p className="mt-0.5 font-mono text-[12px] font-bold text-ink-soft">
                     {t.from === t.to && t.fromLabel === t.toLabel ? `${t.fromLabel}: ${t.from}` : `${t.fromLabel}: ${t.from} → ${t.toLabel}: ${t.to}`}
                   </p>
                 </li>
@@ -122,10 +122,10 @@ export default function ProgramReportPage() {
 
         {report.next.length > 0 && (
           <section className="mb-6" data-testid="report-next">
-            <h2 className="mb-2 font-poster text-[22px] leading-tight text-plum">E adesso</h2>
-            <ul className="space-y-2 border-[2.5px] border-plum bg-pastel-lavender px-4 py-3" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}>
+            <h2 className="mb-2 font-poster text-[22px] leading-tight text-ink">E adesso</h2>
+            <ul className="space-y-2 border-[2.5px] border-line bg-pastel-lavender px-4 py-3" style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}>
               {report.next.map((n) => (
-                <li key={n} className="flex gap-2 text-sm leading-snug text-plum">
+                <li key={n} className="flex gap-2 text-sm leading-snug text-ink">
                   <span aria-hidden="true">→</span>
                   <span>{n}</span>
                 </li>
@@ -145,9 +145,9 @@ export default function ProgramReportPage() {
 
 function Tile({ label, value, fill, testId }: { label: string; value: string; fill: string; testId?: string }) {
   return (
-    <div className={`border-[2.5px] border-plum px-2 py-3 text-center ${fill}`} style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }} data-testid={testId}>
-      <p className="font-poster text-[26px] leading-none text-plum narrow:text-[22px]">{value}</p>
-      <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-plum">{label}</p>
+    <div className={`border-[2.5px] border-line px-2 py-3 text-center ${fill}`} style={{ borderRadius: RADIUS.stat, boxShadow: SHADOW.sm }} data-testid={testId}>
+      <p className="font-poster text-[26px] leading-none text-ink narrow:text-[22px]">{value}</p>
+      <p className="mt-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-ink">{label}</p>
     </div>
   )
 }
@@ -155,10 +155,10 @@ function Tile({ label, value, fill, testId }: { label: string; value: string; fi
 function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
     <section className="mb-6">
-      <h2 className="mb-1 font-poster text-[22px] leading-tight text-plum">{title}</h2>
+      <h2 className="mb-1 font-poster text-[22px] leading-tight text-ink">{title}</h2>
       <p className="mb-2 text-xs text-brown">{hint}</p>
       <ul
-        className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-plum bg-paper px-4"
+        className="divide-y-2 divide-dashed divide-sand border-[2.5px] border-line bg-surface px-4"
         style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       >
         {children}
@@ -168,20 +168,20 @@ function Section({ title, hint, children }: { title: string; hint: string; child
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <li className="py-3 text-sm text-plum-muted">{children}</li>
+  return <li className="py-3 text-sm text-ink-muted">{children}</li>
 }
 
 function StepRow({ row }: { row: ReportStep }) {
   return (
     <li className="flex items-center gap-3 py-2.5" data-testid="report-row">
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-sm font-extrabold leading-tight text-plum">{row.name}</p>
-        <p className="mt-0.5 font-mono text-[12px] font-bold text-plum-soft">
+        <p className="line-clamp-2 text-sm font-extrabold leading-tight text-ink">{row.name}</p>
+        <p className="mt-0.5 font-mono text-[12px] font-bold text-ink-soft">
           {row.from} → {row.to}
         </p>
       </div>
       <span
-        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[1.5px] border-plum px-2 py-0.5 font-mono text-[11px] font-bold leading-4 ${TREND_TONE[row.trend]}`}
+        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border-[1.5px] border-line px-2 py-0.5 font-mono text-[11px] font-bold leading-4 ${TREND_TONE[row.trend]}`}
       >
         {row.change}
       </span>

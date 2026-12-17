@@ -42,15 +42,15 @@ export default function WeekPicker({
               aria-controls="week-picker-grid"
               className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
             >
-              <span className="text-sm font-medium text-plum">
+              <span className="text-sm font-medium text-ink">
                 Settimana attiva{active != null && <span className="font-timer font-bold text-poster-red-ink"> · {active}</span>}
               </span>
-              <span className="shrink-0 text-xs font-bold text-plum underline underline-offset-2">
+              <span className="shrink-0 text-xs font-bold text-ink underline underline-offset-2">
                 {open ? 'Chiudi' : `Mostra tutte (${shown})`}
               </span>
             </button>
           ) : (
-            <p className="text-sm font-medium text-plum">Settimana attiva</p>
+            <p className="text-sm font-medium text-ink">Settimana attiva</p>
           )}
           <p className={`text-xs text-brown ${expanded ? '' : 'hidden'}`}>
             {movesStart
@@ -77,7 +77,7 @@ export default function WeekPicker({
               className={`h-10 rounded-lg border-2 text-sm font-bold font-timer transition-colors ${
                 isActive
                   ? 'border-poster-red bg-poster-red/10 text-poster-red-ink'
-                  : 'border-plum bg-cream text-plum hover:border-poster-red/40'
+                  : 'border-line bg-page text-ink hover:border-poster-red/40'
               }`}
             >
               {week}

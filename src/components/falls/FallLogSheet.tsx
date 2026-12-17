@@ -96,7 +96,7 @@ export default function FallLogSheet({
   return (
     <BottomSheet onClose={onClose} showCloseButton dragFrom="handle">
       {(dismiss) => (
-        <div className="flex flex-col gap-5 px-5 pb-safe-[24px] text-plum" data-testid="fall-log-sheet">
+        <div className="flex flex-col gap-5 px-5 pb-safe-[24px] text-ink" data-testid="fall-log-sheet">
           <div>
             <h2 className="pr-10 font-poster text-[26px] leading-tight">{initial ? 'Correggi i voli' : 'I voli di oggi'}</h2>
             <p className="text-sm text-brown">
@@ -107,7 +107,7 @@ export default function FallLogSheet({
           <Question id="fall-date-title" title="Quando?">
             <DayChips chips={chips} value={date} onChange={setDate} max={today} labelledBy="fall-date-title" />
             {replaces && (
-              <p className="text-[13px] leading-snug text-plum-muted" data-testid="fall-replaces">
+              <p className="text-[13px] leading-snug text-ink-muted" data-testid="fall-replaces">
                 Quel giorno c&apos;è già una seduta: questa prende il suo posto.
               </p>
             )}
@@ -121,9 +121,9 @@ export default function FallLogSheet({
               onChange={setLevel}
               columns="grid-cols-7"
               name={(l) => `Livello ${l}`}
-              checkedClass="bg-mustard text-plum"
+              checkedClass="bg-mustard text-ink"
             />
-            <p className="text-[13px] leading-snug text-plum" data-testid="fall-level-detail">
+            <p className="text-[13px] leading-snug text-ink" data-testid="fall-level-detail">
               {fallLevel(level).detail}
             </p>
           </Question>
@@ -139,12 +139,13 @@ export default function FallLogSheet({
               <CountButton label="Un volo in più" disabled={falls >= MAX_FALLS} onClick={() => setFalls(falls + 1)}>
                 +
               </CountButton>
-              <span className="text-[13px] leading-snug text-plum-muted">{FALLS_PER_LEVEL} per livello, 3–5 in tutto</span>
+              <span className="text-[13px] leading-snug text-ink-muted">{FALLS_PER_LEVEL} per livello, 3–5 in tutto</span>
             </div>
           </Question>
 
           <Question id="fall-anxiety-title" title="Ansia più alta, da 0 a 10">
             <Choices
+              checkedClass="fill-scope"
               labelledBy="fall-anxiety-title"
               values={ANXIETY}
               value={anxiety}
@@ -154,17 +155,17 @@ export default function FallLogSheet({
               // The band's strong colour, the number in paper with the poster outline (like a grade chip)
               checkedStyle={(a) => ({
                 backgroundColor: ANXIETY_TONES[anxietyBand(a)].border,
-                color: COLOR.paper,
+                color: COLOR.onPlum,
                 textShadow: posterOutline(1, 1.5),
               })}
             />
-            <p className="min-h-[1lh] text-[13px] leading-snug text-plum-muted" data-testid="fall-anxiety-hint">
+            <p className="min-h-[1lh] text-[13px] leading-snug text-ink-muted" data-testid="fall-anxiety-hint">
               {anxiety == null ? 'Scegli quanto ti ha fatto paura il volo peggiore.' : BAND_WORDS[anxietyBand(anxiety)]}
             </p>
           </Question>
 
           {after && (
-            <p className="rounded-2xl border-2 border-plum bg-pastel-lavender px-4 py-3 text-[14px] leading-snug" data-testid="fall-next">
+            <p className="rounded-2xl border-2 border-line bg-pastel-lavender px-4 py-3 text-[14px] leading-snug" data-testid="fall-next">
               La prossima volta: <span className="font-extrabold">livello {after.level}</span> · {fallLevel(after.level).title}
             </p>
           )}
@@ -210,7 +211,7 @@ export default function FallLogSheet({
 function Question({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-soft">
+      <h3 id={id} className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft">
         {title}
       </h3>
       {children}
@@ -267,10 +268,10 @@ function Choices({
             onClick={() => onChange(v)}
             onKeyDown={(e) => onKey(e, i)}
             style={checked ? checkedStyle?.(v) : undefined}
-            className={`min-h-11 min-w-0 cursor-pointer rounded-xl border-2 border-plum font-mono text-base font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+            className={`min-h-11 min-w-0 cursor-pointer rounded-xl border-2 border-line font-mono text-base font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
               checked
-                ? `-translate-x-0.5 -translate-y-0.5 shadow-[3px_3px_0_var(--color-plum)] ${checkedClass}`
-                : 'bg-paper text-plum'
+                ? `-translate-x-0.5 -translate-y-0.5 shadow-[3px_3px_0_var(--color-shadow)] ${checkedClass}`
+                : 'bg-surface text-ink'
             }`}
           >
             {v}
@@ -299,7 +300,7 @@ function CountButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="size-11 shrink-0 cursor-pointer rounded-full border-2 border-plum bg-paper font-mono text-xl font-bold text-plum shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet disabled:cursor-default disabled:opacity-30"
+      className="size-11 shrink-0 cursor-pointer rounded-full border-2 border-line bg-surface font-mono text-xl font-bold text-ink shadow-[2px_2px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet disabled:cursor-default disabled:opacity-30"
     >
       {children}
     </motion.button>

@@ -32,7 +32,7 @@ export default function IllustrationPicker({
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2 border-[2px] border-plum px-2 py-1.5 cursor-pointer"
+        className="w-full flex items-center gap-2 border-[2px] border-line px-2 py-1.5 cursor-pointer"
         style={{
           backgroundColor: t.soft,
           borderRadius: RADIUS.btnSm,
@@ -47,8 +47,8 @@ export default function IllustrationPicker({
       </motion.button>
       {open && (
         <div
-          className="mt-2 grid grid-cols-4 gap-2 p-2 border-[2px] border-plum"
-          style={{ backgroundColor: COLOR.cream, borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
+          className="mt-2 grid grid-cols-4 gap-2 p-2 border-[2px] border-line"
+          style={{ backgroundColor: COLOR.page, borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
         >
           {ILLUSTRATION_OPTIONS.map((name) => (
             <button
@@ -58,9 +58,9 @@ export default function IllustrationPicker({
                 onChange(name)
                 setOpen(false)
               }}
-              className="flex items-center justify-center aspect-square border-[1.5px] border-plum cursor-pointer"
+              className="flex items-center justify-center aspect-square border-[1.5px] border-line cursor-pointer"
               style={{
-                backgroundColor: name === current ? t.ring : COLOR.paper,
+                backgroundColor: name === current ? t.ring : COLOR.surface,
                 borderRadius: RADIUS.btnSm,
               }}
             >

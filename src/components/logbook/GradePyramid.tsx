@@ -64,13 +64,13 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
     <section
       aria-labelledby="pyramid-title"
       data-testid="grade-pyramid"
-      className="mb-4 border-[3px] border-plum p-4"
-      style={{ backgroundColor: COLOR.paper, borderRadius: RADIUS.card, boxShadow: SHADOW.md }}
+      className="mb-4 border-[3px] border-line p-4"
+      style={{ backgroundColor: COLOR.surface, borderRadius: RADIUS.card, boxShadow: SHADOW.md }}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-muted">Piramide</p>
-          <h2 id="pyramid-title" className="text-2xl leading-tight text-plum" style={{ fontFamily: 'var(--font-display)' }}>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">Piramide</p>
+          <h2 id="pyramid-title" className="text-2xl leading-tight text-ink" style={{ fontFamily: 'var(--font-display)' }}>
             Verso {gradeWithArticle(pyramid.goal)}
           </h2>
         </div>
@@ -78,7 +78,7 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
           type="button"
           onClick={() => setSharing(true)}
           aria-label="Condividi la piramide"
-          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-plum bg-pastel-butter text-plum shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-line bg-pastel-butter text-ink shadow-[2px_2px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
@@ -113,7 +113,7 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
           {pyramid.auto ? (
             pyramid.best ? (
               <>
-                Il grado dopo il tuo massimo, <span className="font-bold text-plum">{pyramid.best}</span>
+                Il grado dopo il tuo massimo, <span className="font-bold text-ink">{pyramid.best}</span>
               </>
             ) : (
               'Il grado più duro che hai chiuso'
@@ -122,7 +122,7 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
             <button
               type="button"
               onClick={() => setGoal(key, null)}
-              className="min-h-11 cursor-pointer font-bold text-plum underline underline-offset-2"
+              className="min-h-11 cursor-pointer font-bold text-ink underline underline-offset-2"
             >
               Torna al prossimo grado
             </button>
@@ -141,7 +141,7 @@ export default function GradePyramid({ climbs }: { climbs: Climb[] }) {
 
       <Legend mode={mode} />
 
-      <p className="mt-3 text-sm font-bold leading-snug text-plum" data-testid="pyramid-verdict">
+      <p className="mt-3 text-sm font-bold leading-snug text-ink" data-testid="pyramid-verdict">
         {pyramidVerdict(pyramid)}
       </p>
 
@@ -178,7 +178,7 @@ function Step({ row, goal }: { row: PyramidRow; goal: boolean }) {
     <li className="flex items-center gap-2" aria-label={said} data-testid="pyramid-step">
       <span
         aria-hidden="true"
-        className="flex h-8 w-12 shrink-0 items-center justify-center border-2 border-plum font-timer text-sm font-bold"
+        className="flex h-8 w-12 shrink-0 items-center justify-center border-2 border-line font-timer text-sm font-bold"
         style={{
           backgroundColor: tone.bg,
           color: tone.text,
@@ -194,14 +194,14 @@ function Step({ row, goal }: { row: PyramidRow; goal: boolean }) {
           <span
             key={`${type}-${i}`}
             data-send={type}
-            className="size-[18px] shrink-0 rounded-[5px] border-2 border-plum"
+            className="fill-scope size-[18px] shrink-0 rounded-[5px] border-2 border-line"
             style={{ backgroundColor: SEND_COLOR[type] }}
           />
         ))}
         {Array.from({ length: empty }, (_, i) => (
-          <span key={`todo-${i}`} data-send="todo" className="size-[18px] shrink-0 rounded-[5px] border-2 border-dashed border-plum-muted" />
+          <span key={`todo-${i}`} data-send="todo" className="size-[18px] shrink-0 rounded-[5px] border-2 border-dashed border-line" />
         ))}
-        {extra > 0 && <span className="ml-0.5 font-mono text-[11px] font-bold text-plum">+{extra}</span>}
+        {extra > 0 && <span className="ml-0.5 font-mono text-[11px] font-bold text-ink">+{extra}</span>}
       </span>
     </li>
   )
@@ -210,15 +210,15 @@ function Step({ row, goal }: { row: PyramidRow; goal: boolean }) {
 function Legend({ mode }: { mode: PyramidMode }) {
   const types: SendType[] = mode === 'sends' ? ['onsight', 'flash', 'redpoint'] : ['onsight', 'flash']
   return (
-    <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-plum" aria-label="Legenda">
+    <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-ink" aria-label="Legenda">
       {types.map((t) => (
         <li key={t} className="flex items-center gap-1">
-          <span aria-hidden="true" className="size-3 rounded-[3px] border-[1.5px] border-plum" style={{ backgroundColor: SEND_COLOR[t] }} />
+          <span aria-hidden="true" className="size-3 rounded-[3px] border-[1.5px] border-line" style={{ backgroundColor: SEND_COLOR[t] }} />
           {ASCENT_LABELS[t]}
         </li>
       ))}
       <li className="flex items-center gap-1">
-        <span aria-hidden="true" className="size-3 rounded-[3px] border-[1.5px] border-dashed border-plum-muted" />
+        <span aria-hidden="true" className="size-3 rounded-[3px] border-[1.5px] border-dashed border-line" />
         Da chiudere
       </li>
     </ul>
@@ -242,7 +242,7 @@ function GoalButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-plum bg-paper text-plum shadow-[2px_2px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet disabled:cursor-default disabled:opacity-30 disabled:shadow-none"
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-line bg-surface text-ink shadow-[2px_2px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet disabled:cursor-default disabled:opacity-30 disabled:shadow-none"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
@@ -291,8 +291,8 @@ function ChoiceChips<T extends string>({
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
-            className={`min-h-8 cursor-pointer whitespace-nowrap rounded-full border-2 border-plum px-3 text-xs font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-              checked ? 'bg-plum text-paper shadow-[2px_2px_0_var(--color-mustard)]' : 'bg-transparent text-plum'
+            className={`min-h-8 cursor-pointer whitespace-nowrap rounded-full border-2 border-line px-3 text-xs font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+              checked ? 'bg-plum text-on-plum shadow-[2px_2px_0_var(--color-mustard)]' : 'bg-transparent text-ink'
             }`}
           >
             {o.label}

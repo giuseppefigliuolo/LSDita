@@ -11,17 +11,17 @@ export default function VersionCard() {
       onClick={openHistory}
       whileTap={{ x: 3, y: 3, boxShadow: SHADOW.pressed }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-      className="flex w-full cursor-pointer items-center gap-3.5 border-[3px] border-plum bg-paper p-3.5 text-left focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
+      className="flex w-full cursor-pointer items-center gap-3.5 border-[3px] border-line bg-surface p-3.5 text-left focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.lg }}
     >
       <span
-        className="shrink-0 -rotate-3 border-[2.5px] border-plum bg-mustard px-2.5 py-1.5 font-mono text-[15px] font-bold leading-none text-plum"
+        className="shrink-0 -rotate-3 border-[2.5px] border-line bg-mustard px-2.5 py-1.5 font-mono text-[15px] font-bold leading-none text-ink"
         style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
       >
         v{APP_VERSION}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-plum">Novità della versione</span>
+        <span className="block text-sm font-bold text-ink">Novità della versione</span>
         <span className="mt-0.5 block text-xs text-brown">Cosa è cambiato a ogni aggiornamento</span>
       </span>
       <svg
@@ -31,7 +31,7 @@ export default function VersionCard() {
         height="16"
         viewBox="0 0 24 24"
         fill="none"
-        stroke={COLOR.plumMuted}
+        stroke={COLOR.inkMuted}
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"

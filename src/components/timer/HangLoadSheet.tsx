@@ -33,7 +33,7 @@ export default function HangLoadSheet({ exercise, adjust, onChange, onClose }: H
   return (
     <BottomSheet onClose={onClose} showCloseButton dragFrom="sheet">
       {(dismiss) => (
-        <div className="px-5 pb-safe-[24px] text-plum" data-testid="hang-load-sheet">
+        <div className="px-5 pb-safe-[24px] text-ink" data-testid="hang-load-sheet">
           <h2 className="pr-10 font-poster text-[26px] leading-tight">Il carico di oggi</h2>
           <p className="mb-4 text-sm text-brown">
             Appendi più o meno della scheda? Segnalo qui: vale per le prossime serie e resta nella sessione.
@@ -44,7 +44,7 @@ export default function HangLoadSheet({ exercise, adjust, onChange, onClose }: H
           <div role="group" aria-labelledby="hang-step-label" className="mb-4 flex flex-col items-center gap-2">
             <p
               id="hang-step-label"
-              className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-plum-soft"
+              className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-ink-soft"
             >
               Passo · kg
             </p>
@@ -61,7 +61,7 @@ export default function HangLoadSheet({ exercise, adjust, onChange, onClose }: H
               {`−${stepText}`}
             </StepButton>
             <p
-              className="min-w-[120px] text-center font-mono text-xs font-bold uppercase tracking-[0.12em] text-plum-soft"
+              className="min-w-[120px] text-center font-mono text-xs font-bold uppercase tracking-[0.12em] text-ink-soft"
               data-testid="hang-load-adjust"
             >
               {adjust ? describeAdjust(adjust) : 'Come la scheda'}
@@ -94,10 +94,10 @@ function StepChip({ pressed, onClick, children }: { pressed: boolean; onClick: (
       aria-pressed={pressed}
       aria-label={`Passo ${children} chili`}
       onClick={onClick}
-      className={`min-h-11 min-w-14 cursor-pointer rounded-full border-2 border-plum px-3.5 font-mono text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+      className={`min-h-11 min-w-14 cursor-pointer rounded-full border-2 border-line px-3.5 font-mono text-sm font-bold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
         pressed
           ? 'translate-x-[2px] translate-y-[2px] bg-plum text-cream'
-          : 'bg-pastel-butter text-plum shadow-[2px_2px_0_var(--color-plum)]'
+          : 'bg-pastel-butter text-ink shadow-[2px_2px_0_var(--color-shadow)]'
       }`}
     >
       {children}
@@ -113,7 +113,7 @@ function StepButton({ label, onClick, children }: { label: string; onClick: () =
       onClick={onClick}
       aria-label={label}
       // "−1,25" fits the round button at 320px only a size smaller than "+1"
-      className={`size-14 shrink-0 cursor-pointer rounded-full border-2 border-plum bg-paper font-mono font-bold tracking-tighter text-plum shadow-[3px_3px_0_var(--color-plum)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+      className={`size-14 shrink-0 cursor-pointer rounded-full border-2 border-line bg-surface font-mono font-bold tracking-tighter text-ink shadow-[3px_3px_0_var(--color-shadow)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
         children.length > 3 ? 'text-[13px]' : 'text-base'
       }`}
     >

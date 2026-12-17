@@ -58,32 +58,32 @@ export default function FallLadderCard({
   return (
     <section
       aria-labelledby="fall-card-title"
-      className="border-[2.5px] border-plum bg-pastel-lavender px-4 py-3.5"
+      className="border-[2.5px] border-line bg-pastel-lavender px-4 py-3.5"
       style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm }}
       data-testid="fall-ladder-card"
     >
-      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-soft">Scala del volo</p>
+      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">Scala del volo</p>
       {done ? (
         <>
-          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-plum">
+          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-ink">
             {day === today ? 'Voli di oggi segnati' : `Voli del ${formatDayMonthIT(parseLocalDate(day))} segnati`}
           </h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-plum" data-testid="fall-done">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-ink" data-testid="fall-done">
             <span>{formatFallSession(done)}</span>
             <AnxietyChip anxiety={done.anxiety} />
           </p>
-          <p className="mt-2 text-sm text-plum" data-testid="fall-next-level">
+          <p className="mt-2 text-sm text-ink" data-testid="fall-next-level">
             La prossima volta: <span className="font-extrabold">livello {advice.level}</span> · {rung.title}
           </p>
-          <p className="mt-0.5 text-[13px] leading-snug text-plum-soft">{describeAdvice(advice)}</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">{describeAdvice(advice)}</p>
         </>
       ) : (
         <>
-          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-plum" data-testid="fall-today-level">
+          <h3 id="fall-card-title" className="mt-0.5 font-poster text-[20px] leading-tight text-ink" data-testid="fall-today-level">
             Livello {advice.level} · {rung.title}
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-plum">{rung.detail}</p>
-          <p className="mt-1 text-[13px] leading-snug text-plum-soft" data-testid="fall-why">
+          <p className="mt-1 text-sm leading-relaxed text-ink">{rung.detail}</p>
+          <p className="mt-1 text-[13px] leading-snug text-ink-soft" data-testid="fall-why">
             {describeAdvice(advice)} {FALLS_PER_LEVEL} voli a questo livello, in strapiombo.
           </p>
         </>

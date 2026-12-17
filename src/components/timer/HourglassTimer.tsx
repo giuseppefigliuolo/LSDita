@@ -29,6 +29,9 @@ const BULB_HEIGHT = 118
  * where it is on pause and refills instantly when a timer starts over.
  * With reduced motion it moves once per second, in step with the number.
  */
+/** The glass's highlight: paper at 0.7 by day, a faint cream (0.25) at night */
+const GLINT_OPACITY = 'calc(0.7 - 0.45 * var(--night, 0))'
+
 export default function HourglassTimer({ remaining, total, color, running, className = '' }: HourglassTimerProps) {
   const uid = useId().replace(/[^\w-]/g, '_')
   const reduceMotion = useReducedMotion()
@@ -45,7 +48,7 @@ export default function HourglassTimer({ remaining, total, color, running, class
       // Decoration only. With no room left it shrinks to 0×0, but its overflowing
       // paths would still catch taps meant for the action bar below.
       className={`pointer-events-none ${className}`}
-      style={{ overflow: 'visible', filter: `drop-shadow(5px 5px 0 ${COLOR.plum})` }}
+      style={{ overflow: 'visible', filter: `drop-shadow(5px 5px 0 ${COLOR.shadow})` }}
     >
       <defs>
         <clipPath id={`hg-top-${uid}`}>
@@ -56,12 +59,12 @@ export default function HourglassTimer({ remaining, total, color, running, class
         </clipPath>
       </defs>
 
-      <g fill={COLOR.mustard} stroke={COLOR.plum} strokeWidth={3} strokeLinejoin="round">
+      <g fill={COLOR.mustard} stroke={COLOR.line} strokeWidth={3} strokeLinejoin="round">
         <rect x={8} y={16} width={12} height={248} />
         <rect x={160} y={16} width={12} height={248} />
       </g>
 
-      <path d={GLASS} fill={COLOR.paper} />
+      <path d={GLASS} fill={COLOR.surface} />
 
       <g clipPath={`url(#hg-top-${uid})`}>
         <rect
@@ -94,10 +97,10 @@ export default function HourglassTimer({ remaining, total, color, running, class
         />
       )}
 
-      <path d={GLASS} fill="none" stroke={COLOR.plum} strokeWidth={3} />
-      <path d="M44 40 C46 76 62 96 74 110" fill="none" stroke={COLOR.paper} strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+      <path d={GLASS} fill="none" stroke={COLOR.line} strokeWidth={3} />
+      <path d="M44 40 C46 76 62 96 74 110" fill="none" stroke={COLOR.onPlum} strokeWidth={5} strokeLinecap="round" style={{ opacity: GLINT_OPACITY }} />
 
-      <g fill={COLOR.mustard} stroke={COLOR.plum} strokeWidth={3}>
+      <g fill={COLOR.mustard} stroke={COLOR.line} strokeWidth={3}>
         <rect x={0} y={4} width={180} height={20} rx={6} />
         <rect x={0} y={256} width={180} height={20} rx={6} />
       </g>

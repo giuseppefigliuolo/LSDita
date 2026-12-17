@@ -89,7 +89,7 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
   return (
     <BottomSheet onClose={onClose} showCloseButton>
       {(dismiss) => (
-        <div className="px-5 pb-safe-[24px] text-plum" data-testid="body-entry-sheet">
+        <div className="px-5 pb-safe-[24px] text-ink" data-testid="body-entry-sheet">
           <h2 className="mb-1 font-poster text-[28px] leading-tight">Nuova misura</h2>
           <p className="mb-4 text-sm text-brown">Scrivi solo quello che hai misurato: il resto lo lasci vuoto.</p>
 
@@ -108,18 +108,18 @@ export default function BodyEntrySheet({ onClose }: { onClose: () => void }) {
                   placeholder={field === 'weightKg' ? 'es. 78,5' : '—'}
                   onChange={(e) => setValues((v) => ({ ...v, [field]: e.target.value }))}
                   aria-invalid={unreadable.some((m) => m.field === field) || undefined}
-                  className="w-full border-[2px] border-plum bg-paper px-3 py-2 font-timer text-base font-bold text-plum outline-none aria-invalid:border-danger aria-invalid:text-danger"
+                  className="w-full border-[2px] border-line bg-surface px-3 py-2 font-timer text-base font-bold text-ink outline-none aria-invalid:border-danger aria-invalid:text-danger"
                   style={{ borderRadius: RADIUS.btnSm, boxShadow: SHADOW.xs }}
                 />
               </FieldBlock>
             ))}
           </div>
 
-          <div className="mt-2 flex items-center gap-3 rounded-[20px] border-2 border-dashed border-plum bg-paper p-3">
+          <div className="mt-2 flex items-center gap-3 rounded-[20px] border-2 border-dashed border-line bg-surface p-3">
             {photoUrl ? (
-              <img src={photoUrl} alt="Foto scelta" className="size-16 shrink-0 rounded-[14px] border-2 border-plum object-cover" />
+              <img src={photoUrl} alt="Foto scelta" className="size-16 shrink-0 rounded-[14px] border-2 border-line object-cover" />
             ) : (
-              <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-[14px] border-2 border-plum bg-cream text-2xl">
+              <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-[14px] border-2 border-line bg-page text-2xl">
                 📷
               </div>
             )}

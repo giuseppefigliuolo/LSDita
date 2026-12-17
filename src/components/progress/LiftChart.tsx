@@ -7,7 +7,8 @@ import { liftChartSessions, niceTicks, type ChartSession } from '../../utils/lif
 
 /** Carico: the heaviest set; massimale: the estimated one-rep max (checked for colour blindness on paper) */
 const LOAD_COLOR = COLOR.posterRed
-const MAX_COLOR = COLOR.violet
+// Violet by day; mint at night, where the chart series are the yellow, mint, orange and peach
+const MAX_COLOR = `color-mix(in srgb, ${COLOR.pastelMint} calc(100% * var(--night, 0)), ${COLOR.violet})`
 
 const HEIGHT = 176
 const PAD = { top: 14, right: 14, bottom: 24, left: 36 }
@@ -46,7 +47,7 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
   if (sessions.length < 2) {
     return (
       <div ref={ref}>
-        <p className="rounded-[18px] border-2 border-dashed border-plum/40 px-4 py-3 text-center text-sm text-brown" data-testid="lift-chart-empty">
+        <p className="rounded-[18px] border-2 border-dashed border-line/40 px-4 py-3 text-center text-sm text-brown" data-testid="lift-chart-empty">
           Il grafico parte dalla seconda sessione.
         </p>
       </div>
@@ -85,13 +86,13 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
     <div ref={ref} data-testid="lift-chart">
       {/* The session picked, read out: fixed height, so the chart never jumps */}
       <div className="mb-1.5 flex min-h-[40px] flex-wrap items-baseline gap-x-3 gap-y-0.5" aria-live="polite" data-testid="lift-chart-readout">
-        <p className="w-full font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-plum-muted">
+        <p className="w-full font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink-muted">
           {day(current.date)} · sett. {current.weekNumber}
         </p>
-        <p className="text-[14px] font-extrabold text-plum">
+        <p className="text-[14px] font-extrabold text-ink">
           Carico {kgText(current.top.kg)} kg × {current.top.reps}
         </p>
-        <p className="text-[14px] font-bold text-plum-soft">Massimale stimato {kgText(current.max)} kg</p>
+        <p className="text-[14px] font-bold text-ink-soft">Massimale stimato {kgText(current.max)} kg</p>
       </div>
 
       <svg
@@ -107,26 +108,26 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={COLOR.sand} strokeWidth="1" />
-            <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill={COLOR.plumMuted} className="font-mono tabular-nums">
+            <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill={COLOR.inkMuted} className="font-mono tabular-nums">
               {kgText(t)}
             </text>
           </g>
         ))}
-        <text x={PAD.left} y={HEIGHT - 6} fontSize="11" fill={COLOR.plumMuted} className="font-mono">
+        <text x={PAD.left} y={HEIGHT - 6} fontSize="11" fill={COLOR.inkMuted} className="font-mono">
           {day(sessions[0].date)}
         </text>
-        <text x={width - PAD.right} y={HEIGHT - 6} textAnchor="end" fontSize="11" fill={COLOR.plumMuted} className="font-mono">
+        <text x={width - PAD.right} y={HEIGHT - 6} textAnchor="end" fontSize="11" fill={COLOR.inkMuted} className="font-mono">
           {day(last.date)}
         </text>
 
-        <line x1={x(index)} x2={x(index)} y1={PAD.top} y2={PAD.top + plotH} stroke={COLOR.plum} strokeWidth="1" />
+        <line x1={x(index)} x2={x(index)} y1={PAD.top} y2={PAD.top + plotH} stroke={COLOR.line} strokeWidth="1" />
 
         <polyline points={line((s) => s.max)} fill="none" stroke={MAX_COLOR} strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
         <polyline points={line((s) => s.top.kg)} fill="none" stroke={LOAD_COLOR} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         {sessions.map((s, i) => (
-          <circle key={s.entryId} cx={x(i)} cy={y(s.top.kg)} r={i === index ? 6 : 4} fill={LOAD_COLOR} stroke={COLOR.paper} strokeWidth="2" />
+          <circle key={s.entryId} cx={x(i)} cy={y(s.top.kg)} r={i === index ? 6 : 4} fill={LOAD_COLOR} stroke={COLOR.surface} strokeWidth="2" />
         ))}
-        <circle cx={x(index)} cy={y(current.max)} r="5" fill={MAX_COLOR} stroke={COLOR.paper} strokeWidth="2" />
+        <circle cx={x(index)} cy={y(current.max)} r="5" fill={MAX_COLOR} stroke={COLOR.surface} strokeWidth="2" />
 
         {/* The finger's target: the whole plot, wider than any point */}
         <rect
@@ -140,17 +141,17 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
         />
       </svg>
 
-      <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-plum-soft">
+      <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-soft">
         <li className="flex gap-2.5">
           <LegendKey color={LOAD_COLOR} />
           <span>
-            <strong className="text-plum">Carico</strong>: i kg della serie più pesante di ogni sessione.
+            <strong className="text-ink">Carico</strong>: i kg della serie più pesante di ogni sessione.
           </span>
         </li>
         <li className="flex gap-2.5">
           <LegendKey color={MAX_COLOR} dashed />
           <span>
-            <strong className="text-plum">Massimale stimato</strong>: i kg che alzeresti per una sola ripetizione,
+            <strong className="text-ink">Massimale stimato</strong>: i kg che alzeresti per una sola ripetizione,
             calcolati da chili e ripetizioni di ogni serie.
           </span>
         </li>
@@ -168,7 +169,7 @@ function LegendKey({ color, dashed = false }: { color: string; dashed?: boolean 
   return (
     <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true" className="mt-[5px] shrink-0">
       <line x1="1" x2="23" y1="6" y2="6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeDasharray={dashed ? '5 4' : undefined} />
-      {!dashed && <circle cx="12" cy="6" r="4" fill={color} stroke={COLOR.paper} strokeWidth="2" />}
+      {!dashed && <circle cx="12" cy="6" r="4" fill={color} stroke={COLOR.surface} strokeWidth="2" />}
     </svg>
   )
 }

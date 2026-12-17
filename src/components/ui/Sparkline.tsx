@@ -27,12 +27,12 @@ export default function Sparkline({
       <polyline
         points={xy.map(([x, y]) => `${x},${y}`).join(' ')}
         fill="none"
-        stroke={COLOR.plum}
+        stroke={COLOR.line}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={lx} cy={ly} r="4" fill={COLOR.posterRed} stroke={COLOR.paper} strokeWidth="2" />
+      <circle cx={lx} cy={ly} r="4" fill={COLOR.posterRed} stroke={COLOR.surface} strokeWidth="2" />
     </svg>
   )
 }

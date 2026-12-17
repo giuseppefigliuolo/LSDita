@@ -15,7 +15,7 @@ import {
 } from '../utils/dateUtils'
 import { cragKey, cragList, cragName, cragStats, isAtCrag, type Crag } from '../utils/crags'
 import type { AscentType, Climb, ClimbStyle } from '../types'
-import { COLOR, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
+import { COLOR, gloss, posterOutline, RADIUS, SHADOW } from '../styles/tokens'
 import {
   ASCENT_TONES,
   STYLE_LABELS,
@@ -102,7 +102,7 @@ export default function LogbookPage() {
     >
       <div className="flex items-end justify-between mb-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-plum-muted">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-ink-muted">
             Il tuo logbook
           </p>
           <h1
@@ -115,14 +115,14 @@ export default function LogbookPage() {
         </div>
         <button
           onClick={() => setShowAdd(true)}
-          className="inline-flex items-center gap-1 font-bold border-[3px] border-plum px-4 py-2 text-sm cursor-pointer"
+          className="fill-scope inline-flex items-center gap-1 font-bold border-[3px] border-line px-4 py-2 text-sm cursor-pointer"
           style={{
             backgroundColor: COLOR.posterRed,
-            color: COLOR.paper,
+            color: COLOR.onPlum,
             // Small label: paper on poster-red is 3.4:1, the plum outline carries it
             textShadow: posterOutline(1, 1.5),
             borderRadius: RADIUS.btnMd,
-            boxShadow: `4px 4px 0px ${COLOR.plum}, inset 0 2px 0 rgba(255,255,255,0.4)`,
+            boxShadow: `4px 4px 0px ${COLOR.shadow}, inset 0 2px 0 ${gloss(40)}`,
           }}
         >
           + Aggiungi
@@ -131,9 +131,9 @@ export default function LogbookPage() {
 
       <div
         data-testid="logbook-stats"
-        className="grid grid-cols-4 gap-0 border-[3px] border-plum p-3 mb-4"
+        className="grid grid-cols-4 gap-0 border-[3px] border-line p-3 mb-4"
         style={{
-          backgroundColor: COLOR.paper,
+          backgroundColor: COLOR.surface,
           borderRadius: RADIUS.card,
           boxShadow: SHADOW.md,
         }}
@@ -164,7 +164,7 @@ export default function LogbookPage() {
 
       {crags.length > 0 && (
         <section aria-label="Le mie falesie" className="mb-4">
-          <p className="mb-1.5 px-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-plum-muted">
+          <p className="mb-1.5 px-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
             Le mie falesie
           </p>
           <div className="-mx-4 flex gap-2 overflow-x-auto no-scrollbar px-4 pb-1" data-testid="crag-filter">
@@ -173,7 +173,7 @@ export default function LogbookPage() {
               active={!selectedCrag}
               onClick={() => setCragFilter(null)}
               activeBg={COLOR.plum}
-              activeText={COLOR.paper}
+              activeText={COLOR.onPlum}
             />
             {crags.map((crag) => (
               <FilterChip
@@ -183,7 +183,7 @@ export default function LogbookPage() {
                 active={selectedCrag?.key === crag.key}
                 onClick={() => setCragFilter(crag.key)}
                 activeBg={COLOR.tealInk}
-                activeText={COLOR.paper}
+                activeText={COLOR.onAccent}
               />
             ))}
           </div>
@@ -197,7 +197,7 @@ export default function LogbookPage() {
           active={styleFilter === 'all'}
           onClick={() => setStyleFilter('all')}
           activeBg={COLOR.plum}
-          activeText={COLOR.paper}
+          activeText={COLOR.onPlum}
         />
         {STYLE_OPTIONS.map((opt) => (
           <FilterChip
@@ -206,7 +206,7 @@ export default function LogbookPage() {
             active={styleFilter === opt.value}
             onClick={() => setStyleFilter(opt.value)}
             activeBg={COLOR.plum}
-            activeText={COLOR.paper}
+            activeText={COLOR.onPlum}
           />
         ))}
       </div>
@@ -217,7 +217,7 @@ export default function LogbookPage() {
           active={ascentFilter === 'all'}
           onClick={() => setAscentFilter('all')}
           activeBg={COLOR.plum}
-          activeText={COLOR.paper}
+          activeText={COLOR.onPlum}
         />
         {(Object.keys(ASCENT_TONES) as AscentType[]).map((t) => {
           const tone = ASCENT_TONES[t]
@@ -228,7 +228,7 @@ export default function LogbookPage() {
               active={ascentFilter === t}
               onClick={() => setAscentFilter(t)}
               activeBg={tone.border}
-              activeText={COLOR.paper}
+              activeText={COLOR.onAccent}
               inactiveBorder={tone.border}
               inactiveText={tone.text}
             />
@@ -242,14 +242,14 @@ export default function LogbookPage() {
           {climbs.length === 0 ? (
             <>
               <p className="text-brown mt-2">Nessuna scalata registrata</p>
-              <p className="text-xs text-plum-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Aggiungi la tua prima via dal pulsante in alto
               </p>
             </>
           ) : (
             <>
               <p className="text-brown mt-2">Nessuna scalata con questi filtri</p>
-              <p className="text-xs text-plum-muted mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Prova un altro stile o tocca &quot;Tutte&quot; e &quot;Tutto&quot;
               </p>
             </>
@@ -261,11 +261,11 @@ export default function LogbookPage() {
         {groups.map((g) => (
           <div key={g.date}>
             <div className="flex items-center gap-3 mb-2 px-1">
-              <p className="text-sm font-bold text-plum">
+              <p className="text-sm font-bold text-ink">
                 {formatDayMonthLongIT(g.date)}
               </p>
-              <div className="flex-1 border-t-2 border-dashed border-plum/30" />
-              <p className="text-xs text-plum-muted">
+              <div className="flex-1 border-t-2 border-dashed border-line/30" />
+              <p className="text-xs text-ink-muted">
                 {cragNames.get(cragKey(g.climbs[0].location)) ?? cragName(g.climbs[0].location)}
               </p>
             </div>
@@ -307,21 +307,21 @@ function ClimbCard({ climb, onClick }: { climb: Climb; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-stretch border-[3px] border-plum overflow-hidden cursor-pointer text-left"
+      className="w-full flex items-stretch border-[3px] border-line overflow-hidden cursor-pointer text-left"
       style={{
-        backgroundColor: COLOR.paper,
+        backgroundColor: COLOR.surface,
         borderRadius: RADIUS.card,
         boxShadow: SHADOW.md,
       }}
     >
       <div
-        className="flex items-center justify-center w-16 font-timer font-bold text-lg border-r-[2px] border-plum"
+        className="flex items-center justify-center w-16 font-timer font-bold text-lg border-r-[2px] border-line"
         style={{ backgroundColor: g.bg, color: g.text, textShadow: posterOutline(1, 2) }}
       >
         {frenchGrade(climb.grade)}
       </div>
       <div className="flex-1 min-w-0 p-3">
-        <p className="text-sm font-bold text-plum truncate">{climb.name}</p>
+        <p className="text-sm font-bold text-ink truncate">{climb.name}</p>
         <p className="text-[11px] text-brown truncate">
           <span className="font-semibold">{STYLE_LABELS[climb.style]}</span>
           {' · '}
@@ -356,7 +356,7 @@ function Stars({ value }: { value: number }) {
           height="11"
           viewBox="0 0 24 24"
           fill={n <= value ? COLOR.mustard : 'none'}
-          stroke={COLOR.plum}
+          stroke={COLOR.line}
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -390,7 +390,7 @@ function StatCell({
       >
         {value}
       </p>
-      <p className="text-[10px] uppercase tracking-wider text-plum-muted mt-0.5">
+      <p className="text-[10px] uppercase tracking-wider text-ink-muted mt-0.5">
         {label}
       </p>
     </div>
@@ -403,7 +403,7 @@ function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
   return (
     <div
       data-testid="crag-card"
-      className="mt-3 border-[3px] border-plum p-4"
+      className="fill-scope mt-3 border-[3px] border-line p-4"
       style={{
         backgroundColor: COLOR.pastelMint,
         borderRadius: RADIUS.card,
@@ -414,24 +414,24 @@ function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Falesia</p>
           <h2
-            className="text-2xl leading-tight text-plum [overflow-wrap:anywhere]"
+            className="text-2xl leading-tight text-ink [overflow-wrap:anywhere]"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             {crag.name}
           </h2>
           <p className="mt-0.5 text-xs text-brown" data-testid="crag-last-visit">
             Ultima visita{' '}
-            <span className="font-bold text-plum">
+            <span className="font-bold text-ink">
               {stats.lastVisit ? shortDateLabel(stats.lastVisit) || '—' : '—'}
             </span>
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-center" data-testid="crag-best">
           <span
-            className="flex h-12 min-w-14 items-center justify-center border-[2px] border-plum px-2 font-timer text-xl font-bold"
+            className="flex h-12 min-w-14 items-center justify-center border-[2px] border-line px-2 font-timer text-xl font-bold"
             style={{
-              backgroundColor: best ? best.bg : COLOR.paper,
-              color: best ? best.text : COLOR.plumMuted,
+              backgroundColor: best ? best.bg : COLOR.surface,
+              color: best ? best.text : COLOR.inkMuted,
               textShadow: best ? posterOutline(1, 2) : undefined,
               borderRadius: RADIUS.btnSm,
               boxShadow: SHADOW.xs,
@@ -439,12 +439,12 @@ function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
           >
             {stats.best ?? '—'}
           </span>
-          <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-plum-muted">Max</span>
+          <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-ink-muted">Max</span>
         </div>
       </div>
 
       <div
-        className="mt-3 grid grid-cols-3 border-[2px] border-plum bg-paper py-2"
+        className="mt-3 grid grid-cols-3 border-[2px] border-line bg-surface py-2"
         style={{ borderRadius: RADIUS.btnSm }}
       >
         <CragNumber value={stats.climbs} label={stats.climbs === 1 ? 'Salita' : 'Salite'} testId="crag-climbs" />
@@ -480,8 +480,8 @@ function CragCard({ crag, climbs }: { crag: Crag; climbs: Climb[] }) {
 function CragNumber({ value, label, testId }: { value: number; label: string; testId: string }) {
   return (
     <div className="flex flex-col items-center" data-testid={testId}>
-      <p className="font-timer text-xl font-bold text-plum">{value}</p>
-      <p className="text-[10px] uppercase tracking-wider text-plum-muted">{label}</p>
+      <p className="font-timer text-xl font-bold text-ink">{value}</p>
+      <p className="text-[10px] uppercase tracking-wider text-ink-muted">{label}</p>
     </div>
   )
 }
@@ -493,8 +493,8 @@ function FilterChip({
   onClick,
   activeBg,
   activeText,
-  inactiveBorder = COLOR.plum,
-  inactiveText = COLOR.plum,
+  inactiveBorder = COLOR.line,
+  inactiveText = COLOR.ink,
 }: {
   label: string
   /** Small number after the label, e.g. climbs at a crag */
@@ -514,7 +514,7 @@ function FilterChip({
       style={{
         backgroundColor: active ? activeBg : 'transparent',
         color: active ? activeText : inactiveText,
-        borderColor: active ? COLOR.plum : inactiveBorder,
+        borderColor: active ? COLOR.line : inactiveBorder,
         borderRadius: RADIUS.pill,
         boxShadow: active ? SHADOW.xs : 'none',
         backgroundClip: 'padding-box',
@@ -526,7 +526,7 @@ function FilterChip({
   )
 }
 
-function MountainIcon({ size = 20, color = COLOR.plumMuted }: { size?: number; color?: string }) {
+function MountainIcon({ size = 20, color = COLOR.inkMuted }: { size?: number; color?: string }) {
   return (
     <svg
       width={size}

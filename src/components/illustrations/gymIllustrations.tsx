@@ -27,7 +27,7 @@ function Body({ points }: { points: string }) {
   return (
     <polyline
       points={points}
-      stroke={COLOR.plum}
+      stroke={COLOR.line}
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -37,11 +37,11 @@ function Body({ points }: { points: string }) {
 }
 
 function Head({ x, y, r = 5 }: { x: number; y: number; r?: number }) {
-  return <circle cx={x} cy={y} r={r} stroke={COLOR.plum} strokeWidth="1.5" />
+  return <circle cx={x} cy={y} r={r} stroke={COLOR.line} strokeWidth="1.5" />
 }
 
 function Floor({ y, x1 = 10, x2 = 70 }: { y: number; x1?: number; x2?: number }) {
-  return <line x1={x1} y1={y} x2={x2} y2={y} stroke={COLOR.plumMuted} strokeWidth="1" strokeDasharray="3 2" />
+  return <line x1={x1} y1={y} x2={x2} y2={y} stroke={COLOR.inkMuted} strokeWidth="1" strokeDasharray="3 2" />
 }
 
 /** Equipment line: frames, benches, bars, cables */
@@ -129,7 +129,7 @@ function RearDeltFly({ size }: IllustrationProps) {
     <SvgWrap size={size}>
       <Floor y={70} />
       {/* front view, bent over: the back rises behind a lowered head */}
-      <path d="M29 37 Q40 21 51 37" stroke={COLOR.plum} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+      <path d="M29 37 Q40 21 51 37" stroke={COLOR.line} strokeWidth="1.5" strokeLinecap="round" fill="none" />
       <Head x={40} y={40} />
       {/* arms spread wide to the sides */}
       <Body points="13 35 22 39 31 37 49 37 58 39 67 35" />

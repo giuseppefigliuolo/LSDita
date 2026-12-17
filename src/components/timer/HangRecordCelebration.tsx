@@ -21,7 +21,7 @@ export default function HangRecordCelebration({ record, onClose }: { record: Han
         percent != null ? `, il ${Math.round(percent)}% del peso corporeo` : ''
       }. Prima ${formatLoadKg(previous)} chili.`}
       speech={`Allez! Nuovo record alla trave, ${kg} kg`}
-      tone={{ bg: COLOR.mustard, text: COLOR.paper }}
+      tone={{ bg: COLOR.mustard, text: COLOR.onAccent }}
       tileLabel="Trave"
       tileValue={`${kg}kg`}
       // At most 56px ("72kg"), smaller to fit the tile ("102,5kg", a short phone's smaller tile)
@@ -35,7 +35,7 @@ export default function HangRecordCelebration({ record, onClose }: { record: Han
         <span
           aria-hidden="true"
           data-testid="hang-record-percent"
-          className="border-2 border-plum bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+          className="border-2 border-line bg-pastel-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
           style={{ borderRadius: RADIUS.pill }}
         >
           {formatPercentBw(percent)}

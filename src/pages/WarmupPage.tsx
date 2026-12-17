@@ -36,7 +36,7 @@ export default function WarmupPage() {
 
   if (!warmup) {
     return (
-      <div className="bg-cream min-h-dvh">
+      <div className="bg-page min-h-dvh">
         <PageHeader title="Riscaldamento" backButton />
         <p className="text-brown text-center mt-12">
           Il programma attivo non ha un riscaldamento standard
@@ -55,7 +55,7 @@ export default function WarmupPage() {
   const showRamp = Boolean(warmup.rampPercents && config && weekLoads.length > 0)
 
   return (
-    <div className="bg-cream min-h-dvh">
+    <div className="bg-page min-h-dvh">
       <PageHeader title="Riscaldamento" subtitle={warmup.title} backButton />
 
       <motion.div
@@ -77,11 +77,11 @@ export default function WarmupPage() {
         {showRamp && config && warmup.rampPercents && (
           <motion.div
             variants={fadeUp}
-            className="border-[2.5px] border-plum overflow-hidden"
+            className="border-[2.5px] border-line overflow-hidden"
             style={{ borderRadius: RADIUS.card, boxShadow: SHADOW.sm, backgroundColor: TONES.accent.soft }}
           >
             <div className="px-4 pt-3 pb-2">
-              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-plum-muted">
+              <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-ink-muted">
                 Rampa dita · settimana {weekNumber}
               </p>
               <p className="text-xs text-brown mt-0.5">
@@ -95,12 +95,12 @@ export default function WarmupPage() {
                 return (
                   <div
                     key={`${load.test}-${load.percent}`}
-                    className="px-3 py-2.5 border-[2px] border-plum"
-                    style={{ borderRadius: RADIUS.btnMd, backgroundColor: COLOR.paper }}
+                    className="px-3 py-2.5 border-[2px] border-line"
+                    style={{ borderRadius: RADIUS.btnMd, backgroundColor: COLOR.surface }}
                   >
-                    <p className="text-sm font-bold text-plum">
+                    <p className="text-sm font-bold text-ink">
                       {day.testLabel}
-                      <span className="font-normal text-plum-muted">
+                      <span className="font-normal text-ink-muted">
                         {day.total != null ? ` · giornata ${formatKg(day.total)} kg` : ''}
                       </span>
                     </p>
@@ -114,13 +114,13 @@ export default function WarmupPage() {
                             <div
                               key={pct}
                               className="text-center py-1.5 border-[1.5px] border-dashed"
-                              style={{ borderColor: alpha(COLOR.plum, 33), borderRadius: RADIUS.btnSm }}
+                              style={{ borderColor: alpha(COLOR.line, 33), borderRadius: RADIUS.btnSm }}
                             >
-                              <p className="text-[10px] font-bold text-plum-muted">{pct}%</p>
+                              <p className="text-[10px] font-bold text-ink-muted">{pct}%</p>
                               <p className="text-sm font-bold font-timer text-poster-red-ink leading-tight">
                                 {formatKg(total)} kg
                               </p>
-                              <p className="text-[10px] text-plum">
+                              <p className="text-[10px] text-ink">
                                 {describeOffload(roundToHalf(bodyweight - total))}
                               </p>
                             </div>
