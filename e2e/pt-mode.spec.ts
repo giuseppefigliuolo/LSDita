@@ -36,7 +36,7 @@ test('turning PT mode on brands the app and hides the logbook', async ({ page })
   await expect(page.getByRole('button', { name: 'Logbook' })).toBeVisible()
 })
 
-test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', async ({ page }) => {
+test('a jumpset rests a minute from A to B (skippable), the set rest after B, and logs kg × reps', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T10:00:00+01:00') })
   await page.addInitScript(() => {
     localStorage.clear()
@@ -66,14 +66,21 @@ test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', asy
   await page.getByRole('button', { name: 'Ripetizioni: meno 1' }).click()
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
-  // No rest in a jumpset: the partner starts right away
+  // A minute's rest before the partner, not the set rest (2 minutes), and "Salta" cuts it
+  await expect(page.getByText('Poi: Spinte con manubri · serie 1')).toBeVisible()
+  await expect
+    .poll(() => page.evaluate(() => window.__spokenTexts ?? []))
+    .toContain('Riposo, un minuto. Poi Spinte con manubri')
+  await page.getByLabel('Salta timer').click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
-  await expect(page.getByLabel('Salta timer')).toHaveCount(0)
   await expect(kg).toHaveValue('24')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
-  // …then one rest for the pair, and back to the pull-ups, set 2, with the kilos of set 1
+  // …then the set rest, and back to the pull-ups, set 2, with the kilos of set 1
   await expect(page.getByText('Poi: Trazioni zavorrate · serie 2')).toBeVisible()
+  await expect
+    .poll(() => page.evaluate(() => window.__spokenTexts ?? []))
+    .toContain('Riposo, due minuti. Poi Trazioni zavorrate')
   await page.getByLabel('Salta timer').click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Trazioni zavorrate' })).toBeVisible()
   await expect(kg).toHaveValue('12,5')
@@ -84,14 +91,10 @@ test('a jumpset goes A → B with no rest, rests once, and logs kg × reps', asy
     ['gc-spinte', [{ kg: 24, reps: 10 }]],
   ])
 
-  // T2 → S2, rest, T3 → S3: then the pair is over and the third exercise comes, not the second
-  for (const [next, rest] of [
-    ['Spinte con manubri', false],
-    ['Trazioni zavorrate', true],
-    ['Spinte con manubri', false],
-  ] as const) {
+  // T2, 1′, S2, rest, T3, 1′, S3: then the pair is over and the third exercise comes, not the second
+  for (const next of ['Spinte con manubri', 'Trazioni zavorrate', 'Spinte con manubri']) {
     await page.getByRole('button', { name: 'Serie fatta' }).click()
-    if (rest) await page.getByLabel('Salta timer').click()
+    await page.getByLabel('Salta timer').click()
     await expect(page.getByRole('button', { name: `Info esercizio: ${next}` })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Serie fatta' }).click()

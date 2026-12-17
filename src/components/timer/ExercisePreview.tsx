@@ -66,6 +66,8 @@ export interface WarmupRow {
   /** The first real set it leads to: "90 kg × 5" */
   then: string
   on: boolean
+  /** Off because this lift, done earlier, already warmed the muscles up: its name */
+  warmFrom?: string
   onToggle: () => void
 }
 
@@ -665,7 +667,11 @@ function WarmupCard({ rows, onToggle }: { rows: WarmupRow[]; onToggle: (row: War
                 ))}
               </p>
               <p className="mt-0.5 text-xs text-ink-soft">
-                {row.on ? `poi la prima serie, ${row.then}` : 'Spento: parti dalla prima serie'}
+                {row.on
+                  ? `poi la prima serie, ${row.then}`
+                  : row.warmFrom
+                    ? `Già caldo dopo ${row.warmFrom}: parti dalla prima serie`
+                    : 'Spento: parti dalla prima serie'}
               </p>
             </div>
             <Switch

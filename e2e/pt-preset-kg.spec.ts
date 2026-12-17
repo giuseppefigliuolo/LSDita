@@ -53,7 +53,8 @@ test('the same session again starts from the kilos of last time, not the card', 
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await expect(kg(page)).toHaveValue('12,5')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
-  // The jumpset partner too
+  // The jumpset partner too, after its minute's rest
+  await page.getByLabel('Salta timer').click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
   await expect(kg(page)).toHaveValue('26')
 })
@@ -65,6 +66,7 @@ test('a load raised by the coach starts from the card, unless you were already p
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await expect(kg(page)).toHaveValue('15')
   await page.getByRole('button', { name: 'Serie fatta' }).click()
+  await page.getByLabel('Salta timer').click()
   await expect(page.getByRole('button', { name: 'Info esercizio: Spinte con manubri' })).toBeVisible()
   await expect(kg(page)).toHaveValue('26')
 })

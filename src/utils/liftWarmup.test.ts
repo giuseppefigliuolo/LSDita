@@ -3,7 +3,21 @@ import type { Exercise, TrainingProgram } from '../types'
 import chiurazzi from '../data/training-program-chiurazzi-ottobre.json'
 import home from '../data/training-program.json'
 import lead from '../data/training-program-lead-autumn-2026.json'
-import { formatWarmup, pairWarmups, warmupCue, warmupKind, warmupSets, WARMUP_REST, WARMUP_REST_HEAVY } from './liftWarmup'
+import girlfriend from '../data/training-program-girlfriend.json'
+import hypertrophy from '../data/training-program-hypertrophy.json'
+import margherita from '../data/training-program-margherita.json'
+import travel from '../data/training-program-travel.json'
+import {
+  formatWarmup,
+  muscleGroup,
+  pairWarmups,
+  warmedUpBy,
+  warmupCue,
+  warmupKind,
+  warmupSets,
+  WARMUP_REST,
+  WARMUP_REST_HEAVY,
+} from './liftWarmup'
 import { repsForSet } from './setLog'
 
 /** Every lift of a program by track, alternatives included, first week it appears */
@@ -154,6 +168,81 @@ describe('the climbing programs', () => {
     expect(formatWarmup(leadPullUps, warmupSets(leadPullUps, 8, 5))).toBe('corpo libero × 5 · +4 kg × 3')
     expect(warmupKind(l.get('lead_autumn_2026-piegamenti')!)).toBeNull()
     expect(warmupKind(l.get('lead_autumn_2026-hammer-curl-con-manubri')!)).toBe('light')
+  })
+})
+
+describe('muscleGroup', () => {
+  it('sorts the coach card by muscle group', () => {
+    const groups = Object.fromEntries([...gc.keys()].map((t) => [t, muscleGroup(lift(t))]))
+    expect(groups).toEqual({
+      'gc-trazioni': 'dorso',
+      'gc-lat-machine': 'dorso',
+      'gc-pullover': 'dorso',
+      'gc-pulley': 'dorso',
+      'gc-spinte': 'petto',
+      'gc-panca': 'petto',
+      'gc-multipower-inclinata': 'petto',
+      'gc-deltoidi-post': 'spalle',
+      'gc-alzate-laterali': 'spalle',
+      'gc-alzate-cavo': 'spalle',
+      'gc-alzate-muro': 'spalle',
+      'gc-curl-lat': 'bicipiti',
+      'gc-curl-corda': 'bicipiti',
+      'gc-push-down': 'tricipiti',
+      'gc-push-down-singolo': 'tricipiti',
+      'gc-affondi': 'gambe',
+      'gc-stacchi-rumeni': 'gambe',
+      'gc-hyperextension': 'gambe',
+      'gc-squat-bulgaro': 'gambe',
+    })
+  })
+
+  it('knows every lift of the other programs', () => {
+    for (const program of [home, lead, girlfriend, hypertrophy, margherita, travel]) {
+      for (const e of lifts(program as unknown as TrainingProgram).values()) {
+        expect(muscleGroup(e), e.name).not.toBeNull()
+      }
+    }
+  })
+
+  it('tells look-alike names apart', () => {
+    const g = (name: string) => muscleGroup({ name, illustration: 'default' })
+    expect(g('Ring Row (Tempo Lento)')).toBe('dorso')
+    expect(g('Hanging Leg Raises')).toBe('core')
+    expect(g('Ginocchia al petto appeso')).toBe('core')
+    expect(g('Calf Raise Monopodalico')).toBe('gambe')
+    expect(g('Reverse Wrist Curl')).toBe('avambracci')
+    expect(g('DB Seated Shoulder Press')).toBe('spalle')
+    expect(g('Estensione tricipiti sopra la testa con manubrio a un braccio')).toBe('tricipiti')
+  })
+})
+
+describe('warmedUpBy', () => {
+  it('skips the lat machine and the rows after the pull-ups', () => {
+    const pullUps = lift('gc-trazioni')
+    expect(warmedUpBy(lift('gc-lat-machine'), [pullUps])).toBe(pullUps)
+    expect(warmedUpBy(lift('gc-pulley'), [lift('gc-curl-corda'), pullUps])).toBe(pullUps)
+    expect(warmedUpBy(lift('gc-pullover'), [lift('gc-lat-machine')])).toBe(lift('gc-lat-machine'))
+  })
+
+  it('still warms up a lift after another muscle group (the lat machine after the bench)', () => {
+    expect(warmedUpBy(lift('gc-lat-machine'), [lift('gc-panca')])).toBeNull()
+    expect(warmedUpBy(lift('gc-push-down'), [lift('gc-curl-lat')])).toBeNull()
+    expect(warmedUpBy(lift('gc-lat-machine'), [])).toBeNull()
+  })
+
+  it('still warms up a heavier lift after a lighter one of the same group', () => {
+    expect(warmedUpBy(lift('gc-lat-machine'), [lift('gc-pullover')])).toBeNull()
+    expect(warmedUpBy(lift('gc-stacchi-rumeni'), [lift('gc-affondi')])).toBeNull()
+    expect(warmedUpBy(lift('gc-panca'), [lift('gc-multipower-inclinata')])).toBeNull()
+  })
+
+  it('counts a lift that has no warm-up of its own (bodyweight pull-ups) as warming up', () => {
+    const bodyweight = { type: 'reps', equipment: 'pull_up_bar', name: 'Trazioni', illustration: 'weighted-pullup' } as const
+    expect(warmedUpBy(lift('gc-lat-machine'), [bodyweight])).toBe(bodyweight)
+    // A hang on the board warms nothing up
+    const hang = { type: 'timed_hold', equipment: 'hangboard', name: 'Trazioni sul trave', illustration: 'default' } as const
+    expect(warmedUpBy(lift('gc-lat-machine'), [hang])).toBeNull()
   })
 })
 

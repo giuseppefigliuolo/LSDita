@@ -25,10 +25,12 @@ import {
   formatWarmup,
   liftSetText,
   pairWarmups,
+  warmedUpBy,
   warmupSets,
   type WarmupSet,
 } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
+import { JUMPSET_REST } from '../../utils/jumpset'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
@@ -140,6 +142,9 @@ export default function WorkoutRunner({
     [],
   )
   const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
+  // Lifts whose warm-up was switched back on in this run's preview although
+  // an earlier lift had already warmed their muscles up (by track)
+  const [warmAnyway, setWarmAnyway] = useState<ReadonlySet<string>>(() => new Set())
   const barKg = useSettingsStore((s) => s.barKg)
   const {
     phase,
@@ -422,12 +427,47 @@ export default function WorkoutRunner({
    * hasn't started warms up together with it, a set each (`partner`: its
    * index); once that warm-up is over the partner starts with none of its own
    */
+  /** The lifts done in this run so far (a set at least), as run: with the "oppure" if picked */
+  const doneLifts = exerciseLog.flatMap((done) => {
+    if (done.setsDone <= 0) return []
+    const lift =
+      exercises.find((e) => e.id === done.exerciseId) ??
+      planned.map((e) => (e.alternative?.id === done.exerciseId ? e.alternative : e)).find((e) => e.id === done.exerciseId)
+    return lift ? [lift] : []
+  })
+
+  /** The lift done earlier that warmed up this one's muscles, unless its warm-up was asked for anyway */
+  const warmFrom = (ex: Exercise) => (ex.track && !warmAnyway.has(ex.track) ? warmedUpBy(ex, doneLifts) : null)
+
+  /** Whether a lift warms up: not when switched off, nor when its muscles are already warm */
+  const warmupOn = (ex: Exercise) => !!ex.track && !noWarmup.includes(ex.track) && !warmFrom(ex)
+
+  /**
+   * The preview's switch: off for the lift (remembered), or on; a lift that
+   * was already warm is turned on for this run only
+   */
+  const toggleWarmup = (ex: Exercise, track: string, on: boolean) => {
+    const warm = warmedUpBy(ex, doneLifts) != null
+    if (on) {
+      if (warm && warmAnyway.has(track)) {
+        setWarmAnyway((s) => {
+          const next = new Set(s)
+          next.delete(track)
+          return next
+        })
+      } else setWarmup(track, false)
+      return
+    }
+    if (noWarmup.includes(track)) setWarmup(track, true)
+    if (warm) setWarmAnyway((s) => new Set(s).add(track))
+  }
+
   const warmupNow = (ex: Exercise, index: number): { sets: WarmupSet[]; partner?: number } => {
     if (pairWarmed.has(index)) return { sets: [] }
-    const own = ex.track && !noWarmup.includes(ex.track) ? warmupFor(ex) : []
+    const own = warmupOn(ex) ? warmupFor(ex) : []
     const partnerIndex = jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : undefined
     const partner = partnerIndex != null ? exercises[partnerIndex] : undefined
-    const theirs = partner?.track && !noWarmup.includes(partner.track) ? warmupFor(partner) : []
+    const theirs = partner && warmupOn(partner) ? warmupFor(partner) : []
     if (partnerIndex == null || !partner || theirs.length === 0) return { sets: own }
     return { sets: pairWarmups(own, theirs, partner), partner: partnerIndex }
   }
@@ -453,7 +493,8 @@ export default function WorkoutRunner({
         if (sets.length === 0 || !ex.track) return []
         const first = suggestionFor(ex, 1)
         const track = ex.track
-        const on = !noWarmup.includes(track)
+        const on = warmupOn(ex)
+        const warm = noWarmup.includes(track) ? null : warmFrom(ex)
         return [
           {
             id: track,
@@ -461,7 +502,8 @@ export default function WorkoutRunner({
             plan: formatWarmup(ex, sets),
             then: liftSetText(ex, first.kg, repsGoal(ex, 1)),
             on,
-            onToggle: () => setWarmup(track, !on),
+            warmFrom: warm?.name,
+            onToggle: () => toggleWarmup(ex, track, on),
           },
         ]
       })
@@ -505,6 +547,8 @@ export default function WorkoutRunner({
   // The warm-up of a lift's first set, fixed when the set opens (LoggedRepsView keeps the first one it gets)
   const warmup = showRepsView && setLog && currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined
   const warmedWith = warmup?.partner
+  // In a jumpset a minute's rest comes before the partner, unless the lift rests 0 seconds
+  const restsBeforePartner = Math.min(JUMPSET_REST, exercise.restBetweenSets) > 0
 
   return withNotes(
     <>
@@ -528,7 +572,7 @@ export default function WorkoutRunner({
             jumpsetPartner != null &&
             jumpsetPartner > exerciseIndex &&
             (jumpsetDone[jumpsetPartner] ?? 0) < (exercises[jumpsetPartner]?.sets ?? 0)
-              ? `poi subito ${exercises[jumpsetPartner].name}`
+              ? `poi ${restsBeforePartner ? '' : 'subito '}${exercises[jumpsetPartner].name}`
               : undefined
           }
           exercise={exercise}
