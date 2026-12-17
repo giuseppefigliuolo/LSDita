@@ -115,7 +115,7 @@ export default function LogbookPage() {
           className="fill-scope inline-flex items-center gap-1 font-bold border-[3px] border-line px-4 py-2 text-sm cursor-pointer"
           style={{
             backgroundColor: COLOR.posterRed,
-            color: COLOR.onPlum,
+            color: COLOR.posterInk,
             // Small label: paper on poster-red is 3.4:1, the plum outline carries it
             textShadow: posterOutline(1, 1.5),
             borderRadius: RADIUS.btnMd,

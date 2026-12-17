@@ -13,7 +13,7 @@ export default function MilestoneCelebration({ count, onClose }: { count: number
       testId="milestone-celebration"
       announcement={`Allez! ${count} allenamenti completati.`}
       speech={`Allez! ${count} allenamenti!`}
-      tone={{ bg: COLOR.posterRed, text: COLOR.onAccent }}
+      tone={{ bg: COLOR.posterRed, text: COLOR.posterInk }}
       tileLabel="Sessioni"
       tileValue={String(count)}
       tileValueClass="text-[72px] tiny:text-[60px]"

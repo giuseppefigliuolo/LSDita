@@ -21,11 +21,14 @@ export const COLOR = {
   onFill: cssVar('on-fill'),
   onPlum: cssVar('on-plum'),
   onAccent: cssVar('on-accent'),
+  /** Light lettering drawn with posterOutline(): never flips dark, the outline carries it */
+  posterInk: cssVar('poster-ink'),
   line: cssVar('line'),
   shadow: cssVar('shadow'),
   shadowAccent: cssVar('shadow-accent'),
   gloss: cssVar('gloss'),
   glassLine: cssVar('glass-line'),
+  fillBorder: cssVar('fill-border'),
   // Brand colours: plum fills, and the canvas posters
   plum: cssVar('plum'),
   plumSoft: cssVar('plum-soft'),

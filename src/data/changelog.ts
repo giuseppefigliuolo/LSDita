@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.41.2',
+    date: '2026-12-17',
+    title: 'Tema notte: tutto leggibile',
+    items: [
+      'Di notte i gradi (Logbook, piramide, calendario, falesie), "+ Aggiungi", i numeri del riscaldamento e le celebrazioni dei record tornano chiari dentro il contorno scuro: niente più nero su nero.',
+      'Di notte i bottoni arancio, verde acqua e giallo hanno di nuovo un bordo scuro ben visibile.',
+      'Di notte, nel calendario di Progressi, i giorni con un allenamento hanno il numero scuro, e in Test la settimana scelta si legge sul giallo.',
+    ],
+  },
+  {
     version: '1.42.0',
     date: '2026-12-17',
     title: 'Tutte le pagine con lo stile della Home',

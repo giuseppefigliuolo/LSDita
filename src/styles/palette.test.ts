@@ -113,6 +113,18 @@ describe('palette', () => {
       atLeast('pastel-peach', 'surface-raised', 4.5)
     })
 
+    it('keeps poster lettering light inside its dark outline, also on the bright fills', () => {
+      // Grade chips, the pyramid, record tiles: light letters + posterOutline(). Dark-on-dark was unreadable
+      for (const t of [day, night, onFill]) expect(contrast(t['poster-ink'], t.shadow)).toBeGreaterThan(12)
+      expect(onFill['poster-ink']).toBe(night['poster-ink'])
+    })
+
+    it('outlines the filled buttons at night, not in their own colour', () => {
+      // Non-text contrast (WCAG 1.4.11): the border against the fill and against the page
+      expect(nightRoot).toMatch(/--color-fill-border:\s*var\(--color-shadow\)/)
+      for (const fill of ['poster-red', 'teal', 'mustard']) atLeast('shadow', fill, 3)
+    })
+
     it('marks today in the calendar like the active nav item', () => {
       atLeast('on-today', 'today', 12)
     })

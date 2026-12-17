@@ -126,7 +126,7 @@ function ProjectCard({
             className="fill-scope min-h-11 px-2 text-[15px] font-bold border-[2px] border-line cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
             style={{
               backgroundColor: COLOR.green,
-              color: COLOR.onPlum,
+              color: COLOR.posterInk,
               // Paper on green alone is under 4.5:1: the plum outline carries it
               textShadow: posterOutline(1, 1.5),
               borderRadius: RADIUS.btnSm,
