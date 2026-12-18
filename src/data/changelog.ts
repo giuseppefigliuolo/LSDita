@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.50.0',
+    date: '2026-12-18',
+    title: 'Esercizio in corso più chiaro',
+    items: [
+      'Durante la serie vedi in grande quello che conta: le ripetizioni e i chili, ognuno con il suo − e +. Il colore dice dove sei: giallo il riscaldamento, arancione la serie, verde il recupero.',
+      'Le serie fatte e quelle che mancano sono una barra in alto, con i riscaldamenti più corti.',
+      'Nel recupero c\'è il tempo in grande, la serie appena salvata (tocca la matita per correggerla) e una scheda "Dopo" con l\'esercizio, i chili e le ripetizioni che ti aspettano, anche nel jumpset.',
+      'Anche il riscaldamento ha − e +: se cambi chili o ripetizioni, l\'app se lo ricorda e la prossima volta te lo ripropone così.',
+    ],
+  },
+  {
     version: '1.49.0',
     date: '2026-12-18',
     title: 'Riscaldamento giusto sulle alzate e testi più chiari',

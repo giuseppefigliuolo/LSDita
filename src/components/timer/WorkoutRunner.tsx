@@ -31,6 +31,7 @@ import {
 } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { JUMPSET_REST } from '../../utils/jumpset'
+import { nextUpLift, type NextUp } from '../../utils/nextUp'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
 import SkipConfirmDialog from './SkipConfirmDialog'
@@ -142,6 +143,8 @@ export default function WorkoutRunner({
     [],
   )
   const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
+  const savedWarmups = useLiftWarmupStore((s) => s.saved)
+  const saveWarmup = useLiftWarmupStore((s) => s.saveWarmup)
   // Lifts whose warm-up was switched back on in this run's preview although
   // an earlier lift had already warmed their muscles up (by track)
   const [warmAnyway, setWarmAnyway] = useState<ReadonlySet<string>>(() => new Set())
@@ -419,7 +422,7 @@ export default function WorkoutRunner({
   const warmupFor = (ex: Exercise) => {
     if (!ex.track || !setLog || thisRunOf(ex)?.sets[0]) return []
     const first = suggestionFor(ex, 1)
-    return warmupSets(ex, first.kg, first.reps, barKg)
+    return warmupSets(ex, first.kg, first.reps, barKg, savedWarmups[ex.track])
   }
 
   /**
@@ -544,6 +547,17 @@ export default function WorkoutRunner({
     nextLift?.track && setLog && nextLift.type === 'reps'
       ? ` · ${liftSetText(nextLift, suggestionFor(nextLift, next!.set).kg, repsGoal(nextLift, next!.set))}`
       : ''
+  // The "Dopo" card of a lift's rest: the set coming next with its kilos × reps
+  // (as its set log will start), just the reps on a lift that isn't logged
+  const nextCard: NextUp | null =
+    next && nextLift
+      ? nextUpLift(
+          nextLift,
+          `Serie ${next.set} di ${nextLift.sets}`,
+          nextLift.type === 'reps' && nextLift.track && setLog ? suggestionFor(nextLift, next.set).kg : null,
+          nextLift.type === 'reps' ? repsGoal(nextLift, next.set) : null,
+        )
+      : null
   // The warm-up of a lift's first set, fixed when the set opens (LoggedRepsView keeps the first one it gets)
   const warmup = showRepsView && setLog && currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined
   const warmedWith = warmup?.partner
@@ -558,6 +572,11 @@ export default function WorkoutRunner({
           initial={suggestionFor(exercise, currentSet)}
           warmup={warmup?.sets}
           onWarmupDone={warmedWith != null ? () => markPairWarmed(warmedWith) : undefined}
+          onWarmupEdit={(partner, sets, workKg) => {
+            const lift = partner && warmedWith != null ? exercises[warmedWith] : exercise
+            if (!lift.track) return
+            saveWarmup(lift.track, { workKg: workKg ?? suggestionFor(lift, 1).kg, sets })
+          }}
           hint={lastTimeHint(exercise, lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
@@ -631,10 +650,12 @@ export default function WorkoutRunner({
                 : `Poi: ${exercises[next.index].name} · serie ${next.set}${nextKg}`
               : undefined
           }
+          nextCard={isRepsExercise ? nextCard : undefined}
           lastSet={
             justLogged && exercise.track
               ? {
-                  text: `Serie ${currentSet}: ${liftSetText(exercise, justLogged.kg, justLogged.reps)}`,
+                  name: exercise.name,
+                  text: `serie ${currentSet} · ${liftSetText(exercise, justLogged.kg, justLogged.reps)}`,
                   onEdit: () =>
                     setFix({ exercise, index: exerciseIndex, set: currentSet, initial: justLogged, draft: justLogged }),
                 }

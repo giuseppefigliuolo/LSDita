@@ -54,7 +54,7 @@ test('kilos typed, then +: the step goes on top of what was typed', async ({ pag
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await kg(page).fill('85')
-  await page.getByRole('button', { name: 'Chili: più 2,5' }).click()
+  await page.getByRole('button', { name: 'Più peso' }).click()
   await expect(kg(page)).toHaveValue('87,5')
 })
 

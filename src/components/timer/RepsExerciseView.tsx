@@ -1,10 +1,28 @@
 import type { ReactNode } from 'react'
-import type { Exercise } from '../../types'
+import type { Exercise, LoggedSet } from '../../types'
 import ExerciseNotesButton from './ExerciseNotesButton'
-import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
+import { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
+import SetStage, { ContextLine, PlatesPill } from './SetStage'
+import RepsControl from './RepsControl'
+import WeightControl from './WeightControl'
+import LoadTag from '../ui/LoadTag'
 import { getLimb, getSideAt } from '../../utils/sides'
 import { getLoadTag } from '../../utils/loadTag'
-import { hasRepsPerSet, repsGoal } from '../../utils/setLog'
+import { hasRepsPerSet, parseRepsRange, repsGoal } from '../../utils/setLog'
+
+/** The set log of a lift: kg × reps, changed in place and saved by "Fatto" */
+export interface SetLog {
+  value: LoggedSet
+  onChange: (value: LoggedSet) => void
+  /** Kilos per −/+ tap */
+  kgStep: number
+  /** Given, the step shows on the weight pill and a tap moves to the next one */
+  onKgStepChange?: (step: number) => void
+  /** The lift's step on the card, kept in the round of steps */
+  ownKgStep?: number
+  /** Barbell lifts: opens the plates for the kilos */
+  onShowPlates?: () => void
+}
 
 interface RepsExerciseViewProps {
   exercise: Exercise
@@ -17,17 +35,30 @@ interface RepsExerciseViewProps {
   onOpenNotes: () => void
   onClose: () => void
   actionsHidden?: boolean
-  /** Set log (kg × reps) shown under the reps, saved by the main button */
-  logger?: ReactNode
+  /** The set log: the big number and the weight pill become the kg × reps to save */
+  log?: SetLog
+  /** "Volta scorsa 24 kg × 10" (with the log) */
+  lastTime?: string
   /** Main button label (default "Allez") */
   doneLabel?: string
-  /** Added to the caption with the set log, e.g. "poi dropset" */
+  /** After the set without a rest, e.g. "poi 2 drop" */
   captionExtra?: string
-  /** What follows with no rest (a jumpset), on its own line under the caption */
+  /** What follows in a jumpset: "poi Spinte con manubri" */
   thenUp?: string
+  /** The label under the set bar (default "Serie 3 di 3"): "Drop 1 di 2" */
+  setLabel?: string
+  /** Re-keys the centre (default: the set) */
+  contentKey?: string
+  /** In place of "Fatto" and the ▶| (a drop's own) */
+  actions?: ReactNode
 }
 
-/** View for `reps`-type exercises (no timer, just a tap-to-complete button). */
+/**
+ * A set of a `reps` exercise, in the work set's orange: how many reps, with
+ * what weight. With the set log the reps and the kilos are changed where
+ * they are read (− and + beside them, typeable), "Fatto" saves them; without
+ * it, the reps to do and the card's load.
+ */
 export default function RepsExerciseView({
   exercise,
   exerciseIndex,
@@ -39,60 +70,112 @@ export default function RepsExerciseView({
   onOpenNotes,
   onClose,
   actionsHidden,
-  logger,
+  log,
+  lastTime,
   doneLabel = 'Allez',
   captionExtra,
   thenUp,
+  setLabel,
+  contentKey,
+  actions,
 }: RepsExerciseViewProps) {
+  const loadTag = log ? null : getLoadTag(exercise)
+  // The coach's range, said once: with the log the big number is the reps done
+  const range = parseRepsRange(exercise.repsTarget)
+  const goal = log && range ? `Obiettivo ${repsGoal(exercise, currentSet)}` : undefined
+  const after = [goal, captionExtra].filter(Boolean).join(' · ')
+
   return (
-    <ActiveExerciseScreen
-      title={exercise.name}
-      exerciseIndex={exerciseIndex}
-      weekNumber={weekNumber}
+    <SetStage
+      tone="work"
       onClose={onClose}
+      headerLabel={weekNumber != null ? `Settimana ${weekNumber}` : undefined}
+      title={exercise.name}
       onOpenInfo={onOpenInfo}
+      bar={{ total: exercise.sets, current: currentSet, label: setLabel ?? `Serie ${currentSet} di ${exercise.sets}` }}
+      contentKey={contentKey ?? `${exerciseIndex}-reps-${currentSet}`}
       actionsHidden={actionsHidden}
-      progress={{ total: exercise.sets, current: currentSet, state: 'active' }}
       side={getSideAt(exercise, currentSet, 1)}
       limb={getLimb(exercise)}
-      contentKey={`${exerciseIndex}-reps-${currentSet}`}
-      // A range shows as the coach writes it ("10–12"), not one of its ends
-      value={repsGoal(exercise, currentSet)}
-      label="Ripetizioni"
-      // With the set log the kilos are in it: the plan goes in the caption, not in a load tag.
-      // The big number already says the reps; the caption repeats only a list of them ("8 · 8 · 6")
-      caption={
-        logger ? (
-          <>
-            {[hasRepsPerSet(exercise) && `Obiettivo ${exercise.repsTarget}`, exercise.weight, captionExtra]
-              .filter(Boolean)
-              .join(' · ')}
-            {thenUp && (
-              // One line: two would push the set logger onto the caption at 320
-              <span className="mt-1.5 block max-w-full truncate text-poster-red-ink" data-testid="then-up">
-                ⇄ {thenUp}
-              </span>
-            )}
-          </>
-        ) : hasRepsPerSet(exercise)
-            ? `Obiettivo ${exercise.repsTarget}`
-            : undefined
-      }
-      loadTag={logger ? null : getLoadTag(exercise)}
-      compact={Boolean(logger)}
-      footer={logger}
+      markerLift={log ? 120 : 60}
       actions={
-        <>
-          <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
-          <PrimaryBarButton onClick={onSetDone} aria-label="Serie fatta" settle>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            {doneLabel}
-          </PrimaryBarButton>
-          <SkipExerciseButton onClick={onSkipExercise} />
-        </>
+        actions ?? (
+          <>
+            <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+            <PrimaryBarButton onClick={onSetDone} aria-label="Serie fatta" settle>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              {doneLabel}
+            </PrimaryBarButton>
+            <SkipExerciseButton onClick={onSkipExercise} />
+          </>
+        )
       }
-    />
+    >
+      {log ? (
+        <>
+          <RepsControl value={log.value.reps} onChange={(reps) => log.onChange({ ...log.value, reps })} />
+          <div className="mt-7 flex w-full justify-center tiny:mt-4">
+            <WeightControl
+              tone="work"
+              exercise={exercise}
+              kg={log.value.kg}
+              onChange={(kg) => log.onChange({ ...log.value, kg })}
+              step={log.kgStep}
+              onStepChange={log.onKgStepChange}
+              ownStep={log.ownKgStep}
+            />
+          </div>
+          <div className="mt-7 flex w-full flex-col items-center gap-1.5 tiny:mt-5">
+            {lastTime && <LastTimeText text={lastTime} />}
+            {after && <ContextLine>{after}</ContextLine>}
+            {thenUp && (
+              <ContextLine testId="then-up">
+                <span aria-hidden="true">⇄ </span>
+                {thenUp}
+              </ContextLine>
+            )}
+            {log.onShowPlates && (
+              <div className="mt-1.5">
+                <PlatesPill onClick={log.onShowPlates} />
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          {/* A range shows as the coach writes it ("10–12"), not one of its ends */}
+          <RepsControl value={repsGoal(exercise, currentSet)} />
+          {hasRepsPerSet(exercise) && (
+            <div className="mt-5 w-full">
+              <ContextLine>Obiettivo {exercise.repsTarget}</ContextLine>
+            </div>
+          )}
+          {loadTag && (
+            // Long weights wrap inside the screen margins instead of running to its edges
+            <div className="mt-6 flex max-w-full justify-center px-5">
+              <LoadTag tag={loadTag} size="sm" />
+            </div>
+          )}
+        </>
+      )}
+    </SetStage>
+  )
+}
+
+/** "Volta scorsa 24 kg × 10": the label muted, the set in ink */
+function LastTimeText({ text }: { text: string }) {
+  const m = text.match(/^(Volta scorsa)\s+(.*)$/)
+  return (
+    <ContextLine testId="last-time-line">
+      {m ? (
+        <>
+          {m[1]} <span className="font-extrabold text-ink">{m[2]}</span>
+        </>
+      ) : (
+        text
+      )}
+    </ContextLine>
   )
 }

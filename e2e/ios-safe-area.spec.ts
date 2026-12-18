@@ -522,6 +522,19 @@ for (const phone of PHONES) {
       })
     })
 
+    test('the rest between sets of a lift: the time up top, the "Dopo" card clear of the bar', async ({ page }) => {
+      await openOn(page, phone, '#/workout/1/b/active', { pt: true })
+      await page.getByRole('button', { name: /^Inizia/ }).click()
+      await page.getByRole('button', { name: 'Serie fatta' }).click()
+      const pause = page.getByRole('button', { name: 'Pausa' })
+      await settled(pause)
+      await expectSpacing(page, phone, 'set rest', { topRoom: 56, bottomRoom: 34 })
+      const card = (await page.getByTestId('next-card').boundingBox())!
+      expect(card.y + card.height, '"Dopo" on the bar').toBeLessThanOrEqual((await pause.boundingBox())!.y - 12)
+      const time = (await page.getByRole('timer').boundingBox())!
+      expect(time.y + time.height, 'the time clear of the card').toBeLessThan(card.y)
+    })
+
     test("a session's plan ends well above its bar: the hand-log card, the mark-done button", async ({ page }) => {
       // Scrolled to the end, px from the last of the page to the bar's top border
       const endRoom = () =>

@@ -156,6 +156,34 @@ describe('warmupSets', () => {
     const pullUps = { type: 'reps', track: 'p', equipment: 'pull_up_bar', name: 'Trazioni', illustration: 'weighted-pullup', kgStep: 1 } as const
     expect(warmupSets(pullUps, 0, 6)).toEqual([])
   })
+
+  it('a warm-up changed by hand comes back as it was, with the same kilos on the first set', () => {
+    const saved = { workKg: 80, sets: [{ kg: 45, reps: 10 }, { kg: 60, reps: 3 }] }
+    expect(formatWarmup(bench, warmupSets(bench, 80, 6, undefined, saved))).toBe('45 kg × 10 · 60 kg × 3')
+    // A heavy lift: the longer rest before the real set
+    expect(warmupSets(bench, 80, 6, undefined, saved).map((s) => s.restAfter)).toEqual([WARMUP_REST, WARMUP_REST_HEAVY])
+  })
+
+  it('a warm-up changed by hand moves with the first set, on the ramp\'s steps', () => {
+    const saved = { workKg: 80, sets: [{ kg: 45, reps: 10 }, { kg: 60, reps: 3 }] }
+    // 45 and 60 of 80 → 50,6 and 67,5 of 90, on 5 kg from 40 up
+    expect(formatWarmup(bench, warmupSets(bench, 90, 6, undefined, saved))).toBe('50 kg × 10 · 70 kg × 3')
+    // Never under the bar, never as heavy as the set
+    expect(formatWarmup(bench, warmupSets(bench, 30, 6, undefined, { workKg: 80, sets: [{ kg: 20, reps: 10 }, { kg: 79, reps: 1 }] }))).toBe(
+      '20 kg × 10',
+    )
+  })
+
+  it('pull-ups: bodyweight stays bodyweight, the ballast moves', () => {
+    const pullUps = { type: 'reps', track: 'p', equipment: 'pull_up_bar', name: 'Trazioni', illustration: 'weighted-pullup', kgStep: 1 } as const
+    const saved = { workKg: 10, sets: [{ kg: 0, reps: 6 }, { kg: 6, reps: 2 }] }
+    expect(formatWarmup(pullUps, warmupSets(pullUps, 15, 5, undefined, saved))).toBe('corpo libero × 6 · +9 kg × 2')
+  })
+
+  it('back to the ramp when nothing of the saved warm-up is left', () => {
+    const saved = { workKg: 100, sets: [{ kg: 95, reps: 1 }] }
+    expect(formatWarmup(bench, warmupSets(bench, 50, 5, undefined, saved))).toBe(formatWarmup(bench, warmupSets(bench, 50, 5)))
+  })
 })
 
 describe('the climbing programs', () => {
