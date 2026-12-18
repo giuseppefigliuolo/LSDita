@@ -13,6 +13,7 @@ import {
   DEFAULT_KG_STEP,
   formatSets,
   getTrackHistory,
+  liftSetText,
   loggedSets,
   repsGoal,
   setLogEntryId,
@@ -23,7 +24,6 @@ import {
 import LastSetSheet from './LastSetSheet'
 import {
   formatWarmup,
-  liftSetText,
   pairWarmups,
   warmedUpBy,
   warmupSets,
@@ -558,7 +558,7 @@ export default function WorkoutRunner({
           initial={suggestionFor(exercise, currentSet)}
           warmup={warmup?.sets}
           onWarmupDone={warmedWith != null ? () => markPairWarmed(warmedWith) : undefined}
-          hint={lastTimeHint(lastTime?.sets, currentSet)}
+          hint={lastTimeHint(exercise, lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={
             // No records yet in a lift's first days: an empty history beats nothing
@@ -726,8 +726,12 @@ interface SetFix {
 }
 
 /** "Volta scorsa 85 kg × 8": the same set last time, or the whole session when it had fewer */
-function lastTimeHint(sets: (LoggedSet | null)[] | undefined, setNumber: number): string | undefined {
+function lastTimeHint(
+  exercise: Pick<Exercise, 'equipment'>,
+  sets: (LoggedSet | null)[] | undefined,
+  setNumber: number,
+): string | undefined {
   if (!sets) return undefined
   const same = sets[setNumber - 1]
-  return `Volta scorsa ${same ? formatSets([same]) : formatSets(sets)}`
+  return `Volta scorsa ${formatSets(same ? [same] : sets, exercise)}`
 }

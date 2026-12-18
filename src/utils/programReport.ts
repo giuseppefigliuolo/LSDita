@@ -6,9 +6,8 @@ import { formatKg, formatLoadKg, getResult, parseNumber, type Trend } from './be
 import { gradeIndex, maxGrade } from './climbGrades'
 import { parseLocalDate, toLocalISODate } from './dateUtils'
 import { hangHistories, roundAdjust } from './hangLoad'
-import { loggedSets, sortEntries, topSet } from './setLog'
+import { liftSetText, loggedSets, sortEntries, topSet } from './setLog'
 import { kgText } from './plates'
-import { liftSetText } from './liftWarmup'
 import { findLift } from './programUtils'
 
 /** A test from its first result to its last one */

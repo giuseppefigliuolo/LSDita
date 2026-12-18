@@ -3,7 +3,6 @@ import { useModeSetLog } from '../../hooks/useModeWorkouts'
 import type { SetLogEntry, TrainingProgram } from '../../types'
 import { trackPlaces, type LiftGroup, type TrackPlace } from '../../utils/liftGroups'
 import { findLift, liftKgStep } from '../../utils/programUtils'
-import { liftSetText } from '../../utils/liftWarmup'
 import { describeChange } from '../../utils/weekReport'
 import ChangePill from '../pt/ChangePill'
 import { dayPastel } from '../pt/dayPastel'
@@ -13,6 +12,7 @@ import {
   estimateOneRepMax,
   formatSets,
   getBestSet,
+  liftSetText,
   topSet,
   listRecords,
   loggedSets,
@@ -234,7 +234,7 @@ function LiftRow({ lift, program, onOpen }: { lift: Lift; program: TrainingProgr
       >
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-[15px] font-extrabold leading-tight text-ink">{lift.name}</p>
-          <p className="mt-0.5 font-mono text-[13px] font-bold text-ink">{formatSets(last.sets)}</p>
+          <p className="mt-0.5 font-mono text-[13px] font-bold text-ink">{formatSets(last.sets, findLift(program, lift.track) ?? {})}</p>
           <p className="mt-0.5 text-[11px] text-ink-muted">
             {formatDayMonthIT(parseLocalDate(last.date))}
             {best && (
