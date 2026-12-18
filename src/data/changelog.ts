@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.48.0',
+    date: '2026-12-18',
+    title: 'Aggiornamenti più leggeri, e una festa in arrivo',
+    items: [
+      'Quando arriva una nuova versione il telefono non riscarica più tutto: le librerie su cui è costruita l\'app restano, arriva solo il codice nuovo. Aggiornare è più veloce e consuma meno rete, e l\'app funziona sempre anche senza campo in falesia.',
+      'Il giorno in cui compi un anno di allenamenti con l\'app (e poi due, tre…) ti aspetta una festa, con i numeri del tuo anno. Mai mentre ti alleni. 🎂',
+    ],
+  },
+  {
     version: '1.47.0',
     date: '2026-12-17',
     title: 'Un minuto nel jumpset, niente riscaldamento a muscoli caldi',
