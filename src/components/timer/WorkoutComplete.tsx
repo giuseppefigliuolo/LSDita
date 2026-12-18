@@ -11,7 +11,7 @@ import { isChristmasTime } from '../../utils/christmas'
 import { COLOR } from '../../styles/tokens'
 import type { Feeling } from '../../utils/feelings'
 import FeelingPicker from '../ui/FeelingPicker'
-import { liftSetText } from '../../utils/liftWarmup'
+import { liftSetText } from '../../utils/setLog'
 import type { SessionLift } from '../../utils/sessionReport'
 import ChangePill from '../pt/ChangePill'
 

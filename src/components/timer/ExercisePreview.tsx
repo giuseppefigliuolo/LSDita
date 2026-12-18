@@ -19,9 +19,8 @@ import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
 import { getExerciseColor, stageBase, stageColor, stageRay } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
-import { DEFAULT_KG_STEP, formatSets, readyToGoUp } from '../../utils/setLog'
+import { DEFAULT_KG_STEP, formatSets, readyToGoUp, warmupKgText } from '../../utils/setLog'
 import { useSetLogStore } from '../../store/useSetLogStore'
-import { warmupKgText } from '../../utils/liftWarmup'
 import { describeExtras } from '../../utils/extraSets'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { COLOR, RADIUS, SHADOW } from '../../styles/tokens'
@@ -322,7 +321,7 @@ export default function ExercisePreview({
               <div className="mt-5 space-y-3">
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
-                    <span className="font-mono text-[15px] font-bold">{formatSets(lastTime.sets)}</span>
+                    <span className="font-mono text-[15px] font-bold">{formatSets(lastTime.sets, exercise)}</span>
                     <span className="mt-0.5 block text-xs text-ink-soft">
                       {formatDayMonthIT(parseLocalDate(lastTime.date))} · settimana {lastTime.weekNumber}
                     </span>

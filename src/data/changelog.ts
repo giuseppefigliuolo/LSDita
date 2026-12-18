@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.49.0',
+    date: '2026-12-18',
+    title: 'Riscaldamento giusto sulle alzate e testi più chiari',
+    items: [
+      'Le alzate laterali tornano a proporre il riscaldamento dopo i piegamenti con i piedi rialzati: quelli lavorano il petto, non le spalle, e l\'app li scambiava per un esercizio di spalle.',
+      'Un esercizio fatto senza chili ora dice "Volta scorsa: 12 · 12 · 10 ripetizioni", non più "0 kg × 12".',
+      'Nella pagina del giorno la settimana e il blocco si leggono per intero anche sui telefoni piccoli: "Blocco 3 · Taper e test finale" non si taglia più.',
+      'Con l\'account il salvataggio nel cloud pesa meno: la copia di sicurezza dei tuoi dati si fa una volta per allenamento, non a ogni serie.',
+    ],
+  },
+  {
     version: '1.48.0',
     date: '2026-12-18',
     title: 'Aggiornamenti più leggeri, e una festa in arrivo',

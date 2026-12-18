@@ -6,8 +6,7 @@ import { COLOR, posterOutline, RADIUS, SHADOW } from '../../styles/tokens'
 import ProtocolCard from './ProtocolCard'
 import { getEquipmentLabel, getGripLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { useSetLogStore } from '../../store/useSetLogStore'
-import { formatSets, getBestSet, getTrackHistory } from '../../utils/setLog'
-import { liftSetText } from '../../utils/liftWarmup'
+import { formatSets, getBestSet, getTrackHistory, liftSetText } from '../../utils/setLog'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import LiftHistorySheet from '../progress/LiftHistorySheet'
 
@@ -293,7 +292,7 @@ function TrackHistory({ exercise, track }: { exercise: Exercise; track: string }
               {formatDayMonthIT(parseLocalDate(e.date))} · sett. {e.weekNumber}
             </span>
             <span className="min-w-0 text-right font-mono text-[13px] font-bold text-ink">
-              {formatSets(e.sets)}
+              {formatSets(e.sets, exercise)}
             </span>
           </li>
         ))}

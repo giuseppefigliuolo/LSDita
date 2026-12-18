@@ -10,7 +10,8 @@ create table if not exists public.user_data (
   constraint user_data_size check (pg_column_size(data) < 5000000)
 );
 
--- Every version replaced, so an overwrite by mistake can be undone from the dashboard
+-- Versions replaced, so an overwrite by mistake can be undone from the
+-- dashboard: at most one every 6 hours per user (see user_data_touch)
 create table if not exists public.user_data_history (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -20,12 +21,25 @@ create table if not exists public.user_data_history (
 );
 create index if not exists user_data_history_user on public.user_data_history (user_id, replaced_at desc);
 
--- updated_at is the server's: the app uses it to tell whether another phone wrote
+-- updated_at is the server's: the app uses it to tell whether another phone wrote.
+-- The app saves 2 seconds after every change (every set logged): copying the
+-- old backup each time filled the history with hundreds of kB per set, so it
+-- keeps the version before the first change of each 6 hours (v1.49.0,
+-- migrations/20261218000000_user_data_history_every_6_hours.sql).
+-- The history has no grant for the app: the trigger writes it as the table owner.
 create or replace function public.user_data_touch()
-returns trigger language plpgsql as $$
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
 begin
-  insert into public.user_data_history (user_id, data, updated_at)
-  values (old.user_id, old.data, old.updated_at);
+  if not exists (
+    select 1 from public.user_data_history
+    where user_id = old.user_id and replaced_at > now() - interval '6 hours'
+  ) then
+    insert into public.user_data_history (user_id, data, updated_at)
+    values (old.user_id, old.data, old.updated_at);
+  end if;
   new.updated_at := now();
   return new;
 end;
@@ -50,8 +64,6 @@ create policy "own row: insert" on public.user_data
 create policy "own row: update" on public.user_data
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 -- No policy on user_data_history: only the dashboard (and the trigger) see it.
--- The trigger writes it as the table owner:
-alter function public.user_data_touch() security definer set search_path = public;
 
 -- The Data API reaches only what is granted (the project has "grant API
 -- access to new tables automatically" off): signed-in users get their row,

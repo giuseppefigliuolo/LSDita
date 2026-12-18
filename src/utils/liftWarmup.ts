@@ -1,6 +1,6 @@
 import type { Exercise, LoggedSet } from '../types'
-import { DEFAULT_KG_STEP } from './setLog'
-import { DEFAULT_BAR_KG, kgText } from './plates'
+import { DEFAULT_KG_STEP, warmupKgText } from './setLog'
+import { DEFAULT_BAR_KG } from './plates'
 
 /**
  * How a lift is warmed up before its first set, by what kind of lift it is:
@@ -38,10 +38,11 @@ const NO_RAMP: ReadonlySet<Exercise['equipment']> = new Set([
 /**
  * One-joint lifts, by name or drawing: lateral and rear-delt raises, flys,
  * curls, push downs and triceps extensions, kickbacks, calves, wrists,
- * pullovers, hyperextensions, leg extension and leg curl
+ * pullovers, hyperextensions, leg extension and leg curl. "Alzate" only as a
+ * word of its own: push-ups with the feet "rialzati" are a chest lift.
  */
 const ONE_JOINT =
-  /alzat|raise|delt|fly|croci|curl|push.?down|tricip|tricep|kickback|estension|extension|calf|polpacc|polso|wrist|pullover|face.?pull/i
+  /\balzat|raise|delt|fly|croci|curl|push.?down|tricip|tricep|kickback|estension|extension|calf|polpacc|polso|wrist|pullover|face.?pull/i
 
 /** How `exercise` is warmed up, or null when it isn't (no kilos to ramp, not a lift) */
 export function warmupKind(
@@ -72,7 +73,7 @@ const MUSCLE_GROUPS: [MuscleGroup, RegExp][] = [
   ],
   ['bicipiti', /curl|bicip/i],
   ['tricipiti', /push.?down|tricip|tricep|kickback|french|bench.?dip/i],
-  ['spalle', /alzat|raise|delt|shoulder|military|lento avanti|arnold|face.?pull/i],
+  ['spalle', /\balzat|raise|delt|shoulder|military|lento avanti|arnold|face.?pull/i],
   ['dorso', /trazion|pull.?up|chin.?up|lat.?machine|pulldown|rematore|row|pulley|pullover/i],
   ['petto', /panca|bench|spint|press|push.?up|piegament|dip|croci|fly|chest/i],
 ]
@@ -200,26 +201,6 @@ function withRests(sets: LoggedSet[], kind: WarmupKind): WarmupSet[] {
     ...set,
     restAfter: kind === 'heavy' && i === sets.length - 1 ? WARMUP_REST_HEAVY : WARMUP_REST,
   }))
-}
-
-/**
- * The kilos of a warm-up set as the lift writes them: "50 kg", "+5 kg" of
- * ballast, "corpo libero" for none
- */
-export function warmupKgText(exercise: Partial<Pick<Exercise, 'equipment'>>, kg: number): string {
-  if (exercise.equipment !== 'pull_up_bar') return `${kgText(kg)} kg`
-  return kg > 0 ? `+${kgText(kg)} kg` : 'corpo libero'
-}
-
-/**
- * A set of a lift: "80 kg × 8", "corpo libero × 8" on pull-ups; with no
- * kilos (dumbbells never weighed, push-ups with no backpack) just the reps,
- * "12 ripetizioni", never "0 kg × 12". A lift the card no longer has (no
- * equipment known) reads its kilos plain.
- */
-export function liftSetText(exercise: Partial<Pick<Exercise, 'equipment'>>, kg: number, reps: number | string): string {
-  if (kg <= 0 && exercise.equipment !== 'pull_up_bar') return `${reps} ${String(reps) === '1' ? 'ripetizione' : 'ripetizioni'}`
-  return `${warmupKgText(exercise, kg)} × ${reps}`
 }
 
 /** "40 kg × 8 · 55 kg × 4 · 70 kg × 2" */

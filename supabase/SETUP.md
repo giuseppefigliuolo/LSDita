@@ -12,7 +12,9 @@ login screen and no Impostazioni › Account. With it, signing in is optional
 2. **SQL Editor › New query**: paste [`schema.sql`](schema.sql) and Run. It
    creates `user_data` (one row per user, the backup JSON in `data`), the
    history of replaced versions `user_data_history`, the row level security
-   policies and the grants. Safe to run again.
+   policies and the grants. Safe to run again. A project set up before a
+   change in `schema.sql` gets it from [`migrations/`](migrations): run the
+   files newer than the setup, oldest first.
 3. **Authentication › Sign In / Providers**: "Allow new users to sign up" off
    (invite only). Email provider on, **Email OTP Length 6** (the ticket has six
    boxes), expiration 3600.
@@ -82,9 +84,12 @@ stays in Authentication › Users.
 
 ## Undoing an overwrite
 
-Every update of a `user_data` row copies the previous version into
-`user_data_history` (trigger `user_data_touch`). To put one back, in the SQL
-Editor:
+An update of a `user_data` row copies the previous version into
+`user_data_history` (trigger `user_data_touch`), at most once every 6 hours
+per user: the app saves after every set logged, and a copy each time grew the
+history by hundreds of kB per set. So the history holds the version before the
+first change of each session (or of each 6 hours), not every set. To put one
+back, in the SQL Editor:
 
 ```sql
 -- the versions of one user, newest first
@@ -98,6 +103,33 @@ where user_id = '<uuid>';
 
 The phone takes it at its next check (launch, or back in the app after five
 minutes), unless it has changes of its own: then it asks which to keep.
+
+The copies made before v1.49.0 (one per update) stay until deleted. To thin
+them to the same rule, per user: keep the oldest copy, drop the ones less than
+6 hours after the last one kept. It deletes for good:
+
+```sql
+select count(*) from user_data_history; -- before
+
+do $$
+declare
+  r record;
+  kept_user uuid;
+  kept_at timestamptz;
+begin
+  for r in select id, user_id, replaced_at from public.user_data_history order by user_id, replaced_at loop
+    if r.user_id is distinct from kept_user or r.replaced_at >= kept_at + interval '6 hours' then
+      kept_user := r.user_id;
+      kept_at := r.replaced_at;
+    else
+      delete from public.user_data_history where id = r.id;
+    end if;
+  end loop;
+end;
+$$;
+
+select count(*) from user_data_history; -- after
+```
 
 ## Checks
 
