@@ -18,7 +18,14 @@ export interface WarmupSet extends LoggedSet {
   /** Seconds of rest after it, before the next warm-up set or the first real set */
   restAfter: number
   /** In a jumpset's shared warm-up: the partner's set (none = the lift on screen) */
-  lift?: Pick<Exercise, 'name' | 'equipment'>
+  lift?: Pick<Exercise, 'name' | 'equipment' | 'track' | 'kgStep'>
+}
+
+/** A lift's warm-up as changed by hand, with the first set's kilos it led to */
+export interface SavedWarmup {
+  /** The kilos of the lift's first real set when it was done: the next ramps scale from them */
+  workKg: number
+  sets: LoggedSet[]
 }
 
 /** Rest after a warm-up set */
@@ -170,9 +177,13 @@ export function warmupSets(
   workKg: number,
   workReps: number,
   barKg: number = DEFAULT_BAR_KG,
+  /** The lift's warm-up as changed by hand last time: it wins over the ramp */
+  saved?: SavedWarmup,
 ): WarmupSet[] {
   const kind = warmupKind(exercise)
   if (!kind || !(workKg > 0)) return []
+  const own = saved ? fromSaved(exercise, kind, saved, workKg, barKg) : []
+  if (own.length > 0) return own
 
   if (kind === 'ballast') {
     // Bodyweight first, a few reps; then half the ballast if that's a real step
@@ -193,6 +204,35 @@ export function warmupSets(
     if (kg <= 0 || kg >= workKg || (previous && kg <= previous.kg)) continue
     sets.push({ kg, reps })
   }
+  return withRests(sets, kind)
+}
+
+/**
+ * A warm-up changed by hand, for a first set of `workKg`: as it was when the
+ * kilos are the same; else each set's kilos moved as much as the set's
+ * (40 of 80 → 45 of 90), rounded like the ramp, bodyweight staying
+ * bodyweight. A set as heavy as the real one goes, and one that rounds to the
+ * kilos of the set before it.
+ */
+function fromSaved(
+  exercise: Pick<Exercise, 'equipment' | 'kgStep'>,
+  kind: WarmupKind,
+  saved: SavedWarmup,
+  workKg: number,
+  barKg: number,
+): WarmupSet[] {
+  if (saved.workKg === workKg || !(saved.workKg > 0)) return withRests(saved.sets, kind)
+  const ratio = workKg / saved.workKg
+  const step = kind === 'ballast' ? (exercise.kgStep ?? 1) : warmupStep(exercise, workKg)
+  const floor = exercise.equipment === 'barbell' ? barKg : 0
+  const sets: LoggedSet[] = []
+  saved.sets.forEach((set, i) => {
+    const kg = set.kg > 0 ? Math.max(floor, roundTo(set.kg * ratio, step)) : 0
+    const previous = sets[sets.length - 1]
+    if (kg >= workKg) return
+    if (previous && kg <= previous.kg && set.kg > saved.sets[i - 1].kg) return
+    sets.push({ kg, reps: set.reps })
+  })
   return withRests(sets, kind)
 }
 
@@ -233,7 +273,7 @@ export function warmupCue(
 export function pairWarmups(
   first: readonly WarmupSet[],
   second: readonly WarmupSet[],
-  partner: Pick<Exercise, 'name' | 'equipment'>,
+  partner: Pick<Exercise, 'name' | 'equipment' | 'track' | 'kgStep'>,
 ): WarmupSet[] {
   const out: WarmupSet[] = []
   for (let i = 0; i < Math.max(first.length, second.length); i++) {

@@ -10,6 +10,7 @@ import {
 } from '../store/useSettingsStore'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useLiftWarmupStore } from '../store/useLiftWarmupStore'
+import type { SavedWarmup } from './liftWarmup'
 import { useBodyStore } from '../store/useBodyStore'
 import { fallSessionId, useFallStore } from '../store/useFallStore'
 import type { BenchmarkResults } from '../store/useBenchmarkStore'
@@ -47,9 +48,10 @@ import { isRestClock } from './restClock'
  * stays, the selected program's, for older versions of the app) and the
  * kilo steps picked per lift. 7: the falls of the "scala del volo" and the
  * grade pyramid's goals picked by hand (in the logbook section). 8: the
- * lifts whose warm-up sets are turned off (`liftWarmup.off`)
+ * lifts whose warm-up sets are turned off (`liftWarmup.off`). 9: the
+ * warm-ups changed by hand, by lift (`liftWarmup.saved`)
  */
-const BACKUP_VERSION = 8
+const BACKUP_VERSION = 9
 
 /**
  * Progress photos go in the file while they fit in this many characters
@@ -247,6 +249,24 @@ function sanitizeKgSteps(raw: unknown): Record<string, number> {
 /** The lifts with the warm-up turned off: tracks, each once */
 function sanitizeWarmupOff(raw: unknown[]): string[] {
   return [...new Set(raw.filter((t): t is string => typeof t === 'string' && t.length > 0))]
+}
+
+/** Warm-ups changed by hand: kilos and reps that make sense, after a first set with kilos */
+function sanitizeSavedWarmups(raw: Record<string, unknown>): Record<string, SavedWarmup> {
+  const out: Record<string, SavedWarmup> = {}
+  for (const [track, value] of Object.entries(raw)) {
+    if (!track || !isObject(value) || !Array.isArray(value.sets)) continue
+    const workKg = Number(value.workKg)
+    if (!Number.isFinite(workKg) || workKg <= 0) continue
+    const sets = value.sets.flatMap((s) => {
+      if (!isObject(s)) return []
+      const kg = Number(s.kg)
+      const reps = Number(s.reps)
+      return Number.isFinite(kg) && kg >= 0 && Number.isInteger(reps) && reps > 0 ? [{ kg, reps }] : []
+    })
+    if (sets.length > 0) out[track] = { workKg, sets }
+  }
+  return out
 }
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -470,7 +490,7 @@ export function buildBackup(): string {
       program: { customProgram, dayOverrides },
       settings,
       setLog: { entries, kgSteps },
-      liftWarmup: { off: useLiftWarmupStore.getState().off },
+      liftWarmup: { off: useLiftWarmupStore.getState().off, saved: useLiftWarmupStore.getState().saved },
       body: { entries: body },
       falls: { sessions: useFallStore.getState().sessions },
     },
@@ -533,6 +553,9 @@ export function restoreBackup(json: string): RestoreResult {
   }
   if (isObject(data.liftWarmup) && Array.isArray(data.liftWarmup.off)) {
     useLiftWarmupStore.setState({ off: sanitizeWarmupOff(data.liftWarmup.off) })
+  }
+  if (isObject(data.liftWarmup) && isObject(data.liftWarmup.saved)) {
+    useLiftWarmupStore.setState({ saved: sanitizeSavedWarmups(data.liftWarmup.saved) })
   }
 
   if (isObject(data.body) && Array.isArray(data.body.entries)) {

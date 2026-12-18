@@ -42,7 +42,7 @@ test('a Lead lift logs kilos and reps, and the next set starts from them', async
   await page.goto('#/workout/1/casa-b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
 
-  await expect(page.getByTestId('set-logger')).toBeVisible()
+  await expect(page.getByTestId('weight-pill')).toBeVisible()
   await kg(page).fill('6')
   await reps(page).fill('11')
   await page.getByRole('button', { name: 'Serie fatta' }).click()

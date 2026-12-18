@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
 import Button from '../ui/Button'
-import MuteButton from '../ui/MuteButton'
 import IconButton from '../ui/IconButton'
 import PosterPill from '../ui/PosterPill'
 import Sunburst from '../ui/Sunburst'
@@ -12,6 +11,7 @@ import PlusThirtyButton from '../ui/PlusThirtyButton'
 import HourglassTimer from './HourglassTimer'
 import SetProgressDots from './SetProgressDots'
 import SideMarker from './SideMarker'
+import { StageActionBar, StageHeader, StageTitle } from './StageChrome'
 import { getExerciseColor, stageBase, stageRay, stageStyle } from '../../utils/exerciseColors'
 import { COLOR } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
@@ -28,8 +28,6 @@ export interface ActiveTimer {
   /** Rests only: adds 30 seconds, offered as a "+30″" button beside the seconds */
   onExtend?: () => void
 }
-
-const TITLE = 'mx-auto min-h-11 max-w-[310px] text-center font-poster text-[26px] leading-[1.3] tiny:text-[22px] tiny:leading-[1.25] [text-wrap:balance]'
 
 /** Sand, number and pill colours per timer kind */
 const TIMER_LOOK = {
@@ -151,19 +149,7 @@ export default function ActiveExerciseScreen({
     >
       {/* On tiny screens (320×568) the air above and below goes to the hourglass */}
       <div className="flex flex-col gap-[22px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
-        <div className="flex items-center justify-between">
-          <IconButton onClick={onClose} aria-label="Chiudi">
-            <svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" />
-            </svg>
-          </IconButton>
-          {weekNumber != null && (
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.14em]">
-              Settimana {weekNumber}
-            </p>
-          )}
-          <MuteButton variant="blob" />
-        </div>
+        <StageHeader onClose={onClose} label={weekNumber != null ? `Settimana ${weekNumber}` : undefined} />
 
         {progress && (
           <SetProgressDots
@@ -174,21 +160,7 @@ export default function ActiveExerciseScreen({
           />
         )}
 
-        {onOpenInfo ? (
-          <button
-            type="button"
-            onClick={onOpenInfo}
-            aria-label={`Info esercizio: ${title}`}
-            className={`${TITLE} cursor-pointer underline decoration-ink decoration-dashed decoration-2 underline-offset-[7px] transition-opacity duration-[120ms] active:opacity-70 motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-violet`}
-            style={{ overflowWrap: 'anywhere' }}
-          >
-            {title}
-          </button>
-        ) : (
-          <h1 className={TITLE} style={{ overflowWrap: 'anywhere' }}>
-            {title}
-          </h1>
-        )}
+        <StageTitle title={title} onOpenInfo={onOpenInfo} />
       </div>
 
       <div
@@ -405,13 +377,7 @@ export default function ActiveExerciseScreen({
         </AnimatePresence>
       </div>
 
-      <div
-        className={`flex shrink-0 items-center gap-3 rounded-t-[32px] border-t-2 border-line bg-surface px-5 pt-[18px] pb-safe-[34px] narrow:gap-2 tiny:pt-3 tiny:pb-safe-[14px] ${
-          actionsHidden ? 'invisible' : ''
-        }`}
-      >
-        {actions}
-      </div>
+      <StageActionBar hidden={actionsHidden}>{actions}</StageActionBar>
     </div>
   )
 }

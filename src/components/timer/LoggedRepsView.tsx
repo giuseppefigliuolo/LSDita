@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from 'react'
 import type { LoggedSet } from '../../types'
 import RepsExerciseView from './RepsExerciseView'
-import SetLogger from './SetLogger'
 import ExerciseNotesButton from './ExerciseNotesButton'
-import ActiveExerciseScreen, { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
+import { PrimaryBarButton, SkipExerciseButton } from './ActiveExerciseScreen'
+import SetStage, { ContextLine, PlatesPill, SkipWarmupPill } from './SetStage'
+import RestScreen from './RestScreen'
+import RepsControl from './RepsControl'
+import WeightControl from './WeightControl'
+import { nextUpLift } from '../../utils/nextUp'
 import PlatesSheet from '../pt/PlatesSheet'
 import { kgText } from '../../utils/plates'
 import NewRecordCelebration from '../pt/NewRecordCelebration'
@@ -11,12 +15,11 @@ import { useSetLogStore } from '../../store/useSetLogStore'
 import { useSpeech } from '../../hooks/useSpeech'
 import { useAudio } from '../../hooks/useAudio'
 import { useVibration } from '../../hooks/useVibration'
-import { detectRecord, liftSetText, repsGoal, warmupKgText, type SetRecord } from '../../utils/setLog'
+import { DEFAULT_KG_STEP, detectRecord, liftSetText, repsGoal, type SetRecord } from '../../utils/setLog'
 import { extraLabel, extraPlan, suggestExtra } from '../../utils/extraSets'
 import { describeDuration, describeSetRest } from '../../utils/voiceCues'
 import { getSetStartCue } from '../../utils/sides'
 import { warmupCue, type WarmupSet } from '../../utils/liftWarmup'
-import WarmupFooter from './WarmupFooter'
 import SkipConfirmDialog from './SkipConfirmDialog'
 
 type Step =
@@ -25,8 +28,8 @@ type Step =
   /** The rest after a warm-up set; `index` is what follows (the warm-up's length: the first real set) */
   | { kind: 'warmup-rest'; index: number; endsAt: number; total: number }
   | { kind: 'main' }
-  /** The short rest before drop or mini-set `index` */
-  | { kind: 'rest'; index: number; endsAt: number }
+  /** The short rest before drop or mini-set `index`, after the set (or drop) `after` */
+  | { kind: 'rest'; index: number; endsAt: number; after: LoggedSet }
   | { kind: 'extra'; index: number }
   | { kind: 'celebrate'; record: SetRecord }
 
@@ -43,8 +46,14 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
   then?: string
   /** The × during a drop or mini-set: the set is already logged, only the whole exercise can go */
   onSkipWholeExercise?: () => void
-  /** Warm-up sets to do before this set (the first one), lighter going up; not logged */
+  /** Warm-up sets to do before this set (the first one), lighter going up; not logged as sets */
   warmup?: WarmupSet[]
+  /**
+   * A warm-up set changed with − and + is done: the lift's warm-up as it is
+   * now (the partner's in a jumpset's shared warm-up), to start from next
+   * time. `workKg`: the kilos of the first set it led to, once logged
+   */
+  onWarmupEdit?: (partner: boolean, sets: LoggedSet[], workKg?: number) => void
   /** Skips the whole exercise with no question (the warm-up's × already asked) */
   onSkipExerciseNow?: () => void
   /**
@@ -58,7 +67,8 @@ type LoggedRepsViewProps = ComponentProps<typeof RepsExerciseView> & {
 /**
  * Reps view with the set log: kg × reps start from the suggestion, "Fatto"
  * saves them. With a warm-up, its sets come first, each with its kilos and
- * reps and a short rest after; "Salta riscaldamento" goes straight to the set. On barbell lifts "Dischi" shows the plates for the kilos.
+ * reps (− and + change them, and the lift remembers them for next time)
+ * and a short rest after; "Salta riscaldamento" goes straight to the set. On barbell lifts "Dischi" shows the plates for the kilos.
  * A dropset or rest-pause follows on with a short timer and a log for each
  * drop or mini-set. A set that beats the lift's best gets its "Nuovo record!"
  * once the whole set is done, then the rest begins.
@@ -76,13 +86,18 @@ export default function LoggedRepsView({
   warmup: warmupProp,
   onSkipExerciseNow,
   onWarmupDone,
+  onWarmupEdit,
   ...rest
 }: LoggedRepsViewProps) {
   const { exercise, currentSet, exerciseIndex, weekNumber, onClose, onOpenInfo, onOpenNotes, onSkipExercise, actionsHidden } = rest
   const [value, setValue] = useState(initial)
   const [extra, setExtra] = useState<LoggedSet>(initial)
-  // Fixed when the set opens: logging it or turning the warm-up off elsewhere doesn't move it
-  const [warmup] = useState<WarmupSet[]>(() => warmupProp ?? [])
+  // Fixed when the set opens: logging it or turning the warm-up off elsewhere doesn't move it;
+  // − and + change its kilos and reps
+  const [warmup, setWarmup] = useState<WarmupSet[]>(() => warmupProp ?? [])
+  const proposedRef = useRef(warmup)
+  /** The lifts whose warm-up was changed: the own one (false) and the partner's (true) */
+  const editedRef = useRef(new Set<boolean>())
   const warmupDoneRef = useRef(onWarmupDone)
   const [step, setStep] = useState<Step>(() => (warmup.length > 0 ? { kind: 'warmup', index: 0 } : { kind: 'main' }))
   const [showPlates, setShowPlates] = useState(false)
@@ -92,6 +107,9 @@ export default function LoggedRepsView({
   const setKgStep = useSetLogStore((s) => s.setKgStep)
   const liftStep = pickedStep ?? kgStep
   const changeStep = exercise.track ? (next: number) => setKgStep(exercise.track!, next) : undefined
+  // The partner's step, for its sets of a jumpset's shared warm-up
+  const partnerTrack = warmup.find((s) => s.lift)?.lift?.track
+  const partnerPicked = useSetLogStore((s) => (partnerTrack ? s.kgSteps?.[partnerTrack] : undefined))
   const mainRef = useRef<LoggedSet>(initial)
   const previousRef = useRef<LoggedSet>(initial)
   const recordRef = useRef<SetRecord | null>(null)
@@ -139,7 +157,24 @@ export default function LoggedRepsView({
     [warmup, exercise, currentSet, speak, beepStart, vibrateShort, paired],
   )
 
+  /** Changes warm-up set `index`'s kilos or reps */
+  const editWarmup = (index: number, change: Partial<LoggedSet>) =>
+    setWarmup((sets) => sets.map((s, i) => (i === index ? { ...s, ...change } : s)))
+
+  /** A warm-up set back as it was proposed: one skipped on its own isn't remembered changed */
+  const resetWarmup = (index: number) => editWarmup(index, { kg: proposedRef.current[index].kg, reps: proposedRef.current[index].reps })
+
+  /** The sets of the own lift's warm-up (or the partner's) */
+  const liftSets = (partner: boolean) => warmup.filter((s) => !!s.lift === partner).map(({ kg, reps }) => ({ kg, reps }))
+
   const doneWarmup = (index: number) => {
+    const set = warmup[index]
+    const proposed = proposedRef.current[index]
+    if (set.kg !== proposed.kg || set.reps !== proposed.reps) {
+      const partner = !!set.lift
+      editedRef.current.add(partner)
+      onWarmupEdit?.(partner, liftSets(partner))
+    }
     const rest = warmup[index].restAfter
     if (rest <= 0) {
       goWarmup(index + 1)
@@ -180,7 +215,7 @@ export default function LoggedRepsView({
         goExtra(index)
         return
       }
-      setStep({ kind: 'rest', index, endsAt: Date.now() + plan.restSeconds * 1000 })
+      setStep({ kind: 'rest', index, endsAt: Date.now() + plan.restSeconds * 1000, after: previousRef.current })
       speak(
         plan.kind === 'drop'
           ? `Drop! Scala a ${kgText(next.kg)} kg`
@@ -192,6 +227,8 @@ export default function LoggedRepsView({
 
   const doneMain = () => {
     onLog(value)
+    // The warm-up changed by hand belongs to the kilos actually lifted
+    if (editedRef.current.has(false) && value.kg !== initial.kg) onWarmupEdit?.(false, liftSets(false), value.kg)
     recordRef.current = detectRecord(history, value)
     mainRef.current = value
     previousRef.current = value
@@ -238,42 +275,25 @@ export default function LoggedRepsView({
     }
     const set = warmup[step.index]
     const lift = liftOf(set)
+    const own = !set.lift
     return (
       <>
-        <ActiveExerciseScreen
+        <SetStage
+          tone="warmup"
           title={lift.name}
-          exerciseIndex={exerciseIndex}
-          weekNumber={weekNumber}
           onClose={onClose}
+          headerLabel={weekNumber != null ? `Settimana ${weekNumber}` : undefined}
           onOpenInfo={onOpenInfo}
           actionsHidden={actionsHidden}
-          progress={{
+          bar={{
             total: exercise.sets,
             current: currentSet,
-            state: 'active',
             warmup: { total: warmup.length, current: step.index + 1 },
+            label: `Riscaldamento ${step.index + 1} di ${warmup.length}`,
           }}
           contentKey={`${exerciseIndex}-warmup-${step.index}`}
-          value={set.reps}
-          label="Ripetizioni"
-          caption={
-            <CaptionParts
-              parts={[
-                `Riscaldamento ${step.index + 1} di ${warmup.length}`,
-                // The first set to come is this lift's, not the partner's
-                ...(set.lift ? [] : [`poi ${workText}`]),
-              ]}
-            />
-          }
-          compact
-          footer={
-            <WarmupFooter
-              exercise={lift}
-              kg={set.kg}
-              onShowPlates={lift.equipment === 'barbell' ? () => setShowPlates(true) : undefined}
-              onSkip={skipWarmup}
-            />
-          }
+          markerLift={120}
+          bottom={<SkipWarmupPill onClick={skipWarmup} />}
           actions={
             <>
               {/* Set 1 hasn't started: the ▶| skips this warm-up set, the warm-up or the whole lift */}
@@ -295,7 +315,26 @@ export default function LoggedRepsView({
               />
             </>
           }
-        />
+        >
+          {/* Changed by hand, the warm-up is remembered for the lift */}
+          <RepsControl value={set.reps} onChange={(reps) => editWarmup(step.index, { reps })} />
+          <div className="mt-7 flex w-full justify-center tiny:mt-4" data-testid="warmup-load">
+            <WeightControl
+              tone="warmup"
+              exercise={lift}
+              kg={set.kg}
+              onChange={(kg) => editWarmup(step.index, { kg })}
+              step={own ? liftStep : (partnerPicked ?? lift.kgStep ?? DEFAULT_KG_STEP)}
+              onStepChange={own ? changeStep : partnerTrack ? (next) => setKgStep(partnerTrack, next) : undefined}
+              ownStep={own ? kgStep : (lift.kgStep ?? DEFAULT_KG_STEP)}
+            />
+          </div>
+          <div className="mt-7 flex w-full flex-col items-center gap-2 tiny:mt-5">
+            {/* The first set to come is this lift's, not the partner's */}
+            {!set.lift && <ContextLine testId="warmup-then">Poi: {workText}</ContextLine>}
+            {lift.equipment === 'barbell' && <PlatesPill onClick={() => setShowPlates(true)} />}
+          </div>
+        </SetStage>
         {plates}
         <SkipConfirmDialog
           open={askSkipWarmup}
@@ -310,7 +349,14 @@ export default function LoggedRepsView({
             last
               ? { label: 'Solo il riscaldamento', onClick: () => closeThen(skipWarmup) }
               : [
-                  { label: 'Solo questo riscaldamento', onClick: () => closeThen(() => goWarmup(step.index + 1)) },
+                  {
+                    label: 'Solo questo riscaldamento',
+                    onClick: () =>
+                      closeThen(() => {
+                        resetWarmup(step.index)
+                        goWarmup(step.index + 1)
+                      }),
+                  },
                   { label: 'Tutto il riscaldamento', onClick: () => closeThen(skipWarmup) },
                 ]
           }
@@ -323,36 +369,23 @@ export default function LoggedRepsView({
 
   if (step.kind === 'warmup-rest') {
     const next = warmup[step.index]
+    const done = warmup[step.index - 1]
+    const doneLift = liftOf(done)
     const remaining = Math.max(0, (step.endsAt - now) / 1000)
     return (
       <>
-        <ActiveExerciseScreen
-          title={exercise.name}
-          exerciseIndex={exerciseIndex}
-          weekNumber={weekNumber}
+        <RestScreen
           onClose={onClose}
-          onOpenInfo={onOpenInfo}
           actionsHidden={actionsHidden}
-          progress={{
-            total: exercise.sets,
-            current: currentSet,
-            state: 'active',
-            warmup: { total: warmup.length, current: step.index + 1, resting: true },
-          }}
-          contentKey={`${exerciseIndex}-warmup-rest-${step.index}`}
-          timer={{ kind: 'rest', remaining, total: step.total, running: true }}
-          caption={
-            <CaptionParts
-              parts={
-                next
-                  ? [
-                      `Poi riscaldamento ${step.index + 1} di ${warmup.length}`,
-                      `${paired ? `${liftOf(next).name} ` : ''}${warmupKgText(liftOf(next), next.kg)} × ${next.reps}`,
-                    ]
-                  : [`Poi serie ${currentSet}`, workText]
-              }
-            />
+          saved={{ name: doneLift.name, text: `riscaldamento ${step.index} · ${liftSetText(doneLift, done.kg, done.reps)}` }}
+          remaining={remaining}
+          total={step.total}
+          next={
+            next
+              ? nextUpLift(liftOf(next), `Riscaldamento ${step.index + 1} di ${warmup.length}`, next.kg, next.reps)
+              : nextUpLift(exercise, `Serie ${currentSet} di ${exercise.sets}`, initial.kg, repsGoal(exercise, currentSet))
           }
+          contentKey={`${exerciseIndex}-warmup-rest-${step.index}`}
           actions={
             <>
               <PrimaryBarButton onClick={() => goWarmup(step.index)} aria-label="Vai subito">
@@ -379,19 +412,17 @@ export default function LoggedRepsView({
   if (step.kind === 'rest' && plan) {
     const total = plan.restSeconds
     const remaining = Math.max(0, (step.endsAt - now) / 1000)
+    const done = step.index === 1 ? `serie ${currentSet}` : extraLabel(plan.kind, step.index - 1, plan.count).toLowerCase()
     return (
       <>
-        <ActiveExerciseScreen
-          title={exercise.name}
-          exerciseIndex={exerciseIndex}
-          weekNumber={weekNumber}
+        <RestScreen
           onClose={onClose}
-          onOpenInfo={onOpenInfo}
           actionsHidden={actionsHidden}
-          progress={{ total: exercise.sets, current: currentSet, state: 'complete' }}
+          saved={{ name: exercise.name, text: `${done} · ${liftSetText(exercise, step.after.kg, step.after.reps)}` }}
+          remaining={remaining}
+          total={total}
+          next={nextUpLift(exercise, extraLabel(plan.kind, step.index, plan.count), extra.kg, extra.reps)}
           contentKey={`${exerciseIndex}-extra-rest-${currentSet}-${step.index}`}
-          timer={{ kind: 'rest', remaining, total, running: true }}
-          caption={`${extraLabel(plan.kind, step.index, plan.count)} · ${kgText(extra.kg)} kg`}
           actions={
             <>
               <PrimaryBarButton onClick={() => goExtra(step.index)} aria-label="Vai subito">
@@ -407,32 +438,23 @@ export default function LoggedRepsView({
   }
 
   if (step.kind === 'extra' && plan) {
+    const label = extraLabel(plan.kind, step.index, plan.count)
     return (
       <>
-        <ActiveExerciseScreen
-          title={exercise.name}
-          exerciseIndex={exerciseIndex}
-          weekNumber={weekNumber}
-          onClose={onClose}
-          onOpenInfo={onOpenInfo}
-          actionsHidden={actionsHidden}
-          progress={{ total: exercise.sets, current: currentSet, state: 'active' }}
+        <RepsExerciseView
+          {...rest}
+          setLabel={label}
           contentKey={`${exerciseIndex}-extra-${currentSet}-${step.index}`}
-          value={extra.reps}
-          label="Ripetizioni"
-          caption={`${extraLabel(plan.kind, step.index, plan.count)} · fino a cedimento`}
-          compact
-          footer={
-            <SetLogger
-              value={extra}
-              onChange={setExtra}
-              kgStep={liftStep}
-              onKgStepChange={changeStep}
-              ownKgStep={kgStep}
-              hint={plan.kind === 'drop' ? 'Peso più basso, stesse rep' : 'Stesso peso'}
-              onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
-            />
-          }
+          captionExtra={`Fino a cedimento · ${plan.kind === 'drop' ? 'peso più basso, stesse rep' : 'stesso peso'}`}
+          log={{
+            value: extra,
+            onChange: setExtra,
+            kgStep: liftStep,
+            onKgStepChange: changeStep,
+            ownKgStep: kgStep,
+            onShowPlates: isBarbell ? () => setShowPlates(true) : undefined,
+          }}
+          onSetDone={() => doneExtra(step.index)}
           actions={
             <>
               <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
@@ -440,7 +462,7 @@ export default function LoggedRepsView({
                 // A new button per drop: each one settles when it shows
                 key={`extra-${step.index}`}
                 onClick={() => doneExtra(step.index)}
-                aria-label={`${extraLabel(plan.kind, step.index, plan.count)} fatto`}
+                aria-label={`${label} fatto`}
                 settle
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -464,17 +486,15 @@ export default function LoggedRepsView({
         doneLabel="Fatto"
         captionExtra={plan ? (plan.kind === 'drop' ? `poi ${plan.count} drop` : `poi ${plan.count} mini-serie`) : undefined}
         thenUp={then}
-        logger={
-          <SetLogger
-            value={value}
-            onChange={setValue}
-            kgStep={liftStep}
-            onKgStepChange={changeStep}
-            ownKgStep={kgStep}
-            hint={hint}
-            onShowPlates={isBarbell ? () => setShowPlates(true) : undefined}
-          />
-        }
+        lastTime={hint}
+        log={{
+          value,
+          onChange: setValue,
+          kgStep: liftStep,
+          onKgStepChange: changeStep,
+          ownKgStep: kgStep,
+          onShowPlates: isBarbell ? () => setShowPlates(true) : undefined,
+        }}
         onSetDone={doneMain}
       />
       {plates}
@@ -493,20 +513,4 @@ function PlatesBarButton({ onClick }: { onClick: () => void }) {
       Dischi
     </button>
   )
-}
-
-/**
- * Caption parts joined by " · ": a narrow screen breaks the line between two,
- * never inside one, and the dot stays at the end of the first line
- */
-function CaptionParts({ parts }: { parts: string[] }) {
-  return parts.map((part, i) => (
-    <span key={i}>
-      <span className="whitespace-nowrap">
-        {part}
-        {i < parts.length - 1 && ' ·'}
-      </span>
-      {i < parts.length - 1 && ' '}
-    </span>
-  ))
 }

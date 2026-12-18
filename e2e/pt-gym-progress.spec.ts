@@ -73,23 +73,24 @@ const BENCH = [
 test.describe('the rep range while you lift', () => {
   test.use({ viewport: { width: 320, height: 568 } })
 
-  test('shows the range as the coach writes it, whole on a 320px phone', async ({ page }) => {
+  test('says the range as the coach writes it, the reps to log big and whole on a 320px phone', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-12-09T18:00:00') })
     await seed(page, { start: '2026-12-09' })
     await page.goto('#/workout/1/a/active')
     await page.getByRole('button', { name: /^Inizia/ }).click()
 
-    // Weighted pull-ups, 3×8–10: "8–10", not one of its ends
-    const range = page.getByTestId('reps-range')
-    await expect(range).toHaveText(/8–10/)
-    await expect(range).toContainText('da 8 a 10')
-    const box = (await range.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width).toBeLessThanOrEqual(320)
-    // The big number already says it: the caption doesn't repeat it
-    await expect(page.getByText(/Obiettivo/)).toHaveCount(0)
-    // The log still starts from the top of the range
-    await expect(page.getByRole('textbox', { name: 'Ripetizioni' })).toHaveValue('10')
+    // Weighted pull-ups, 3×8–10: the big number is the reps to log, changed
+    // where it's read; the range is said once, under the weight, as written
+    await expect(page.getByText('Obiettivo 8–10', { exact: true })).toBeVisible()
+    // The log starts from the top of the range
+    const reps = page.getByRole('textbox', { name: 'Ripetizioni' })
+    await expect(reps).toHaveValue('10')
+    // −, the number and + all on the screen
+    for (const control of [page.getByRole('button', { name: 'Meno ripetizioni' }), reps, page.getByRole('button', { name: 'Più ripetizioni' })]) {
+      const box = (await control.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(320)
+    }
   })
 })
 

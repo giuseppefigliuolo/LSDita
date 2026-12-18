@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import type { LoggedSet } from '../../types'
 import { kgText } from '../../utils/plates'
-import { clampKg, nextKgStep } from '../../utils/setLog'
+import { nextKgStep } from '../../utils/setLog'
+import { RepeatButton } from './RepeatButton'
+import { parseKg, parseReps, useSteppedNumber } from './setControls'
 
 interface SetLoggerProps {
   value: LoggedSet
@@ -78,11 +80,7 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, own
           name="Chili"
           value={value.kg}
           format={kgText}
-          parse={(raw) => {
-            // "80kg", "82,5", "82.5": the number in it; nothing to read keeps the kilos
-            const number = raw.replace(',', '.').match(/-?\d+(?:\.\d+)?/)
-            return number ? clampKg(Number(number[0])) : null
-          }}
+          parse={parseKg}
           onChange={(kg) => onChange({ ...value, kg })}
           step={kgStep}
           min={0}
@@ -94,11 +92,7 @@ export default function SetLogger({ value, onChange, kgStep, onKgStepChange, own
           name="Ripetizioni"
           value={value.reps}
           format={String}
-          parse={(raw) => {
-            // The whole reps typed ("8,5" is 8); nothing to read keeps them
-            const number = raw.match(/\d+/)
-            return number ? Math.min(99, Number(number[0])) : null
-          }}
+          parse={parseReps}
           onChange={(reps) => onChange({ ...value, reps })}
           step={1}
           min={0}
@@ -141,39 +135,9 @@ function Stepper({
   max: number
   decimal?: boolean
 }) {
-  // While typing, the field holds the raw text; it settles on blur, or
-  // when −/+ is tapped (the step goes on top of what was typed). The ref
-  // is what the handlers read: a tap on −/+ blurs the field after it stepped.
-  const [draft, setDraftState] = useState<string | null>(null)
-  const draftRef = useRef<string | null>(null)
-  const setDraft = (next: string | null) => {
-    draftRef.current = next
-    setDraftState(next)
-  }
-  /** The typed text as a value (null if there's none to read), the field back to showing the value */
-  const settle = (): number | null => {
-    const typed = draftRef.current
-    setDraft(null)
-    return typed != null && typed.trim() !== '' ? parse(typed) : null
-  }
-  const round = (n: number) => Math.round(n * 100) / 100
-  const text = draft ?? format(value)
+  const { text, bump, field } = useSteppedNumber({ value, format, parse, onChange, step, min, max })
   const button =
     'flex size-10 narrow:size-9 shrink-0 cursor-pointer touch-none select-none items-center justify-center rounded-full border-2 border-line bg-page font-poster text-2xl leading-none text-ink disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet'
-
-  // Hold −/+ to repeat: the latest value and step, read by the timer
-  const latest = useRef({ value, step, onChange })
-  useEffect(() => {
-    latest.current = { value, step, onChange }
-  })
-  const bump = (sign: 1 | -1) => {
-    const typed = settle()
-    const { value: current, step: s, onChange: change } = latest.current
-    const v = typed ?? current
-    const next = Math.min(max, Math.max(min, round(v + sign * s)))
-    latest.current.value = next
-    change(next)
-  }
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-[22px] border-2 border-line bg-surface px-1.5 py-1.5 shadow-[3px_3px_0_var(--color-shadow)] narrow:px-1">
@@ -190,19 +154,7 @@ function Stepper({
           type="text"
           inputMode={decimal ? 'decimal' : 'numeric'}
           aria-label={name}
-          value={text}
-          onFocus={(e) => {
-            setDraft(format(value))
-            e.target.select()
-          }}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={() => {
-            const typed = settle()
-            if (typed != null) onChange(typed)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-          }}
+          {...field}
           className="h-7 w-full min-w-0 bg-transparent text-center font-poster leading-none text-ink tabular-nums outline-none"
           style={{ fontSize: fitFontSize(text) }}
         />
@@ -217,69 +169,5 @@ function Stepper({
         +
       </RepeatButton>
     </div>
-  )
-}
-
-/**
- * A −/+ button: a tap is one step; held down, it repeats after 400ms, faster
- * and faster. Keyboard (Enter/Space) still clicks once.
- */
-function RepeatButton({
-  onStep,
-  children,
-  ...props
-}: {
-  onStep: () => void
-  children: ReactNode
-  className: string
-  disabled: boolean
-  'aria-label': string
-}) {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const byPointer = useRef(false)
-  const stop = () => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
-  }
-  useEffect(() => stop, [])
-  // A disabled button gets no pointerup: stop at the limit
-  useEffect(() => {
-    if (props.disabled) stop()
-  }, [props.disabled])
-
-  const repeat = (delay: number) => {
-    timer.current = setTimeout(() => {
-      onStep()
-      repeat(Math.max(60, delay * 0.8))
-    }, delay)
-  }
-
-  return (
-    <motion.button
-      type="button"
-      whileTap={{ scale: 0.88 }}
-      {...props}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return
-        byPointer.current = true
-        onStep()
-        stop()
-        timer.current = setTimeout(() => repeat(140), 400)
-      }}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
-      onContextMenu={(e) => e.preventDefault()}
-      onClick={() => {
-        // A pointer press already stepped on pointerdown
-        if (byPointer.current) {
-          byPointer.current = false
-          return
-        }
-        onStep()
-      }}
-    >
-      {children}
-    </motion.button>
   )
 }

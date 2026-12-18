@@ -8,6 +8,8 @@ import { getLimb, getRunnerSide } from '../../utils/sides'
 import { getLoadTag } from '../../utils/loadTag'
 import { canAdjustLoad } from '../../utils/hangLoad'
 import HangLoadSheet from './HangLoadSheet'
+import RestScreen, { type SavedSet } from './RestScreen'
+import type { NextUp } from '../../utils/nextUp'
 
 interface TimedExerciseViewProps {
   exercise: Exercise
@@ -34,8 +36,14 @@ interface TimedExerciseViewProps {
   actionsHidden?: boolean
   /** During the rest between sets: what comes next ("Poi: Spinte · serie 2") */
   nextUp?: string
-  /** Between sets of a lift: the set just logged ("Serie 2: 80 kg × 8"), tapped to correct it */
-  lastSet?: { text: string; onEdit: () => void }
+  /** Between sets of a lift: the set just logged (Trazioni, "serie 2 · 80 kg × 8"), with a pencil to correct it */
+  lastSet?: SavedSet
+  /**
+   * Between sets of a `reps` exercise: what comes next, for the "Dopo" card
+   * of the rest screen (null: the session is over). The rest of a timed
+   * exercise keeps the hourglass and `nextUp`.
+   */
+  nextCard?: NextUp | null
   /** Hangboard: kilos hung over the card's load (negative = under) */
   loadAdjust?: number
   /** Given, tapping a CR load opens "−1 / +1 kg" (while you get ready and between sets) */
@@ -69,6 +77,7 @@ export default function TimedExerciseView({
   actionsHidden,
   nextUp,
   lastSet,
+  nextCard,
   loadAdjust = 0,
   onChangeLoad,
 }: TimedExerciseViewProps) {
@@ -127,6 +136,55 @@ export default function TimedExerciseView({
           ? nextUp
           : undefined
 
+  const actions = (
+    <>
+      <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
+      {phase === 'paused' ? (
+        <PrimaryBarButton onClick={onResume} aria-label="Riprendi">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21" />
+          </svg>
+        </PrimaryBarButton>
+      ) : (
+        <PrimaryBarButton onClick={onPause} aria-label="Pausa">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+        </PrimaryBarButton>
+      )}
+      <IconButton size="lg" tone="cream" onClick={onSkipTimer} aria-label="Salta timer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {/* Fast forward: ends the timer; the ▶| next to it skips the set */}
+          <polygon points="3 5 11 12 3 19 3 5" />
+          <polygon points="12 5 20 12 12 19 12 5" />
+        </svg>
+      </IconButton>
+      <SkipExerciseButton onClick={onSkipExercise} />
+    </>
+  )
+
+  // The rest between sets of a lift: its own screen, the time and what comes next
+  if (exercise.type === 'reps' && activePhase === 'set_rest' && nextCard !== undefined) {
+    return (
+      <RestScreen
+        onClose={onClose}
+        actionsHidden={actionsHidden}
+        saved={lastSet}
+        remaining={timeRemaining}
+        total={timerDuration}
+        paused={phase === 'paused'}
+        onExtend={onExtendRest}
+        extra={showFinish ? finishButton : undefined}
+        next={nextCard}
+        contentKey={`${exerciseIndex}-rest-${currentSet}`}
+        side={getRunnerSide(exercise, activePhase, currentSet, currentRep)}
+        limb={getLimb(exercise)}
+        actions={actions}
+      />
+    )
+  }
+
   return (
     <>
       <ActiveExerciseScreen
@@ -169,37 +227,11 @@ export default function TimedExerciseView({
               className="cursor-pointer rounded-full border-2 border-line bg-surface px-3 py-1 font-mono text-[13px] font-bold text-ink"
               data-testid="last-set"
             >
-              {lastSet.text} ✎
+              {lastSet.name} {lastSet.text} ✎
             </button>
           ) : undefined
         }
-        actions={
-          <>
-            <ExerciseNotesButton size="lg" exerciseId={exercise.id} onClick={onOpenNotes} />
-            {phase === 'paused' ? (
-              <PrimaryBarButton onClick={onResume} aria-label="Riprendi">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <polygon points="5 3 19 12 5 21" />
-                </svg>
-              </PrimaryBarButton>
-            ) : (
-              <PrimaryBarButton onClick={onPause} aria-label="Pausa">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6" y="4" width="4" height="16" rx="1" />
-                  <rect x="14" y="4" width="4" height="16" rx="1" />
-                </svg>
-              </PrimaryBarButton>
-            )}
-            <IconButton size="lg" tone="cream" onClick={onSkipTimer} aria-label="Salta timer">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {/* Fast forward: ends the timer; the ▶| next to it skips the set */}
-                <polygon points="3 5 11 12 3 19 3 5" />
-                <polygon points="12 5 20 12 12 19 12 5" />
-              </svg>
-            </IconButton>
-            <SkipExerciseButton onClick={onSkipExercise} />
-          </>
-        }
+        actions={actions}
       />
       {editingLoad && onChangeLoad && (
         <HangLoadSheet exercise={exercise} adjust={loadAdjust} onChange={onChangeLoad} onClose={closeLoad} />

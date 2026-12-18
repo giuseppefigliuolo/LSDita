@@ -57,17 +57,21 @@ test('a jumpset rests a minute from A to B (skippable), the set rest after B, an
   await expect(kg).toHaveValue('10')
   await expect(reps).toHaveValue('10')
   // The step of the kilos is picked by tapping it: 2,5 → 5 → 0,5 → 1 → 1,25
-  const step = page.getByRole('button', { name: /^Passo dei chili/ })
+  const step = page.getByRole('button', { name: /^Passo del peso/ })
   await expect(step).toHaveText('±2,5 kg')
   for (let i = 0; i < 4; i++) await step.click()
   await expect(step).toHaveText('±1,25 kg')
-  await page.getByRole('button', { name: 'Chili: più 1,25' }).click()
-  await page.getByRole('button', { name: 'Chili: più 1,25' }).click()
-  await page.getByRole('button', { name: 'Ripetizioni: meno 1' }).click()
+  await expect(step).toHaveAccessibleName('Passo del peso: 1,25 kg. Tocca per cambiare')
+  await page.getByRole('button', { name: 'Più peso' }).click()
+  await page.getByRole('button', { name: 'Più peso' }).click()
+  await page.getByRole('button', { name: 'Meno ripetizioni' }).click()
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
   // A minute's rest before the partner, not the set rest (2 minutes), and "Salta" cuts it
-  await expect(page.getByText('Poi: Spinte con manubri · serie 1')).toBeVisible()
+  await expect(page.getByTestId('last-set')).toContainText('Trazioni zavorrate serie 1 · +12,5 kg × 9')
+  await expect(page.getByTestId('next-card')).toContainText('Spinte con manubri')
+  await expect(page.getByTestId('next-card')).toContainText('Serie 1 di 3')
+  await expect(page.getByTestId('next-numbers')).toHaveText(/^24 kg\s*× 10\s*per manubrio$/)
   await expect
     .poll(() => page.evaluate(() => window.__spokenTexts ?? []))
     .toContain('Riposo, un minuto. Poi Spinte con manubri')
@@ -77,7 +81,9 @@ test('a jumpset rests a minute from A to B (skippable), the set rest after B, an
   await page.getByRole('button', { name: 'Serie fatta' }).click()
 
   // …then the set rest, and back to the pull-ups, set 2, with the kilos of set 1
-  await expect(page.getByText('Poi: Trazioni zavorrate · serie 2')).toBeVisible()
+  await expect(page.getByTestId('next-card')).toContainText('Trazioni zavorrate')
+  await expect(page.getByTestId('next-card')).toContainText('Serie 2 di 3')
+  await expect(page.getByTestId('next-numbers')).toHaveText(/^\+12,5 kg\s*× 8–10\s*zavorra$/)
   await expect
     .poll(() => page.evaluate(() => window.__spokenTexts ?? []))
     .toContain('Riposo, due minuti. Poi Trazioni zavorrate')

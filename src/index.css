@@ -557,3 +557,43 @@ body::before {
     scroll-behavior: auto !important;
   }
 }
+
+/* ─── Set screens (SetStage): warm-up, work set, rest ───
+   The colour says the state: yellow warm-up, orange work set, mint rest.
+   --state paints the big numbers, the current segment and the pills' edge;
+   --state-ink is the same colour used as small text (darkened by day, where
+   plain yellow, orange and mint on cream don't read). The page shows
+   through; the rays, in the state's colour, are masked off the middle so
+   they stay away from the numbers. */
+.set-stage {
+  background-color: var(--color-page);
+  --ray-alpha: 12%;
+}
+.set-stage[data-tone="warmup"] { --state: var(--color-mustard); --state-ink: var(--color-mustard-ink); }
+.set-stage[data-tone="work"]   { --state: var(--color-poster-red); --state-ink: var(--color-poster-red-ink); }
+.set-stage[data-tone="rest"]   { --state: var(--color-pastel-mint); --state-ink: var(--color-teal-ink); }
+:root[data-theme="dark"] .set-stage {
+  --state-ink: var(--state);
+  --ray-alpha: 7%;
+}
+.set-rays {
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, transparent 0 22%, #000 60%);
+  mask-image: radial-gradient(circle at 50% 40%, transparent 0 22%, #000 60%);
+}
+.set-rays > span {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 260vmax;
+  height: 260vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--state) var(--ray-alpha), transparent) 0deg 7.5deg,
+    transparent 7.5deg 15deg
+  );
+  animation: poster-spin 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .set-rays > span { animation: none !important; }
+}
