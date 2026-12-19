@@ -559,22 +559,28 @@ body::before {
 }
 
 /* ─── Set screens (SetStage): warm-up, work set, rest ───
-   The colour says the state: yellow warm-up, orange work set, mint rest.
-   --state paints the big numbers, the current segment and the pills' edge;
-   --state-ink is the same colour used as small text (darkened by day, where
-   plain yellow, orange and mint on cream don't read). The page shows
-   through; the rays, in the state's colour, are masked off the middle so
-   they stay away from the numbers. */
-.set-stage {
-  background-color: var(--color-page);
-  --ray-alpha: 12%;
-}
+   Two colours. The exercise's (peach, mint, sage, butter, lavender, by its
+   place in the session: exerciseColors stageStyle) paints the page by day
+   and the rays, so a new exercise looks new. The state's says where you are:
+   yellow warm-up, orange work set, mint rest. --state paints the big
+   numbers, the current segment and the pills' edge; --state-ink is the same
+   colour used as small text (darkened by day, where plain yellow, orange and
+   mint on a pastel don't read). The rays are masked off the middle so they
+   stay away from the numbers. */
 .set-stage[data-tone="warmup"] { --state: var(--color-mustard); --state-ink: var(--color-mustard-ink); }
 .set-stage[data-tone="work"]   { --state: var(--color-poster-red); --state-ink: var(--color-poster-red-ink); }
 .set-stage[data-tone="rest"]   { --state: var(--color-pastel-mint); --state-ink: var(--color-teal-ink); }
+.set-stage[data-color="peach"]    { --rays: var(--color-ray-peach); }
+.set-stage[data-color="mint"]     { --rays: var(--color-ray-mint); }
+.set-stage[data-color="sage"]     { --rays: var(--color-ray-sage); }
+.set-stage[data-color="butter"]   { --rays: var(--color-ray-butter); }
+.set-stage[data-color="lavender"] { --rays: var(--color-ray-lavender); }
+/* At night the page stays dark; the rays in a saturated shade of the colour
+   (--ray-<name>, 13%), at about half of it: around 7%, quieter than on the
+   timed exercises' screen, the numbers come first */
 :root[data-theme="dark"] .set-stage {
   --state-ink: var(--state);
-  --ray-alpha: 7%;
+  --rays: color-mix(in srgb, var(--stage-ray) 55%, transparent);
 }
 .set-rays {
   -webkit-mask-image: radial-gradient(circle at 50% 40%, transparent 0 22%, #000 60%);
@@ -589,7 +595,7 @@ body::before {
   translate: -50% -50%;
   background: repeating-conic-gradient(
     from 0deg,
-    color-mix(in srgb, var(--state) var(--ray-alpha), transparent) 0deg 7.5deg,
+    var(--rays) 0deg 7.5deg,
     transparent 7.5deg 15deg
   );
   animation: poster-spin 90s linear infinite;

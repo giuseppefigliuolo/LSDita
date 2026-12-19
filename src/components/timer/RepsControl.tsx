@@ -38,9 +38,11 @@ export function FitField({
   tight?: boolean
 }) {
   return (
-    <span className={`inline-grid ${className}`} style={style}>
+    // The text sets the width; the field lies over it, out of the layout, so a
+    // browser that keeps text fields wide (Chrome on Android) can't push − and + away
+    <span className={`relative inline-block ${className}`} style={style}>
       {/* The room after the text is for the slant, the outline and the drop: a field clips what overflows it */}
-      <span aria-hidden="true" className={`invisible col-start-1 row-start-1 whitespace-pre pl-[0.08em] ${tight ? 'pr-[0.12em]' : 'pr-[0.26em]'}`}>
+      <span aria-hidden="true" className={`invisible block whitespace-pre pl-[0.08em] ${tight ? 'pr-[0.12em]' : 'pr-[0.26em]'}`}>
         {text || '0'}
       </span>
       {input}
@@ -118,7 +120,7 @@ function EditableReps({ value, onChange }: { value: number; onChange: (reps: num
             size={1}
             aria-label="Ripetizioni"
             {...field}
-            className="col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 indent-[0.08em] text-left tabular-nums outline-none"
+            className="absolute inset-0 h-full w-full min-w-0 bg-transparent p-0 indent-[0.08em] text-left tabular-nums outline-none"
             style={BIG_NUMBER_STYLE}
           />
         }

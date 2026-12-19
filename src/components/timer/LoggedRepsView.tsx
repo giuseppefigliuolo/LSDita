@@ -280,6 +280,7 @@ export default function LoggedRepsView({
       <>
         <SetStage
           tone="warmup"
+          exerciseIndex={exerciseIndex}
           title={lift.name}
           onClose={onClose}
           headerLabel={weekNumber != null ? `Settimana ${weekNumber}` : undefined}
@@ -375,6 +376,7 @@ export default function LoggedRepsView({
     return (
       <>
         <RestScreen
+          exerciseIndex={exerciseIndex}
           onClose={onClose}
           actionsHidden={actionsHidden}
           saved={{ name: doneLift.name, text: `riscaldamento ${step.index} · ${liftSetText(doneLift, done.kg, done.reps)}` }}
@@ -416,6 +418,7 @@ export default function LoggedRepsView({
     return (
       <>
         <RestScreen
+          exerciseIndex={exerciseIndex}
           onClose={onClose}
           actionsHidden={actionsHidden}
           saved={{ name: exercise.name, text: `${done} · ${liftSetText(exercise, step.after.kg, step.after.reps)}` }}

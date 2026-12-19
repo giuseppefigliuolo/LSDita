@@ -6,10 +6,11 @@ import type { NextUp } from '../../utils/nextUp'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { formatRest, spokenRest } from '../../utils/restClock'
 import SetStage from './SetStage'
-import { BIG_NUMBER_STYLE } from './setControls'
 
 interface RestScreenProps {
   onClose: () => void
+  /** The exercise's place in the session: the page keeps its colour */
+  exerciseIndex: number
   /**
    * The set just done, one line: the lift's name (cut short when long) and
    * the set, always whole ("serie 3 · +15 kg × 7"); with `onEdit` a pencil
@@ -56,6 +57,7 @@ const TIME_SIZE = {
  */
 export default function RestScreen({
   onClose,
+  exerciseIndex,
   saved,
   remaining,
   total,
@@ -79,6 +81,7 @@ export default function RestScreen({
   return (
     <SetStage
       tone="rest"
+      exerciseIndex={exerciseIndex}
       onClose={onClose}
       headerLabel={paused ? 'In pausa' : 'Recupero'}
       top={saved && <SavedSetRow {...saved} />}
@@ -94,8 +97,8 @@ export default function RestScreen({
           role="timer"
           aria-live="off"
           aria-label={`Recupero, ${spoken}`}
-          className={`block pr-[0.1em] font-poster leading-[1.05] tabular-nums ${TIME_SIZE[widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']}`}
-          style={BIG_NUMBER_STYLE}
+          // The clock's monospace, like every timer: the digits don't jump as they change
+          className={`block font-clock font-black italic leading-[0.95] tracking-[-0.02em] text-[var(--state-ink)] tabular-nums ${TIME_SIZE[widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']}`}
         >
           {shown}
         </span>
@@ -105,7 +108,7 @@ export default function RestScreen({
           data-testid="rest-bar"
         >
           <div
-            className="h-full rounded-full bg-[var(--state)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
+            className="h-full rounded-full bg-[var(--state-ink)] transition-[width] duration-1000 ease-linear motion-reduce:transition-none"
             style={{ width: `${left * 100}%` }}
           />
         </div>
