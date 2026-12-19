@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.50.1',
+    date: '2026-12-19',
+    title: 'Numeri al centro, e ogni esercizio col suo colore',
+    items: [
+      'Ripetizioni e chili tornano al centro, con − e + subito accanto: su alcuni telefoni finivano spostati di lato e "zavorra" si tagliava.',
+      'Il tempo del recupero ha le cifre dei timer, che non ballano mentre scendono.',
+      'Ogni esercizio ha di nuovo il suo colore (pesca, menta, salvia, burro, lavanda): passando al successivo lo vedi subito.',
+    ],
+  },
+  {
     version: '1.50.0',
     date: '2026-12-18',
     title: 'Esercizio in corso più chiaro',

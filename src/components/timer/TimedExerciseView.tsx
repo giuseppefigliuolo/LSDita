@@ -168,6 +168,7 @@ export default function TimedExerciseView({
   if (exercise.type === 'reps' && activePhase === 'set_rest' && nextCard !== undefined) {
     return (
       <RestScreen
+        exerciseIndex={exerciseIndex}
         onClose={onClose}
         actionsHidden={actionsHidden}
         saved={lastSet}

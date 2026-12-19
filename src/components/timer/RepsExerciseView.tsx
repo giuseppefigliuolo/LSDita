@@ -88,6 +88,7 @@ export default function RepsExerciseView({
   return (
     <SetStage
       tone="work"
+      exerciseIndex={exerciseIndex}
       onClose={onClose}
       headerLabel={weekNumber != null ? `Settimana ${weekNumber}` : undefined}
       title={exercise.name}

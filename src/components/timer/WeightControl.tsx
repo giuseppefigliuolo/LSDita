@@ -63,7 +63,7 @@ export default function WeightControl({ exercise, kg, onChange, step = 1, onStep
                 size={1}
                 aria-label="Chili"
                 {...stepper.field}
-                className="col-start-1 row-start-1 w-full min-w-0 bg-transparent p-0 indent-[0.08em] text-left tabular-nums outline-none"
+                className="absolute inset-0 h-full w-full min-w-0 bg-transparent p-0 indent-[0.08em] text-left tabular-nums outline-none"
               />
             }
           />

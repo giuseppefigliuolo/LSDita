@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import type { Limb } from '../../types'
 import type { Side } from '../../utils/sides'
+import { getExerciseColor, stageStyle } from '../../utils/exerciseColors'
 import SetBar from './SetBar'
 import SideMarker from './SideMarker'
 import { StageActionBar, StageHeader, StageTitle } from './StageChrome'
@@ -11,6 +12,8 @@ export type SetTone = 'warmup' | 'work' | 'rest'
 interface SetStageProps {
   /** The state, and its colour: warm-up yellow, work set orange, rest mint */
   tone: SetTone
+  /** The exercise's place in the session: its colour (peach, mint, sage, butter, lavender) paints the page and the rays */
+  exerciseIndex: number
   onClose: () => void
   /** The mono label at the top: "Settimana 2", "Recupero" */
   headerLabel?: string
@@ -38,12 +41,13 @@ interface SetStageProps {
 
 /**
  * The screen of a set of a lift (warm-up or work) and of the rest after it:
- * one question each, the colour saying which. The page with the state's rays
- * kept off the middle, the header, the name and the set bar, the centre,
+ * one question each, the state's colour saying which (the numbers, the bar).
+ * The page in the exercise's colour, its rays kept off the middle, the header, the name and the set bar, the centre,
  * the action bar.
  */
 export default function SetStage({
   tone,
+  exerciseIndex,
   onClose,
   headerLabel,
   title,
@@ -63,7 +67,9 @@ export default function SetStage({
     <div
       className="set-stage relative isolate flex min-h-0 w-full flex-1 flex-col self-stretch overflow-hidden text-ink"
       data-tone={tone}
+      data-color={getExerciseColor(exerciseIndex).name}
       data-testid="set-stage"
+      style={stageStyle(getExerciseColor(exerciseIndex))}
     >
       <div aria-hidden="true" className="set-rays pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <span />
