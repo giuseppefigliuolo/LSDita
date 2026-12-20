@@ -6,7 +6,8 @@ interface Props {
   ref?: Ref<HTMLDivElement>
   hasExercises: boolean
   hasGuide: boolean
-  totalMin: number
+  /** How long the exercises take: "~55′" */
+  duration: string
   exerciseCount: number
   /** Index of the exercise an interrupted run would resume from */
   resumeIndex: number | null
@@ -25,7 +26,7 @@ export default function SessionActionBar({
   ref,
   hasExercises,
   hasGuide,
-  totalMin,
+  duration,
   exerciseCount,
   resumeIndex,
   isDone,
@@ -54,7 +55,7 @@ export default function SessionActionBar({
           </div>
         ) : hasExercises ? (
           <Button variant="primary" size="lg" fullWidth onClick={onStart}>
-            <OneLineLabel main={`▶ ${hasGuide ? 'Avvia esercizi' : 'Inizia allenamento'}`} extra={`· ${totalMin} min`} />
+            <OneLineLabel main={`▶ ${hasGuide ? 'Avvia esercizi' : 'Inizia allenamento'}`} extra={`· ${duration}`} />
           </Button>
         ) : (
           <Button

@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.51.0',
+    date: '2026-12-20',
+    title: 'Durata vera delle sessioni, e il peso di partenza',
+    items: [
+      'La durata di una sessione la calcola l\'app dagli esercizi: serie, recuperi, il minuto del jumpset, il riscaldamento e la pausa prima di ogni esercizio. La scheda di Giovanni dice "~55′" dove prima c\'era "60–75′", la Casa A di Lead "~35′" invece di 25′.',
+      'I recuperi del jumpset, nella pagina del giorno e nell\'anteprima, li scrive l\'app da quelli che tiene davvero: 1′ tra i due esercizi e 2′ dopo la coppia.',
+      'Un esercizio con i manubri mai fatto e senza chili sulla scheda (le alzate laterali di Lead) chiede nell\'anteprima "Con che peso parti?": scegli i chili e vedi subito il riscaldamento e la prima serie.',
+    ],
+  },
+  {
     version: '1.50.1',
     date: '2026-12-19',
     title: 'Numeri al centro, e ogni esercizio col suo colore',

@@ -1,7 +1,7 @@
 {
   "id": "chiurazzi_ottobre",
   "name": "Scheda Ottobre · Giovanni Chiurazzi PT",
-  "description": "Scheda di sala pesi di Giovanni Chiurazzi, personal trainer (dal 20.10.2026). Tre sessioni, A, B e C, da fare quando vuoi nella settimana, lasciando almeno un giorno tra due sessioni. Come si legge: \"3×8–10\" = 3 serie da 8 a 10 ripetizioni; quando le chiudi tutte al massimo, la volta dopo sali di peso. Jumpset (JS): due esercizi alternati, una serie di ciascuno a turno, ognuna seguita dal suo recupero. Recuperi: 3–4 minuti su panca e sugli esercizi pesanti, 2 minuti su tutto il resto (+30\" con un tocco se serve). Ogni settimana è un passo della progressione della scheda; dopo la sesta si ripete l'ultima, finché non arriva la scheda nuova. Dopo ogni serie segna kg e ripetizioni fatte.",
+  "description": "Scheda di sala pesi di Giovanni Chiurazzi, personal trainer (dal 20.10.2026). Tre sessioni, A, B e C, da fare quando vuoi nella settimana, lasciando almeno un giorno tra due sessioni. Come si legge: \"3×8–10\" = 3 serie da 8 a 10 ripetizioni; quando le chiudi tutte al massimo, la volta dopo sali di peso. Jumpset (JS): due esercizi alternati, una serie di ciascuno a turno, con un breve recupero tra i due e il recupero pieno dopo la coppia. Recuperi: 3–4 minuti su panca e sugli esercizi pesanti, 2 minuti su tutto il resto (+30\" con un tocco se serve). Ogni settimana è un passo della progressione della scheda; dopo la sesta si ripete l'ultima, finché non arriva la scheda nuova. Dopo ogni serie segna kg e ripetizioni fatte.",
   "durationWeeks": 6,
   "openEnded": true,
   "issuedDate": "2026-10-20",
@@ -47,9 +47,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w1-a-trazioni",
@@ -196,7 +195,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -315,9 +313,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w1-c-curl-corda",
@@ -449,9 +446,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w2-a-trazioni",
@@ -595,7 +591,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -716,9 +711,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w2-c-curl-corda",
@@ -849,9 +843,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w3-a-trazioni",
@@ -995,7 +988,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -1114,9 +1106,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w3-c-curl-corda",
@@ -1247,9 +1238,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w4-a-trazioni",
@@ -1393,7 +1383,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -1512,9 +1501,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w4-c-curl-corda",
@@ -1646,9 +1634,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w5-a-trazioni",
@@ -1792,7 +1779,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -1912,9 +1898,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w5-c-curl-corda",
@@ -2046,9 +2031,8 @@
           "title": "Dorso, spalle e braccia",
           "icon": "barbell",
           "description": "Tre jumpset (trazioni e spinte, deltoidi posteriori e alzate laterali, bicipiti e tricipiti), poi gli affondi al Multipower.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w6-a-trazioni",
@@ -2192,7 +2176,6 @@
           "title": "Petto, dorsali e femorali",
           "icon": "barbell",
           "description": "Panca e lat machine pesanti, pullover, spalle al cavo e catena posteriore: stacchi a gambe semitese oppure hyperextension.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
           "exercisesNote": "Recupero 3'30\" su panca, lat machine e stacchi, 2' sul resto. Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
@@ -2311,9 +2294,8 @@
           "title": "Braccia, petto alto e gambe",
           "icon": "barbell",
           "description": "Due jumpset (curl e push down, Multipower inclinata e pulley), poi alzate laterali al muro e squat bulgaro.",
-          "durationLabel": "60–75'",
           "warmupNote": "Scaldati e mobilità",
-          "exercisesNote": "I jumpset sono uniti: una serie di ciascuno a turno, con 1' di recupero tra i due esercizi e 2' dopo la coppia. Dopo ogni serie segna kg e ripetizioni.",
+          "exercisesNote": "Dopo ogni serie segna kg e ripetizioni.",
           "exercises": [
             {
               "id": "gc-w6-c-curl-corda",

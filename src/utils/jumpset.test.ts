@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { getBlock, getIndexAfter, getJumpsetPartner, getNextJumpsetStep, JUMPSET_REST, moveBlock } from './jumpset'
+import {
+  getBlock,
+  getIndexAfter,
+  getJumpsetPartner,
+  getNextJumpsetStep,
+  JUMPSET_REST,
+  jumpsetDayNote,
+  jumpsetRestText,
+  moveBlock,
+} from './jumpset'
 
 const ex = (jumpset?: string, sets = 3, restBetweenSets = 0) => ({ jumpset, sets, restBetweenSets })
 
@@ -82,6 +91,40 @@ describe('getNextJumpsetStep', () => {
     const solo = [ex(undefined, 2)]
     expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 1 })).toEqual({ index: 0, set: 2, rest: true })
     expect(getNextJumpsetStep(solo, 0, (i) => solo[i].sets, { 0: 2 })).toBeNull()
+  })
+})
+
+describe('jumpsetRestText', () => {
+  it('says the minute to the partner and the set rest after the pair', () => {
+    expect(jumpsetRestText(ex('a', 3, 120), ex('a', 3, 120))).toBe(
+      '1′ di recupero tra i due esercizi e 2′ dopo la coppia',
+    )
+    expect(jumpsetRestText(ex('a', 3, 90), ex('a', 3, 210))).toBe(
+      '1′ di recupero tra i due esercizi e 3′30″ dopo la coppia',
+    )
+  })
+
+  it('never more than the first exercise rests on its own, nothing when it rests 0', () => {
+    expect(jumpsetRestText(ex('a', 3, 45), ex('a', 3, 90))).toBe('45″ di recupero tra i due esercizi e 1′30″ dopo la coppia')
+    expect(jumpsetRestText(ex('a', 3, 0), ex('a', 3, 0))).toBe('nessun recupero tra i due esercizi e nessuno dopo la coppia')
+  })
+})
+
+describe('jumpsetDayNote', () => {
+  it('is null with no pair', () => {
+    expect(jumpsetDayNote([ex(), ex('lonely', 3, 60), ex()])).toBeNull()
+  })
+
+  it('tells the rests every pair keeps', () => {
+    expect(jumpsetDayNote([ex('a', 3, 120), ex('a', 3, 120), ex(), ex('b', 3, 120), ex('b', 3, 120)])).toBe(
+      'I jumpset sono uniti: una serie di ciascuno a turno, con 1′ di recupero tra i due esercizi e 2′ dopo la coppia.',
+    )
+  })
+
+  it('sends to the preview when the pairs rest differently', () => {
+    expect(jumpsetDayNote([ex('a', 3, 120), ex('a', 3, 120), ex('b', 3, 90), ex('b', 3, 90)])).toBe(
+      'I jumpset sono uniti: una serie di ciascuno a turno; i recuperi di ogni coppia sono nella sua anteprima.',
+    )
   })
 })
 

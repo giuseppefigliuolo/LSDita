@@ -7,7 +7,6 @@ import {
   getDayTypeColor,
   getDayTypeLabel,
   getSessionLabel,
-  getTotalExerciseDuration,
   getWeekDateRange,
   getWorkoutForDay,
   isPastEnd,
@@ -202,30 +201,6 @@ describe('getWorkoutForDay', () => {
   })
 })
 
-describe('getTotalExerciseDuration', () => {
-  it('sums hangs and rests, with no rest after the last rep or set', () => {
-    const repeaters = day('monday', {
-      exercises: [
-        {
-          id: 'r',
-          name: '',
-          description: '',
-          equipment: 'hangboard',
-          type: 'repeaters',
-          illustration: '',
-          sets: 2,
-          repsPerSet: 6,
-          hangTime: 7,
-          restBetweenReps: 3,
-          restBetweenSets: 180,
-        },
-      ],
-    })
-    // 2×6×7 hang + 2×5×3 rest between reps + 1×180 between sets
-    expect(getTotalExerciseDuration(repeaters)).toBe(84 + 30 + 180)
-  })
-})
-
 describe('getSessionLabel', () => {
   const days = [
     day('monday'),
@@ -257,7 +232,7 @@ describe('getDayDurationLabel', () => {
     expect(getDayDurationLabel(day('monday', { durationLabel: '60-90 min' }))).toBe('60-90 min')
   })
 
-  it('formats computed duration with a tilde when no durationLabel is set', () => {
+  it('estimates the exercises in the runner when no durationLabel is set', () => {
     const d = day('monday', {
       exercises: [
         {
@@ -267,15 +242,16 @@ describe('getDayDurationLabel', () => {
           equipment: 'hangboard',
           type: 'timed_hang',
           illustration: '',
-          sets: 2,
+          sets: 10,
           repsPerSet: 1,
           hangTime: 10,
           restBetweenReps: 0,
-          restBetweenSets: 60,
+          restBetweenSets: 290,
         },
       ],
     })
-    expect(getDayDurationLabel(d)).toBe('~1:20')
+    // 30″ to set up, 10 hangs of 10″, 9 rests of 4′50″: 45′40″
+    expect(getDayDurationLabel(d)).toBe('~45′')
   })
 })
 

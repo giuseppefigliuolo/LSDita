@@ -79,6 +79,46 @@ export function getNextJumpsetStep(
   return null
 }
 
+/** A rest the climber's way: "1′", "3′30″", "45″" */
+function restText(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  if (m === 0) return `${s}″`
+  return s === 0 ? `${m}′` : `${m}′${s}″`
+}
+
+/**
+ * The rests of a jumpset as the runner keeps them, from the first exercise
+ * to the second and after the pair: "1′ di recupero tra i due esercizi e 2′
+ * dopo la coppia"
+ */
+export function jumpsetRestText(
+  first: Pick<Exercise, 'restBetweenSets'>,
+  second: Pick<Exercise, 'restBetweenSets'>,
+): string {
+  const between = Math.min(JUMPSET_REST, first.restBetweenSets)
+  const after = second.restBetweenSets
+  return [
+    between > 0 ? `${restText(between)} di recupero tra i due esercizi` : 'nessun recupero tra i due esercizi',
+    after > 0 ? `${restText(after)} dopo la coppia` : 'nessuno dopo la coppia',
+  ].join(' e ')
+}
+
+/**
+ * The line over a session's exercises about its jumpsets, null with none:
+ * the rests when every pair keeps the same, else where to read them
+ */
+export function jumpsetDayNote(exercises: Pick<Exercise, 'jumpset' | 'restBetweenSets'>[]): string | null {
+  const rests = new Set<string>()
+  exercises.forEach((ex, i) => {
+    const partner = getJumpsetPartner(exercises, i)
+    if (partner != null && partner > i) rests.add(jumpsetRestText(ex, exercises[partner]))
+  })
+  if (rests.size === 0) return null
+  const lead = 'I jumpset sono uniti: una serie di ciascuno a turno'
+  return rests.size === 1 ? `${lead}, con ${[...rests][0]}.` : `${lead}; i recuperi di ogni coppia sono nella sua anteprima.`
+}
+
 /** First and last index of the exercise's block: its jumpset pair, or itself alone */
 export function getBlock(exercises: Pick<Exercise, 'jumpset'>[], index: number): [number, number] {
   const partner = getJumpsetPartner(exercises, index)

@@ -24,13 +24,14 @@ import {
 import LastSetSheet from './LastSetSheet'
 import {
   formatWarmup,
+  liftedInKg,
   pairWarmups,
   warmedUpBy,
   warmupSets,
   type WarmupSet,
 } from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
-import { JUMPSET_REST } from '../../utils/jumpset'
+import { JUMPSET_REST, jumpsetRestText } from '../../utils/jumpset'
 import { nextUpLift, type NextUp } from '../../utils/nextUp'
 import { findHangRecords } from '../../utils/hangLoad'
 import TimedExerciseView from './TimedExerciseView'
@@ -149,6 +150,10 @@ export default function WorkoutRunner({
   // an earlier lift had already warmed their muscles up (by track)
   const [warmAnyway, setWarmAnyway] = useState<ReadonlySet<string>>(() => new Set())
   const barKg = useSettingsStore((s) => s.barKg)
+  const kgSteps = useSetLogStore((s) => s.kgSteps)
+  // The first set's kilos picked in the preview for a lift with none on the
+  // card and no history (by track): the set log keeps them once it's logged
+  const [startKg, setStartKg] = useState<Readonly<Record<string, number>>>({})
   const {
     phase,
     exercise,
@@ -408,11 +413,25 @@ export default function WorkoutRunner({
   const thisRunOf = (ex: Exercise) =>
     ex.track && setLog ? logEntries.find((e) => e.id === setLogEntryId(ex.track!, setLog.runId)) : undefined
 
-  /** What the set log starts from for set `set` of a lift: this run, else last time, else the card */
+  /**
+   * What the set log starts from for set `set` of a lift: this run, else last
+   * time, else the card, else the kilos picked in the preview
+   */
   const suggestionFor = (ex: Exercise, set: number) => {
     const last = historyOf(ex)[0]
-    return suggestSet(ex, set, thisRunOf(ex), last, last && setLog?.plannedKg?.(last))
+    const picked = ex.track != null && ex.targetKg == null ? startKg[ex.track] : undefined
+    const card = picked != null ? { ...ex, targetKg: picked } : ex
+    return suggestSet(card, set, thisRunOf(ex), last, last && setLog?.plannedKg?.(last))
   }
+
+  /** A lift in kilos about to start with nothing to start from: no kilos on the card, never done */
+  const needsStartKg = (ex: Exercise) =>
+    !!ex.track &&
+    !!setLog &&
+    liftedInKg(ex) &&
+    ex.targetKg == null &&
+    historyOf(ex).length === 0 &&
+    !thisRunOf(ex)?.sets.some((s) => s != null)
 
   /**
    * The warm-up sets before a lift's first set, from the kilos it starts
@@ -482,14 +501,30 @@ export default function WorkoutRunner({
         ? plannedHere
         : plannedHere.alternative
       : null
-    // The warm-up of the lift starting now and, in a jumpset, of its partner if it hasn't started
-    const warmups = [
+    // The lift starting now and, in a jumpset, its partner if it hasn't started
+    const starting = [
       currentSet === 1 ? exerciseIndex : null,
       jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : null,
     ]
-      // A lift that warmed up with its partner already has nothing to show
-      .filter((i): i is number => i != null && !pairWarmed.has(i))
+      .filter((i): i is number => i != null)
       .sort((a, b) => a - b)
+    const startKgRows = starting.flatMap((i) => {
+      const ex = i === exerciseIndex ? exercise : exercises[i]
+      if (!ex.track || !needsStartKg(ex)) return []
+      const track = ex.track
+      return [
+        {
+          id: track,
+          exercise: ex,
+          kg: startKg[track] ?? 0,
+          step: kgSteps?.[track] ?? ex.kgStep ?? DEFAULT_KG_STEP,
+          onChange: (kg: number) => setStartKg((all) => ({ ...all, [track]: kg })),
+        },
+      ]
+    })
+    const warmups = starting
+      // A lift that warmed up with its partner already has nothing to show
+      .filter((i) => !pairWarmed.has(i))
       .flatMap((i) => {
         const ex = i === exerciseIndex ? exercise : exercises[i]
         const sets = warmupFor(ex)
@@ -514,8 +549,16 @@ export default function WorkoutRunner({
       <ExercisePreview
         key={exercise.id}
         warmups={warmups}
+        startKg={startKgRows}
         lastTime={historyOf(exercise)[0]}
         jumpsetWith={jumpsetPartner != null ? exercises[jumpsetPartner] : undefined}
+        jumpsetRest={
+          jumpsetPartner != null
+            ? jumpsetPartner > exerciseIndex
+              ? jumpsetRestText(exercise, exercises[jumpsetPartner])
+              : jumpsetRestText(exercises[jumpsetPartner], exercise)
+            : undefined
+        }
         alternative={
           other ? { name: other.name, active: usingAlternative, onToggle: toggleAlternative } : undefined
         }

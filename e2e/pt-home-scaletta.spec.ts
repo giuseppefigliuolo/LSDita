@@ -43,7 +43,8 @@ test('the coach at the top, the session as a scaletta, the week, three numbers',
   const next = page.getByTestId('pt-next')
   await expect(next).toContainText('Oggi tocca a')
   await expect(next.getByRole('heading', { name: 'Dorso, spalle e braccia' })).toBeVisible()
-  await expect(next).toContainText("7 esercizi · 60–75'")
+  // The duration is worked out from the exercises, as the runner leads them
+  await expect(next).toContainText('7 esercizi · ~55′')
   // The duration moved into that line, the jumpsets into the list
   await expect(next).not.toContainText('3 jumpset')
 

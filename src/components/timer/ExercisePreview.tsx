@@ -7,6 +7,7 @@ import ExerciseNotesModal from './ExerciseNotesModal'
 import ExerciseNotesButton from './ExerciseNotesButton'
 import LatestNoteSlip from './LatestNoteSlip'
 import LastTimeLine from './LastTimeLine'
+import WeightControl from './WeightControl'
 import Button from '../ui/Button'
 import OneLineLabel from '../ui/OneLineLabel'
 import MuteButton from '../ui/MuteButton'
@@ -19,6 +20,7 @@ import { NumberStepper, SecondsRuler } from '../ui/ValueEditors'
 import { getExerciseColor, stageBase, stageColor, stageRay } from '../../utils/exerciseColors'
 import { getEquipmentLabel, getExerciseVolume } from '../../utils/exerciseLabels'
 import { getLoadTag } from '../../utils/loadTag'
+import { weightQualifier } from '../../utils/nextUp'
 import { DEFAULT_KG_STEP, formatSets, readyToGoUp, warmupKgText } from '../../utils/setLog'
 import { useSetLogStore } from '../../store/useSetLogStore'
 import { describeExtras } from '../../utils/extraSets'
@@ -47,6 +49,8 @@ interface ExercisePreviewProps {
   lastTime?: SetLogEntry
   /** The other exercise of the jumpset */
   jumpsetWith?: Exercise
+  /** The jumpset's rests, as jumpsetRestText says them */
+  jumpsetRest?: string
   /** "Oppure": the exercise that can be done instead, and a switch to it */
   alternative?: { name: string; active: boolean; onToggle: () => void }
   /**
@@ -54,6 +58,21 @@ interface ExercisePreviewProps {
    * partner), each with a switch that keeps it on or off for the lift
    */
   warmups?: WarmupRow[]
+  /**
+   * "Con che peso parti?": the lifts starting now with no kilos to start
+   * from (none on the card, never done), each with the first set's kilos
+   */
+  startKg?: StartKgRow[]
+}
+
+export interface StartKgRow {
+  /** The lift's track */
+  id: string
+  exercise: Exercise
+  kg: number
+  /** Kilos per −/+ tap */
+  step: number
+  onChange: (kg: number) => void
 }
 
 export interface WarmupRow {
@@ -83,8 +102,10 @@ export default function ExercisePreview({
   onClose,
   lastTime,
   jumpsetWith,
+  jumpsetRest,
   alternative,
   warmups = [],
+  startKg = [],
 }: ExercisePreviewProps) {
   // Double progression: every set at the top of the range last time → one step more (a hint, the kilos don't move)
   const pickedStep = useSetLogStore((st) => (exercise.track ? st.kgSteps?.[exercise.track] : undefined))
@@ -317,7 +338,7 @@ export default function ExercisePreview({
               )}
             </AnimatePresence>
 
-            {(lastTime || jumpsetWith || alternative || extrasLine || warmups.length > 0) && (
+            {(lastTime || jumpsetWith || alternative || extrasLine || warmups.length > 0 || startKg.length > 0) && (
               <div className="mt-5 space-y-3">
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
@@ -331,6 +352,15 @@ export default function ExercisePreview({
                       </span>
                     )}
                   </InfoCard>
+                )}
+                {startKg.length > 0 && (
+                  <StartKgCard
+                    rows={startKg}
+                    onChange={(row, kg) => {
+                      cancelAuto()
+                      row.onChange(kg)
+                    }}
+                  />
                 )}
                 {warmups.length > 0 && (
                   <WarmupCard
@@ -348,9 +378,9 @@ export default function ExercisePreview({
                   </InfoCard>
                 )}
                 {jumpsetWith && (
-                  <InfoCard eyebrow="Jumpset ⇄" className="bg-pastel-lavender">
-                    In coppia con <b>{jumpsetWith.name}</b>: una serie di ciascuno a turno, ognuna col
-                    suo recupero.
+                  <InfoCard eyebrow="Jumpset ⇄" className="bg-pastel-lavender" testId="jumpset-plan">
+                    In coppia con <b>{jumpsetWith.name}</b>: una serie di ciascuno a turno
+                    {jumpsetRest ? `, ${jumpsetRest}` : ''}.
                   </InfoCard>
                 )}
                 {alternative && (
@@ -632,6 +662,46 @@ function InfoCard({
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">{eyebrow}</p>
       {children}
+    </div>
+  )
+}
+
+/**
+ * "Con che peso parti?": the first set's kilos of a lift done for the first
+ * time with none on the card. Picked, the warm-up and the set log start from them.
+ */
+function StartKgCard({ rows, onChange }: { rows: StartKgRow[]; onChange: (row: StartKgRow, kg: number) => void }) {
+  const pair = rows.length > 1
+  return (
+    <div
+      data-testid="start-kg"
+      className="night-card rounded-[20px] border-2 border-line bg-pastel-butter px-4 py-3 text-sm leading-snug shadow-[3px_3px_0_var(--color-shadow)]"
+    >
+      <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Con che peso parti?</p>
+      <p className="text-[13px] text-ink-soft">
+        Prima volta{pair ? '' : ' e niente chili sulla scheda'}: scegli quelli della prima serie, il riscaldamento
+        parte da lì.
+      </p>
+      <ul className={pair ? 'mt-3 space-y-4' : 'mt-3'}>
+        {rows.map((row) => (
+          <li key={row.id} className="pb-1">
+            {pair && <p className="mb-2 text-[13px] font-extrabold leading-tight">{row.exercise.name}</p>}
+            <WeightControl
+              tone="work"
+              exercise={row.exercise}
+              kg={row.kg}
+              step={row.step}
+              onChange={(kg) => onChange(row, kg)}
+              qualified={false}
+            />
+            {weightQualifier(row.exercise, row.kg) && (
+              <p className="mt-2 text-center text-xs font-bold text-ink-soft">
+                {weightQualifier(row.exercise, row.kg)}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

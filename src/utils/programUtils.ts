@@ -1,12 +1,12 @@
 import type { Exercise, TrainingDay, TrainingProgram, TrainingWeek } from '../types'
 import {
   formatWeekRange,
-  formatSeconds,
   getDayNameIT,
   getWeekNumber,
   parseLocalDate,
   toLocalISODate
 } from './dateUtils'
+import { estimateSessionSeconds, formatDurationEstimate } from './sessionDuration'
 
 /** Week to show: manual override, else computed from the program's fixed start or the user's start date */
 export function getActiveWeekNumber(
@@ -124,9 +124,12 @@ export function getWeekDateRange(program: TrainingProgram, weekNumber: number): 
   return formatWeekRange(toLocalISODate(monday))
 }
 
-/** The day's own `durationLabel` ("60-90 min") or, failing that, its hang and rest time ("~1:20") */
+/**
+ * The day's own `durationLabel` ("2–2,5 h", a session with a guide) or,
+ * failing that, how long its exercises take in the runner ("~55′")
+ */
 export function getDayDurationLabel(day: TrainingDay): string {
-  return day.durationLabel ?? `~${formatSeconds(getTotalExerciseDuration(day))}`
+  return day.durationLabel ?? formatDurationEstimate(estimateSessionSeconds(day.exercises))
 }
 
 export function getWorkoutForDay(program: TrainingProgram, weekNumber: number, dayOfWeek: string): TrainingDay | null {
@@ -134,15 +137,6 @@ export function getWorkoutForDay(program: TrainingProgram, weekNumber: number, d
   if (!week) return null
 
   return week.days.find((d) => d.dayOfWeek === dayOfWeek) ?? null
-}
-
-export function getTotalExerciseDuration(day: TrainingDay): number {
-  return day.exercises.reduce((total, ex) => {
-    const hangTotal = ex.sets * ex.repsPerSet * ex.hangTime
-    const restReps = ex.sets * Math.max(0, ex.repsPerSet - 1) * ex.restBetweenReps
-    const restSets = Math.max(0, ex.sets - 1) * ex.restBetweenSets
-    return total + hangTotal + restReps + restSets
-  }, 0)
 }
 
 export function getDayTypeColor(type: string): string {

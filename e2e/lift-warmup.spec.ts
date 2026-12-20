@@ -412,6 +412,43 @@ test('lateral raises still warm up after raised-feet push-ups', async ({ page })
   await expect(plan.getByRole('switch', { name: 'Riscaldamento' })).toBeChecked()
 })
 
+test('a lift never done, with no kilos on the card: "Con che peso parti?", then its warm-up and its first set', async ({ page }) => {
+  await page.goto('#/workout/1/casa-a/active')
+  // The raised-feet push-ups (bodyweight) ask nothing
+  await expect(page.getByRole('heading', { name: 'Piegamenti con piedi rialzati' })).toBeVisible()
+  await expect(page.getByTestId('start-kg')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Salta', exact: true }).click()
+  await page.getByRole('button', { name: 'Salta', exact: true }).last().click()
+
+  // Lateral raises: no kilos to start from, so no warm-up yet
+  await expect(page.getByRole('heading', { name: 'Alzate laterali con manubri' })).toBeVisible()
+  const start = page.getByTestId('start-kg')
+  await expect(start).toContainText('Con che peso parti?')
+  await expect(page.getByTestId('warmup-plan')).toHaveCount(0)
+
+  // 6 kg a dumbbell, three taps of the card's 2 kg: the warm-up appears
+  for (let i = 0; i < 3; i++) await start.getByRole('button', { name: 'Più peso' }).click()
+  await expect(start.getByRole('textbox', { name: 'Chili' })).toHaveValue('6')
+  await expect(start).toContainText('per manubrio')
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan).toContainText('4 kg × 10')
+  await expect(plan).toContainText('poi la prima serie, 6 kg × 12')
+
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(loadKg(page)).toHaveValue('4')
+  await expect(page.getByTestId('warmup-then')).toHaveText('Poi: 6 kg × 12')
+  await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
+  await expect(page.getByTestId('next-numbers')).toHaveText(/^6 kg\s*× 12/)
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+
+  // The first set starts from the kilos picked, and the set log keeps them
+  await expect(kg(page)).toHaveValue('6')
+  await page.getByRole('button', { name: 'Serie fatta' }).click()
+  await expect
+    .poll(async () => (await setLog(page)).find((e) => e.track === 'lead_autumn_2026-alzate-laterali-con-manubri')?.sets)
+    .toEqual([{ kg: 6, reps: 12 }])
+})
+
 test('a climbing program\'s weighted pull-ups warm up too', async ({ page }) => {
   const day = LEAD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'casa-b')
   const pullUps = day.exercises.find((e: { track?: string }) => e.track === 'lead_autumn_2026-trazioni-zavorrate')

@@ -162,7 +162,10 @@ export interface TrainingDay {
   description: string
   exercises: Exercise[]
   intensity?: DayIntensity
-  /** Shown instead of the duration computed from the timed exercises */
+  /**
+   * Shown instead of the duration computed from the exercises: only on a
+   * session with a guide, whose time isn't all in its exercises (a climbing session)
+   */
   durationLabel?: string
   /** Heading of the exercises list (defaults to "Esercizi") */
   exercisesTitle?: string

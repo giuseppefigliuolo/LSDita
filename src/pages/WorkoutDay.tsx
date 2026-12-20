@@ -27,13 +27,13 @@ import {
   findProgramWeek,
   getWorkoutForDay,
   getDayTypeLabel,
-  getTotalExerciseDuration,
   getSessionLabel
 } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import { useToday } from '../hooks/useToday'
 import { getDayStatus } from '../utils/dayStatus'
-import { getJumpsetPartner } from '../utils/jumpset'
+import { getJumpsetPartner, jumpsetDayNote } from '../utils/jumpset'
+import { estimateSessionSeconds, formatDurationEstimate } from '../utils/sessionDuration'
 import { formatSets, getTrackHistory } from '../utils/setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { defaultLogDate, plannedDate, runToEdit, weekStartDate } from '../utils/manualLog'
@@ -95,7 +95,8 @@ export default function WorkoutDay() {
   const sessionLabel = weekData
     ? getSessionLabel(weekData.days, day.dayOfWeek)
     : ''
-  const totalMin = Math.round(getTotalExerciseDuration(day) / 60)
+  const exercisesDuration = formatDurationEstimate(estimateSessionSeconds(day.exercises))
+  const jumpsetNote = jumpsetDayNote(day.exercises)
   const guideBefore = day.guide?.filter((s) => !s.afterExercises) ?? []
   const guideAfter = day.guide?.filter((s) => s.afterExercises) ?? []
   const hasGuide = guideBefore.length + guideAfter.length > 0
@@ -196,7 +197,7 @@ export default function WorkoutDay() {
             title={day.title}
             description={day.description}
             exerciseCount={hasGuide ? null : day.exercises.length}
-            durationLabel={day.durationLabel ?? `~${totalMin} min`}
+            durationLabel={day.durationLabel ?? exercisesDuration}
             intensity={day.intensity}
           />
         </motion.div>
@@ -245,9 +246,9 @@ export default function WorkoutDay() {
                   set × rep
                 </span>
               </div>
-              {day.exercisesNote && (
-                <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                  {day.exercisesNote}
+              {(jumpsetNote || day.exercisesNote) && (
+                <p className="mt-1 text-xs leading-relaxed text-ink-soft" data-testid="exercises-note">
+                  {[jumpsetNote, day.exercisesNote].filter(Boolean).join(' ')}
                 </p>
               )}
             </motion.div>
@@ -346,7 +347,7 @@ export default function WorkoutDay() {
         ref={barRef}
         hasExercises={hasExercises}
         hasGuide={hasGuide}
-        totalMin={totalMin}
+        duration={exercisesDuration}
         exerciseCount={day.exercises.length}
         resumeIndex={resumable?.exerciseIndex ?? null}
         isDone={isDone}

@@ -46,14 +46,17 @@ test('a jumpset rests a minute from A to B (skippable), the set rest after B, an
     )
   })
   await page.goto('#/workout/1/a')
-  await expect(page.getByText("1' di recupero tra i due esercizi")).toBeVisible()
-  await expect(page.getByText("2' dopo la coppia")).toBeVisible()
-  await expect(page.getByText("2' di recupero dopo ognuna")).toHaveCount(0)
+  // The rests are told from the exercises, as the runner keeps them
+  await expect(page.getByTestId('exercises-note')).toHaveText(
+    'I jumpset sono uniti: una serie di ciascuno a turno, con 1′ di recupero tra i due esercizi e 2′ dopo la coppia. Dopo ogni serie segna kg e ripetizioni.',
+  )
 
   await page.goto('#/workout/1/a/active')
 
-  // Preview of the first exercise names its partner
-  await expect(page.getByText('In coppia con')).toContainText('Spinte con manubri')
+  // Preview of the first exercise names its partner, and the same rests
+  await expect(page.getByTestId('jumpset-plan')).toHaveText(
+    'Jumpset ⇄In coppia con Spinte con manubri: una serie di ciascuno a turno, 1′ di recupero tra i due esercizi e 2′ dopo la coppia.',
+  )
   await page.getByRole('button', { name: /^Inizia/ }).click()
 
   // Set 1 of the pull-ups: starts from the planned load
