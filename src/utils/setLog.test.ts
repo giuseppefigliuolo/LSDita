@@ -3,6 +3,8 @@ import type { SetLogEntry } from '../types'
 import {
   clampKg,
   readyToGoUp,
+  detectStall,
+  STALL_SESSIONS,
   describeRecord,
   detectRecord,
   estimateOneRepMax,
@@ -503,5 +505,46 @@ describe('readyToGoUp', () => {
   })
   it('needs a range of reps', () => {
     expect(readyToGoUp({ repsTarget: undefined, sets: 1 }, [{ kg: 25, reps: 12 }], 2.5)).toBeNull()
+  })
+})
+
+describe('detectStall', () => {
+  const lift = { sets: 3, repsTarget: '8–10' }
+  const session = (runId: string, date: string, kg: number, reps: number[], weekNumber = 1) =>
+    entry({ runId, date, weekNumber, sets: reps.map((r) => ({ kg, reps: r })) })
+  // Newest first, as getTrackHistory gives them
+  const stuck = [
+    session('4', '2026-12-15', 24, [9, 8, 8]),
+    session('3', '2026-12-10', 24, [9, 9, 8]),
+    session('2', '2026-12-05', 24, [9, 8, 8]),
+  ]
+
+  it(`reads ${STALL_SESSIONS} sessions at the same kilos with the reps not going up as stuck, and goes 10 % down`, () => {
+    expect(detectStall(lift, stuck, 2)).toEqual({ kg: 24, sessions: 3, lighter: 22 })
+  })
+
+  it('counts every session it has been stuck for: back to the last one with fewer reps than now', () => {
+    expect(detectStall(lift, [...stuck, session('1', '2026-12-01', 24, [10, 9, 8])], 2)?.sessions).toBe(4)
+    expect(detectStall(lift, [...stuck, session('1', '2026-12-01', 24, [8, 8, 7])], 2)?.sessions).toBe(3)
+  })
+
+  it('is nothing with fewer sessions, other kilos, the reps going up or a set missing', () => {
+    expect(detectStall(lift, stuck.slice(0, 2), 2)).toBeNull()
+    expect(detectStall(lift, [stuck[0], stuck[1], session('2', '2026-12-05', 22, [10, 10, 9])], 2)).toBeNull()
+    expect(detectStall(lift, [session('4', '2026-12-15', 24, [10, 9, 9]), stuck[1], stuck[2]], 2)).toBeNull()
+    expect(detectStall(lift, [session('4', '2026-12-15', 24, [9, 8]), stuck[1], stuck[2]], 2)).toBeNull()
+  })
+
+  it('leaves it to the card when the coach moved the load in between, and to "Pronto a salire" at the top', () => {
+    const planned = (e: SetLogEntry) => (e.runId === '2' ? 22 : 24)
+    expect(detectStall(lift, stuck, 2, planned)).toBeNull()
+    const top = [10, 10, 10]
+    expect(detectStall(lift, [session('4', '2026-12-15', 24, top), session('3', '2026-12-10', 24, top), session('2', '2026-12-05', 24, top)], 2)).toBeNull()
+  })
+
+  it('goes down one step when 10 % rounds back to the same kilos', () => {
+    const ten = stuck.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s!, kg: 10 })) }))
+    expect(detectStall(lift, ten, 5)?.lighter).toBe(5)
+    expect(detectStall(lift, ten, 1)?.lighter).toBe(9)
   })
 })

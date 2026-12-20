@@ -295,6 +295,7 @@ export default function ActiveWorkout() {
           },
           plannedKg: (entry) =>
             entry.programId === selectedProgram ? plannedKgFor(program, entry.track, entry.weekNumber) : undefined,
+          stallAdvice: !/scarico/i.test(findProgramWeek(program, week)?.theme ?? ''),
         }}
       />
       <SkipConfirmDialog

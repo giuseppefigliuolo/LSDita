@@ -31,6 +31,7 @@ import PtHomePlan from '../components/pt/PtHomePlan'
 import PtHomeNumbers from '../components/pt/PtHomeNumbers'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useModeWorkouts } from '../hooks/useModeWorkouts'
+import { useLiftsAsDone } from '../hooks/useLiftsAsDone'
 import { useToday } from '../hooks/useToday'
 import { computeStreak } from '../utils/streak'
 import { setsInWeek } from '../utils/setLog'
@@ -57,6 +58,7 @@ export default function Dashboard() {
   const programStartDate = useProgramStartDate(selectedProgram)
   const benchmarkResults = useBenchmarkStore((s) => s.results)
   const setLogEntries = useSetLogStore((s) => s.entries)
+  const lifts = useLiftsAsDone()
   const program = getProgram(selectedProgram)
   // Left open overnight (a Home-screen app in the background), Home moves to
   // the new day: the week, and the session "Allenati" opens, follow the clock
@@ -193,7 +195,7 @@ export default function Dashboard() {
             {day.label ?? `S${index + 1}`}
           </span>
           <span className="shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-line bg-surface px-2 py-0.5 font-mono text-[11px]">
-            {getDayDurationLabel(day)}
+            {getDayDurationLabel(day, lifts)}
           </span>
         </div>
         <div className="relative flex items-end gap-2">
@@ -287,7 +289,7 @@ export default function Dashboard() {
         </p>
         {status === 'partial' && <StatusBadge status={status} />}
         <span className="relative shrink-0 whitespace-nowrap font-mono text-[11px] text-brown">
-          {getDayDurationLabel(day)}
+          {getDayDurationLabel(day, lifts)}
         </span>
         <AnimatePresence>
           {done && (

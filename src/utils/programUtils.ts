@@ -6,7 +6,7 @@ import {
   parseLocalDate,
   toLocalISODate
 } from './dateUtils'
-import { estimateSessionSeconds, formatDurationEstimate } from './sessionDuration'
+import { estimateSessionSeconds, formatDurationEstimate, type LiftsAsDone } from './sessionDuration'
 
 /** Week to show: manual override, else computed from the program's fixed start or the user's start date */
 export function getActiveWeekNumber(
@@ -126,10 +126,11 @@ export function getWeekDateRange(program: TrainingProgram, weekNumber: number): 
 
 /**
  * The day's own `durationLabel` ("2–2,5 h", a session with a guide) or,
- * failing that, how long its exercises take in the runner ("~55′")
+ * failing that, how long its exercises take in the runner ("~55′"), with
+ * the lifts as you do them when `lifts` is given
  */
-export function getDayDurationLabel(day: TrainingDay): string {
-  return day.durationLabel ?? formatDurationEstimate(estimateSessionSeconds(day.exercises))
+export function getDayDurationLabel(day: TrainingDay, lifts?: LiftsAsDone): string {
+  return day.durationLabel ?? formatDurationEstimate(estimateSessionSeconds(day.exercises, lifts))
 }
 
 export function getWorkoutForDay(program: TrainingProgram, weekNumber: number, dayOfWeek: string): TrainingDay | null {

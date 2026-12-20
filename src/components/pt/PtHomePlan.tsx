@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { TrainingDay } from '../../types'
 import type { DayStatus } from '../../utils/dayStatus'
 import { getDayDurationLabel } from '../../utils/programUtils'
+import { useLiftsAsDone } from '../../hooks/useLiftsAsDone'
 import { getJumpsetPartner } from '../../utils/jumpset'
 import Button from '../ui/Button'
 import DoneStamp from '../ui/DoneStamp'
@@ -180,6 +181,7 @@ function NextSession({
 }) {
   const steps = scaletta(day)
   const letter = dayLetter(day, index)
+  const lifts = useLiftsAsDone()
 
   return (
     <section
@@ -198,7 +200,7 @@ function NextSession({
           <p className={EYEBROW}>{resume ? 'Da finire' : 'Oggi tocca a'}</p>
           <h2 className="font-poster text-[23px] leading-[1.1] text-balance narrow:text-[20px]">{day.title}</h2>
           <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
-            {day.exercises.length} esercizi · <span className="whitespace-nowrap">{getDayDurationLabel(day)}</span>
+            {day.exercises.length} esercizi · <span className="whitespace-nowrap">{getDayDurationLabel(day, lifts)}</span>
           </p>
         </div>
       </div>

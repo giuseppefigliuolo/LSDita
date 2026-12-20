@@ -17,6 +17,7 @@ import {
   loggedSets,
   repsGoal,
   setLogEntryId,
+  detectStall,
   suggestSet,
   recordHistory,
   recordsOpen,
@@ -104,6 +105,8 @@ interface WorkoutRunnerProps {
      * kilos start from last time unless the coach changed them since
      */
     plannedKg?: (entry: SetLogEntry) => number | undefined
+    /** False in a deload week: staying at the same kilos is the point, no "Fermo da 3 volte" */
+    stallAdvice?: boolean
   }
 }
 
@@ -550,6 +553,16 @@ export default function WorkoutRunner({
         key={exercise.id}
         warmups={warmups}
         startKg={startKgRows}
+        stall={
+          exercise.track && setLog && setLog.stallAdvice !== false && liftedInKg(exercise)
+            ? detectStall(
+                exercise,
+                historyOf(exercise),
+                kgSteps?.[exercise.track] ?? exercise.kgStep ?? DEFAULT_KG_STEP,
+                setLog.plannedKg,
+              )
+            : null
+        }
         lastTime={historyOf(exercise)[0]}
         jumpsetWith={jumpsetPartner != null ? exercises[jumpsetPartner] : undefined}
         jumpsetRest={

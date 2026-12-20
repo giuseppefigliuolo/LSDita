@@ -501,3 +501,55 @@ test.describe('on a 320×568 phone', () => {
     expect(reps.y + reps.height, 'the reps clear of the kilos').toBeLessThan((await load(page).boundingBox())!.y)
   })
 })
+
+/** Lead's lateral raises logged three times at 8 kg, the reps not going up */
+async function stuckRaises(page: Page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('LSDita-set-log')) return
+    const at = (runId: string, date: string, reps: number[]) => ({
+      id: `lead_autumn_2026-alzate-laterali-con-manubri:${runId}`,
+      track: 'lead_autumn_2026-alzate-laterali-con-manubri',
+      exerciseName: 'Alzate laterali con manubri',
+      programId: 'lead_autumn_2026',
+      weekNumber: 1,
+      date,
+      runId,
+      sets: reps.map((r) => ({ kg: 8, reps: r })),
+    })
+    localStorage.setItem(
+      'LSDita-set-log',
+      JSON.stringify({
+        state: { entries: [at('1', '2026-12-01', [12, 11, 10]), at('2', '2026-12-05', [12, 11, 11]), at('3', '2026-12-09', [12, 10, 10])] },
+        version: 0,
+      }),
+    )
+  })
+}
+
+async function toRaises(page: Page, week: number) {
+  await page.goto(`#/workout/${week}/casa-a/active`)
+  await page.getByRole('button', { name: 'Salta', exact: true }).click()
+  await page.getByRole('button', { name: 'Salta', exact: true }).last().click()
+  await expect(page.getByRole('heading', { name: 'Alzate laterali con manubri' })).toBeVisible()
+}
+
+test('a lift stuck at the same kilos three times: "Fermo da 3 volte" and a way to get going again', async ({ page }) => {
+  await stuckRaises(page)
+  await toRaises(page, 1)
+  const stall = page.getByTestId('stall')
+  await expect(stall).toContainText('Fermo da 3 volte')
+  await expect(stall).toContainText('Sempre 8 kg, e le ripetizioni non salgono. Prova a scendere a 6 kg e a risalire')
+  // Last time and its warm-up still there: only a hint, nothing changes by itself
+  await expect(page.getByTestId('last-time')).toContainText('8 kg × 12 · 10 · 10')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
+  await page.getByRole('button', { name: 'Vai subito' }).click()
+  await expect(kg(page)).toHaveValue('8')
+})
+
+test('in a deload week staying at the same kilos is the point: no "Fermo"', async ({ page }) => {
+  await stuckRaises(page)
+  await toRaises(page, 5)
+  await expect(page.getByTestId('last-time')).toBeVisible()
+  await expect(page.getByTestId('stall')).toHaveCount(0)
+})

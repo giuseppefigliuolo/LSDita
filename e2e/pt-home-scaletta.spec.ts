@@ -44,7 +44,8 @@ test('the coach at the top, the session as a scaletta, the week, three numbers',
   await expect(next).toContainText('Oggi tocca a')
   await expect(next.getByRole('heading', { name: 'Dorso, spalle e braccia' })).toBeVisible()
   // The duration is worked out from the exercises, as the runner leads them
-  await expect(next).toContainText('7 esercizi · ~55′')
+  // (the figure itself: e2e/session-duration.spec.ts)
+  await expect(next).toContainText(/7 esercizi · ~\d+′/)
   // The duration moved into that line, the jumpsets into the list
   await expect(next).not.toContainText('3 jumpset')
 

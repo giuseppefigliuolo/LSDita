@@ -6,7 +6,7 @@ import travelProgram from '../data/training-program-travel.json'
 import hypertrophyProgram from '../data/training-program-hypertrophy.json'
 import girlProgram from '../data/training-program-girlfriend.json'
 import margheritaProgram from '../data/training-program-margherita.json'
-import { getDayRuns, getDayStatus, isRunOfDay } from './dayStatus'
+import { getDayRuns, getDayStatus, isRunOfDay, lastFullRun } from './dayStatus'
 
 const TODAY = '2026-11-10'
 
@@ -135,5 +135,26 @@ describe('day keys', () => {
       const keys = week.days.map((d) => d.dayOfWeek)
       expect(new Set(keys).size, `week ${week.weekNumber}`).toBe(keys.length)
     }
+  })
+})
+
+describe('lastFullRun', () => {
+  const lead = (w: CompletedWorkout) => ({ ...w, programId: 'lead_autumn_2026' as const })
+
+  it('is the latest run of the session done to the end with the timer, in any week', () => {
+    const older = lead(run(5, 'monday', '2026-11-02', { startedAt: 1, durationSeconds: 1500 }))
+    const newer = lead(run(7, 'monday', '2026-11-16', { startedAt: 2, durationSeconds: 1300, completedAt: '2026-11-16T12:30:00.000Z' }))
+    expect(lastFullRun([newer, older], monday, 'lead_autumn_2026')).toBe(newer)
+  })
+
+  it('leaves out interrupted runs, runs with an exercise skipped, runs marked by hand and other programs', () => {
+    const runs = [
+      lead(run(7, 'monday', '2026-11-16', { startedAt: 1, partial: true })),
+      lead(run(7, 'monday', '2026-11-17', { startedAt: 2, skippedExercises: ['hang'] })),
+      lead(run(7, 'monday', '2026-11-18', { durationSeconds: 0 })),
+      { ...run(7, 'monday', '2026-11-19', { startedAt: 3 }), programId: 'home' as const },
+      lead(run(7, 'casa-a', '2026-11-20', { startedAt: 4 })),
+    ]
+    expect(lastFullRun(runs, monday, 'lead_autumn_2026')).toBeUndefined()
   })
 })

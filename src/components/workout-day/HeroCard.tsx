@@ -23,6 +23,7 @@ export default function HeroCard({
   description,
   exerciseCount,
   durationLabel,
+  lastDuration,
   intensity
 }: {
   typeLabel: string
@@ -31,6 +32,8 @@ export default function HeroCard({
   /** null hides the chip (sessions that are mostly read, not timed) */
   exerciseCount: number | null
   durationLabel: string
+  /** How long the session took the last time it was done to the end: "48′" */
+  lastDuration?: string
   intensity?: DayIntensity
 }) {
   return (
@@ -56,6 +59,11 @@ export default function HeroCard({
         <div className="relative flex flex-wrap gap-2">
           {exerciseCount != null && <PosterPill>{exerciseCount} esercizi</PosterPill>}
           <PosterPill>{durationLabel}</PosterPill>
+          {lastDuration && (
+            <span data-testid="last-duration">
+              <PosterPill>l&apos;ultima volta {lastDuration}</PosterPill>
+            </span>
+          )}
           {intensity && <PosterPill>{intensityLabels[intensity]}</PosterPill>}
         </div>
       </div>
