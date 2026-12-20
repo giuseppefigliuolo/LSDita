@@ -39,6 +39,7 @@ import {
 import type { RecordEvent } from '../utils/setLog'
 import { newHangRecords, type HangRecord } from '../utils/hangLoad'
 import type { WorkoutNote } from '../types'
+import { formatDurationEstimate } from '../utils/sessionDuration'
 
 /** A record the save brings, celebrated one after the other: a lift's set or a hangboard grip */
 type Party =
@@ -245,7 +246,7 @@ export default function ManualLogPage() {
           })}
           {anyDone && (
             <p className="text-center font-mono text-[11px] uppercase tracking-[0.08em] text-brown" data-testid="log-estimate">
-              Stima: ~{Math.max(1, Math.round(estimate.duration / 60))} min di sessione
+              Stima: {formatDurationEstimate(estimate.duration)} di sessione
               {estimate.hang > 0 ? ` · ${formatPrimes(estimate.hang)} appeso` : ''}
             </p>
           )}

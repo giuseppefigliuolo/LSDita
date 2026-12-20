@@ -53,8 +53,8 @@ export function getDayStatus(
 /**
  * The latest run of the day's session (its key, in any week of the program)
  * done to the end with the timer, to set its time beside the estimate: not
- * an interrupted one, nor one with an exercise skipped, nor one written by
- * hand (it has no time)
+ * an interrupted one, nor one with an exercise skipped, nor one written or
+ * corrected by hand (its time is an estimate, or none)
  */
 export function lastFullRun(
   workouts: readonly CompletedWorkout[],
@@ -68,6 +68,7 @@ export function lastFullRun(
         w.dayType === day.type &&
         w.id.startsWith(`${w.weekNumber}-${day.dayOfWeek}-${w.date}-`) &&
         w.durationSeconds > 0 &&
+        !w.manual &&
         !w.partial &&
         w.skippedExercises.length === 0,
     )

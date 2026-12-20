@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 const DAY = {
   dayOfWeek: 'monday',
@@ -50,22 +50,10 @@ const NOTES = [
 ]
 
 async function seed(page: Page, notes = NOTES) {
-  await page.addInitScript(
-    ({ day, notes }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({
-          state: { selectedProgram: 'lead_autumn_2026', countdownDuration: 3, dayOverrides: { 'lead_autumn_2026:2:monday': day } },
-          version: 0,
-        }),
-      )
-      localStorage.setItem(
-        'LSDita-workout-store',
-        JSON.stringify({ state: { programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: notes }, version: 0 }),
-      )
-    },
-    { day: DAY, notes },
+  await seedStorage(
+    page,
+    { selectedProgram: 'lead_autumn_2026', countdownDuration: 3, dayOverrides: { 'lead_autumn_2026:2:monday': DAY } },
+    { 'LSDita-workout-store': { state: { programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: notes }, version: 0 } },
   )
 }
 

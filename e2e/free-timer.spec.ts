@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 declare global {
   interface Window {
@@ -68,11 +68,7 @@ test('the screen stays on while the free timer runs, and is let go on stop', asy
 
 test('a one-rep run goes to the end and lets the screen sleep', async ({ page }) => {
   await stubWakeLock(page)
-  await page.addInitScript(() => {
-    if (!localStorage.getItem('LSDita-settings')) {
-      localStorage.setItem('LSDita-settings', JSON.stringify({ state: { countdownDuration: 0 }, version: 0 }))
-    }
-  })
+  await seedStorage(page, { countdownDuration: 0 })
   await page.goto('#/timer')
 
   // A single 7″ rep (the reps editor steps exactly; the seconds ruler scrolls)

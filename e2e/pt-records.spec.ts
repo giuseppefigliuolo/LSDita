@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * "Nuovo record!" in PT mode: the set reads with its unit ("10kg×14", not
@@ -13,31 +13,23 @@ const TODAY = '2026-12-09T18:00:00'
 /** Weighted pull-ups logged at 10 kg × 10 on `dates`, then today's first set at 10 kg × 14 */
 async function beatLastTime(page: Page, dates: string[]) {
   await page.clock.install({ time: new Date(TODAY) })
-  await page.addInitScript((dates) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-    )
-    localStorage.setItem(
-      'LSDita-set-log',
-      JSON.stringify({
-        state: {
-          entries: dates.map((date, i) => ({
-            id: `gc-trazioni:${i + 1}`,
-            track: 'gc-trazioni',
-            exerciseName: 'Trazioni zavorrate',
-            programId: 'chiurazzi_ottobre',
-            weekNumber: i + 1,
-            date,
-            runId: String(i + 1),
-            sets: [{ kg: 10, reps: 10 }],
-          })),
-        },
-        version: 0,
-      }),
-    )
-  }, dates)
+  await seedStorage(page, PT_SETTINGS, {
+    'LSDita-set-log': {
+      state: {
+        entries: dates.map((date, i) => ({
+          id: `gc-trazioni:${i + 1}`,
+          track: 'gc-trazioni',
+          exerciseName: 'Trazioni zavorrate',
+          programId: 'chiurazzi_ottobre',
+          weekNumber: i + 1,
+          date,
+          runId: String(i + 1),
+          sets: [{ kg: 10, reps: 10 }],
+        })),
+      },
+      version: 0,
+    },
+  })
   await page.goto('#/workout/1/a/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await expect(page.getByRole('textbox', { name: 'Chili' })).toHaveValue('10')

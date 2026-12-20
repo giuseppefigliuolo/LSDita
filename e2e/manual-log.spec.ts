@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * "Registra a mano": a session done without the phone, written down after
@@ -19,22 +19,12 @@ type Seed = {
 
 async function seed(page: Page, { time, settings, startDates = {}, setLog = [], benchmarks, completedWorkouts = [] }: Seed) {
   await page.clock.install({ time: new Date(time) })
-  await page.addInitScript(
-    ({ settings, startDates, setLog, benchmarks, completedWorkouts }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem('LSDita-settings', JSON.stringify({ state: settings, version: 0 }))
-      localStorage.setItem(
-        'LSDita-workout-store',
-        JSON.stringify({ state: { programStartDates: startDates, completedWorkouts, notes: [], exerciseNotes: [] }, version: 1 }),
-      )
-      localStorage.setItem('LSDita-set-log', JSON.stringify({ state: { entries: setLog, kgSteps: {} }, version: 0 }))
-      if (benchmarks) localStorage.setItem('LSDita-benchmarks', JSON.stringify({ state: benchmarks, version: 0 }))
-    },
-    { settings, startDates, setLog, benchmarks, completedWorkouts },
-  )
+  await seedStorage(page, settings, {
+    'LSDita-workout-store': { state: { programStartDates: startDates, completedWorkouts, notes: [], exerciseNotes: [] }, version: 1 },
+    'LSDita-set-log': { state: { entries: setLog, kgSteps: {} }, version: 0 },
+    ...(benchmarks ? { 'LSDita-benchmarks': { state: benchmarks, version: 0 } } : {}),
+  })
 }
-
-const PT = { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }
 
 type StoredWorkout = { id: string; date: string; weekNumber: number; manual?: boolean; feeling?: number; skippedExercises: string[]; exercises?: { exerciseId: string; setsDone: number; load?: { total: number; planned?: number } }[] }
 type StoredEntry = { track: string; date: string; weekNumber: number; runId: string; sets: { kg: number; reps: number }[] }
@@ -47,7 +37,7 @@ const entries = (page: Page) =>
 const card = (page: Page, name: string) => page.getByTestId('manual-exercise').filter({ has: page.getByRole('heading', { name, exact: true }) })
 
 test("the same evening: today's gym session written down, set 1 carries to the sets after it", async ({ page }) => {
-  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-12-07' } })
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-12-07' } })
   await page.goto('#/workout/1/a')
 
   const link = page.getByTestId('manual-log-link')
@@ -104,7 +94,7 @@ test("the same evening: today's gym session written down, set 1 carries to the s
 })
 
 test('a session corrected: it opens as saved, moves to another day, and can be taken out', async ({ page }) => {
-  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-12-07' } })
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-12-07' } })
   await page.goto('#/workout/1/a/log')
   await card(page, 'Spinte con manubri').getByRole('button', { name: /^Serie 2/ }).click()
   await card(page, 'Spinte con manubri').getByRole('textbox', { name: 'Chili' }).fill('26')
@@ -144,7 +134,7 @@ test('a session corrected: it opens as saved, moves to another day, and can be t
 
 test("a week gone by from Home's arrows: its sessions, written down on its last day, back to it after", async ({ page }) => {
   // Started on 26 Nov: on 10 Dec it's week 3
-  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-11-26' } })
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-11-26' } })
   await page.goto('#/')
   await expect(page.getByRole('button', { name: 'Settimana successiva' })).toBeDisabled()
   await page.getByRole('button', { name: 'Settimana precedente' }).click()
@@ -189,7 +179,7 @@ test('a record in a session written down is celebrated', async ({ page }) => {
     runId: String(i + 1),
     sets: [{ kg: 10, reps: 8 }],
   }))
-  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-12-07' }, setLog: history })
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-12-07' }, setLog: history })
   await page.goto('#/workout/1/a/log')
   const pulls = card(page, 'Trazioni zavorrate')
   await pulls.getByRole('button', { name: /^Serie 1/ }).click()
@@ -255,7 +245,7 @@ test('the 50th session written down gets the milestone stamp, a correction does 
     completedAt: '2026-11-01T12:00:00.000Z', durationSeconds: 900, exercisesCompleted: 1,
     exercisesTotal: 1, skippedExercises: [], partial: false,
   }))
-  await seed(page, { time: '2026-12-10T21:00:00', settings: PT, startDates: { chiurazzi_ottobre: '2026-12-07' }, completedWorkouts: old })
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-12-07' }, completedWorkouts: old })
   await page.goto('#/workout/1/a/log')
   await page.getByRole('button', { name: '✓ Salva la sessione' }).click()
 

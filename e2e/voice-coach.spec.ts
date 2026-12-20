@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 /**
  * What the voice coach says, read from the silent speech stub (e2e/fixtures.ts):
@@ -50,16 +50,11 @@ const spoken = (page: Page) => page.evaluate(() => window.__spokenTexts ?? [])
 test('calls the last rep and set, says how long the rest is, then announces the next exercise', async ({ page }) => {
   test.setTimeout(45_000)
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.addInitScript((day) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({
-        state: { selectedProgram: 'lead_autumn_2026', countdownDuration: 0, dayOverrides: { 'lead_autumn_2026:2:monday': day } },
-        version: 0,
-      }),
-    )
-  }, SHORT_DAY)
+  await seedStorage(page, {
+    selectedProgram: 'lead_autumn_2026',
+    countdownDuration: 0,
+    dayOverrides: { 'lead_autumn_2026:2:monday': SHORT_DAY },
+  })
   await page.goto('#/workout/2/monday/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
 

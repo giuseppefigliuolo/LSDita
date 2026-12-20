@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 import { betaUser, mockProject, seedSession, USER } from './cloudMock'
 
 /**
@@ -64,13 +64,7 @@ async function open(page: Page, phone: Phone, path: string, { pt = false } = {})
     { insets: { top: phone.top, bottom: phone.bottom, left: 0, right: 0 } },
   )
   if (pt) {
-    await page.addInitScript(() => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-      )
-    })
+    await seedStorage(page, PT_SETTINGS)
   }
   await page.goto(path)
   // The override really reached the page: otherwise every check below passes for nothing
@@ -475,13 +469,7 @@ const ONE_SET_DAY = {
 for (const phone of PHONES) {
   test.describe(`${phone.name}: spacing on every screen with bars`, () => {
     test('session: day plan, preview, exercise, end of the session', async ({ page }) => {
-      await page.addInitScript((day) => {
-        if (localStorage.getItem('LSDita-settings')) return
-        localStorage.setItem(
-          'LSDita-settings',
-          JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:11:monday': day } }, version: 0 }),
-        )
-      }, ONE_SET_DAY)
+      await seedStorage(page, { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:11:monday': ONE_SET_DAY } })
       await openOn(page, phone, '#/workout/11/monday')
       const go = page.getByRole('button', { name: /^▶/ })
       await settled(go)
@@ -578,14 +566,13 @@ for (const phone of PHONES) {
 
     test('guided load test', async ({ page }) => {
       await page.clock.install({ time: new Date('2026-11-16T10:00:00+01:00') })
-      await page.addInitScript(() => {
-        if (localStorage.getItem('LSDita-settings')) return
-        localStorage.setItem('LSDita-settings', JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 }))
-        localStorage.setItem(
-          'LSDita-benchmarks',
-          JSON.stringify({ state: { results: { lead_autumn_2026: { w0: { cr_half_crimp: '55' } } }, bodyweightKg: null }, version: 0 }),
-        )
-      })
+      await seedStorage(
+        page,
+        { selectedProgram: 'lead_autumn_2026' },
+        {
+          'LSDita-benchmarks': { state: { results: { lead_autumn_2026: { w0: { cr_half_crimp: '55' } } }, bodyweightKg: null }, version: 0 },
+        },
+      )
       await openOn(page, phone, '#/tests')
       await page.getByRole('button', { name: /Settimana 0/ }).click()
       await page.getByRole('button', { name: 'Fai il test guidato' }).first().click()

@@ -1,4 +1,5 @@
 import type { Exercise } from '../types'
+import { formatRestPrimes } from './dateUtils'
 
 /**
  * Jumpset: two exercises next to each other with the same `jumpset` key are
@@ -79,14 +80,6 @@ export function getNextJumpsetStep(
   return null
 }
 
-/** A rest the climber's way: "1′", "3′30″", "45″" */
-function restText(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  if (m === 0) return `${s}″`
-  return s === 0 ? `${m}′` : `${m}′${s}″`
-}
-
 /**
  * The rests of a jumpset as the runner keeps them, from the first exercise
  * to the second and after the pair: "1′ di recupero tra i due esercizi e 2′
@@ -99,8 +92,8 @@ export function jumpsetRestText(
   const between = Math.min(JUMPSET_REST, first.restBetweenSets)
   const after = second.restBetweenSets
   return [
-    between > 0 ? `${restText(between)} di recupero tra i due esercizi` : 'nessun recupero tra i due esercizi',
-    after > 0 ? `${restText(after)} dopo la coppia` : 'nessuno dopo la coppia',
+    between > 0 ? `${formatRestPrimes(between)} di recupero tra i due esercizi` : 'nessun recupero tra i due esercizi',
+    after > 0 ? `${formatRestPrimes(after)} dopo la coppia` : 'nessuno dopo la coppia',
   ].join(' e ')
 }
 

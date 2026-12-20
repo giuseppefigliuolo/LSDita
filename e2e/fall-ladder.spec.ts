@@ -1,21 +1,17 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 type Seed = { falls?: unknown[]; results?: Record<string, Record<string, string>> }
 
 /** The lead program on a fixed day, with falls and test results already saved */
 async function open(page: Page, path: string, time: string, { falls = [], results = {} }: Seed = {}) {
-  await page.addInitScript(
-    ({ falls, results }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem('LSDita-settings', JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 }))
-      localStorage.setItem('LSDita-falls', JSON.stringify({ state: { sessions: falls }, version: 0 }))
-      localStorage.setItem(
-        'LSDita-benchmarks',
-        JSON.stringify({ state: { results: { lead_autumn_2026: results }, bodyweightKg: null }, version: 0 }),
-      )
+  await seedStorage(
+    page,
+    { selectedProgram: 'lead_autumn_2026' },
+    {
+      'LSDita-falls': { state: { sessions: falls }, version: 0 },
+      'LSDita-benchmarks': { state: { results: { lead_autumn_2026: results }, bodyweightKg: null }, version: 0 },
     },
-    { falls, results },
   )
   await page.clock.install({ time: new Date(time) })
   await page.goto(path)

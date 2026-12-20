@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { clockSeconds, expect, test } from './fixtures'
+import { clockSeconds, expect, seedStorage, test } from './fixtures'
 
 // The runner on a 320×568 phone (iPhone SE, 1st gen): nothing scrolls sideways,
 // every button is whole, at least 44px and takes the tap itself.
@@ -119,13 +119,7 @@ test(`a one-sided exercise with ten sets and "+30″" fits ${W}×${H}`, async ({
     .find((e: { name: string }) => e.name.startsWith('Semi-arcuata 4 dita'))
   // A 3-digit rest between reps, so the seconds and "+30″" share the row at their widest
   const day = { ...monday, exercises: [{ ...sided, restBetweenReps: 120 }] }
-  await page.addInitScript((day) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { dayOverrides: { 'lead_autumn_2026:2:monday': day } }, version: 0 }),
-    )
-  }, day)
+  await seedStorage(page, { dayOverrides: { 'lead_autumn_2026:2:monday': day } })
   await page.goto('#/workout/2/monday/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await page.getByRole('button', { name: 'Salta timer' }).click()

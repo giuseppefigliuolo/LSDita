@@ -10,6 +10,7 @@ import { fireConfetti } from '../../utils/confetti'
 import { getGoCue, getRepRestCue, getSetStartCue } from '../../utils/sides'
 import { describeNextExercise, describeSetRest, describeWorkoutComplete } from '../../utils/voiceCues'
 import { recordExercise } from '../../utils/lastTime'
+import { COMPLETE_SECONDS } from '../../utils/sessionDuration'
 import { canAdjustLoad, MAX_HANG_ADJUST, roundAdjust, withLoadAdjust } from '../../utils/hangLoad'
 import {
   getIndexAfter,
@@ -327,7 +328,7 @@ export function useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd 
         setCurrentSet(1)
         setCurrentRep(1)
         setPhase('preview')
-      }, 5000)
+      }, COMPLETE_SECONDS * 1000)
     } else {
       finishWorkout()
     }

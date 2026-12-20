@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 /**
  * Middle of the hourglass seconds: must not move when the load tag changes
@@ -64,13 +64,7 @@ test('the rest between reps fits the caption and the tag at 375×667', async ({ 
   const day = program.weeks.find((w: { weekNumber: number }) => w.weekNumber === 2)
     .days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'monday')
   day.exercises[0] = { ...day.exercises[0], repsPerSet: 3, restBetweenReps: 10 }
-  await page.addInitScript((day) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { dayOverrides: { 'lead_autumn_2026:2:monday': day } }, version: 0 }),
-    )
-  }, day)
+  await seedStorage(page, { dayOverrides: { 'lead_autumn_2026:2:monday': day } })
   await page.goto('#/workout/2/monday/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await page.getByLabel('Salta timer').click()

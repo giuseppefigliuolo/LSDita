@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import type { TrainingProgram } from '../src/types'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * The coach's Home: the logo and name at the top, the session of the day as a
@@ -15,20 +15,16 @@ const CARD: TrainingProgram = JSON.parse(
 
 async function pt(page: Page, settings: Record<string, unknown> = {}) {
   await page.clock.install({ time: new Date('2026-12-10T18:00:00') })
-  await page.addInitScript((settings) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre', ...settings }, version: 0 }),
-    )
-    localStorage.setItem(
-      'LSDita-workout-store',
-      JSON.stringify({
+  await seedStorage(
+    page,
+    { ...PT_SETTINGS, ...settings },
+    {
+      'LSDita-workout-store': {
         state: { programStartDates: { chiurazzi_ottobre: '2026-12-10' }, completedWorkouts: [], notes: [], exerciseNotes: [] },
         version: 1,
-      }),
-    )
-  }, settings)
+      },
+    },
+  )
 }
 
 test('the coach at the top, the session as a scaletta, the week, three numbers', async ({ page }) => {
