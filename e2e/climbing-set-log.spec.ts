@@ -56,6 +56,55 @@ test('a Lead lift logs kilos and reps, and the next set starts from them', async
   expect(wrist).toMatchObject({ programId: 'lead_autumn_2026', weekNumber: 1, sets: [{ kg: 6, reps: 11 }] })
 })
 
+test('last time with no kilos reads as reps, never "0 kg"', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('LSDita-set-log')) return
+    localStorage.setItem(
+      'LSDita-set-log',
+      JSON.stringify({
+        state: {
+          entries: [
+            {
+              id: 'lead_autumn_2026-piegamenti-con-piedi-rialzati:1',
+              track: 'lead_autumn_2026-piegamenti-con-piedi-rialzati',
+              exerciseName: 'Piegamenti con piedi rialzati',
+              programId: 'lead_autumn_2026',
+              weekNumber: 1,
+              date: '2026-12-10',
+              runId: '1',
+              sets: [
+                { kg: 0, reps: 12 },
+                { kg: 0, reps: 12 },
+                { kg: 0, reps: 10 },
+              ],
+            },
+          ],
+        },
+        version: 0,
+      }),
+    )
+  })
+  await page.goto('#/workout/1/casa-a')
+  await expect(page.getByText('Volta scorsa: 12 · 12 · 10 ripetizioni')).toBeVisible()
+  await expect(page.getByText(/0 kg/)).toHaveCount(0)
+
+  await page.goto('#/workout/1/casa-a/active')
+  await expect(page.getByTestId('last-time')).toContainText('12 · 12 · 10 ripetizioni')
+  await expect(page.getByText(/0 kg/)).toHaveCount(0)
+})
+
+test('each exercise of the session keeps its own colour', async ({ page }) => {
+  await page.goto('#/workout/1/casa-a/active')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(page.getByTestId('set-stage')).toHaveAttribute('data-color', 'peach')
+
+  await page.getByRole('button', { name: 'Serie non fatta' }).click()
+  await page.getByRole('button', { name: "Tutto l'esercizio" }).click()
+  await expect(page.getByRole('heading', { name: 'Alzate laterali con manubri' })).toBeVisible()
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(page.getByTestId('set-stage')).toHaveAttribute('data-color', 'mint')
+})
+
 test("Progressi → Carichi lists the climbing program's lifts, not the gym's", async ({ page }) => {
   await seed(page)
   await page.addInitScript(() => {

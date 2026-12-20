@@ -36,6 +36,8 @@ test('a rest of a minute or more counts down in minutes by default', async ({ pa
   const timer = page.getByRole('timer')
   await expect(timer).toHaveText(/^1:[0-3]\d$/)
   await expect(timer).toHaveAttribute('aria-label', /^Recupero, 1 minuto( e \d+ second[io])? rimanenti$/)
+  await page.evaluate(() => document.fonts.ready)
+  expect(await timer.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Chivo Mono/)
 })
 
 test('Impostazioni › Timer "Recuperi in: Secondi" puts the rests back in seconds', async ({ page }) => {

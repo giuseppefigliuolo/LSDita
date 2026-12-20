@@ -62,6 +62,17 @@ describe('formatSets', () => {
   it('shows a dash with nothing logged', () => {
     expect(formatSets([null])).toBe('—')
   })
+
+  it('reads sets with no kilos as reps, never "0 kg"', () => {
+    expect(formatSets([{ kg: 0, reps: 12 }, { kg: 0, reps: 12 }, { kg: 0, reps: 10 }], { equipment: 'dumbbells' })).toBe(
+      '12 · 12 · 10 ripetizioni',
+    )
+    expect(formatSets([{ kg: 0, reps: 1 }], { equipment: 'bodyweight' })).toBe('1 ripetizione')
+  })
+
+  it('keeps bodyweight pull-ups as corpo libero, not as reps alone', () => {
+    expect(formatSets([{ kg: 0, reps: 8 }, { kg: 0, reps: 8 }], { equipment: 'pull_up_bar' })).toBe('corpo libero × 8 · 8')
+  })
 })
 
 describe('getTrackHistory', () => {
