@@ -369,6 +369,49 @@ test('after the pull-ups the lat machine is already warm: no warm-up, unless swi
   await expect(warmupSegments(page)).toHaveCount(0)
 })
 
+test('lateral raises still warm up after raised-feet push-ups', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('LSDita-settings')) return
+    localStorage.setItem(
+      'LSDita-settings',
+      JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 }),
+    )
+    localStorage.setItem(
+      'LSDita-set-log',
+      JSON.stringify({
+        state: {
+          entries: [
+            {
+              id: 'lead_autumn_2026-alzate-laterali-con-manubri:1',
+              track: 'lead_autumn_2026-alzate-laterali-con-manubri',
+              exerciseName: 'Alzate laterali con manubri',
+              programId: 'lead_autumn_2026',
+              weekNumber: 1,
+              date: '2026-12-10',
+              runId: '1',
+              sets: [{ kg: 8, reps: 12 }],
+            },
+          ],
+        },
+        version: 0,
+      }),
+    )
+  })
+  await page.goto('#/workout/1/casa-a/active')
+  await expect(page.getByRole('heading', { name: 'Piegamenti con piedi rialzati' })).toBeVisible()
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole('button', { name: 'Serie fatta' }).click()
+    if (i < 2) await page.getByLabel('Salta timer').click()
+  }
+  await page.getByRole('button', { name: 'Passa al prossimo esercizio' }).click()
+  await expect(page.getByRole('heading', { name: 'Alzate laterali con manubri' })).toBeVisible()
+  const plan = page.getByTestId('warmup-plan')
+  await expect(plan).toContainText('4 kg × 10')
+  await expect(plan).not.toContainText('Già caldo')
+  await expect(plan.getByRole('switch', { name: 'Riscaldamento' })).toBeChecked()
+})
+
 test('a climbing program\'s weighted pull-ups warm up too', async ({ page }) => {
   const day = LEAD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'casa-b')
   const pullUps = day.exercises.find((e: { track?: string }) => e.track === 'lead_autumn_2026-trazioni-zavorrate')

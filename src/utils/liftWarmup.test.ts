@@ -242,6 +242,9 @@ describe('muscleGroup', () => {
     expect(g('Reverse Wrist Curl')).toBe('avambracci')
     expect(g('DB Seated Shoulder Press')).toBe('spalle')
     expect(g('Estensione tricipiti sopra la testa con manubrio a un braccio')).toBe('tricipiti')
+    expect(g('Piegamenti con piedi rialzati')).toBe('petto')
+    expect(g('Piegamenti a mani strette con piedi rialzati')).toBe('petto')
+    expect(g('Alzate laterali con manubri')).toBe('spalle')
   })
 })
 
@@ -257,6 +260,14 @@ describe('warmedUpBy', () => {
     expect(warmedUpBy(lift('gc-lat-machine'), [lift('gc-panca')])).toBeNull()
     expect(warmedUpBy(lift('gc-push-down'), [lift('gc-curl-lat')])).toBeNull()
     expect(warmedUpBy(lift('gc-lat-machine'), [])).toBeNull()
+  })
+
+  it('still warms up the lateral raises after raised-feet push-ups', () => {
+    const leadLifts = lifts(lead as unknown as TrainingProgram)
+    const push = leadLifts.get('lead_autumn_2026-piegamenti-con-piedi-rialzati')!
+    const raises = leadLifts.get('lead_autumn_2026-alzate-laterali-con-manubri')!
+    expect(muscleGroup(push)).toBe('petto')
+    expect(warmedUpBy(raises, [push])).toBeNull()
   })
 
   it('still warms up a heavier lift after a lighter one of the same group', () => {

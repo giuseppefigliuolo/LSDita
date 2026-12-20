@@ -90,4 +90,42 @@ test.describe('night theme', () => {
     })
     expect(colours).toMatchObject({ mustard: '#e9b425', red: '#e2572b', sand: '#e0cfa6', cream: '#f4e7c5', plum: '#3b1746' })
   })
+
+  test('on a night set the reps and the kilos stay readable', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('lsdita-theme', 'dark')
+      localStorage.setItem(
+        'LSDita-settings',
+        JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
+      )
+    })
+    await page.goto('#/workout/1/b/active')
+    await page.getByRole('button', { name: /^Inizia/ }).click()
+    await expect(page.getByRole('textbox', { name: 'Ripetizioni' })).toBeVisible()
+
+    const contrast = await page.evaluate(() => {
+      const parse = (value: string) => {
+        const m = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 0, 0]
+      }
+      const lum = ([r, g, b]: number[]) => {
+        const lin = [r, g, b].map((c) => {
+          const s = c / 255
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+      }
+      const ratio = (fg: string, bg: string) => {
+        const [a, b] = [lum(parse(fg)), lum(parse(bg))].sort((x, y) => y - x)
+        return (a + 0.05) / (b + 0.05)
+      }
+      const stage = document.querySelector('[data-testid=set-stage]')!
+      const bg = getComputedStyle(stage).backgroundColor
+      const repsColour = getComputedStyle(document.querySelector('input[aria-label="Ripetizioni"]')!).color
+      const kgColour = getComputedStyle(document.querySelector('input[aria-label="Chili"]')!).color
+      return { reps: ratio(repsColour, bg), kg: ratio(kgColour, bg), repsColour, kgColour, bg }
+    })
+    expect(contrast.reps, `reps ${contrast.repsColour} on ${contrast.bg}`).toBeGreaterThanOrEqual(4.5)
+    expect(contrast.kg, `kg ${contrast.kgColour} on ${contrast.bg}`).toBeGreaterThanOrEqual(4.5)
+  })
 })

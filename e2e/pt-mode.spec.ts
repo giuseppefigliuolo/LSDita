@@ -3,8 +3,8 @@ import { expect, test } from './fixtures'
 
 /**
  * PT mode: the gym app of the coach. Turning it on brands the app, drops the
- * logbook and picks the Scheda Ottobre; a jumpset goes A → B with no rest, then
- * rests once for the pair, and every set is logged as kg × reps.
+ * logbook and picks the Scheda Ottobre; a jumpset rests a minute from A to B,
+ * then the set rest after the pair, and every set is logged as kg × reps.
  */
 
 const setLog = (page: Page) =>
@@ -45,6 +45,11 @@ test('a jumpset rests a minute from A to B (skippable), the set rest after B, an
       JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
     )
   })
+  await page.goto('#/workout/1/a')
+  await expect(page.getByText("1' di recupero tra i due esercizi")).toBeVisible()
+  await expect(page.getByText("2' dopo la coppia")).toBeVisible()
+  await expect(page.getByText("2' di recupero dopo ognuna")).toHaveCount(0)
+
   await page.goto('#/workout/1/a/active')
 
   // Preview of the first exercise names its partner

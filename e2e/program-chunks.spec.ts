@@ -23,6 +23,13 @@ test('the service worker precaches every program chunk', () => {
   for (const name of CHUNKS) expect(sw, name).toContain(`"assets/${name}"`)
 })
 
+test('the service worker precaches the vendor chunks that stay across updates', () => {
+  const vendors = readdirSync(new URL('assets/', DIST)).filter((f) => /^vendor-(react|router|motion)-[\w-]+\.js$/.test(f))
+  expect(vendors).toHaveLength(3)
+  const sw = readFileSync(new URL('sw.js', DIST), 'utf8')
+  for (const name of vendors) expect(sw, name).toContain(`"assets/${name}"`)
+})
+
 test.describe('without a service worker', () => {
   // page.route can't see what a service worker answers
   test.use({ serviceWorkers: 'block' })

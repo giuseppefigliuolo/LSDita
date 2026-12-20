@@ -30,6 +30,21 @@ describe('Scheda Ottobre (Giovanni Chiurazzi PT)', () => {
     expect(pairs).toEqual([3, 0, 2])
   })
 
+  it('tells the jumpset rest the runner actually keeps: 1′ to the partner, 2′ after the pair', () => {
+    for (const week of plan.weeks) {
+      for (const day of week.days) {
+        const hasJumpset = day.exercises.some((e) => e.jumpset)
+        if (!hasJumpset) continue
+        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).toContain("1' di recupero tra i due esercizi")
+        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).toContain("2' dopo la coppia")
+        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).not.toContain("2' di recupero dopo ognuna")
+        for (const e of day.exercises.filter((x) => x.jumpset)) {
+          expect(e.restBetweenSets, e.name).toBe(120)
+        }
+      }
+    }
+  })
+
   it('logs every exercise, with the same track in every week, and draws each one', () => {
     for (const week of plan.weeks) {
       for (const ex of all(week.days.flatMap((d) => d.exercises))) {

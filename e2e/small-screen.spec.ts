@@ -152,3 +152,16 @@ test(`a one-sided exercise with ten sets and "+30″" fits ${W}×${H}`, async ({
   await page.getByRole('button', { name: 'Aggiungi 30 secondi di recupero' }).click()
   await expect.poll(async () => clockSeconds(await page.getByRole('timer').textContent())).toBeGreaterThanOrEqual(before + 28)
 })
+
+test(`the day subtitle reads in full at ${W}×${H}`, async ({ page }) => {
+  await page.setViewportSize({ width: W, height: H })
+  await page.goto('#/workout/11/monday')
+  const subtitle = page.getByText('Settimana 11', { exact: false })
+  await expect(subtitle).toContainText('Blocco 3 · Taper e test finale')
+  const clip = await subtitle.evaluate((el) => ({
+    overflow: el.scrollWidth - el.clientWidth,
+    wrap: getComputedStyle(el).whiteSpace,
+  }))
+  expect(clip.overflow, 'the subtitle is not cut').toBeLessThanOrEqual(1)
+  expect(clip.wrap).not.toBe('nowrap')
+})
