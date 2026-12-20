@@ -2,6 +2,7 @@ import type { BenchmarkResults } from '../store/useBenchmarkStore'
 import type { Climb, CompletedWorkout, TrainingProgram } from '../types'
 import { formatKg, getResult, parseNumber } from './benchmarks'
 import { maxGrade } from './climbGrades'
+import { formatHoursMinutes } from './dateUtils'
 import { progressTotals } from './history'
 
 /** Taps on "Picasass" that open the tour poster, and the time they must fit in */
@@ -33,11 +34,7 @@ export interface TourDate {
 
 /** "31h 20′", "45′" */
 export function formatTourHours(seconds: number): string {
-  const minutes = Math.floor(seconds / 60)
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `${m}′`
-  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}′`
+  return formatHoursMinutes(Math.floor(seconds / 60))
 }
 
 /** Highest Critical Force entered for any CR test of the program, in kg */

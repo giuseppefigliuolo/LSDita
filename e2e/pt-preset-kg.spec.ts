@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * The kilos a set starts from: what you lifted last time, not the card again.
@@ -11,38 +11,24 @@ import { expect, test } from './fixtures'
 
 async function lastWeek(page: Page, { trazioni, spinte }: { trazioni: number; spinte: number }) {
   await page.clock.install({ time: new Date('2026-12-10T18:00:00') })
-  await page.addInitScript(
-    ({ trazioni, spinte }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-      )
-      const entry = (track: string, exerciseName: string, kg: number) => ({
-        id: `${track}:1`,
-        track,
-        exerciseName,
-        programId: 'chiurazzi_ottobre',
-        weekNumber: 1,
-        date: '2026-12-03',
-        runId: '1',
-        sets: [{ kg, reps: 10 }, { kg, reps: 9 }, { kg, reps: 8 }],
-      })
-      localStorage.setItem(
-        'LSDita-set-log',
-        JSON.stringify({
-          state: {
-            entries: [
-              entry('gc-trazioni', 'Trazioni zavorrate', trazioni),
-              entry('gc-spinte', 'Spinte con manubri', spinte),
-            ],
-          },
-          version: 0,
-        }),
-      )
+  const entry = (track: string, exerciseName: string, kg: number) => ({
+    id: `${track}:1`,
+    track,
+    exerciseName,
+    programId: 'chiurazzi_ottobre',
+    weekNumber: 1,
+    date: '2026-12-03',
+    runId: '1',
+    sets: [{ kg, reps: 10 }, { kg, reps: 9 }, { kg, reps: 8 }],
+  })
+  await seedStorage(page, PT_SETTINGS, {
+    'LSDita-set-log': {
+      state: {
+        entries: [entry('gc-trazioni', 'Trazioni zavorrate', trazioni), entry('gc-spinte', 'Spinte con manubri', spinte)],
+      },
+      version: 0,
     },
-    { trazioni, spinte },
-  )
+  })
 }
 
 const kg = (page: Page) => page.getByRole('textbox', { name: 'Chili' })

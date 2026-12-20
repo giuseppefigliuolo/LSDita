@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 // From 24 to 26 December the end-of-session screen snows behind the
 // sunburst, in the background only, and the voice coach adds "Buon Natale,
@@ -33,16 +33,7 @@ const CLOSING = 'Allenamento completato! Grande lavoro!'
 
 async function finishSession(page: Page, isoTime: string, settings: Record<string, unknown> = {}) {
   await page.clock.install({ time: new Date(isoTime) })
-  await page.addInitScript(
-    ({ day, settings }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:11:monday': day }, ...settings }, version: 0 }),
-      )
-    },
-    { day: DAY, settings },
-  )
+  await seedStorage(page, { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:11:monday': DAY }, ...settings })
   await page.goto('#/workout/11/monday/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await page.getByLabel('Serie fatta').click()

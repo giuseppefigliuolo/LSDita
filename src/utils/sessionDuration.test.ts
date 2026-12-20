@@ -11,7 +11,7 @@ import {
   COMPLETE_SECONDS,
   estimateSessionSeconds,
   formatDurationEstimate,
-  formatMinutes,
+  formatTimeTaken,
   LOG_SECONDS,
   SETUP_SECONDS,
 } from './sessionDuration'
@@ -140,11 +140,11 @@ describe('the lifts as you do them', () => {
   })
 })
 
-describe('formatMinutes', () => {
+describe('formatTimeTaken', () => {
   it('says a time that went, to the minute', () => {
-    expect(formatMinutes(20)).toBe('1′')
-    expect(formatMinutes(48 * 60 + 20)).toBe('48′')
-    expect(formatMinutes(60 * 60)).toBe('1h')
-    expect(formatMinutes(72 * 60)).toBe('1h 12′')
+    expect(formatTimeTaken(20)).toBe('1′')
+    expect(formatTimeTaken(48 * 60 + 20)).toBe('48′')
+    expect(formatTimeTaken(60 * 60)).toBe('1h')
+    expect(formatTimeTaken(72 * 60)).toBe('1h 12′')
   })
 })

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { startDeployServer } from './deployServer'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 // Each built-in program is a chunk of its own: the app downloads only the one
 // in use, and the service worker precaches them all for offline switching.
@@ -41,10 +41,7 @@ test.describe('without a service worker', () => {
       if (name) fetched.push(name)
     })
 
-    await page.addInitScript(() => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem('LSDita-settings', JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 }))
-    })
+    await seedStorage(page, { selectedProgram: 'lead_autumn_2026' })
     await page.goto('')
     await expect(page.getByText(/Settimana \d+/).first()).toBeVisible()
     expect(fetched).toEqual([chunk('lead-autumn-2026')])

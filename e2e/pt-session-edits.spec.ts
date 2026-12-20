@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * Changing a gym session on the spot: a jumpset moves as a pair in
@@ -8,19 +7,8 @@ import { expect, test } from './fixtures'
  * any other tap in the preview.
  */
 
-async function ptMode(page: Page, extra: Record<string, unknown> = {}) {
-  await page.addInitScript((extra) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-    )
-    for (const [key, value] of Object.entries(extra)) localStorage.setItem(key, JSON.stringify(value))
-  }, extra)
-}
-
 test('a jumpset moves as a pair, and an exercise steps over it', async ({ page }) => {
-  await ptMode(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/a')
   await page.getByRole('button', { name: 'Modifica sessione' }).click()
 
@@ -50,7 +38,7 @@ test('a jumpset moves as a pair, and an exercise steps over it', async ({ page }
 test('"Fai questo" on the "oppure" stops the auto-start', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T18:00:00') })
   const startedAt = new Date('2026-12-09T17:00:00').getTime()
-  await ptMode(page, {
+  await seedStorage(page, PT_SETTINGS, {
     // Session B under way: last set of the cable raises, then the deadlifts
     'LSDita-session-progress': {
       state: {

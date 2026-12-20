@@ -1,4 +1,5 @@
 import type { Exercise } from '../types'
+import { formatHoursMinutes } from './dateUtils'
 import { getBlock, getNextJumpsetStep } from './jumpset'
 import { pairWarmups, warmedUpBy, warmupSets, type SavedWarmup, type WarmupSet } from './liftWarmup'
 import { repsForSet } from './setLog'
@@ -7,7 +8,7 @@ import { repsForSet } from './setLog'
 export const SETUP_SECONDS = 30
 /** Writing a lift's set down (kilos and reps) */
 export const LOG_SECONDS = 10
-/** "Esercizio completato!" before the next preview opens */
+/** "Esercizio completato!" before the next preview opens (useWorkoutFlow waits as long) */
 export const COMPLETE_SECONDS = 5
 /** Changing the weight for a drop, or getting back under the bar after a rest-pause */
 const EXTRA_SETUP_SECONDS = 10
@@ -114,18 +115,10 @@ export function estimateSessionSeconds(exercises: readonly Timed[], lifts?: Lift
 
 /** An estimate to the nearest 5 minutes, the climber's way: "~45′", "~1h 10′", "~1h" */
 export function formatDurationEstimate(seconds: number): string {
-  const minutes = Math.max(5, Math.round(seconds / 300) * 5)
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `~${m}′`
-  return m === 0 ? `~${h}h` : `~${h}h ${String(m).padStart(2, '0')}′`
+  return `~${formatHoursMinutes(Math.max(5, Math.round(seconds / 300) * 5))}`
 }
 
 /** A time that really went, to the minute: "48′", "1h 12′" */
-export function formatMinutes(seconds: number): string {
-  const minutes = Math.max(1, Math.round(seconds / 60))
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  if (h === 0) return `${m}′`
-  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}′`
+export function formatTimeTaken(seconds: number): string {
+  return formatHoursMinutes(Math.max(1, Math.round(seconds / 60)))
 }

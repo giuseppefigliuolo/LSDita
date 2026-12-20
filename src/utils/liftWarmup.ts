@@ -51,16 +51,20 @@ const NO_RAMP: ReadonlySet<Exercise['equipment']> = new Set([
 const ONE_JOINT =
   /\balzat|raise|delt|fly|croci|curl|push.?down|tricip|tricep|kickback|estension|extension|calf|polpacc|polso|wrist|pullover|face.?pull/i
 
-/** How `exercise` is warmed up, or null when it isn't (no kilos to ramp, not a lift) */
+/** What kind of lift `exercise` is, logged or not, with kilos or not; null for a hang or a stretch */
+function liftKind(exercise: Pick<Exercise, 'type' | 'equipment' | 'name' | 'illustration'>): WarmupKind | null {
+  if (exercise.type !== 'reps' || exercise.equipment === 'hangboard') return null
+  if (exercise.equipment === 'pull_up_bar') return 'ballast'
+  if (ONE_JOINT.test(`${exercise.name} ${exercise.illustration}`)) return 'light'
+  return exercise.equipment === 'barbell' ? 'heavy' : 'standard'
+}
+
+/** How `exercise` is warmed up, or null when it isn't (not logged, no kilos to ramp, not a lift) */
 export function warmupKind(
   exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration'>,
 ): WarmupKind | null {
-  if (exercise.type !== 'reps' || !exercise.track) return null
-  if (NO_RAMP.has(exercise.equipment)) return null
-  if (exercise.equipment === 'pull_up_bar') return 'ballast'
-  if (ONE_JOINT.test(`${exercise.name} ${exercise.illustration}`)) return 'light'
-  if (exercise.equipment === 'barbell') return 'heavy'
-  return 'standard'
+  if (!exercise.track || NO_RAMP.has(exercise.equipment)) return null
+  return liftKind(exercise)
 }
 
 /** A lift loaded in kilos (not the body, not a ballast): one that can't start from nothing */
@@ -100,14 +104,6 @@ export function muscleGroup(exercise: Pick<Exercise, 'name' | 'illustration'>): 
 /** How much a kind of lift warms up its muscles: a light lift doesn't ready them for a heavy one */
 const KIND_RANK: Record<WarmupKind, number> = { light: 1, standard: 2, ballast: 2, heavy: 3 }
 
-/** The kind a lift would warm up as, logged or not (a bodyweight pull-up warms the back up too) */
-function liftKind(exercise: Pick<Exercise, 'type' | 'equipment' | 'name' | 'illustration'>): WarmupKind | null {
-  if (exercise.type !== 'reps' || exercise.equipment === 'hangboard') return null
-  if (exercise.equipment === 'pull_up_bar') return 'ballast'
-  if (ONE_JOINT.test(`${exercise.name} ${exercise.illustration}`)) return 'light'
-  return exercise.equipment === 'barbell' ? 'heavy' : 'standard'
-}
-
 /**
  * The lift done earlier in the session that already warmed up the muscles of
  * `exercise`, so it needs no warm-up of its own: same muscle group and at
@@ -124,6 +120,7 @@ export function warmedUpBy<T extends Pick<Exercise, 'type' | 'equipment' | 'name
   if (!kind || !group || group === 'core' || group === 'avambracci') return null
   return (
     done.find((d) => {
+      // A lift done warms its muscles logged or not (a bodyweight pull-up warms the back up too)
       const dKind = liftKind(d)
       return dKind != null && muscleGroup(d) === group && KIND_RANK[dKind] >= KIND_RANK[kind]
     }) ?? null

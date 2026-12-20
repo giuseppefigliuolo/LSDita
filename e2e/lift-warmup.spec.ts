@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * The warm-up of a lift: when it starts, the runner puts its warm-up sets
@@ -17,16 +17,6 @@ test.use({ liftWarmupOff: null })
 
 const CARD = JSON.parse(readFileSync(new URL('../src/data/training-program-chiurazzi-ottobre.json', import.meta.url), 'utf8'))
 const LEAD = JSON.parse(readFileSync(new URL('../src/data/training-program-lead-autumn-2026.json', import.meta.url), 'utf8'))
-
-async function pt(page: Page, settings: Record<string, unknown> = {}) {
-  await page.addInitScript((settings) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre', ...settings }, version: 0 }),
-    )
-  }, settings)
-}
 
 const setLog = (page: Page) =>
   page.evaluate(
@@ -51,7 +41,7 @@ const warmupSegments = (page: Page) => page.locator('[data-testid=set-bar] li[da
 
 test('lat machine 90 kg: 50 × 6, then 70 × 3, then the first set at 90, and only that is logged', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T18:00:00') })
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
 
   // The bench press goes, the lat machine comes next
@@ -104,7 +94,7 @@ test('lat machine 90 kg: 50 × 6, then 70 × 3, then the first set at 90, and on
 })
 
 test('bench press warms up longer than lateral raises: 3 sets against 1', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await expect(page.getByTestId('warmup-plan')).toContainText('40 kg × 8 · 55 kg × 4 · 70 kg × 2')
 
@@ -122,7 +112,7 @@ test('bench press warms up longer than lateral raises: 3 sets against 1', async 
 })
 
 test('"Salta riscaldamento" goes straight to the first set, this time only', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await expect(loadKg(page)).toHaveValue('40')
@@ -140,7 +130,7 @@ test('"Salta riscaldamento" goes straight to the first set, this time only', asy
 })
 
 test('the × on a warm-up set: only this one, the whole warm-up or the whole lift', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await expect(loadKg(page)).toHaveValue('40')
@@ -164,7 +154,7 @@ test('the × on a warm-up set: only this one, the whole warm-up or the whole lif
 })
 
 test('the × on the last warm-up set: the warm-up or the lift, with no second question', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   for (let i = 0; i < 2; i++) {
@@ -184,7 +174,7 @@ test('the × on the last warm-up set: the warm-up or the lift, with no second qu
 })
 
 test('the switch in the preview turns a lift\'s warm-up off for the sessions to come', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   const plan = page.getByTestId('warmup-plan')
   await plan.getByRole('switch', { name: 'Riscaldamento' }).click()
@@ -215,7 +205,7 @@ const savedWarmups = (page: Page) =>
   )
 
 test('− and + change a warm-up set, and the lift starts from it next time', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await expect(page.getByTestId('warmup-plan')).toContainText('40 kg × 8 · 55 kg × 4 · 70 kg × 2')
   await page.getByRole('button', { name: /^Inizia/ }).click()
@@ -254,7 +244,7 @@ test('− and + change a warm-up set, and the lift starts from it next time', as
 })
 
 test('a warm-up changed by hand belongs to the kilos actually lifted after it', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   await page.getByRole('button', { name: 'Più ripetizioni' }).click()
@@ -279,7 +269,7 @@ test('a warm-up changed by hand belongs to the kilos actually lifted after it', 
 })
 
 test('a jumpset warms up like a jumpset: a set of each, no rest between, then the first sets', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/a/active')
 
   // Both lifts in the preview, each with its switch
@@ -337,7 +327,7 @@ test('after the pull-ups the lat machine is already warm: no warm-up, unless swi
   const b = CARD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'b')
   const pullUps = { ...a.exercises.find((e: { track?: string }) => e.track === 'gc-trazioni'), sets: 1, jumpset: undefined }
   const lat = b.exercises.find((e: { track?: string }) => e.track === 'gc-lat-machine')
-  await pt(page, { dayOverrides: { 'chiurazzi_ottobre:1:a': { ...a, exercises: [pullUps, lat] } } })
+  await seedStorage(page, { ...PT_SETTINGS, dayOverrides: { 'chiurazzi_ottobre:1:a': { ...a, exercises: [pullUps, lat] } } })
   await page.goto('#/workout/1/a/active')
 
   // The pull-ups warm up as always
@@ -370,15 +360,11 @@ test('after the pull-ups the lat machine is already warm: no warm-up, unless swi
 })
 
 test('lateral raises still warm up after raised-feet push-ups', async ({ page }) => {
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026' }, version: 0 }),
-    )
-    localStorage.setItem(
-      'LSDita-set-log',
-      JSON.stringify({
+  await seedStorage(
+    page,
+    { selectedProgram: 'lead_autumn_2026' },
+    {
+      'LSDita-set-log': {
         state: {
           entries: [
             {
@@ -394,9 +380,9 @@ test('lateral raises still warm up after raised-feet push-ups', async ({ page })
           ],
         },
         version: 0,
-      }),
-    )
-  })
+      },
+    },
+  )
   await page.goto('#/workout/1/casa-a/active')
   await expect(page.getByRole('heading', { name: 'Piegamenti con piedi rialzati' })).toBeVisible()
   await page.getByRole('button', { name: /^Inizia/ }).click()
@@ -452,16 +438,10 @@ test('a lift never done, with no kilos on the card: "Con che peso parti?", then 
 test('a climbing program\'s weighted pull-ups warm up too', async ({ page }) => {
   const day = LEAD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'casa-b')
   const pullUps = day.exercises.find((e: { track?: string }) => e.track === 'lead_autumn_2026-trazioni-zavorrate')
-  await page.addInitScript(
-    (override) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({ state: { selectedProgram: 'lead_autumn_2026', dayOverrides: { 'lead_autumn_2026:1:casa-b': override } }, version: 0 }),
-      )
-    },
-    { ...day, exercises: [pullUps] },
-  )
+  await seedStorage(page, {
+    selectedProgram: 'lead_autumn_2026',
+    dayOverrides: { 'lead_autumn_2026:1:casa-b': { ...day, exercises: [pullUps] } },
+  })
   await page.goto('#/workout/1/casa-b/active')
   await expect(page.getByTestId('warmup-plan')).toContainText('corpo libero × 5 · +4 kg × 3')
   await page.getByRole('button', { name: /^Inizia/ }).click()
@@ -475,7 +455,8 @@ test.describe('on a 320×568 phone', () => {
   test('a warm-up set fits: the set bar on one row, "Salta riscaldamento" above the bar', async ({ page }) => {
     // Five sets of bench press: three short warm-up segments and five long ones
     const b = CARD.weeks[0].days.find((d: { dayOfWeek: string }) => d.dayOfWeek === 'b')
-    await pt(page, {
+    await seedStorage(page, {
+      ...PT_SETTINGS,
       dayOverrides: {
         'chiurazzi_ottobre:1:b': { ...b, exercises: [{ ...b.exercises[0], sets: 5 }, ...b.exercises.slice(1)] },
       },

@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.52.1',
+    date: '2026-12-20',
+    title: 'L\'ultima volta conta solo le sessioni col timer',
+    items: [
+      'Accanto alla durata stimata, "l\'ultima volta" guarda solo le sessioni fatte col timer: una registrata a mano ha un tempo stimato, non vero.',
+      'Registrando a mano, la stima della sessione si calcola come nella pagina del giorno (riscaldamento e pause comprese) e si scrive allo stesso modo: "~55′".',
+    ],
+  },
+  {
     version: '1.52.0',
     date: '2026-12-20',
     title: 'Quanto ci metti davvero, e quando un esercizio si è fermato',

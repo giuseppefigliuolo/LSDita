@@ -4,7 +4,9 @@ import {
   daysSince,
   formatDate,
   formatDateShort,
+  formatHoursMinutes,
   formatPrimes,
+  formatRestPrimes,
   formatSeconds,
   formatWeekdayDateIT,
   getDayNameIT,
@@ -108,6 +110,29 @@ describe('formatSeconds', () => {
     [125, '2:05'],
   ])('%i → %s', (secs, label) => {
     expect(formatSeconds(secs)).toBe(label)
+  })
+})
+
+describe('formatHoursMinutes', () => {
+  it.each([
+    [0, '0′'],
+    [45, '45′'],
+    [60, '1h'],
+    [65, '1h 05′'],
+    [1880, '31h 20′'],
+  ])('%i minutes → %s', (minutes, text) => {
+    expect(formatHoursMinutes(minutes)).toBe(text)
+  })
+})
+
+describe('formatRestPrimes', () => {
+  it.each([
+    [45, '45″'],
+    [60, '1′'],
+    [120, '2′'],
+    [210, '3′30″'],
+  ])('%i s → %s', (seconds, text) => {
+    expect(formatRestPrimes(seconds)).toBe(text)
   })
 })
 

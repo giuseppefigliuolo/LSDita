@@ -1,15 +1,11 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /** Bugs found stressing the gym mode (v1.28.0), one case each */
 
 async function pt(page: Page, storage: Record<string, unknown> = {}, time = '2026-12-10T18:00:00') {
   await page.clock.install({ time: new Date(time) })
-  await page.addInitScript((storage) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }))
-    for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, JSON.stringify(value))
-  }, storage)
+  await seedStorage(page, PT_SETTINGS, storage)
 }
 
 const kg = (page: Page) => page.getByRole('textbox', { name: 'Chili' })

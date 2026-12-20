@@ -14,6 +14,7 @@ import { getDayOfWeekIndex, parseLocalDate, toLocalISODate } from './dateUtils'
 import { canAdjustLoad, withLoadAdjust } from './hangLoad'
 import { recordExercise } from './lastTime'
 import { plannedKgFor } from './programUtils'
+import { estimateSessionSeconds } from './sessionDuration'
 import { getTrackHistory, listRecords, loggedSets, setLogEntryId, suggestSet, type RecordEvent } from './setLog'
 
 /**
@@ -228,23 +229,26 @@ export function setsDoneOf(planned: Exercise, state: ManualExercise): number {
 }
 
 /**
- * The time the timer would have counted, from the sets done: the session
- * (work and rests, as the plan's duration is reckoned) and the time hung
- * (the work of timed exercises only, like the runner's "Appeso")
+ * The time the timer would have counted, from the sets done: the session,
+ * estimated as the plan's (estimateSessionSeconds, the warm-ups from the
+ * kilos written), and the time hung (the work of timed exercises only,
+ * like the runner's "Appeso")
  */
 export function estimateSeconds(day: TrainingDay, states: ManualExercise[]): { duration: number; hang: number } {
-  let duration = 0
+  const done: Exercise[] = []
+  const firstKg = new Map<object, number>()
   let hang = 0
   day.exercises.forEach((planned, i) => {
     const state = states[i]
     if (!state?.done) return
-    const e = doneExercise(planned, state)
     const sets = setsDoneOf(planned, state)
     if (sets <= 0) return
-    const work = sets * e.repsPerSet * e.hangTime
-    duration += work + sets * Math.max(0, e.repsPerSet - 1) * e.restBetweenReps + (sets - 1) * e.restBetweenSets
-    if (e.type !== 'reps') hang += work
+    const e = { ...doneExercise(planned, state), sets }
+    done.push(e)
+    if (e.track && state.sets[0]) firstKg.set(e, state.sets[0].kg)
+    if (e.type !== 'reps') hang += sets * e.repsPerSet * e.hangTime
   })
+  const duration = estimateSessionSeconds(done, { workKg: (e) => firstKg.get(e) })
   return { duration: Math.round(duration), hang: Math.round(hang) }
 }
 

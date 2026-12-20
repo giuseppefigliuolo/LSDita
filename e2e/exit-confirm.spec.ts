@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * The × at the top of a run leaves it: a tester lost a session to it, so it
@@ -7,20 +7,10 @@ import { expect, test } from './fixtures'
  * "skip forward", not a second ×.
  */
 
-async function pt(page: Page) {
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-    )
-  })
-}
-
 const close = (page: Page) => page.getByTestId('workout-screen').getByRole('button', { name: 'Chiudi' }).first()
 
 test('the × at the top asks before leaving the run, on the preview and on a set', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b')
   await page.goto('#/workout/1/b/active')
 
@@ -45,7 +35,7 @@ test('the × at the top asks before leaving the run, on the preview and on a set
 })
 
 test('the skip button of the bar is not a second ×', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   const skip = page.getByRole('button', { name: 'Serie non fatta' })
@@ -54,7 +44,7 @@ test('the skip button of the bar is not a second ×', async ({ page }) => {
 })
 
 test('in the bar the notes sit on the left, the skip button on the right', async ({ page }) => {
-  await pt(page)
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/b/active')
   await page.getByRole('button', { name: /^Inizia/ }).click()
   const skip = (await page.getByRole('button', { name: 'Serie non fatta' }).boundingBox())!

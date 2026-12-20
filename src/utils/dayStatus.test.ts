@@ -152,6 +152,8 @@ describe('lastFullRun', () => {
       lead(run(7, 'monday', '2026-11-16', { startedAt: 1, partial: true })),
       lead(run(7, 'monday', '2026-11-17', { startedAt: 2, skippedExercises: ['hang'] })),
       lead(run(7, 'monday', '2026-11-18', { durationSeconds: 0 })),
+      // "Registra a mano" ids look like the timer's: its time is an estimate
+      lead(run(7, 'monday', '2026-11-18', { startedAt: 5, durationSeconds: 1400, manual: true })),
       { ...run(7, 'monday', '2026-11-19', { startedAt: 3 }), programId: 'home' as const },
       lead(run(7, 'casa-a', '2026-11-20', { startedAt: 4 })),
     ]

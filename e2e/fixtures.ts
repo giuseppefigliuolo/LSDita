@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 
 const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version
 
@@ -156,6 +156,25 @@ export const test = base.extend<{
 })
 
 export { expect }
+
+/** The coach's card in PT mode: where most gym specs start */
+export const PT_SETTINGS = { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }
+
+/**
+ * Stores the app's data before it starts, on the first load only (a reload
+ * keeps what the test changed since): `settings` as LSDita-settings, and
+ * every other key with its persisted value ({ state, version })
+ */
+export async function seedStorage(page: Page, settings: Record<string, unknown>, items: Record<string, unknown> = {}) {
+  await page.addInitScript(
+    ({ settings, items }) => {
+      if (localStorage.getItem('LSDita-settings')) return
+      localStorage.setItem('LSDita-settings', JSON.stringify({ state: settings, version: 0 }))
+      for (const [key, value] of Object.entries(items)) localStorage.setItem(key, JSON.stringify(value))
+    },
+    { settings, items },
+  )
+}
 
 /** The seconds a timer shows, whether as "150" or as "2:30" (rests in minutes) */
 export function clockSeconds(text: string | null): number {

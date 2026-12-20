@@ -95,6 +95,22 @@ export function formatSeconds(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
+/** Whole minutes the climber's way: "45′", "1h", "1h 05′", "31h 20′" */
+export function formatHoursMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h === 0) return `${m}′`
+  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}′`
+}
+
+/** A rest the climber's way, no zeros: "1′", "3′30″", "45″" */
+export function formatRestPrimes(seconds: number): string {
+  const m = Math.floor(seconds / 60)
+  const s = seconds % 60
+  if (m === 0) return `${s}″`
+  return s === 0 ? `${m}′` : `${m}′${s}″`
+}
+
 /** Time in minutes and seconds the climber's way: "45″", "4′10″", "1h 05′" */
 export function formatPrimes(seconds: number): string {
   const total = Math.max(0, Math.round(seconds))

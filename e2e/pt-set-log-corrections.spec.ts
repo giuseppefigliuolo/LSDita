@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * A typo in the set log is fixed from Progressi: "Carichi" opens a lift's
@@ -12,37 +12,29 @@ const setLog = (page: Page) =>
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T18:00:00') })
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-    )
-    const bench = (n: number, date: string, sets: { kg: number; reps: number }[]) => ({
-      id: `gc-panca:${n}`,
-      track: 'gc-panca',
-      exerciseName: 'Panca piana',
-      programId: 'chiurazzi_ottobre',
-      weekNumber: n,
-      date,
-      runId: String(n),
-      sets,
-    })
-    localStorage.setItem(
-      'LSDita-set-log',
-      JSON.stringify({
-        state: {
-          entries: [
-            bench(1, '2026-11-11', [{ kg: 80, reps: 6 }]),
-            bench(2, '2026-11-18', [{ kg: 80, reps: 8 }]),
-            bench(3, '2026-11-25', [{ kg: 85, reps: 6 }]),
-            // The typo: 88 reps for 8
-            bench(4, '2026-12-02', [{ kg: 85, reps: 7 }, { kg: 85, reps: 88 }]),
-          ],
-        },
-        version: 0,
-      }),
-    )
+  const bench = (n: number, date: string, sets: { kg: number; reps: number }[]) => ({
+    id: `gc-panca:${n}`,
+    track: 'gc-panca',
+    exerciseName: 'Panca piana',
+    programId: 'chiurazzi_ottobre',
+    weekNumber: n,
+    date,
+    runId: String(n),
+    sets,
+  })
+  await seedStorage(page, PT_SETTINGS, {
+    'LSDita-set-log': {
+      state: {
+        entries: [
+          bench(1, '2026-11-11', [{ kg: 80, reps: 6 }]),
+          bench(2, '2026-11-18', [{ kg: 80, reps: 8 }]),
+          bench(3, '2026-11-25', [{ kg: 85, reps: 6 }]),
+          // The typo: 88 reps for 8
+          bench(4, '2026-12-02', [{ kg: 85, reps: 7 }, { kg: 85, reps: 88 }]),
+        ],
+      },
+      version: 0,
+    },
   })
 })
 

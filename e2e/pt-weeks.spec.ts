@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * The weeks of the coach's card: picked by hand they go on by themselves,
@@ -8,15 +8,6 @@ import { expect, test } from './fixtures'
  * Wednesday has weeks from Wednesday). Past its last week: see
  * pt-gym-progress.spec.ts.
  */
-
-const PT_SETTINGS = { state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }
-
-async function seed(page: Page, items: Record<string, unknown>) {
-  await page.addInitScript((items) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    for (const [key, value] of Object.entries(items)) localStorage.setItem(key, JSON.stringify(value))
-  }, items)
-}
 
 function workout(day: string, date: string, weekNumber: number) {
   return {
@@ -39,7 +30,7 @@ const startDates = (page: Page) =>
 
 test('a week picked by hand is where the card goes on from, a week later the next one', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T10:00:00') })
-  await seed(page, { 'LSDita-settings': PT_SETTINGS })
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/')
   await expect(page.getByText('Pronto per iniziare?')).toBeVisible()
 
@@ -61,8 +52,7 @@ test('a week picked by hand is where the card goes on from, a week later the nex
 
 test('every program keeps its own start: the card starts at week 1 after another program', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-09T10:00:00') })
-  await seed(page, {
-    'LSDita-settings': { state: { ptMode: false, selectedProgram: 'margherita' }, version: 0 },
+  await seedStorage(page, { ptMode: false, selectedProgram: 'margherita' }, {
     // Version 0: one start date, Margherita's (the program selected)
     'LSDita-workout-store': {
       state: { programStartDate: '2026-11-04', completedWorkouts: [], notes: [], exerciseNotes: [] },
@@ -97,8 +87,7 @@ test('"Serie" and "Condividi settimana" count the week of the card, across the w
     runId: String(n),
     sets: [{ kg: 80, reps: 6 }, { kg: 80, reps: 6 }, { kg: 80, reps: 5 }],
   })
-  await seed(page, {
-    'LSDita-settings': PT_SETTINGS,
+  await seedStorage(page, PT_SETTINGS, {
     'LSDita-workout-store': {
       state: {
         programStartDates: { chiurazzi_ottobre: '2026-12-02' },

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * How long a session takes is worked out from its exercises, as the runner
@@ -12,13 +12,7 @@ import { expect, test } from './fixtures'
 test.use({ liftWarmupOff: null })
 
 test('the coach\'s session A: the same estimate on the card and on the start button', async ({ page }) => {
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-    )
-  })
+  await seedStorage(page, PT_SETTINGS)
   await page.goto('#/workout/1/a')
   await expect(page.getByText('~55′', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Inizia allenamento/ })).toContainText('· ~55′')
@@ -52,25 +46,22 @@ test('beside the estimate, how long the session took the last time it was done t
     skippedExercises: [],
     ...extra,
   })
-  await page.addInitScript(
-    (workouts) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }),
-      )
-      localStorage.setItem(
-        'LSDita-workout-store',
-        JSON.stringify({ state: { programStartDates: {}, completedWorkouts: workouts, notes: [], exerciseNotes: [] }, version: 1 }),
-      )
+  await seedStorage(page, PT_SETTINGS, {
+    'LSDita-workout-store': {
+      state: {
+        programStartDates: {},
+        completedWorkouts: [
+          run('2026-12-01', 1, 3100),
+          run('2026-12-08', 2, 2900),
+          // Later, but cut short: it doesn't count
+          run('2026-12-15', 3, 1500, { skippedExercises: ['gc-affondi'], exercisesCompleted: 6 }),
+        ],
+        notes: [],
+        exerciseNotes: [],
+      },
+      version: 1,
     },
-    [
-      run('2026-12-01', 1, 3100),
-      run('2026-12-08', 2, 2900),
-      // Later, but cut short: it doesn't count
-      run('2026-12-15', 3, 1500, { skippedExercises: ['gc-affondi'], exercisesCompleted: 6 }),
-    ],
-  )
+  })
   await page.goto('#/workout/1/a')
   await expect(page.getByText('~55′', { exact: true })).toBeVisible()
   await expect(page.getByTestId('last-duration')).toHaveText('l\'ultima volta 48′')

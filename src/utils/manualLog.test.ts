@@ -14,6 +14,7 @@ import {
   weekStartDate,
   type ManualExercise,
 } from './manualLog'
+import { COMPLETE_SECONDS, estimateSessionSeconds, LOG_SECONDS, SETUP_SECONDS } from './sessionDuration'
 
 const lift = (over: Partial<Exercise> = {}): Exercise => ({
   id: 'pull',
@@ -174,8 +175,15 @@ describe('the form', () => {
       { done: true, useAlternative: false, sets: [{ kg: 10, reps: 8 }, { kg: 10, reps: 8 }], setsDone: 0, loadAdjust: 0 },
       { done: true, useAlternative: false, sets: [], setsDone: 4, loadAdjust: 0 },
     ]
-    // Lift: 2 × 8 × 3 s + 1 rest of 120; hang: 4 × 10 s + 3 rests of 180
-    expect(estimateSeconds(day, states)).toEqual({ duration: 48 + 120 + 40 + 540, hang: 40 })
+    // Estimated like the plan: the pull-ups' warm-up from the 10 kg written
+    // (bodyweight × 5, +5 kg × 3), their 2 sets, then the hang's 4
+    const done = [{ ...lift(), sets: 2 }, { ...hang, sets: 4 }]
+    const duration = estimateSessionSeconds(done, { workKg: (e) => (e.track ? 10 : undefined) })
+    expect(estimateSeconds(day, states)).toEqual({ duration, hang: 40 })
+    expect(duration).toBe(
+      SETUP_SECONDS + (5 + 3) * 3 + 2 * 60 + 2 * (8 * 3 + LOG_SECONDS) + 120 +
+        COMPLETE_SECONDS + 180 + SETUP_SECONDS + 4 * 10 + 3 * 180,
+    )
   })
 })
 

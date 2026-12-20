@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 const MIXED_DAY = {
   dayOfWeek: 'monday',
@@ -39,20 +39,7 @@ const MIXED_DAY = {
 }
 
 async function seedShortDay(page: Page, day = MIXED_DAY) {
-  await page.addInitScript((d) => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem(
-      'LSDita-settings',
-      JSON.stringify({
-        state: {
-          selectedProgram: 'lead_autumn_2026',
-          countdownDuration: 3,
-          dayOverrides: { 'lead_autumn_2026:2:monday': d },
-        },
-        version: 0,
-      }),
-    )
-  }, day)
+  await seedStorage(page, { selectedProgram: 'lead_autumn_2026', countdownDuration: 3, dayOverrides: { 'lead_autumn_2026:2:monday': day } })
 }
 
 const spoken = (page: Page) => page.evaluate(() => window.__spokenTexts ?? [])

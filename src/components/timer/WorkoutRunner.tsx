@@ -7,30 +7,17 @@ import HangRecordCelebration from './HangRecordCelebration'
 import RepsExerciseView from './RepsExerciseView'
 import LoggedRepsView from './LoggedRepsView'
 import { useSetLogStore } from '../../store/useSetLogStore'
-import { useSettingsStore } from '../../store/useSettingsStore'
-import { useLiftWarmupStore } from '../../store/useLiftWarmupStore'
+import { useLiftPlan } from '../../hooks/useLiftPlan'
 import {
   DEFAULT_KG_STEP,
   formatSets,
-  getTrackHistory,
   liftSetText,
   loggedSets,
   repsGoal,
-  setLogEntryId,
-  detectStall,
-  suggestSet,
   recordHistory,
   recordsOpen,
 } from '../../utils/setLog'
 import LastSetSheet from './LastSetSheet'
-import {
-  formatWarmup,
-  liftedInKg,
-  pairWarmups,
-  warmedUpBy,
-  warmupSets,
-  type WarmupSet,
-} from '../../utils/liftWarmup'
 import { buildSessionReport } from '../../utils/sessionReport'
 import { JUMPSET_REST, jumpsetRestText } from '../../utils/jumpset'
 import { nextUpLift, type NextUp } from '../../utils/nextUp'
@@ -137,26 +124,6 @@ export default function WorkoutRunner({
   }
   const flow = useWorkoutFlow({ exercises: planned, initialState, onSetRestEnd: keepFix })
   const logEntries = useSetLogStore((s) => s.entries)
-  const noWarmup = useLiftWarmupStore((s) => s.off)
-  // Lifts already warmed up with their jumpset partner in this run: marked
-  // once that shared warm-up is over, not when it starts (the partner skipped
-  // whole in the middle of it leaves the lift its own warm-up)
-  const [pairWarmed, setPairWarmed] = useState<ReadonlySet<number>>(() => new Set())
-  const markPairWarmed = useCallback(
-    (index: number) => setPairWarmed((s) => (s.has(index) ? s : new Set(s).add(index))),
-    [],
-  )
-  const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
-  const savedWarmups = useLiftWarmupStore((s) => s.saved)
-  const saveWarmup = useLiftWarmupStore((s) => s.saveWarmup)
-  // Lifts whose warm-up was switched back on in this run's preview although
-  // an earlier lift had already warmed their muscles up (by track)
-  const [warmAnyway, setWarmAnyway] = useState<ReadonlySet<string>>(() => new Set())
-  const barKg = useSettingsStore((s) => s.barKg)
-  const kgSteps = useSetLogStore((s) => s.kgSteps)
-  // The first set's kilos picked in the preview for a lift with none on the
-  // card and no history (by track): the set log keeps them once it's logged
-  const [startKg, setStartKg] = useState<Readonly<Record<string, number>>>({})
   const {
     phase,
     exercise,
@@ -199,6 +166,7 @@ export default function WorkoutRunner({
   } = flow
   // The session as it is run, with any "oppure" picked
   const exercises = flow.exercises
+  const lifts = useLiftPlan({ setLog, planned, exercises, done: exerciseLog, jumpsetPartner, jumpsetDone })
 
   const onProgressRef = useRef(onProgress)
   const onCheckpointRef = useRef(onCheckpoint)
@@ -409,94 +377,6 @@ export default function WorkoutRunner({
     )
   }
 
-  const historyOf = (ex: Exercise) =>
-    ex.track && setLog ? getTrackHistory(logEntries, ex.track, setLog.runId) : []
-
-  /** This run's entry of a lift, if it has logged a set yet */
-  const thisRunOf = (ex: Exercise) =>
-    ex.track && setLog ? logEntries.find((e) => e.id === setLogEntryId(ex.track!, setLog.runId)) : undefined
-
-  /**
-   * What the set log starts from for set `set` of a lift: this run, else last
-   * time, else the card, else the kilos picked in the preview
-   */
-  const suggestionFor = (ex: Exercise, set: number) => {
-    const last = historyOf(ex)[0]
-    const picked = ex.track != null && ex.targetKg == null ? startKg[ex.track] : undefined
-    const card = picked != null ? { ...ex, targetKg: picked } : ex
-    return suggestSet(card, set, thisRunOf(ex), last, last && setLog?.plannedKg?.(last))
-  }
-
-  /** A lift in kilos about to start with nothing to start from: no kilos on the card, never done */
-  const needsStartKg = (ex: Exercise) =>
-    !!ex.track &&
-    !!setLog &&
-    liftedInKg(ex) &&
-    ex.targetKg == null &&
-    historyOf(ex).length === 0 &&
-    !thisRunOf(ex)?.sets.some((s) => s != null)
-
-  /**
-   * The warm-up sets before a lift's first set, from the kilos it starts
-   * with: none once that set is logged (a run picked up again), or when the
-   * lift's warm-up is turned off
-   */
-  const warmupFor = (ex: Exercise) => {
-    if (!ex.track || !setLog || thisRunOf(ex)?.sets[0]) return []
-    const first = suggestionFor(ex, 1)
-    return warmupSets(ex, first.kg, first.reps, barKg, savedWarmups[ex.track])
-  }
-
-  /**
-   * The warm-up before the set starting now: a lift whose jumpset partner
-   * hasn't started warms up together with it, a set each (`partner`: its
-   * index); once that warm-up is over the partner starts with none of its own
-   */
-  /** The lifts done in this run so far (a set at least), as run: with the "oppure" if picked */
-  const doneLifts = exerciseLog.flatMap((done) => {
-    if (done.setsDone <= 0) return []
-    const lift =
-      exercises.find((e) => e.id === done.exerciseId) ??
-      planned.map((e) => (e.alternative?.id === done.exerciseId ? e.alternative : e)).find((e) => e.id === done.exerciseId)
-    return lift ? [lift] : []
-  })
-
-  /** The lift done earlier that warmed up this one's muscles, unless its warm-up was asked for anyway */
-  const warmFrom = (ex: Exercise) => (ex.track && !warmAnyway.has(ex.track) ? warmedUpBy(ex, doneLifts) : null)
-
-  /** Whether a lift warms up: not when switched off, nor when its muscles are already warm */
-  const warmupOn = (ex: Exercise) => !!ex.track && !noWarmup.includes(ex.track) && !warmFrom(ex)
-
-  /**
-   * The preview's switch: off for the lift (remembered), or on; a lift that
-   * was already warm is turned on for this run only
-   */
-  const toggleWarmup = (ex: Exercise, track: string, on: boolean) => {
-    const warm = warmedUpBy(ex, doneLifts) != null
-    if (on) {
-      if (warm && warmAnyway.has(track)) {
-        setWarmAnyway((s) => {
-          const next = new Set(s)
-          next.delete(track)
-          return next
-        })
-      } else setWarmup(track, false)
-      return
-    }
-    if (noWarmup.includes(track)) setWarmup(track, true)
-    if (warm) setWarmAnyway((s) => new Set(s).add(track))
-  }
-
-  const warmupNow = (ex: Exercise, index: number): { sets: WarmupSet[]; partner?: number } => {
-    if (pairWarmed.has(index)) return { sets: [] }
-    const own = warmupOn(ex) ? warmupFor(ex) : []
-    const partnerIndex = jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : undefined
-    const partner = partnerIndex != null ? exercises[partnerIndex] : undefined
-    const theirs = partner && warmupOn(partner) ? warmupFor(partner) : []
-    if (partnerIndex == null || !partner || theirs.length === 0) return { sets: own }
-    return { sets: pairWarmups(own, theirs, partner), partner: partnerIndex }
-  }
-
   if (phase === 'preview' && exercise) {
     const plannedHere = planned[exerciseIndex]
     const other = plannedHere?.alternative
@@ -504,66 +384,10 @@ export default function WorkoutRunner({
         ? plannedHere
         : plannedHere.alternative
       : null
-    // The lift starting now and, in a jumpset, its partner if it hasn't started
-    const starting = [
-      currentSet === 1 ? exerciseIndex : null,
-      jumpsetPartner != null && (jumpsetDone[jumpsetPartner] ?? 0) === 0 ? jumpsetPartner : null,
-    ]
-      .filter((i): i is number => i != null)
-      .sort((a, b) => a - b)
-    const startKgRows = starting.flatMap((i) => {
-      const ex = i === exerciseIndex ? exercise : exercises[i]
-      if (!ex.track || !needsStartKg(ex)) return []
-      const track = ex.track
-      return [
-        {
-          id: track,
-          exercise: ex,
-          kg: startKg[track] ?? 0,
-          step: kgSteps?.[track] ?? ex.kgStep ?? DEFAULT_KG_STEP,
-          onChange: (kg: number) => setStartKg((all) => ({ ...all, [track]: kg })),
-        },
-      ]
-    })
-    const warmups = starting
-      // A lift that warmed up with its partner already has nothing to show
-      .filter((i) => !pairWarmed.has(i))
-      .flatMap((i) => {
-        const ex = i === exerciseIndex ? exercise : exercises[i]
-        const sets = warmupFor(ex)
-        if (sets.length === 0 || !ex.track) return []
-        const first = suggestionFor(ex, 1)
-        const track = ex.track
-        const on = warmupOn(ex)
-        const warm = noWarmup.includes(track) ? null : warmFrom(ex)
-        return [
-          {
-            id: track,
-            name: ex.name,
-            plan: formatWarmup(ex, sets),
-            then: liftSetText(ex, first.kg, repsGoal(ex, 1)),
-            on,
-            warmFrom: warm?.name,
-            onToggle: () => toggleWarmup(ex, track, on),
-          },
-        ]
-      })
     return withNotes(
       <ExercisePreview
         key={exercise.id}
-        warmups={warmups}
-        startKg={startKgRows}
-        stall={
-          exercise.track && setLog && setLog.stallAdvice !== false && liftedInKg(exercise)
-            ? detectStall(
-                exercise,
-                historyOf(exercise),
-                kgSteps?.[exercise.track] ?? exercise.kgStep ?? DEFAULT_KG_STEP,
-                setLog.plannedKg,
-              )
-            : null
-        }
-        lastTime={historyOf(exercise)[0]}
+        lift={lifts.preview({ index: exerciseIndex, exercise, set: currentSet })}
         jumpsetWith={jumpsetPartner != null ? exercises[jumpsetPartner] : undefined}
         jumpsetRest={
           jumpsetPartner != null
@@ -593,15 +417,15 @@ export default function WorkoutRunner({
 
   const isRepsExercise = exercise.type === 'reps'
   const showRepsView = isRepsExercise && phase === 'hanging'
-  const lastTime: SetLogEntry | undefined = historyOf(exercise)[0]
+  const lastTime: SetLogEntry | undefined = lifts.historyOf(exercise)[0]
   // Between sets of a lift: the set just logged (to correct it) and the kilos of the next one
   const restPhase = phase === 'paused' ? wasPausedPhase : phase
-  const justLogged = restPhase === 'set_rest' && setLog ? thisRunOf(exercise)?.sets[currentSet - 1] : undefined
+  const justLogged = restPhase === 'set_rest' && setLog ? lifts.thisRunOf(exercise)?.sets[currentSet - 1] : undefined
   const next = pendingStep ?? (currentSet < exercise.sets ? { index: exerciseIndex, set: currentSet + 1 } : null)
   const nextLift = next ? exercises[next.index] : undefined
   const nextKg =
     nextLift?.track && setLog && nextLift.type === 'reps'
-      ? ` · ${liftSetText(nextLift, suggestionFor(nextLift, next!.set).kg, repsGoal(nextLift, next!.set))}`
+      ? ` · ${liftSetText(nextLift, lifts.suggestionFor(nextLift, next!.set).kg, repsGoal(nextLift, next!.set))}`
       : ''
   // The "Dopo" card of a lift's rest: the set coming next with its kilos × reps
   // (as its set log will start), just the reps on a lift that isn't logged
@@ -610,12 +434,12 @@ export default function WorkoutRunner({
       ? nextUpLift(
           nextLift,
           `Serie ${next.set} di ${nextLift.sets}`,
-          nextLift.type === 'reps' && nextLift.track && setLog ? suggestionFor(nextLift, next.set).kg : null,
+          nextLift.type === 'reps' && nextLift.track && setLog ? lifts.suggestionFor(nextLift, next.set).kg : null,
           nextLift.type === 'reps' ? repsGoal(nextLift, next.set) : null,
         )
       : null
   // The warm-up of a lift's first set, fixed when the set opens (LoggedRepsView keeps the first one it gets)
-  const warmup = showRepsView && setLog && currentSet === 1 ? warmupNow(exercise, exerciseIndex) : undefined
+  const warmup = showRepsView && setLog && currentSet === 1 ? lifts.warmupNow(exercise, exerciseIndex) : undefined
   const warmedWith = warmup?.partner
   // In a jumpset a minute's rest comes before the partner, unless the lift rests 0 seconds
   const restsBeforePartner = Math.min(JUMPSET_REST, exercise.restBetweenSets) > 0
@@ -625,14 +449,12 @@ export default function WorkoutRunner({
       {showRepsView && exercise.track && setLog ? (
         <LoggedRepsView
           key={`${exerciseIndex}-${currentSet}`}
-          initial={suggestionFor(exercise, currentSet)}
+          initial={lifts.suggestionFor(exercise, currentSet)}
           warmup={warmup?.sets}
-          onWarmupDone={warmedWith != null ? () => markPairWarmed(warmedWith) : undefined}
-          onWarmupEdit={(partner, sets, workKg) => {
-            const lift = partner && warmedWith != null ? exercises[warmedWith] : exercise
-            if (!lift.track) return
-            saveWarmup(lift.track, { workKg: workKg ?? suggestionFor(lift, 1).kg, sets })
-          }}
+          onWarmupDone={warmedWith != null ? () => lifts.markPairWarmed(warmedWith) : undefined}
+          onWarmupEdit={(partner, sets, workKg) =>
+            lifts.saveWarmupOf(partner && warmedWith != null ? exercises[warmedWith] : exercise, sets, workKg)
+          }
           hint={lastTimeHint(exercise, lastTime?.sets, currentSet)}
           kgStep={exercise.kgStep ?? DEFAULT_KG_STEP}
           history={

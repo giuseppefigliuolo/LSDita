@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import type { TrainingProgram } from '../src/types'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
  * v1.27 in PT mode: the coach's rep range on screen while you lift, the card
@@ -9,8 +9,6 @@ import { expect, test } from './fixtures'
  * "Andamento" in a lift's history, and Progressi counted in the gym's terms
  * (sessions, sets, volume, records; Carichi by A, B, C).
  */
-
-const PT_SETTINGS = { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }
 
 const CARD: TrainingProgram = JSON.parse(
   readFileSync(new URL('../src/data/training-program-chiurazzi-ottobre.json', import.meta.url), 'utf8'),
@@ -24,20 +22,16 @@ interface Seed {
 }
 
 async function seed(page: Page, { settings = {}, start, workouts = [], entries = [] }: Seed) {
-  await page.addInitScript(
-    ({ settings, start, workouts, entries }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem('LSDita-settings', JSON.stringify({ state: settings, version: 0 }))
-      localStorage.setItem(
-        'LSDita-workout-store',
-        JSON.stringify({
-          state: { programStartDates: start ? { chiurazzi_ottobre: start } : {}, completedWorkouts: workouts, notes: [], exerciseNotes: [] },
-          version: 1,
-        }),
-      )
-      localStorage.setItem('LSDita-set-log', JSON.stringify({ state: { entries, kgSteps: {} }, version: 0 }))
+  await seedStorage(
+    page,
+    { ...PT_SETTINGS, ...settings },
+    {
+      'LSDita-workout-store': {
+        state: { programStartDates: start ? { chiurazzi_ottobre: start } : {}, completedWorkouts: workouts, notes: [], exerciseNotes: [] },
+        version: 1,
+      },
+      'LSDita-set-log': { state: { entries, kgSteps: {} }, version: 0 },
     },
-    { settings: { ...PT_SETTINGS, ...settings }, start, workouts, entries },
   )
 }
 

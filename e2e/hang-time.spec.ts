@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 // "Appeso" on the final screen: the seconds actually hung. Rests, the
 // "Preparati" countdown, pauses and reps-counted sets never count; a hang cut
@@ -57,21 +57,10 @@ const DAY = {
 const KEY = 'lead_autumn_2026:2:monday'
 
 async function seedDay(page: Page, session?: Record<string, unknown>) {
-  await page.addInitScript(
-    ({ day, key, session }) => {
-      if (localStorage.getItem('LSDita-settings')) return
-      localStorage.setItem(
-        'LSDita-settings',
-        JSON.stringify({
-          state: { selectedProgram: 'lead_autumn_2026', countdownDuration: 3, dayOverrides: { [key]: day } },
-          version: 0,
-        }),
-      )
-      if (session) {
-        localStorage.setItem('LSDita-session-progress', JSON.stringify({ state: { sessions: { [key]: session } }, version: 0 }))
-      }
-    },
-    { day: DAY, key: KEY, session },
+  await seedStorage(
+    page,
+    { selectedProgram: 'lead_autumn_2026', countdownDuration: 3, dayOverrides: { [KEY]: DAY } },
+    session ? { 'LSDita-session-progress': { state: { sessions: { [KEY]: session } }, version: 0 } } : {},
   )
 }
 

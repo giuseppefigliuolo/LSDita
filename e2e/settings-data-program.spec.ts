@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from './fixtures'
+import { expect, seedStorage, test } from './fixtures'
 
 const homeProgram = JSON.parse(
   readFileSync(new URL('../src/data/training-program.json', import.meta.url), 'utf8'),
@@ -139,10 +139,7 @@ test('backup import rejects invalid files and restores valid backups', async ({ 
 })
 
 test('a backup brings back the settings; an older one leaves them as they are', async ({ page }) => {
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { countdownDuration: 5, soundEnabled: false }, version: 0 }))
-  })
+  await seedStorage(page, { countdownDuration: 5, soundEnabled: false })
   const settingsNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('LSDita-settings')!).state)
   const base = { programStartDate: null, completedWorkouts: [], notes: [], exerciseNotes: [] }
 

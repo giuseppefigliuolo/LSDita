@@ -1,14 +1,11 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /** v1.36.0: the × of a reps set skips just that set, or the whole exercise */
 
 async function pt(page: Page) {
   await page.clock.install({ time: new Date('2026-12-10T18:00:00') })
-  await page.addInitScript(() => {
-    if (localStorage.getItem('LSDita-settings')) return
-    localStorage.setItem('LSDita-settings', JSON.stringify({ state: { ptMode: true, selectedProgram: 'chiurazzi_ottobre' }, version: 0 }))
-  })
+  await seedStorage(page, PT_SETTINGS)
 }
 
 const setLog = (page: Page) =>

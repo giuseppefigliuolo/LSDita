@@ -33,7 +33,7 @@ import { toLocalISODate } from '../utils/dateUtils'
 import { useToday } from '../hooks/useToday'
 import { getDayStatus, lastFullRun } from '../utils/dayStatus'
 import { getJumpsetPartner, jumpsetDayNote } from '../utils/jumpset'
-import { estimateSessionSeconds, formatDurationEstimate, formatMinutes } from '../utils/sessionDuration'
+import { estimateSessionSeconds, formatDurationEstimate, formatTimeTaken } from '../utils/sessionDuration'
 import { useLiftsAsDone } from '../hooks/useLiftsAsDone'
 import { formatSets, getTrackHistory } from '../utils/setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
@@ -202,7 +202,7 @@ export default function WorkoutDay() {
             description={day.description}
             exerciseCount={hasGuide ? null : day.exercises.length}
             durationLabel={day.durationLabel ?? exercisesDuration}
-            lastDuration={lastRun && formatMinutes(lastRun.durationSeconds)}
+            lastDuration={lastRun && formatTimeTaken(lastRun.durationSeconds)}
             intensity={day.intensity}
           />
         </motion.div>
