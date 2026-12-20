@@ -390,3 +390,53 @@ export function readyToGoUp(
   const from = sets[0]!.kg
   return { from, to: Math.round((from + step) * 100) / 100 }
 }
+
+/** Sessions in a row at the same kilos, with the reps not going up, before a lift reads as stuck */
+export const STALL_SESSIONS = 3
+
+export interface Stall {
+  kg: number
+  /** Sessions in a row stuck at `kg` (STALL_SESSIONS or more) */
+  sessions: number
+  /** 10 % less on the lift's step: the kilos to climb back from */
+  lighter: number
+}
+
+/**
+ * A lift stuck: its latest sessions (`history`, newest first) all at the
+ * same kilos on every set, every set of the card done, and the newest with
+ * no more reps than the one STALL_SESSIONS back. Not when the card moved the
+ * load in between (`planned`: the load it planned in an entry's week, the
+ * coach is changing it), nor when every set reached the top of the range
+ * (that's readyToGoUp).
+ */
+export function detectStall(
+  exercise: Pick<Exercise, 'repsTarget' | 'sets'>,
+  history: readonly SetLogEntry[],
+  step: number,
+  planned?: (entry: SetLogEntry) => number | undefined,
+): Stall | null {
+  const full = (entry: SetLogEntry): LoggedSet[] | null => {
+    const sets = entry.sets.slice(0, exercise.sets)
+    return sets.length === exercise.sets && sets.every((s) => s != null) ? (sets as LoggedSet[]) : null
+  }
+  const newest = history[0] && full(history[0])
+  if (!newest) return null
+  const kg = newest[0].kg
+  if (!(kg > 0) || readyToGoUp(exercise, newest, step)) return null
+
+  const run: { entry: SetLogEntry; reps: number }[] = []
+  for (const entry of history) {
+    const sets = full(entry)
+    if (!sets || sets.some((s) => s.kg !== kg)) break
+    if (planned && run.length > 0 && planned(entry) !== planned(run[0].entry)) break
+    run.push({ entry, reps: sets.reduce((n, s) => n + s.reps, 0) })
+  }
+  if (run.length < STALL_SESSIONS || run[0].reps > run[STALL_SESSIONS - 1].reps) return null
+  let sessions = STALL_SESSIONS
+  while (sessions < run.length && run[0].reps <= run[sessions].reps) sessions++
+
+  const down = Math.round(Math.round((kg * 0.9) / step) * step * 100) / 100
+  const lighter = down < kg ? down : Math.round((kg - step) * 100) / 100
+  return lighter > 0 ? { kg, sessions, lighter } : null
+}

@@ -49,3 +49,27 @@ export function getDayStatus(
   if (runs.some((w) => !w.partial)) return 'done'
   return runs.length > 0 ? 'partial' : 'todo'
 }
+
+/**
+ * The latest run of the day's session (its key, in any week of the program)
+ * done to the end with the timer, to set its time beside the estimate: not
+ * an interrupted one, nor one with an exercise skipped, nor one written by
+ * hand (it has no time)
+ */
+export function lastFullRun(
+  workouts: readonly CompletedWorkout[],
+  day: DayKey,
+  programId: string,
+): CompletedWorkout | undefined {
+  return workouts
+    .filter(
+      (w) =>
+        w.programId === programId &&
+        w.dayType === day.type &&
+        w.id.startsWith(`${w.weekNumber}-${day.dayOfWeek}-${w.date}-`) &&
+        w.durationSeconds > 0 &&
+        !w.partial &&
+        w.skippedExercises.length === 0,
+    )
+    .reduce<CompletedWorkout | undefined>((latest, w) => (!latest || w.completedAt > latest.completedAt ? w : latest), undefined)
+}

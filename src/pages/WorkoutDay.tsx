@@ -31,9 +31,10 @@ import {
 } from '../utils/programUtils'
 import { toLocalISODate } from '../utils/dateUtils'
 import { useToday } from '../hooks/useToday'
-import { getDayStatus } from '../utils/dayStatus'
+import { getDayStatus, lastFullRun } from '../utils/dayStatus'
 import { getJumpsetPartner, jumpsetDayNote } from '../utils/jumpset'
-import { estimateSessionSeconds, formatDurationEstimate } from '../utils/sessionDuration'
+import { estimateSessionSeconds, formatDurationEstimate, formatMinutes } from '../utils/sessionDuration'
+import { useLiftsAsDone } from '../hooks/useLiftsAsDone'
 import { formatSets, getTrackHistory } from '../utils/setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { defaultLogDate, plannedDate, runToEdit, weekStartDate } from '../utils/manualLog'
@@ -73,6 +74,7 @@ export default function WorkoutDay() {
   useBenchmarkStore((s) => s.results)
   useBenchmarkStore((s) => s.bodyweightKg)
   const logEntries = useSetLogStore((s) => s.entries)
+  const lifts = useLiftsAsDone()
   const program = getProgram(selectedProgram)
   const today = useToday()
 
@@ -95,7 +97,9 @@ export default function WorkoutDay() {
   const sessionLabel = weekData
     ? getSessionLabel(weekData.days, day.dayOfWeek)
     : ''
-  const exercisesDuration = formatDurationEstimate(estimateSessionSeconds(day.exercises))
+  const exercisesDuration = formatDurationEstimate(estimateSessionSeconds(day.exercises, lifts))
+  // Beside the estimate, the time it really took: not for a session whose duration is written on it
+  const lastRun = day.durationLabel ? undefined : lastFullRun(completedWorkouts, day, selectedProgram)
   const jumpsetNote = jumpsetDayNote(day.exercises)
   const guideBefore = day.guide?.filter((s) => !s.afterExercises) ?? []
   const guideAfter = day.guide?.filter((s) => s.afterExercises) ?? []
@@ -198,6 +202,7 @@ export default function WorkoutDay() {
             description={day.description}
             exerciseCount={hasGuide ? null : day.exercises.length}
             durationLabel={day.durationLabel ?? exercisesDuration}
+            lastDuration={lastRun && formatMinutes(lastRun.durationSeconds)}
             intensity={day.intensity}
           />
         </motion.div>

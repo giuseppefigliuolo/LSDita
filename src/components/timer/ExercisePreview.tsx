@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
 import type { Exercise, SetLogEntry } from '../../types'
+import type { Stall } from '../../utils/setLog'
 import { parseExerciseDescription } from '../../utils/exerciseDescription'
 import ExerciseIllustration from '../illustrations/ExerciseIllustration'
 import ExerciseNotesModal from './ExerciseNotesModal'
@@ -63,6 +64,8 @@ interface ExercisePreviewProps {
    * from (none on the card, never done), each with the first set's kilos
    */
   startKg?: StartKgRow[]
+  /** The lift is stuck at the same kilos (detectStall): a way to get going again */
+  stall?: Stall | null
 }
 
 export interface StartKgRow {
@@ -106,6 +109,7 @@ export default function ExercisePreview({
   alternative,
   warmups = [],
   startKg = [],
+  stall,
 }: ExercisePreviewProps) {
   // Double progression: every set at the top of the range last time → one step more (a hint, the kilos don't move)
   const pickedStep = useSetLogStore((st) => (exercise.track ? st.kgSteps?.[exercise.track] : undefined))
@@ -338,7 +342,7 @@ export default function ExercisePreview({
               )}
             </AnimatePresence>
 
-            {(lastTime || jumpsetWith || alternative || extrasLine || warmups.length > 0 || startKg.length > 0) && (
+            {(lastTime || stall || jumpsetWith || alternative || extrasLine || warmups.length > 0 || startKg.length > 0) && (
               <div className="mt-5 space-y-3">
                 {lastTime && (
                   <InfoCard eyebrow="Volta scorsa" className="bg-pastel-mint" testId="last-time">
@@ -351,6 +355,13 @@ export default function ExercisePreview({
                         ↑ Pronto a salire: tutte le serie in cima al range. Prova {warmupKgText(exercise, goUp.to)}
                       </span>
                     )}
+                  </InfoCard>
+                )}
+                {stall && (
+                  <InfoCard eyebrow={`Fermo da ${stall.sessions} volte →`} className="bg-pastel-lavender" testId="stall">
+                    Sempre {warmupKgText(exercise, stall.kg)}, e le ripetizioni non salgono. Prova a scendere a{' '}
+                    <b>{warmupKgText(exercise, stall.lighter)}</b> e a risalire, oppure fai una serie in più a questi
+                    chili.
                   </InfoCard>
                 )}
                 {startKg.length > 0 && (

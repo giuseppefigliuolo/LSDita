@@ -11,6 +11,7 @@ import {
   COMPLETE_SECONDS,
   estimateSessionSeconds,
   formatDurationEstimate,
+  formatMinutes,
   LOG_SECONDS,
   SETUP_SECONDS,
 } from './sessionDuration'
@@ -113,5 +114,37 @@ describe('the programs', () => {
     )
     expect(Math.min(...minutes)).toBeGreaterThan(45)
     expect(Math.max(...minutes)).toBeLessThan(75)
+  })
+})
+
+describe('the lifts as you do them', () => {
+  const raises = exercise({ id: 'raises', name: 'Alzate laterali', equipment: 'dumbbells', track: 'raises', kgStep: 2, repsPerSet: 12, restBetweenSets: 45 })
+
+  it('warm up a lift with no kilos on the card from the kilos of last time', () => {
+    expect(estimateSessionSeconds([raises])).toBe(estimateSessionSeconds([raises], { workKg: () => undefined }))
+    const ramp = warmupSets(raises, 8, 12)
+    expect(ramp).toHaveLength(1)
+    expect(estimateSessionSeconds([raises], { workKg: () => 8 }) - estimateSessionSeconds([raises])).toBe(
+      ramp[0].reps * 3 + ramp[0].restAfter,
+    )
+  })
+
+  it('leave out a warm-up turned off, and use one changed by hand', () => {
+    expect(estimateSessionSeconds([bench], { workKg: () => undefined, warmupOff: ['bench'] })).toBe(
+      estimateSessionSeconds([{ ...bench, targetKg: undefined }]),
+    )
+    const saved = { bench: { workKg: 80, sets: [{ kg: 40, reps: 10 }] } }
+    expect(estimateSessionSeconds([bench], { workKg: () => undefined, saved }) - estimateSessionSeconds([{ ...bench, targetKg: undefined }])).toBe(
+      10 * 3 + 90,
+    )
+  })
+})
+
+describe('formatMinutes', () => {
+  it('says a time that went, to the minute', () => {
+    expect(formatMinutes(20)).toBe('1′')
+    expect(formatMinutes(48 * 60 + 20)).toBe('48′')
+    expect(formatMinutes(60 * 60)).toBe('1h')
+    expect(formatMinutes(72 * 60)).toBe('1h 12′')
   })
 })

@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.52.0',
+    date: '2026-12-20',
+    title: 'Quanto ci metti davvero, e quando un esercizio si è fermato',
+    items: [
+      'Nella pagina del giorno, accanto alla durata stimata, vedi quanto ci hai messo l\'ultima volta che l\'hai finita tutta: "~55′ · l\'ultima volta 48′".',
+      'La stima parte dai chili che usi tu: il riscaldamento si calcola anche sugli esercizi senza chili sulla scheda, e non conta quelli che hai spento.',
+      'Se un esercizio resta agli stessi chili per 3 volte e le ripetizioni non salgono, l\'anteprima te lo dice e ti propone come ripartire: scendere del 10% e risalire, o una serie in più. Non nelle settimane di scarico, né quando la scheda sta cambiando il carico.',
+    ],
+  },
+  {
     version: '1.51.0',
     date: '2026-12-20',
     title: 'Durata vera delle sessioni, e il peso di partenza',
