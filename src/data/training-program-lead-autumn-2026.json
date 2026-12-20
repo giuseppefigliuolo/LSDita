@@ -320,7 +320,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up",
@@ -447,7 +446,6 @@
           "icon": "hangboard",
           "description": "Da fare quando vuoi, ma sempre in un giorno in cui hai già caricato le dita: la sera della S2 o subito dopo la +1, mai in un giorno di riposo puro. Concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -828,7 +826,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up",
@@ -955,7 +952,6 @@
           "icon": "hangboard",
           "description": "Da fare quando vuoi, ma sempre in un giorno in cui hai già caricato le dita: la sera della S2 o subito dopo la +1, mai in un giorno di riposo puro. Concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -1336,7 +1332,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up-pause",
@@ -1463,7 +1458,6 @@
           "icon": "hangboard",
           "description": "Da fare quando vuoi, ma sempre in un giorno in cui hai già caricato le dita: la sera della S2 o subito dopo la +1, mai in un giorno di riposo puro. Concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -1844,7 +1838,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-weighted",
@@ -1973,7 +1966,6 @@
           "icon": "hangboard",
           "description": "Da fare quando vuoi, ma sempre in un giorno in cui hai già caricato le dita: la sera della S2 o subito dopo la +1, mai in un giorno di riposo puro. Concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -2404,7 +2396,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "15'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up",
@@ -2531,7 +2522,6 @@
           "icon": "hangboard",
           "description": "Da fare quando vuoi, ma sempre in un giorno in cui hai già caricato le dita: la sera della S2 o subito dopo la +1, mai in un giorno di riposo puro. Concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -2940,7 +2930,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-weighted",
@@ -3069,7 +3058,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2, quando le dita hanno già lavorato: concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Non dopo la +1: martedì, mercoledì e giovedì diventerebbero 3 giorni di fila a intensità media o alta, e il giovedì ti servono braccia fresche per trazioni esplosive e bloccaggi zavorrati. Se martedì sera non ci riesci, saltala: una Casa B persa costa meno di un giovedì fatto stanco. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -3630,7 +3618,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-weighted",
@@ -3759,7 +3746,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2, quando le dita hanno già lavorato: concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Non dopo la +1: martedì, mercoledì e giovedì diventerebbero 3 giorni di fila a intensità media o alta, e il giovedì ti servono braccia fresche per trazioni esplosive e bloccaggi zavorrati. Se martedì sera non ci riesci, saltala: una Casa B persa costa meno di un giovedì fatto stanco. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -4236,7 +4222,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-weighted",
@@ -4365,7 +4350,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2, quando le dita hanno già lavorato: concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Non dopo la +1: martedì, mercoledì e giovedì diventerebbero 3 giorni di fila a intensità media o alta, e il giovedì ti servono braccia fresche per trazioni esplosive e bloccaggi zavorrati. Se martedì sera non ci riesci, saltala: una Casa B persa costa meno di un giovedì fatto stanco. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "35'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -4829,7 +4813,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "15'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up",
@@ -4956,7 +4939,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2, quando le dita hanno già lavorato: concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Non dopo la +1: martedì, mercoledì e giovedì diventerebbero 3 giorni di fila a intensità media o alta, e il giovedì ti servono braccia fresche per trazioni esplosive e bloccaggi zavorrati. Se martedì sera non ci riesci, saltala: una Casa B persa costa meno di un giovedì fatto stanco. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali.",
           "intensity": "media",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -5393,7 +5375,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-feet-up-pause",
@@ -5520,7 +5501,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2, quando le dita hanno già lavorato: concentrare il carico sulle dita negli stessi giorni lascia i riposi davvero riposi. Non dopo la +1: martedì, mercoledì e giovedì diventerebbero 3 giorni di fila a intensità media o alta, e il giovedì ti servono braccia fresche per trazioni esplosive e bloccaggi zavorrati. Se martedì sera non ci riesci, saltala: una Casa B persa costa meno di un giovedì fatto stanco. Dopo le sfere vengono le trazioni zavorrate, la forza di tirata pesante del ciclo. Subito dopo, un curl supinato pesante per la forza del bicipite. In coda, senza dita: piegamenti di volume (variante più facile, più ripetizioni, mentre la Casa A fa quelli duri) e alzate laterali. Settimana 10, dito in giallo: lift più leggero e a peso fisso, sfere come sempre (sono a mano aperta).",
           "intensity": "media",
-          "durationLabel": "30'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",
@@ -5934,7 +5914,6 @@
           "icon": "dumbbell",
           "description": "Antagonisti e spalle, senza dita: da fare quando vuoi, due volte a settimana (per esempio dopo la +1 e il giorno prima della falesia). Chi scala spinge pochissimo e tira sempre: lo squilibrio tra muscoli che tirano e muscoli che spingono è una causa frequente di dolori a spalla e gomito. I piegamenti qui sono il giorno duro (variante più difficile, meno ripetizioni); nella Casa B fai quelli di volume. In coda, tricipiti e curl a martello (utili per il gomito); i curl più pesanti sono nella Casa B.",
           "intensity": "bassa",
-          "durationLabel": "25'",
           "exercises": [
             {
               "id": "la-casa-a-pushups-weighted",
@@ -6063,7 +6042,6 @@
           "icon": "hangboard",
           "description": "Da fare la sera della S2. Settimana dei test con il dito in giallo: niente lift e niente sfere, così giovedì arrivi fresco ai test del lift e delle sfere. Restano trazioni zavorrate, curl supinato pesante, piegamenti di volume e alzate laterali, tutti con serie ridotte.",
           "intensity": "media",
-          "durationLabel": "20'",
           "exercises": [
             {
               "id": "la-casa-b-wrist-flexion",

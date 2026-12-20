@@ -20,6 +20,8 @@ interface WeightControlProps {
   ownStep?: number
   /** warmup: the pill's edge (and the step's) in the warm-up's yellow */
   tone: 'warmup' | 'work'
+  /** False: "per manubrio" and the like left out of the pill, for a narrow spot that says them elsewhere */
+  qualified?: boolean
 }
 
 /**
@@ -28,9 +30,9 @@ interface WeightControlProps {
  * − and + on its sides; the step (±2 kg) sits across its bottom edge and
  * goes round the steps when tapped.
  */
-export default function WeightControl({ exercise, kg, onChange, step = 1, onStepChange, ownStep, tone }: WeightControlProps) {
+export default function WeightControl({ exercise, kg, onChange, step = 1, onStepChange, ownStep, tone, qualified = true }: WeightControlProps) {
   const ballast = exercise.equipment === 'pull_up_bar'
-  const qualifier = weightQualifier(exercise, kg)
+  const qualifier = qualified ? weightQualifier(exercise, kg) : undefined
   const edge = tone === 'warmup' ? 'var(--state)' : 'var(--color-line)'
   const stepper = useSteppedNumber({
     value: kg,

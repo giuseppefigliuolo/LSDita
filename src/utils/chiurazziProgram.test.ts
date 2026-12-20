@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import program from '../data/training-program-chiurazzi-ottobre.json'
 import type { Exercise, TrainingProgram } from '../types'
 import { validateProgram } from './validateProgram'
-import { getJumpsetPartner } from './jumpset'
+import { getJumpsetPartner, jumpsetDayNote } from './jumpset'
 import { gymIllustrations } from '../components/illustrations/gymIllustrations'
 
 const plan = program as unknown as TrainingProgram
@@ -30,19 +30,25 @@ describe('Scheda Ottobre (Giovanni Chiurazzi PT)', () => {
     expect(pairs).toEqual([3, 0, 2])
   })
 
-  it('tells the jumpset rest the runner actually keeps: 1′ to the partner, 2′ after the pair', () => {
+  it('tells the jumpset rest from the exercises, never in its own words: 1′ to the partner, 2′ after the pair', () => {
     for (const week of plan.weeks) {
       for (const day of week.days) {
-        const hasJumpset = day.exercises.some((e) => e.jumpset)
-        if (!hasJumpset) continue
-        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).toContain("1' di recupero tra i due esercizi")
-        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).toContain("2' dopo la coppia")
-        expect(day.exercisesNote, `${week.weekNumber}${day.dayOfWeek}`).not.toContain("2' di recupero dopo ognuna")
-        for (const e of day.exercises.filter((x) => x.jumpset)) {
-          expect(e.restBetweenSets, e.name).toBe(120)
+        const where = `${week.weekNumber}${day.dayOfWeek}`
+        expect(day.exercisesNote ?? '', where).not.toMatch(/jumpset|coppia/i)
+        if (!day.exercises.some((e) => e.jumpset)) {
+          expect(jumpsetDayNote(day.exercises), where).toBeNull()
+          continue
         }
+        expect(jumpsetDayNote(day.exercises), where).toBe(
+          'I jumpset sono uniti: una serie di ciascuno a turno, con 1′ di recupero tra i due esercizi e 2′ dopo la coppia.',
+        )
       }
     }
+    expect(plan.description).not.toContain('ognuna seguita dal suo recupero')
+  })
+
+  it('lets the app tell how long a session takes', () => {
+    for (const day of plan.weeks.flatMap((w) => w.days)) expect(day.durationLabel).toBeUndefined()
   })
 
   it('logs every exercise, with the same track in every week, and draws each one', () => {

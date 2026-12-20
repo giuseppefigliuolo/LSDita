@@ -63,6 +63,12 @@ export function warmupKind(
   return 'standard'
 }
 
+/** A lift loaded in kilos (not the body, not a ballast): one that can't start from nothing */
+export function liftedInKg(exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration'>): boolean {
+  const kind = warmupKind(exercise)
+  return kind != null && kind !== 'ballast'
+}
+
 /**
  * The muscle group a lift works the most. Arms are two groups (a curl
  * doesn't warm up a push down); the core and the forearms never warm
