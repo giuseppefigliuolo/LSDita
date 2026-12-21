@@ -121,6 +121,8 @@ src/
   store/         Zustand stores, persisted to localStorage
   utils/         pure logic (dates, loads, validation, backup) + tests
   hooks/         audio, speech, timer, wake lock, element size
+docs/
+  program-json.md  how to write a valid program JSON
 ```
 
 ---
@@ -164,7 +166,7 @@ After an update the app shows the entries between the last version the user saw 
 | **Margherita** | 4 weeks | Strength and boulder, endurance, technique + crag at the weekend |
 | **Scheda Ottobre · Giovanni Chiurazzi PT** (PT mode only) | 6 weeks | Gym A/B/C whenever you want, jumpsets, double progression; each week is one step of the coach's progression |
 
-A custom program is any JSON matching `TrainingProgram` in `src/types/index.ts`; Settings → *Carica un programma* checks it field by field and points at the first error.
+A custom program is any JSON matching `TrainingProgram` in `src/types/index.ts`; Settings → *Carica un programma* checks it field by field and points at the first error. How to write one (fields, invariants the validator misses, built-in registration): [`docs/program-json.md`](docs/program-json.md).
 
 ---
 
