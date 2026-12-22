@@ -12,6 +12,7 @@ import {
   formatVolume,
   getBestSet,
   hasRepsPerSet,
+  liftSetText,
   parseRepsRange,
   repsGoal,
   setLogTotals,
@@ -25,6 +26,7 @@ import {
   setsInWeek,
   suggestSet,
   topSet,
+  warmupKgText,
 } from './setLog'
 import { useSetLogStore } from '../store/useSetLogStore'
 
@@ -74,6 +76,53 @@ describe('formatSets', () => {
 
   it('keeps bodyweight pull-ups as corpo libero, not as reps alone', () => {
     expect(formatSets([{ kg: 0, reps: 8 }, { kg: 0, reps: 8 }], { equipment: 'pull_up_bar' })).toBe('corpo libero × 8 · 8')
+  })
+})
+
+describe('warmupKgText', () => {
+  it('writes the kilos with a decimal comma, quarter kilos kept', () => {
+    expect(warmupKgText({ equipment: 'barbell' }, 50)).toBe('50 kg')
+    expect(warmupKgText({ equipment: 'dumbbells' }, 7.5)).toBe('7,5 kg')
+    expect(warmupKgText({ equipment: 'machine' }, 11.25)).toBe('11,25 kg')
+  })
+
+  it('writes the ballast of pull-ups with a plus, and none as corpo libero', () => {
+    expect(warmupKgText({ equipment: 'pull_up_bar' }, 5)).toBe('+5 kg')
+    expect(warmupKgText({ equipment: 'pull_up_bar' }, 2.5)).toBe('+2,5 kg')
+    expect(warmupKgText({ equipment: 'pull_up_bar' }, 0)).toBe('corpo libero')
+  })
+
+  it('reads the kilos plain for a lift the card no longer has (no equipment known)', () => {
+    expect(warmupKgText({}, 40)).toBe('40 kg')
+  })
+})
+
+describe('liftSetText', () => {
+  it('writes one set as kilos × reps', () => {
+    expect(liftSetText({ equipment: 'barbell' }, 80, 8)).toBe('80 kg × 8')
+    expect(liftSetText({ equipment: 'dumbbells' }, 7.5, 10)).toBe('7,5 kg × 10')
+    expect(liftSetText({}, 90, 5)).toBe('90 kg × 5')
+  })
+
+  it('takes the reps as the card writes them: a range, the reps of every set', () => {
+    expect(liftSetText({ equipment: 'dumbbells' }, 24, '8–10')).toBe('24 kg × 8–10')
+    expect(liftSetText({ equipment: 'barbell' }, 85, '8 · 8 · 6')).toBe('85 kg × 8 · 8 · 6')
+  })
+
+  it('writes pull-ups with their ballast, or corpo libero, never the reps alone', () => {
+    expect(liftSetText({ equipment: 'pull_up_bar' }, 5, 8)).toBe('+5 kg × 8')
+    expect(liftSetText({ equipment: 'pull_up_bar' }, 0, 8)).toBe('corpo libero × 8')
+    expect(liftSetText({ equipment: 'pull_up_bar' }, 0, 1)).toBe('corpo libero × 1')
+  })
+
+  it('with no kilos writes the reps alone, never "0 kg", one rep singular', () => {
+    expect(liftSetText({ equipment: 'dumbbells' }, 0, 12)).toBe('12 ripetizioni')
+    expect(liftSetText({ equipment: 'bodyweight' }, 0, 20)).toBe('20 ripetizioni')
+    expect(liftSetText({ equipment: 'bodyweight' }, 0, 1)).toBe('1 ripetizione')
+    expect(liftSetText({ equipment: 'bodyweight' }, 0, '1')).toBe('1 ripetizione')
+    expect(liftSetText({ equipment: 'dumbbells' }, 0, '12 · 12 · 10')).toBe('12 · 12 · 10 ripetizioni')
+    // A lift the card no longer has: no "0 kg" either
+    expect(liftSetText({}, 0, 20)).toBe('20 ripetizioni')
   })
 })
 

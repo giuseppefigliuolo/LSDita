@@ -264,3 +264,37 @@ test('the 50th session written down gets the milestone stamp, a correction does 
   await expect(page).toHaveURL(/#\/workout\/1\/a$/)
   await expect(poster).toHaveCount(0)
 })
+
+/**
+ * "Registra a mano" estimates the session as the day page does (1.52.1): the
+ * warm-ups and the rests counted, and the lifts whose warm-up is switched off
+ * left without it (1.52.0). The coach's day B, written down as planned: its
+ * warm-ups are about 12 minutes, "~65′" on, "~50′" off.
+ */
+async function dayAndLogEstimates(page: Page) {
+  await seed(page, { time: '2026-12-10T21:00:00', settings: PT_SETTINGS, startDates: { chiurazzi_ottobre: '2026-12-07' } })
+  await page.goto('#/workout/1/b')
+  const start = page.getByRole('button', { name: /Inizia allenamento/ })
+  await expect(start).toContainText(/· ~\d/)
+  const day = (await start.textContent())!.match(/~\d+(?:h(?: \d+′)?|′)/)![0]
+  await page.getByTestId('manual-log-link').click()
+  await expect(page.getByRole('heading', { name: 'Registra a mano' })).toBeVisible()
+  return { day, log: page.getByTestId('log-estimate') }
+}
+
+test.describe('the estimate of a session written down, as on the day page', () => {
+  test.describe('every warm-up on', () => {
+    test.use({ liftWarmupOff: null })
+
+    test('the same estimate as the day page', async ({ page }) => {
+      const { day, log } = await dayAndLogEstimates(page)
+      await expect(log).toContainText(`Stima: ${day} di sessione`)
+    })
+  })
+
+  // e2e/fixtures.ts: every lift of the built-in programs has its warm-up off
+  test('every warm-up switched off: left out, the same estimate as the day page', async ({ page }) => {
+    const { day, log } = await dayAndLogEstimates(page)
+    await expect(log).toContainText(`Stima: ${day} di sessione`)
+  })
+})
