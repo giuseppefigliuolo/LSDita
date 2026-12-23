@@ -20,6 +20,17 @@ describe('liftChartSessions', () => {
       ['2026-12-09', { kg: 85, reps: 6 }, 106.5],
     ])
   })
+
+  it('with no kilos the top set is the one with most reps, and the estimated max is 0', () => {
+    const sessions = liftChartSessions([
+      entry('2', '2026-12-09', [{ kg: 0, reps: 18 }, { kg: 0, reps: 20 }, { kg: 0, reps: 16 }]),
+      entry('1', '2026-12-02', [{ kg: 0, reps: 16 }, { kg: 0, reps: 14 }]),
+    ])
+    expect(sessions.map((s) => [s.date, s.top, s.max])).toEqual([
+      ['2026-12-02', { kg: 0, reps: 16 }, 0],
+      ['2026-12-09', { kg: 0, reps: 20 }, 0],
+    ])
+  })
 })
 
 describe('niceTicks', () => {
