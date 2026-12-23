@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import type { SetLogEntry } from '../../types'
+import type { Exercise, SetLogEntry } from '../../types'
 import { COLOR } from '../../styles/tokens'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 import { kgText } from '../../utils/plates'
+import { liftSetText } from '../../utils/setLog'
 import { liftChartSessions, niceTicks, type ChartSession } from '../../utils/liftChart'
 
 /** Carico: the heaviest set; massimale: the estimated one-rep max (checked for colour blindness on paper) */
@@ -36,8 +37,9 @@ function useWidth(initial: number) {
  * (Carico) and its estimated one-rep max (Massimale stimato), on one kilo
  * axis. A tap (or the arrows) picks a session and the line above reads it;
  * it starts on the latest. The list of sessions under it holds every number.
+ * A lift never loaded has no kilos to follow: one line, the reps of its best set.
  */
-export default function LiftChart({ history }: { history: SetLogEntry[] }) {
+export default function LiftChart({ history, equipment }: { history: SetLogEntry[]; equipment?: Exercise['equipment'] }) {
   const sessions = liftChartSessions(history)
   // The session picked, by its entry: a session deleted before it doesn't move it
   const [picked, setPicked] = useState<string | null>(null)
@@ -58,7 +60,9 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
   const index = pickedIndex >= 0 ? pickedIndex : sessions.length - 1
   const pick = (i: number) => setPicked(sessions[Math.min(sessions.length - 1, Math.max(0, i))].entryId)
   const current = sessions[index]
-  const values = sessions.flatMap((s) => [s.top.kg, s.max])
+  const repsOnly = sessions.every((s) => s.top.kg <= 0)
+  const main = (s: ChartSession) => (repsOnly ? s.top.reps : s.top.kg)
+  const values = sessions.flatMap((s) => (repsOnly ? [s.top.reps] : [s.top.kg, s.max]))
   const ticks = niceTicks(Math.min(...values), Math.max(...values))
   const lo = ticks[0]
   const hi = ticks[ticks.length - 1]
@@ -90,9 +94,13 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
           {day(current.date)} · sett. {current.weekNumber}
         </p>
         <p className="text-[14px] font-extrabold text-ink">
-          Carico {kgText(current.top.kg)} kg × {current.top.reps}
+          {current.top.kg > 0
+            ? `Carico ${kgText(current.top.kg)} kg × ${current.top.reps}`
+            : liftSetText({ equipment }, current.top.kg, current.top.reps)}
         </p>
-        <p className="text-[14px] font-bold text-ink-soft">Massimale stimato {kgText(current.max)} kg</p>
+        {current.max > 0 && (
+          <p className="text-[14px] font-bold text-ink-soft">Massimale stimato {kgText(current.max)} kg</p>
+        )}
       </div>
 
       <svg
@@ -102,10 +110,14 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
         className="block touch-pan-y select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
         tabIndex={0}
         role="img"
-        aria-label={`Andamento in ${sessions.length} sessioni: carico da ${kgText(sessions[0].top.kg)} a ${kgText(last.top.kg)} kg, massimale stimato da ${kgText(sessions[0].max)} a ${kgText(last.max)} kg. Frecce per scorrere le sessioni.`}
+        aria-label={`Andamento in ${sessions.length} sessioni: ${
+          repsOnly
+            ? `ripetizioni da ${sessions[0].top.reps} a ${last.top.reps}`
+            : `carico da ${kgText(sessions[0].top.kg)} a ${kgText(last.top.kg)} kg, massimale stimato da ${kgText(sessions[0].max)} a ${kgText(last.max)} kg`
+        }. Frecce per scorrere le sessioni.`}
         onKeyDown={onKey}
       >
-        {ticks.map((t) => (
+        {(repsOnly ? ticks.filter(Number.isInteger) : ticks).map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={COLOR.sand} strokeWidth="1" />
             <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill={COLOR.inkMuted} className="font-mono tabular-nums">
@@ -122,12 +134,12 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
 
         <line x1={x(index)} x2={x(index)} y1={PAD.top} y2={PAD.top + plotH} stroke={COLOR.line} strokeWidth="1" />
 
-        <polyline points={line((s) => s.max)} fill="none" stroke={MAX_COLOR} strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
-        <polyline points={line((s) => s.top.kg)} fill="none" stroke={LOAD_COLOR} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        {!repsOnly && <polyline points={line((s) => s.max)} fill="none" stroke={MAX_COLOR} strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />}
+        <polyline points={line(main)} fill="none" stroke={LOAD_COLOR} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         {sessions.map((s, i) => (
-          <circle key={s.entryId} cx={x(i)} cy={y(s.top.kg)} r={i === index ? 6 : 4} fill={LOAD_COLOR} stroke={COLOR.surface} strokeWidth="2" />
+          <circle key={s.entryId} cx={x(i)} cy={y(main(s))} r={i === index ? 6 : 4} fill={LOAD_COLOR} stroke={COLOR.surface} strokeWidth="2" />
         ))}
-        <circle cx={x(index)} cy={y(current.max)} r="5" fill={MAX_COLOR} stroke={COLOR.surface} strokeWidth="2" />
+        {!repsOnly && <circle cx={x(index)} cy={y(current.max)} r="5" fill={MAX_COLOR} stroke={COLOR.surface} strokeWidth="2" />}
 
         {/* The finger's target: the whole plot, wider than any point */}
         <rect
@@ -141,25 +153,36 @@ export default function LiftChart({ history }: { history: SetLogEntry[] }) {
         />
       </svg>
 
-      <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-soft">
-        <li className="flex gap-2.5">
+      {repsOnly ? (
+        <p className="mt-3 flex gap-2.5 text-[13px] leading-snug text-ink-soft">
           <LegendKey color={LOAD_COLOR} />
           <span>
-            <strong className="text-ink">Carico</strong>: i kg della serie più pesante di ogni sessione.
+            <strong className="text-ink">Ripetizioni</strong>: quelle della serie migliore di ogni sessione.
           </span>
-        </li>
-        <li className="flex gap-2.5">
-          <LegendKey color={MAX_COLOR} dashed />
-          <span>
-            <strong className="text-ink">Massimale stimato</strong>: i kg che alzeresti per una sola ripetizione,
-            calcolati da chili e ripetizioni di ogni serie.
-          </span>
-        </li>
-      </ul>
-      <p className="mt-2 text-xs text-brown">
-        Se a parità di peso fai più ripetizioni, il carico resta fermo ma il massimale sale: stai diventando più
-        forte anche così.
-      </p>
+        </p>
+      ) : (
+        <>
+          <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-soft">
+            <li className="flex gap-2.5">
+              <LegendKey color={LOAD_COLOR} />
+              <span>
+                <strong className="text-ink">Carico</strong>: i kg della serie più pesante di ogni sessione.
+              </span>
+            </li>
+            <li className="flex gap-2.5">
+              <LegendKey color={MAX_COLOR} dashed />
+              <span>
+                <strong className="text-ink">Massimale stimato</strong>: i kg che alzeresti per una sola ripetizione,
+                calcolati da chili e ripetizioni di ogni serie.
+              </span>
+            </li>
+          </ul>
+          <p className="mt-2 text-xs text-brown">
+            Se a parità di peso fai più ripetizioni, il carico resta fermo ma il massimale sale: stai diventando più
+            forte anche così.
+          </p>
+        </>
+      )}
     </div>
   )
 }

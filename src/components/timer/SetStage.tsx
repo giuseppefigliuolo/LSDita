@@ -74,7 +74,7 @@ export default function SetStage({
       <div aria-hidden="true" className="set-rays pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <span />
       </div>
-      <div className="flex flex-col gap-[18px] px-5 pt-14 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
+      <div className="flex flex-col gap-[18px] px-5 pt-14 short:pt-7 ios-app:pt-5 tiny:gap-2.5 tiny:pt-3">
         <StageHeader
           onClose={onClose}
           label={headerLabel}
@@ -89,7 +89,8 @@ export default function SetStage({
         )}
       </div>
 
-      <div className="relative flex min-h-0 flex-1 flex-col items-center">
+      {/* On a short phone the centre never spills onto what is under it: at worst this part scrolls */}
+      <div className="relative flex min-h-0 flex-1 flex-col items-center short:overflow-x-hidden short:overflow-y-auto">
         <AnimatePresence mode="wait">
           <motion.div
             key={contentKey}
@@ -98,13 +99,13 @@ export default function SetStage({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             // Safe centring: content taller than the room starts under the title instead of spilling over it
-            className="flex min-h-0 w-full flex-1 flex-col items-center justify-center-safe py-5 tiny:py-3"
+            className="flex min-h-0 w-full flex-1 flex-col items-center justify-center-safe py-5 short:flex-[1_0_auto] short:py-3 tiny:py-2"
           >
             {children}
           </motion.div>
         </AnimatePresence>
         <SideMarker side={side} limb={limb} lift={markerLift} />
-        {bottom && <div className={`flex w-full shrink-0 justify-center pb-6 ${actionsHidden ? 'invisible' : ''}`}>{bottom}</div>}
+        {bottom && <div className={`flex w-full shrink-0 justify-center pb-6 short:pb-3 ${actionsHidden ? 'invisible' : ''}`}>{bottom}</div>}
       </div>
 
       <StageActionBar hidden={actionsHidden}>{actions}</StageActionBar>

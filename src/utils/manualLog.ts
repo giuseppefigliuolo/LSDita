@@ -14,7 +14,7 @@ import { getDayOfWeekIndex, parseLocalDate, toLocalISODate } from './dateUtils'
 import { canAdjustLoad, withLoadAdjust } from './hangLoad'
 import { recordExercise } from './lastTime'
 import { plannedKgFor } from './programUtils'
-import { estimateSessionSeconds } from './sessionDuration'
+import { estimateSessionSeconds, type LiftsAsDone } from './sessionDuration'
 import { getTrackHistory, listRecords, loggedSets, setLogEntryId, suggestSet, type RecordEvent } from './setLog'
 
 /**
@@ -24,6 +24,9 @@ import { getTrackHistory, listRecords, loggedSets, setLogEntryId, suggestSet, ty
  * Bilancio read it the same way. What the timer measures (time, time hung)
  * is estimated from the sets done.
  */
+
+/** The lifts' warm-ups as you left them, for the estimate (useLiftsAsDone) */
+export type ManualWarmups = Pick<LiftsAsDone, 'warmupOff' | 'saved'>
 
 /** One exercise of the session as written down */
 export interface ManualExercise {
@@ -231,10 +234,14 @@ export function setsDoneOf(planned: Exercise, state: ManualExercise): number {
 /**
  * The time the timer would have counted, from the sets done: the session,
  * estimated as the plan's (estimateSessionSeconds, the warm-ups from the
- * kilos written), and the time hung (the work of timed exercises only,
- * like the runner's "Appeso")
+ * kilos written, as you left them: turned off, or changed by hand), and the
+ * time hung (the work of timed exercises only, like the runner's "Appeso")
  */
-export function estimateSeconds(day: TrainingDay, states: ManualExercise[]): { duration: number; hang: number } {
+export function estimateSeconds(
+  day: TrainingDay,
+  states: ManualExercise[],
+  warmups: ManualWarmups = {},
+): { duration: number; hang: number } {
   const done: Exercise[] = []
   const firstKg = new Map<object, number>()
   let hang = 0
@@ -248,7 +255,7 @@ export function estimateSeconds(day: TrainingDay, states: ManualExercise[]): { d
     if (e.track && state.sets[0]) firstKg.set(e, state.sets[0].kg)
     if (e.type !== 'reps') hang += sets * e.repsPerSet * e.hangTime
   })
-  const duration = estimateSessionSeconds(done, { workKg: (e) => firstKg.get(e) })
+  const duration = estimateSessionSeconds(done, { ...warmups, workKg: (e) => firstKg.get(e) })
   return { duration: Math.round(duration), hang: Math.round(hang) }
 }
 
@@ -265,9 +272,10 @@ export function buildManualRun(opts: {
   existing: CompletedWorkout | null
   /** Drops and mini-sets of the run being corrected, kept on the lifts that still have the set */
   existingEntries?: SetLogEntry[]
+  warmups?: ManualWarmups
   now?: Date
 }): { workout: CompletedWorkout; entries: SetLogEntry[] } {
-  const { day, week, programId, date, runId, states, feeling, existing, existingEntries = [], now = new Date() } = opts
+  const { day, week, programId, date, runId, states, feeling, existing, existingEntries = [], warmups, now = new Date() } = opts
   const exercises: CompletedExercise[] = []
   const skipped: string[] = []
   const entries: SetLogEntry[] = []
@@ -300,7 +308,7 @@ export function buildManualRun(opts: {
     }
   })
 
-  const { duration, hang } = estimateSeconds(day, states)
+  const { duration, hang } = estimateSeconds(day, states, warmups)
   const at = parseLocalDate(date)
   at.setHours(now.getHours(), now.getMinutes(), now.getSeconds())
   const workout: CompletedWorkout = {

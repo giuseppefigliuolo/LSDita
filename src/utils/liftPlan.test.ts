@@ -139,7 +139,7 @@ describe('liftPlan: warm-up', () => {
     expect(liftPlan(input(base)).toggleWarmup(lat, 'gc-lat-machine', false)).toEqual({ anyway: true })
     expect(
       liftPlan(input({ ...base, warmupOff: ['gc-lat-machine'] })).toggleWarmup(lat, 'gc-lat-machine', false),
-    ).toEqual({ remember: true, anyway: true })
+    ).toEqual({ anyway: true })
     expect(
       liftPlan(input({ ...base, warmAnyway: new Set(['gc-lat-machine']) })).toggleWarmup(lat, 'gc-lat-machine', true),
     ).toEqual({ anyway: false })

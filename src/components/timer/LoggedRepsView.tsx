@@ -319,7 +319,7 @@ export default function LoggedRepsView({
         >
           {/* Changed by hand, the warm-up is remembered for the lift */}
           <RepsControl value={set.reps} onChange={(reps) => editWarmup(step.index, { reps })} />
-          <div className="mt-7 flex w-full justify-center tiny:mt-4" data-testid="warmup-load">
+          <div className="mt-7 flex w-full justify-center short:mt-4 tiny:mt-3" data-testid="warmup-load">
             <WeightControl
               tone="warmup"
               exercise={lift}
@@ -330,7 +330,8 @@ export default function LoggedRepsView({
               ownStep={own ? kgStep : (lift.kgStep ?? DEFAULT_KG_STEP)}
             />
           </div>
-          <div className="mt-7 flex w-full flex-col items-center gap-2 tiny:mt-5">
+          {/* Side by side on a short phone, one under the other with room */}
+          <div className="mt-7 flex w-full flex-col items-center gap-2 short:mt-5 short:flex-row short:justify-center short:gap-0 short:px-5">
             {/* The first set to come is this lift's, not the partner's */}
             {!set.lift && <ContextLine testId="warmup-then">Poi: {workText}</ContextLine>}
             {lift.equipment === 'barbell' && <PlatesPill onClick={() => setShowPlates(true)} />}

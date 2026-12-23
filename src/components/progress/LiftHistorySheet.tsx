@@ -4,8 +4,8 @@ import Button from '../ui/Button'
 import SetLogger from '../timer/SetLogger'
 import LiftChart from './LiftChart'
 import { useSetLogStore } from '../../store/useSetLogStore'
-import type { LoggedSet } from '../../types'
-import { DEFAULT_KG_STEP, getTrackHistory, listRecords } from '../../utils/setLog'
+import type { Exercise, LoggedSet } from '../../types'
+import { DEFAULT_KG_STEP, getTrackHistory, liftSetText, listRecords } from '../../utils/setLog'
 import { kgText } from '../../utils/plates'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
 
@@ -25,11 +25,14 @@ interface Editing {
 export default function LiftHistorySheet({
   track,
   name,
+  equipment,
   ownKgStep,
   onClose,
 }: {
   track: string
   name: string
+  /** The lift's on the card: no kilos on a pull-up reads "corpo libero" */
+  equipment?: Exercise['equipment']
   /** The lift's −/+ step on the card (2 kg dumbbells), as in the runner */
   ownKgStep?: number
   onClose: () => void
@@ -72,7 +75,7 @@ export default function LiftHistorySheet({
               <h3 id="lift-trend-title" className="mb-2 font-poster text-[19px] leading-tight">
                 Andamento
               </h3>
-              <LiftChart history={history} />
+              <LiftChart history={history} equipment={equipment} />
             </section>
           )}
 
@@ -110,7 +113,7 @@ export default function LiftHistorySheet({
                           key={i}
                           type="button"
                           aria-pressed={open?.setNumber === i + 1}
-                          aria-label={`Serie ${i + 1}: ${kgText(set.kg)} kg per ${set.reps}. Correggi`}
+                          aria-label={`Serie ${i + 1}: ${set.kg > 0 ? `${kgText(set.kg)} kg per ${set.reps}` : liftSetText({ equipment }, set.kg, set.reps)}. Correggi`}
                           onClick={() =>
                             setEditing(open?.setNumber === i + 1 ? null : { entryId: entry.id, setNumber: i + 1, value: set })
                           }
@@ -119,7 +122,7 @@ export default function LiftHistorySheet({
                           }`}
                         >
                           {recordSets.has(set) && <span aria-hidden="true">🏆 </span>}
-                          {kgText(set.kg)} × {set.reps}
+                          {set.kg > 0 ? `${kgText(set.kg)} × ${set.reps}` : liftSetText({ equipment }, set.kg, set.reps)}
                         </button>
                       ),
                     )}

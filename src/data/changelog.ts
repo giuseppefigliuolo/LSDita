@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.52.2',
+    date: '2026-12-23',
+    title: 'Il riscaldamento ci sta tutto anche sui telefoni piccoli',
+    items: [
+      'Sui telefoni piccoli, nelle serie di riscaldamento i chili, "Poi:", "Dischi" e "Salta riscaldamento" non si coprono più: si leggono e si toccano tutti.',
+      'Registrando a mano, la stima della sessione tiene conto dei riscaldamenti che hai spento o cambiato, come nella pagina del giorno.',
+      'Se hai spento il riscaldamento di un esercizio e lo riaccendi quando i muscoli sono già caldi, vale solo per quella sessione: la volta dopo resta spento.',
+      'Gli esercizi senza peso si leggono in ripetizioni anche nello storico e nel grafico: "20 ripetizioni", mai più "0 kg × 20" o "Massimale stimato 0 kg".',
+    ],
+  },
+  {
     version: '1.52.1',
     date: '2026-12-20',
     title: 'L\'ultima volta conta solo le sessioni col timer',
