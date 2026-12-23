@@ -36,6 +36,7 @@ import {
   weekStartDate,
   type ManualExercise,
 } from '../utils/manualLog'
+import { useLiftsAsDone } from '../hooks/useLiftsAsDone'
 import type { RecordEvent } from '../utils/setLog'
 import { newHangRecords, type HangRecord } from '../utils/hangLoad'
 import type { WorkoutNote } from '../types'
@@ -58,6 +59,7 @@ export default function ManualLogPage() {
   const { weekNumber, dayOfWeek } = useParams<{ weekNumber: string; dayOfWeek: string }>()
   const navigate = useNavigate()
   const location = useLocation()
+  const { warmupOff, saved: savedWarmups } = useLiftsAsDone()
   const [barRef, barHeight] = useElementHeight<HTMLDivElement>(96)
   const selectedProgram = useSettingsStore((s) => s.selectedProgram)
   const programStartDate = useProgramStartDate(selectedProgram)
@@ -101,7 +103,7 @@ export default function ManualLogPage() {
   const sessionLabel = weekData ? getSessionLabel(weekData.days, day.dayOfWeek) : day.title
   const editing = existing != null && !existing.partial
   const anyDone = day.exercises.some((e, i) => states[i]?.done && setsDoneOf(e, states[i]) > 0)
-  const estimate = estimateSeconds(day, states)
+  const estimate = estimateSeconds(day, states, { warmupOff, saved: savedWarmups })
   const weekEnd = weekStart ? shiftDays(weekStart, 6) : null
   const outsideWeek = weekStart != null && weekEnd != null && (date < weekStart || date > weekEnd)
 
@@ -136,6 +138,7 @@ export default function ManualLogPage() {
       feeling,
       existing,
       existingEntries: existingRunId ? before.filter((en) => en.runId === existingRunId) : [],
+      warmups: { warmupOff, saved: savedWarmups },
     })
     const saved: WorkoutNote | null = note.trim()
       ? { id: `note-${workout.id}`, workoutId: workout.id, date, text: note.trim(), feeling }

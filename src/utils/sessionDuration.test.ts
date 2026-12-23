@@ -138,6 +138,29 @@ describe('the lifts as you do them', () => {
       10 * 3 + 90,
     )
   })
+
+  it('leave out a warm-up turned off whatever the kilos: last time\'s, the ones written, one changed by hand', () => {
+    const cold = estimateSessionSeconds([{ ...bench, targetKg: undefined }])
+    const raisesCold = estimateSessionSeconds([raises])
+    // Kilos of last time (or written by hand in "Registra a mano")
+    expect(estimateSessionSeconds([bench], { workKg: () => 85, warmupOff: ['bench'] })).toBe(cold)
+    expect(estimateSessionSeconds([raises], { workKg: () => 8, warmupOff: ['raises'] })).toBe(raisesCold)
+    // Off wins over a warm-up changed by hand
+    const saved = { bench: { workKg: 80, sets: [{ kg: 40, reps: 10 }] } }
+    expect(estimateSessionSeconds([bench], { workKg: () => 80, warmupOff: ['bench'], saved })).toBe(cold)
+  })
+
+  it('leave out only the lift turned off: the others keep their warm-up', () => {
+    const squat = { ...bench, id: 'squat', name: 'Squat', track: 'squat', targetKg: 100, restBetweenSets: 180 }
+    const ramp = (ex: Exercise, kg: number) =>
+      warmupSets(ex, kg, ex.repsPerSet).reduce((s, set) => s + set.reps * ex.hangTime + set.restAfter, 0)
+    const all = estimateSessionSeconds([bench, squat], { workKg: () => undefined })
+    expect(all - estimateSessionSeconds([bench, squat], { workKg: () => undefined, warmupOff: ['bench'] })).toBe(ramp(bench, 80))
+    expect(all - estimateSessionSeconds([bench, squat], { workKg: () => undefined, warmupOff: ['squat'] })).toBe(ramp(squat, 100))
+    expect(estimateSessionSeconds([bench, squat], { workKg: () => undefined, warmupOff: ['bench', 'squat'] })).toBe(
+      all - ramp(bench, 80) - ramp(squat, 100),
+    )
+  })
 })
 
 describe('formatTimeTaken', () => {

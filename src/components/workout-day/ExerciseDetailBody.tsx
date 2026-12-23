@@ -262,12 +262,12 @@ function SideCard({
 
 /** The lift's last sessions and its best set, from the set log; "Correggi" opens them all */
 function TrackHistory({ exercise, track }: { exercise: Exercise; track: string }) {
-  const { name, kgStep } = exercise
+  const { name, kgStep, equipment } = exercise
   const entries = useSetLogStore((s) => s.entries)
   const [editing, setEditing] = useState(false)
   const history = getTrackHistory(entries, track)
   const sheet = editing && (
-    <LiftHistorySheet track={track} name={name} ownKgStep={kgStep} onClose={() => setEditing(false)} />
+    <LiftHistorySheet track={track} name={name} equipment={equipment} ownKgStep={kgStep} onClose={() => setEditing(false)} />
   )
   // The last session deleted: the sheet stays until closed
   if (history.length === 0) return sheet || null

@@ -84,6 +84,7 @@ export default function LiftsProgress({ program }: { program: TrainingProgram })
     <LiftHistorySheet
       track={open.track}
       name={open.name}
+      equipment={findLift(program, open.track)?.equipment}
       ownKgStep={liftKgStep(program, open.track)}
       onClose={() => setOpen(null)}
     />

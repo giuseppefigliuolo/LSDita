@@ -139,10 +139,74 @@ describe('liftPlan: warm-up', () => {
     expect(liftPlan(input(base)).toggleWarmup(lat, 'gc-lat-machine', false)).toEqual({ anyway: true })
     expect(
       liftPlan(input({ ...base, warmupOff: ['gc-lat-machine'] })).toggleWarmup(lat, 'gc-lat-machine', false),
-    ).toEqual({ remember: true, anyway: true })
+    ).toEqual({ anyway: true })
     expect(
       liftPlan(input({ ...base, warmAnyway: new Set(['gc-lat-machine']) })).toggleWarmup(lat, 'gc-lat-machine', true),
     ).toEqual({ anyway: false })
+  })
+})
+
+describe('liftPlan: the warm-up switch tapped again and again', () => {
+  const pullups = lift({ id: 'trazioni', track: 'trazioni', name: 'Trazioni zavorrate', equipment: 'pull_up_bar', targetKg: 5, illustration: 'weighted-pullup' })
+  /** The lat machine after the pull-ups: same muscles, already warm */
+  const warm = { exercises: [pullups, lat], done: [done(pullups)] }
+  const at = { index: 1, exercise: lat, set: 1 }
+
+  /** The switch's two memories: the lift's setting for good (the store) and this run's "anyway" (the runner) */
+  type Switch = { off: string[]; anyway: Set<string> }
+
+  /** The switch as the preview shows it */
+  const shown = (base: Partial<LiftPlanInput>, s: Switch) =>
+    liftPlan(input({ ...base, warmupOff: s.off, warmAnyway: s.anyway })).warmupsAt(at)[0].on
+
+  /** One tap on the preview's switch, applied as useLiftPlan and the warm-up store do */
+  function tap(base: Partial<LiftPlanInput>, s: Switch): Switch {
+    const plan = liftPlan(input({ ...base, warmupOff: s.off, warmAnyway: s.anyway }))
+    const row = plan.warmupsAt(at)[0]
+    const { remember, anyway } = plan.toggleWarmup(row.exercise, row.track, row.on)
+    let off = s.off
+    if (remember !== undefined) off = remember ? off.filter((t) => t !== row.track) : [...off.filter((t) => t !== row.track), row.track]
+    const next = new Set(s.anyway)
+    if (anyway === true) next.add(row.track)
+    if (anyway === false) next.delete(row.track)
+    return { off, anyway: next }
+  }
+
+  /** The next session, the lift cold (nothing before it): whether it warms up */
+  const nextSession = (s: Switch) => liftPlan(input({ exercises: [lat], warmupOff: s.off })).warmupOn(lat)
+
+  it('on for good, already warm: on for this run and off again, still on next time', () => {
+    let s: Switch = { off: [], anyway: new Set() }
+    expect(shown(warm, s)).toBe(false)
+    s = tap(warm, s)
+    expect(shown(warm, s)).toBe(true)
+    s = tap(warm, s)
+    expect(shown(warm, s)).toBe(false)
+    expect(nextSession(s)).toBe(true)
+  })
+
+  it('off for good, cold: on, then off again, and still off next time', () => {
+    const cold = { exercises: [lat] }
+    let s: Switch = { off: ['gc-lat-machine'], anyway: new Set() }
+    expect(shown(cold, s)).toBe(false)
+    s = tap(cold, s)
+    expect(shown(cold, s)).toBe(true)
+    s = tap(cold, s)
+    expect(shown(cold, s)).toBe(false)
+    expect(nextSession(s)).toBe(false)
+  })
+
+  it('off for good, already warm: on, then off again, and still off next time', () => {
+    // Collaudo 2026-12-18 and 2026-12-21 (liftPlan.ts:159-160): the first tap
+    // turns the lift on for good, the second only undoes this run's "anyway",
+    // so the warm-up switched off comes back at the next session
+    let s: Switch = { off: ['gc-lat-machine'], anyway: new Set() }
+    expect(shown(warm, s)).toBe(false)
+    s = tap(warm, s)
+    expect(shown(warm, s)).toBe(true)
+    s = tap(warm, s)
+    expect(shown(warm, s)).toBe(false)
+    expect(nextSession(s)).toBe(false)
   })
 })
 

@@ -46,7 +46,7 @@ export interface LiftPlanInput {
   /** Lifts whose warm-up is turned off, by track */
   warmupOff: readonly string[]
   savedWarmups: Readonly<Record<string, SavedWarmup>>
-  /** Lifts warmed up although already warm, for this run (by track) */
+  /** Lifts warmed up although already warm (or switched off for good), for this run (by track) */
   warmAnyway: ReadonlySet<string>
   /** Lifts (by index) already warmed up with their jumpset partner in this run */
   pairWarmed: ReadonlySet<number>
@@ -147,17 +147,19 @@ export function liftPlan(input: LiftPlanInput) {
   /** The lift done earlier that warmed up this one's muscles, unless its warm-up was asked for anyway */
   const warmFrom = (ex: Exercise) => (ex.track && !warmAnyway.has(ex.track) ? warmedUpBy(ex, doneLifts) : null)
 
-  /** Whether a lift warms up: not when switched off, nor when its muscles are already warm */
-  const warmupOn = (ex: Exercise) => !!ex.track && !warmupOff.includes(ex.track) && !warmFrom(ex)
+  /** Whether a lift warms up: not when switched off, nor when its muscles are already warm, unless asked for anyway */
+  const warmupOn = (ex: Exercise) =>
+    !!ex.track && (warmAnyway.has(ex.track) || (!warmupOff.includes(ex.track) && !warmFrom(ex)))
 
   /**
    * The preview's switch, from `on`: off for the lift (remembered), or on; a
-   * lift that was already warm is turned on (and back off) for this run only
+   * lift that was already warm is turned on (and back off) for this run only,
+   * so one switched off for good stays off next time
    */
   const toggleWarmup = (ex: Exercise, track: string, on: boolean): WarmupToggle => {
     const warm = warmedUpBy(ex, doneLifts) != null
-    if (on) return warm && warmAnyway.has(track) ? { anyway: false } : { remember: false }
-    return { ...(warmupOff.includes(track) && { remember: true }), ...(warm && { anyway: true }) }
+    if (on) return warmAnyway.has(track) ? { anyway: false, ...(!warm && { remember: false }) } : { remember: false }
+    return warm ? { anyway: true } : { remember: true }
   }
 
   /** The jumpset partner (index) of the exercise on screen while it hasn't done a set */

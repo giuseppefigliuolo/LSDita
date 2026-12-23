@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, PT_SETTINGS, seedStorage, test } from './fixtures'
 
 /**
@@ -65,11 +65,17 @@ test('lat machine 90 kg: 50 × 6, then 70 × 3, then the first set at 90, and on
   await expect(warmupSegments(page)).toHaveCount(2)
   await expect.poll(() => spoken(page)).toContain('Lat machine. Riscaldamento 1 di 2: 50 chili per 6')
 
-  // A minute's rest, cut short: warm-up 2, 70 kg × 3
+  // A minute's rest, cut short: warm-up 2, 70 kg × 3. The clock stands still
+  // while the rest is read: a clock running on goes past the first second
+  // before a slow page gets to the check (at 60″ the rest says "1 minuto",
+  // at 58″ "58 secondi"). One step of 250 ms lets the rest's 200 ms tick run.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000)
   await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
   await expect(page.getByTestId('next-card')).toContainText('Riscaldamento 2 di 2')
   await expect(page.getByTestId('next-numbers')).toHaveText(/^70 kg\s*× 3/)
-  await expect(page.getByRole('timer')).toHaveAccessibleName(/Recupero, (60|59) secondi/)
+  await page.clock.runFor(250)
+  await expect(page.getByRole('timer')).toHaveAccessibleName('Recupero, 1 minuto')
+  await page.clock.resume()
   await page.getByRole('button', { name: 'Vai subito' }).click()
   await expect(page.getByTestId('set-bar-label')).toHaveText('Riscaldamento 2 di 2')
   await expect(page.getByTestId('warmup-then')).toHaveText('Poi: 90 kg × 5')
@@ -78,13 +84,17 @@ test('lat machine 90 kg: 50 × 6, then 70 × 3, then the first set at 90, and on
   await expect.poll(() => spoken(page)).toContain('Riscaldamento 2 di 2: 70 chili per 3')
 
   // After the last one a rest that runs out by itself into the first real set,
-  // at the card's 90 kg. (Fast-forwarding stalls framer-motion's fades: the
-  // checks after it are on the bar, the set log and what the app says.)
+  // at the card's 90 kg. The clock stands still and the test moves it on in
+  // short steps, every frame and timer in them run (one long jump would give
+  // framer-motion and the rest's tick a single frame), until the set is called.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000)
   await page.getByRole('button', { name: 'Riscaldamento 2 fatto' }).click()
   await expect(page.getByTestId('next-card')).toContainText('Serie 1 di 3')
   await expect(page.getByTestId('next-numbers')).toHaveText(/^90 kg\s*× 5/)
-  await page.clock.fastForward(61_000)
+  const called = async () => (await spoken(page)).at(-1) === 'Serie 1. Vai!'
+  for (let ms = 0; ms < 65_000 && !(await called()); ms += 250) await page.clock.runFor(250)
   await expect.poll(async () => (await spoken(page)).at(-1)).toBe('Serie 1. Vai!')
+  await page.clock.resume()
   await expect(kg(page)).toHaveValue('90')
   await expect(warmupSegments(page)).toHaveCount(0)
 
@@ -449,6 +459,23 @@ test('a climbing program\'s weighted pull-ups warm up too', async ({ page }) => 
   await expect(load(page)).toContainText('corpo libero')
 })
 
+/** Waits out an entrance: three reads in a row of every box the same */
+async function settled(targets: Locator[]) {
+  const reads: string[] = []
+  await expect
+    .poll(
+      async () => {
+        const boxes = await Promise.all(targets.map((t) => t.boundingBox()))
+        if (boxes.some((b) => b == null)) return false
+        reads.push(JSON.stringify(boxes.map((b) => [b!.x, b!.y, b!.width, b!.height].map(Math.round))))
+        const last = reads.slice(-3)
+        return last.length === 3 && last.every((r) => r === last[0])
+      },
+      { intervals: [120] },
+    )
+    .toBe(true)
+}
+
 test.describe('on a 320×568 phone', () => {
   test.use({ viewport: { width: 320, height: 568 } })
 
@@ -465,9 +492,16 @@ test.describe('on a 320×568 phone', () => {
     await page.getByRole('button', { name: /^Inizia/ }).click()
     const done = page.getByRole('button', { name: 'Riscaldamento 1 fatto' })
     await expect(done).toBeVisible()
-    await page.waitForTimeout(400)
-
     await expect(warmupSegments(page)).toHaveCount(3)
+    // The set's entrance over: the bar, the skip pill and the kilos stop moving
+    await settled([
+      warmupSegments(page).first(),
+      page.locator('[data-testid=set-bar] li').last(),
+      page.getByRole('button', { name: 'Salta riscaldamento' }),
+      load(page),
+      done,
+    ])
+
     const first = (await warmupSegments(page).first().boundingBox())!
     const lastSet = (await page.locator('[data-testid=set-bar] li').last().boundingBox())!
     expect(Math.abs(first.y - lastSet.y), 'one row').toBeLessThan(2)
