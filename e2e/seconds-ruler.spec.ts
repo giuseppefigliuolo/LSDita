@@ -123,6 +123,9 @@ for (const engine of ENGINES) test(`dragging the ruler still sets the value and 
   await page.goto('#/timer')
   await page.getByRole('button', { name: /Riposo/ }).click()
   const ruler = page.getByTestId('seconds-ruler')
+  // The ruler goes to its value (3s) just after it shows up: a drag sooner
+  // than that, on a slow machine, would be undone
+  await expect.poll(() => ruler.evaluate((el) => Math.round(el.scrollLeft))).toBe(20)
   await ruler.evaluate((el) => el.scrollTo({ left: 123 }))
   await expect.poll(() => ruler.evaluate((el) => Math.round(el.scrollLeft)), { timeout: 4000 }).toBe(120)
   await expect(value(page)).toHaveText('13')
