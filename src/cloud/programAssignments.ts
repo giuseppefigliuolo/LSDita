@@ -29,7 +29,10 @@ export async function fetchAssignments(client: SupabaseClient, userId: string): 
   }
 }
 
-/** Switches mode and program to assigned ones, if the current ones aren't */
+/**
+ * Switches mode and program to assigned ones, if the current ones aren't;
+ * without assignments, away from a personal card
+ */
 export async function enforceProgramAccess(): Promise<void> {
   const access = programAccess(useAssignedProgramsStore.getState().programs)
   const s = useSettingsStore.getState()

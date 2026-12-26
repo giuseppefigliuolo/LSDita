@@ -16,6 +16,7 @@ import { getExerciseColor, stageBase, stageRay, stageStyle } from '../../utils/e
 import { COLOR } from '../../styles/tokens'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { formatRest, spokenRest } from '../../utils/restClock'
+import { LONG_WORK_SECONDS } from '../../utils/exerciseLabels'
 import type { LoadTag as LoadTagModel } from '../../utils/loadTag'
 
 export interface ActiveTimer {
@@ -133,8 +134,10 @@ export default function ActiveExerciseScreen({
   // Rests of a minute or more count down as "2:30" (unless Impostazioni says
   // seconds); prep and effort are always seconds
   const isRest = timer?.kind === 'rest'
-  const shown = timer && isRest ? formatRest(timer.remaining, timer.total, restClock) : String(seconds)
-  const spoken = timer && isRest ? spokenRest(timer.remaining, timer.total, restClock) : `${seconds} secondi`
+  // A treadmill's 10 minutes read as a rest does, "9:59"; a hang counts seconds
+  const asClock = timer != null && (isRest || timer.total >= LONG_WORK_SECONDS)
+  const shown = timer && asClock ? formatRest(timer.remaining, timer.total, restClock) : String(seconds)
+  const spoken = timer && asClock ? spokenRest(timer.remaining, timer.total, restClock) : `${seconds} secondi`
   // The widest the clock gets in this timer (at its start): it picks the size,
   // so the number doesn't jump as it counts down
   const widest = timer ? (isRest ? formatRest(timer.total, timer.total, restClock) : String(Math.ceil(timer.total))).length : 0

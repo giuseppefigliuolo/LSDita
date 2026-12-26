@@ -39,12 +39,15 @@ open the app, type their email and get the code. An email not added gets
 
 Table `user_programs` (in `schema.sql`): one row per program an account may
 use. No rows: every program, as without an account. The uploaded "custom"
-program is always there. Only the coach's programs (`chiurazzi_ottobre`): the
+program is always there. A personal card (`salvatore_ipertrofia`) is the
+exception: without a row for it nobody sees it, not even with no rows at all.
+Only gym cards (`chiurazzi_ottobre`, `salvatore_ipertrofia`): the
 app goes to PT mode and the PT switch disappears; only climbing programs: no
 PT mode. The phone applies it at its next check, never during a session.
 
 Program ids: `home`, `travel`, `hypertrophy`, `girl_workout`,
-`lead_autumn_2026`, `margherita`, `chiurazzi_ottobre`. In the SQL Editor:
+`lead_autumn_2026`, `margherita`, `chiurazzi_ottobre`,
+`salvatore_ipertrofia` (personal). In the SQL Editor:
 
 ```sql
 -- give one

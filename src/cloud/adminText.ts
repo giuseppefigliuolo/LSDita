@@ -27,7 +27,7 @@ export function programsChip(programs: readonly string[]): string {
 /** What the ticks mean for the friend's app */
 export function modeSummary(programs: readonly string[]): string {
   const access = programAccess(programs)
-  if (access.allowed == null) return 'Nessuna spunta: vede tutte le schede, come senza account.'
+  if (access.allowed == null) return 'Nessuna spunta: vede tutte le schede tranne quelle personali, come senza account.'
   if (canSwitchMode(access)) return 'Può passare dall’arrampicata alla modalità PT, solo con queste schede.'
   if (access.pt) return 'Si apre in modalità PT, senza interruttore per tornare all’arrampicata.'
   return 'Solo arrampicata: niente modalità PT.'

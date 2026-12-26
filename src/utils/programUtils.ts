@@ -40,6 +40,8 @@ export function findProgramWeek(program: TrainingProgram, weekNumber: number): T
   if (week || !program.openEnded || !isPastEnd(program, weekNumber)) return week
   const last = program.weeks.find((w) => w.weekNumber === program.durationWeeks)
   if (!last) return undefined
+  // A card with no progression: the week is the same one, not past the end of anything
+  if (program.steady) return { ...last, weekNumber }
   return {
     ...last,
     weekNumber,
@@ -163,7 +165,10 @@ export function getSessionLabel(days: TrainingDay[], dayOfWeek: string): string 
   if (index < 0) return dayOfWeek
   const { label, anytime, title } = days[index]
   if (anytime) return label ?? title
-  return label ? `${label} · ${getDayNameIT(dayOfWeek)}` : `Sessione ${index + 1}`
+  const dayName = getDayNameIT(dayOfWeek)
+  // "Lun" is the day itself: "Lunedì", not "Lun · Lunedì"
+  if (label && dayName.startsWith(label)) return dayName
+  return label ? `${label} · ${dayName}` : `Sessione ${index + 1}`
 }
 
 export function getDayTypeLabel(type: string): string {

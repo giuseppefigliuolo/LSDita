@@ -460,6 +460,462 @@ function SmithBulgarianSquat({ size }: IllustrationProps) {
   )
 }
 
+// ── Bodybuilding machines, benches and cables ──
+
+function SmithHighInclinePress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={68} />
+      <Gear points="46 4 46 68" />
+      {/* bench at 45° */}
+      <Gear points="15 32 38 55 52 55" width={3} />
+      <Gear points="34 55 34 68" />
+      <Gear points="48 55 48 68" />
+      <Head x={18} y={25} />
+      <Body points="23 29 41 50 56 47 58 67" />
+      <Body points="28 34 40 30 45 17" />
+      <Plate x={46} y={14} r={6} />
+    </SvgWrap>
+  )
+}
+
+function DbInclinePress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={68} />
+      {/* bench at 30° */}
+      <Gear points="12 40 42 56 54 56" width={3} />
+      <Gear points="22 46 22 68" />
+      <Gear points="48 56 48 68" />
+      <Head x={16} y={33} />
+      <Body points="21 37 44 51 58 48 60 67" />
+      <Body points="28 41 31 20" />
+      <Dumbbell x={31} y={17} angle={0} />
+      <Arrow d="M42 34 L42 21" tip={[42, 20]} angle={-90} />
+    </SvgWrap>
+  )
+}
+
+function DbFly({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      {/* seen from the feet: the bench under the back, arms opening wide */}
+      <rect x="31" y="46" width="18" height="6" rx="2" stroke={FRAME} strokeWidth="2" />
+      <Gear points="40 52 40 70" />
+      <Head x={40} y={38} />
+      <Body points="12 30 22 40 34 44 46 44 58 40 68 30" />
+      <DumbbellEnd x={11} y={27} />
+      <DumbbellEnd x={69} y={27} />
+      <Arrow d="M18 20 Q24 10 33 9" tip={[33, 9]} angle={-5} />
+      <Arrow d="M62 20 Q56 10 47 9" tip={[47, 9]} angle={185} />
+    </SvgWrap>
+  )
+}
+
+function PecDeckFly({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      {/* backrest, seat, the two pads the forearms push together */}
+      <rect x="33" y="14" width="14" height="38" rx="3" stroke={FRAME} strokeWidth="2" />
+      <Gear points="26 53 54 53" width={3} />
+      <Gear points="40 53 40 72" />
+      <Head x={40} y={20} />
+      <Body points="40 25 40 50" />
+      <Body points="20 20 20 34 40 30 60 34 60 20" />
+      <Body points="31 71 31 55 40 50 49 55 49 71" />
+      <Gear points="25 18 25 34" width={4} />
+      <Gear points="55 18 55 34" width={4} />
+      <Arrow d="M8 28 L14 28" tip={[15, 28]} angle={0} />
+      <Arrow d="M72 28 L66 28" tip={[65, 28]} angle={180} />
+    </SvgWrap>
+  )
+}
+
+function ChestPressMachine({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="16 18 22 54" width={3.5} />
+      <Gear points="18 55 42 55" width={3} />
+      <Gear points="28 55 28 70" />
+      <Gear points="66 6 66 70" width={2.5} />
+      <Head x={27} y={17} />
+      <Body points="27 22 29 52" />
+      <Body points="29 52 47 51 49 69" />
+      <Body points="28 28 38 36 52 31" />
+      <Gear points="52 25 52 37" color={LOAD} width={2.5} />
+      <Gear points="52 31 66 20" />
+      <Arrow d="M56 44 L63 44" tip={[64, 44]} angle={0} />
+    </SvgWrap>
+  )
+}
+
+function SmithShoulderPress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="47 4 47 70" />
+      {/* backrest at 75° */}
+      <Gear points="22 26 29 55 45 55" width={3} />
+      <Gear points="36 55 36 70" />
+      <Head x={30} y={21} />
+      <Body points="30 26 34 52 50 51 51 69" />
+      <Body points="31 31 43 32 46 15" />
+      <Plate x={47} y={12} r={6} />
+    </SvgWrap>
+  )
+}
+
+function CableRearDelt({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="8 4 8 70" width={2.5} />
+      <Gear points="72 4 72 70" width={2.5} />
+      <Pulley x={12} y={8} />
+      <Pulley x={68} y={8} />
+      {/* the cables cross: each hand pulls the opposite one */}
+      <Gear points="68 8 17 30" color={CABLE} width={1.2} />
+      <Gear points="12 8 63 30" color={CABLE} width={1.2} />
+      <Head x={40} y={16} />
+      <Body points="40 21 40 47" />
+      <Body points="17 30 28 29 40 27 52 29 63 30" />
+      <Body points="34 69 40 47 46 69" />
+      <Grip x={17} y={30} />
+      <Grip x={63} y={30} />
+      <Arrow d="M22 42 L15 42" tip={[14, 42]} angle={180} />
+      <Arrow d="M58 42 L65 42" tip={[66, 42]} angle={0} />
+    </SvgWrap>
+  )
+}
+
+function RearDeltMachine({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      {/* facing the pad: chest on it, arms opening behind */}
+      <Head x={40} y={16} />
+      <Body points="40 21 40 50" />
+      <rect x="33" y="28" width="14" height="22" rx="3" stroke={FRAME} strokeWidth="2" />
+      <Gear points="26 53 54 53" width={3} />
+      <Gear points="40 53 40 72" />
+      <Body points="12 28 25 30 40 26 55 30 68 28" />
+      <Body points="31 71 31 55 40 50 49 55 49 71" />
+      <Grip x={12} y={28} />
+      <Grip x={68} y={28} />
+      <Arrow d="M26 40 Q17 41 13 36" tip={[13, 36]} angle={-120} />
+      <Arrow d="M54 40 Q63 41 67 36" tip={[67, 36]} angle={-60} />
+    </SvgWrap>
+  )
+}
+
+function CableUprightRow({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="70 34 70 70" width={2.5} />
+      <Pulley x={66} y={66} />
+      <Gear points="42 32 66 66" color={CABLE} width={1.2} />
+      <Head x={36} y={14} />
+      <Body points="36 19 36 46" />
+      {/* elbows high and out, hands at the chest */}
+      <Body points="36 24 26 24 38 32" />
+      <Body points="36 24 48 23 44 32" />
+      <Body points="31 69 36 46 41 69" />
+      <Gear points="36 32 46 32" color={LOAD} width={2.5} />
+      <Arrow d="M54 40 L54 28" tip={[54, 27]} angle={-90} />
+    </SvgWrap>
+  )
+}
+
+function CableFrontRaise({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="10 34 10 70" width={2.5} />
+      <Pulley x={14} y={66} />
+      <Gear points="14 66 58 25" color={CABLE} width={1.2} />
+      <Head x={32} y={14} />
+      <Body points="32 19 32 46" />
+      <Body points="32 25 45 26 58 25" />
+      <Body points="28 69 32 46 37 69" />
+      <Grip x={58} y={25} />
+      <Arrow d="M61 42 Q66 36 64 29" tip={[64, 29]} angle={-100} />
+    </SvgWrap>
+  )
+}
+
+function WeightedCrunch({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={64} />
+      {/* shoulders off the floor, a plate on the chest */}
+      <Body points="24 45 33 55 46 60" />
+      <Body points="46 60 56 44 64 62" />
+      <Head x={19} y={41} />
+      <Body points="26 47 33 44" />
+      <Plate x={35} y={42} r={5.5} />
+      <Arrow d="M15 30 Q22 23 31 27" tip={[31, 27]} angle={25} />
+    </SvgWrap>
+  )
+}
+
+function Plank({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={64} />
+      <Head x={14} y={38} />
+      <Body points="19 41 40 47 66 58 67 63" />
+      <Body points="23 43 24 62 13 62" />
+    </SvgWrap>
+  )
+}
+
+function TBarRow({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      {/* chest pad and the bar on its pivot */}
+      <Gear points="26 38 44 30" width={4} />
+      <Gear points="36 35 40 70" />
+      <Gear points="68 66 24 58" color={LOAD} width={2.5} />
+      <circle cx="68" cy="66" r="3" fill={FRAME} />
+      <Head x={22} y={27} />
+      <Body points="27 31 48 41" />
+      <Body points="48 41 46 55 52 69" />
+      <Body points="30 33 36 46 30 57" />
+      <Plate x={22} y={58} r={5.5} />
+      <Arrow d="M14 52 L14 40" tip={[14, 39]} angle={-90} />
+    </SvgWrap>
+  )
+}
+
+function StraightArmPulldown({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="66 4 66 70" width={3} />
+      <Pulley x={62} y={8} />
+      <Gear points="50 40 62 8" color={CABLE} width={1.2} />
+      <Head x={27} y={19} />
+      {/* slight hinge, arms long from the pulley down to the thighs */}
+      <Body points="29 24 35 47" />
+      <Body points="30 29 50 40" />
+      <Body points="34 69 37 58 35 47" />
+      <Body points="28 69 32 58 35 47" />
+      <Gear points="47 43 53 37" color={LOAD} width={2.5} />
+      <Arrow d="M58 34 Q59 46 50 54" tip={[50, 54]} angle={140} />
+    </SvgWrap>
+  )
+}
+
+function DbRomanianDeadlift({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Head x={31} y={30} />
+      <Body points="45 69 46 52 58 36 37 31" />
+      <Body points="38 32 38 50" />
+      <Dumbbell x={38} y={53} angle={0} />
+      <Arrow d="M22 44 L22 56" tip={[22, 57]} angle={90} />
+    </SvgWrap>
+  )
+}
+
+function SeatedLegCurl({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      <Gear points="17 20 21 48" width={3.5} />
+      <Gear points="18 49 42 49" width={3} />
+      <Gear points="28 49 28 72" />
+      <Head x={26} y={16} />
+      <Body points="26 21 28 46" />
+      <Body points="27 27 36 38 40 44" />
+      {/* knees over the edge, heels pulled under the seat */}
+      <Body points="28 46 48 45 42 63" />
+      <circle cx="39" cy="62" r="3" fill={FRAME} />
+      <Gear points="48 48 39 62" />
+      <Arrow d="M62 48 Q62 62 51 66" tip={[51, 66]} angle={165} />
+    </SvgWrap>
+  )
+}
+
+function LyingLegCurl({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={68} />
+      <Gear points="12 48 56 48" width={3} />
+      <Gear points="18 48 18 68" />
+      <Gear points="50 48 50 68" />
+      <Head x={12} y={40} />
+      <Body points="17 43 40 44 54 44" />
+      <Body points="20 43 18 54" />
+      {/* face down, heels curled to the glutes */}
+      <Body points="54 44 57 24" />
+      <circle cx="53" cy="25" r="3" fill={FRAME} />
+      <Gear points="54 48 53 25" />
+      <Arrow d="M71 40 Q72 26 63 20" tip={[63, 20]} angle={205} />
+    </SvgWrap>
+  )
+}
+
+function InclineDbCurl({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={68} />
+      <Gear points="16 28 34 54 48 54" width={3} />
+      <Gear points="30 54 30 68" />
+      <Gear points="44 54 44 68" />
+      <Head x={23} y={19} />
+      <Body points="26 24 38 50 54 48 56 67" />
+      {/* the arm hangs behind the body, the forearm curls */}
+      <Body points="28 29 29 45 40 36" />
+      <Dumbbell x={42} y={34} angle={50} />
+      <Arrow d="M46 48 Q53 42 50 32" tip={[50, 32]} angle={-110} />
+    </SvgWrap>
+  )
+}
+
+function EzBarCurl({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Head x={34} y={14} />
+      <Body points="34 19 34 46" />
+      <Body points="34 24 35 37 48 30" />
+      <Body points="30 69 34 46 38 69" />
+      <Plate x={50} y={29} r={5.5} />
+      <Arrow d="M56 46 Q63 40 61 30" tip={[61, 30]} angle={-100} />
+    </SvgWrap>
+  )
+}
+
+function FrenchPress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={66} />
+      <Gear points="18 50 58 50" width={3} />
+      <Gear points="22 50 22 66" />
+      <Gear points="54 50 54 66" />
+      <Head x={23} y={44} />
+      <Body points="28 45 52 45" />
+      <Body points="52 45 64 46 65 65" />
+      {/* upper arm still, the bar comes down behind the forehead */}
+      <Body points="33 45 30 26 17 31" />
+      <Plate x={14} y={32} r={5.5} />
+      <Arrow d="M16 21 Q21 13 29 14" tip={[29, 14]} angle={10} />
+    </SvgWrap>
+  )
+}
+
+function OverheadTricepsExtension({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      <Gear points="10 4 10 70" width={3} />
+      <Pulley x={14} y={62} />
+      <Gear points="26 25 14 62" color={CABLE} width={1.2} />
+      <Head x={40} y={20} />
+      <Body points="39 25 39 48" />
+      {/* elbow up by the ear, the hand behind the head */}
+      <Body points="39 29 36 8 26 23" />
+      <Body points="39 29 48 37 41 45" />
+      <Body points="34 69 39 48 45 69" />
+      <Grip x={26} y={24} />
+      <Arrow d="M20 18 Q21 8 29 4" tip={[29, 4]} angle={-20} />
+    </SvgWrap>
+  )
+}
+
+function BarbellSquat({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={70} />
+      {/* heels on a wedge, bar on the upper back */}
+      <polygon points="30,70 42,70 30,65" fill={FRAME} />
+      <Head x={42} y={20} />
+      <Body points="39 25 27 46" />
+      <Body points="27 46 46 48 36 65 45 69" />
+      <Body points="38 29 46 34 40 26" />
+      <Plate x={35} y={27} r={6.5} />
+      <Arrow d="M62 34 L62 50" tip={[62, 51]} angle={90} />
+    </SvgWrap>
+  )
+}
+
+function LegPress({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      {/* back low on the pad, feet on the sled of the 45° rail */}
+      <Gear points="8 40 26 62 40 62" width={3.5} />
+      <Gear points="32 62 32 72" />
+      <Gear points="46 68 74 22" width={2} />
+      <Gear points="49 31 63 40" width={3.5} />
+      <Head x={11} y={34} />
+      <Body points="16 38 30 57" />
+      <Body points="30 57 38 38 54 37" />
+      <Body points="19 42 30 48 34 58" />
+      <Plate x={65} y={30} r={6} />
+      <Arrow d="M44 22 L51 14" tip={[52, 13]} angle={-49} />
+    </SvgWrap>
+  )
+}
+
+function HackSquat({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      {/* back on the sliding pad of the inclined rail, feet on the plate */}
+      <Gear points="16 6 50 68" width={2} />
+      <Gear points="19 21 33 46" width={4} />
+      <Gear points="46 70 68 58" width={3.5} />
+      <Head x={24} y={14} />
+      <Body points="28 19 38 42" />
+      <Body points="38 42 56 41 56 63" />
+      <Body points="29 23 37 24 30 17" />
+      <Plate x={20} y={26} r={5.5} />
+      <Arrow d="M64 30 L70 41" tip={[70.5, 42]} angle={61} />
+    </SvgWrap>
+  )
+}
+
+function LegExtension({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Floor y={72} />
+      <Gear points="17 20 21 48" width={3.5} />
+      <Gear points="18 49 42 49" width={3} />
+      <Gear points="28 49 28 72" />
+      <Head x={26} y={16} />
+      <Body points="26 21 28 46" />
+      <Body points="27 27 34 38 38 46" />
+      <Body points="28 46 47 45 66 38" />
+      <circle cx="65" cy="34" r="3" fill={FRAME} />
+      <Gear points="46 49 62 41" />
+      <Arrow d="M66 60 Q74 54 73 45" tip={[73, 45]} angle={-95} />
+    </SvgWrap>
+  )
+}
+
+function Treadmill({ size }: IllustrationProps) {
+  return (
+    <SvgWrap size={size}>
+      <Gear points="10 68 66 62" width={4} />
+      <Gear points="62 62 68 26 58 24" width={2.5} />
+      <Head x={38} y={14} />
+      <Body points="38 19 37 42" />
+      <Body points="38 25 46 33 53 29" />
+      <Body points="38 25 30 33 33 41" />
+      <Body points="37 42 46 52 47 63" />
+      <Body points="37 42 32 54 22 60" />
+    </SvgWrap>
+  )
+}
+
 export const gymIllustrations: Record<string, React.FC<{ size: number }>> = {
   'db-shoulder-press': DbShoulderPress,
   'rear-delt-fly': RearDeltFly,
@@ -480,4 +936,30 @@ export const gymIllustrations: Record<string, React.FC<{ size: number }>> = {
   'seated-cable-row': SeatedCableRow,
   'wall-lateral-raise': WallLateralRaise,
   'smith-bulgarian-squat': SmithBulgarianSquat,
+  'smith-high-incline-press': SmithHighInclinePress,
+  'db-incline-press': DbInclinePress,
+  'db-fly': DbFly,
+  'pec-deck-fly': PecDeckFly,
+  'chest-press-machine': ChestPressMachine,
+  'smith-shoulder-press': SmithShoulderPress,
+  'cable-rear-delt': CableRearDelt,
+  'rear-delt-machine': RearDeltMachine,
+  'cable-upright-row': CableUprightRow,
+  'cable-front-raise': CableFrontRaise,
+  'weighted-crunch': WeightedCrunch,
+  'plank': Plank,
+  'tbar-row': TBarRow,
+  'straight-arm-pulldown': StraightArmPulldown,
+  'db-romanian-deadlift': DbRomanianDeadlift,
+  'seated-leg-curl': SeatedLegCurl,
+  'lying-leg-curl': LyingLegCurl,
+  'incline-db-curl': InclineDbCurl,
+  'ez-bar-curl': EzBarCurl,
+  'french-press': FrenchPress,
+  'overhead-triceps-extension': OverheadTricepsExtension,
+  'barbell-squat': BarbellSquat,
+  'leg-press': LegPress,
+  'hack-squat': HackSquat,
+  'leg-extension': LegExtension,
+  'treadmill': Treadmill,
 }

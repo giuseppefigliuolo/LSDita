@@ -17,6 +17,7 @@ const loaders: Record<BuiltInProgramId, () => Promise<{ default: unknown }>> = {
   lead_autumn_2026: () => import('../data/training-program-lead-autumn-2026.json'),
   margherita: () => import('../data/training-program-margherita.json'),
   chiurazzi_ottobre: () => import('../data/training-program-chiurazzi-ottobre.json'),
+  salvatore_ipertrofia: () => import('../data/training-program-salvatore-ipertrofia.json'),
 }
 
 export const BUILT_IN_PROGRAM_IDS = Object.keys(loaders) as BuiltInProgramId[]

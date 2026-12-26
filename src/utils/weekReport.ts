@@ -83,7 +83,7 @@ export function buildWeekReport({
   programId: string
   weekNumber: number
   /** The week's sessions (A, B, C…) */
-  days: readonly Pick<TrainingDay, 'dayOfWeek' | 'type' | 'daily'>[]
+  days: readonly Pick<TrainingDay, 'dayOfWeek' | 'type' | 'daily' | 'optional'>[]
   /** Day week 1 began, when the weeks are counted from it */
   startDate: string | null
   now?: Date
@@ -97,7 +97,8 @@ export function buildWeekReport({
   const end = shiftDays(start, 6)
 
   const today = toLocalISODate(now)
-  const sessionsDone = days.filter((d) => getDayStatus([...workouts], weekNumber, d, today) === 'done').length
+  const isDone = (d: (typeof days)[number]) => getDayStatus([...workouts], weekNumber, d, today) === 'done'
+  const sessionsDone = days.filter(isDone).length
 
   const tracks = [...new Set(thisWeek.map((e) => e.track))]
   const lifts = tracks.map((track): LiftWeek => {
@@ -135,7 +136,8 @@ export function buildWeekReport({
     start,
     end,
     sessionsDone,
-    sessionsPlanned: days.length,
+    // An optional session counts once done: 4/4 without it, 5/5 with it
+    sessionsPlanned: days.filter((d) => !d.optional || isDone(d)).length,
     lifts,
     records,
     bodyweight,

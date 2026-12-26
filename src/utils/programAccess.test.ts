@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { canSwitchMode, isProgramAllowed, programAccess, programFix } from './programAccess'
+import { allowedProgram, canSwitchMode, isProgramAllowed, programAccess, programFix } from './programAccess'
 import type { ProgramId } from '../types'
 
-const ORDER: ProgramId[] = ['home', 'travel', 'lead_autumn_2026', 'margherita', 'chiurazzi_ottobre']
+const ORDER: ProgramId[] = ['home', 'travel', 'lead_autumn_2026', 'margherita', 'chiurazzi_ottobre', 'salvatore_ipertrofia']
 
 function settings(over: Partial<Parameters<typeof programFix>[1]> = {}) {
   return {
@@ -77,5 +77,34 @@ describe('programFix', () => {
       ptMode: true,
       program: 'chiurazzi_ottobre',
     })
+  })
+})
+
+describe('a personal card', () => {
+  const CARD = 'salvatore_ipertrofia' as const
+
+  it('only for an account it is assigned to', () => {
+    expect(isProgramAllowed(programAccess([]), CARD)).toBe(false)
+    expect(isProgramAllowed(programAccess(['chiurazzi_ottobre']), CARD)).toBe(false)
+    expect(isProgramAllowed(programAccess([CARD]), CARD)).toBe(true)
+  })
+
+  it('the only one assigned: PT mode with it, no switch and nobody else’s card', () => {
+    const access = programAccess([CARD])
+    expect(programFix(access, settings(), ORDER)).toEqual({ ptMode: true, program: CARD })
+    expect(canSwitchMode(access)).toBe(false)
+    expect(ORDER.filter((id) => isProgramAllowed(access, id))).toEqual([CARD])
+  })
+
+  it('left selected without the assignment (signed out, a backup): away from it', () => {
+    const s = settings({ ptMode: true, selectedProgram: CARD, programForMode: () => CARD })
+    expect(programFix(programAccess([]), s, ORDER)).toEqual({ ptMode: true, program: 'chiurazzi_ottobre' })
+    expect(programFix(programAccess(['margherita']), s, ORDER)).toEqual({ ptMode: false, program: 'margherita' })
+  })
+
+  it('the PT switch opens it when the default card is someone else’s', () => {
+    expect(allowedProgram(programAccess(['margherita', CARD]), 'chiurazzi_ottobre', true, ORDER)).toBe(CARD)
+    expect(allowedProgram(programAccess(['margherita', CARD]), 'lead_autumn_2026', false, ORDER)).toBe('margherita')
+    expect(allowedProgram(programAccess([]), 'chiurazzi_ottobre', true, ORDER)).toBe('chiurazzi_ottobre')
   })
 })

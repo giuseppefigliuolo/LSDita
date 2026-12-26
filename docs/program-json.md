@@ -23,7 +23,7 @@ User-facing strings (`name`, `title`, `description`, `notes`, guide text) are It
 
 Enums it accepts:
 
-- `equipment`: `hangboard` `wooden_balls` `pull_up_bar` `dumbbells` `fitness_band` `yoga_mat` `bodyweight` `barbell` `machine` `cable` `smith_machine`
+- `equipment`: `hangboard` `wooden_balls` `pull_up_bar` `dumbbells` `fitness_band` `yoga_mat` `bodyweight` `barbell` `machine` `cable` `smith_machine` `ez_bar`
 - exercise `type`: `timed_hang` `timed_hold` `repeaters` `reps` `timed_stretch`
 - day `type`: `finger_strength` `pull_strength` `power_endurance` `general_strength` `mobility` `rest` `climbing_gym` `lead` `boulder` `antagonists` `test` `weights`
 - `grip`: `half_crimp` `open_hand` `full_crimp` `three_finger_drag` `pinch` `sloper` `mixed`
@@ -31,7 +31,8 @@ Enums it accepts:
 - `kgStep`: `> 0` and `≤ 50`
 - `dropset` **or** `restPause`, never both
 - `alternative` is one exercise, with no nested alternative
-- `openEnded` boolean, `issuedDate` `YYYY-MM-DD`
+- `approachSets`: `3` · day `optional` boolean
+- `openEnded` and `steady` boolean, `issuedDate` `YYYY-MM-DD`
 
 It does **not** check unique ids, unique `dayOfWeek`, `weekNumber` sequence, `startDate`, `warmup`, `benchmarks`, `load.test`, illustrations, jumpset pairs, `track` stability, or muscle-group names. Those are below.
 
@@ -53,6 +54,7 @@ Optional:
 |---|---|
 | `startDate` | Monday of week 1, `YYYY-MM-DD`. Fixes the calendar and overrides the user’s start date. Week ranges treat it as Monday (`getWeekDateRange`). |
 | `openEnded` | After the last week, the app repeats that week as 7, 8, … until the next card. Coach cards use this. |
+| `steady` | With `openEnded`: the last week just repeats, with no progression to finish (a run-in week, then the card). No “Progressione completata!”, no “Oltre la scheda”. |
 | `issuedDate` | Day the coach wrote the card. The program cannot start before it. |
 | `warmup` | Protocol on the warm-up page. `summary` is the Dashboard hint (`15–25'`). `rampPercents` (e.g. `[50, 70, 85]`) builds the finger ramp from the day’s loaded hangs. |
 | `benchmarks` | Test page. `bodyweightKg`, `phases[]` (`id`, `label`, `dates`, `weekNumber`), `tests[]` (`id`, `label`, `howTo`, optional `unit`). |
@@ -63,6 +65,8 @@ Optional:
 ## Day
 
 `dayOfWeek` is the session key in routes and history (`#/workout/1/casa-a`). Unique inside the week. Calendar days use `monday` … `sunday`. Anytime sessions use a slug (`casa-a`, `a`) plus `"anytime": true` and a short `label` (`Casa A`, `A`).
+
+`"optional": true` is an extra session: the week is complete without it, and Home never calls it missed.
 
 `"daily": true` means done today, not done this week (Lead’s finger check).
 
@@ -108,6 +112,8 @@ Lift warm-up and “already warm” use `name` + `illustration` (`src/utils/lift
 
 Warm-up ramps need kilos: `targetKg`, or last time’s log, or the start-kg card. Bodyweight, hangboard, balls, band, and mat never ramp.
 
+`approachSets: 3` gives a lift three warm-up sets because the card says so, even with its muscles already warm.
+
 ### Jumpset, alternative, extras
 
 Two **neighbours** share a `jumpset` key (`"a1"`). The app inserts 1′ between them and the set rest after the pair. Leave jumpset rests out of `exercisesNote` and `description` (`Dopo ogni serie segna kg e ripetizioni.` is enough). Pair `sets` so the runner can alternate.
@@ -122,7 +128,7 @@ Unknown names draw `default`. Use a key from `ExerciseIllustration.tsx` / `gymIl
 
 Climbing: `max-hang` `max-hang-open` `dead-hang-balls` `leg-raises` `weighted-pullup` `lockoff` `hammer-curl` `scapular-pull` `hollow-body` `repeaters` `repeaters-balls` `negative-pullup` `band-shoulder` `forearm-stretch` `pigeon-pose` `frog-stretch` `shoulder-dislocates` `thoracic-rotation` `cat-cow` `hamstring-stretch` `default`
 
-Gym: `db-shoulder-press` `rear-delt-fly` `lateral-raise` `overhead-cable-curl` `triceps-pushdown` `smith-reverse-lunge` `bench-press` `db-bench-press` `lat-pulldown` `db-pullover` `cable-lateral-raise` `romanian-deadlift` `hyperextension` `rope-cable-curl` `single-arm-pushdown` `smith-incline-press` `seated-cable-row` `wall-lateral-raise` `smith-bulgarian-squat`
+Gym: `db-shoulder-press` `rear-delt-fly` `lateral-raise` `overhead-cable-curl` `triceps-pushdown` `smith-reverse-lunge` `bench-press` `db-bench-press` `lat-pulldown` `db-pullover` `cable-lateral-raise` `romanian-deadlift` `hyperextension` `rope-cable-curl` `single-arm-pushdown` `smith-incline-press` `seated-cable-row` `wall-lateral-raise` `smith-bulgarian-squat` `smith-high-incline-press` `db-incline-press` `db-fly` `pec-deck-fly` `chest-press-machine` `smith-shoulder-press` `cable-rear-delt` `rear-delt-machine` `cable-upright-row` `cable-front-raise` `weighted-crunch` `plank` `tbar-row` `straight-arm-pulldown` `db-romanian-deadlift` `seated-leg-curl` `lying-leg-curl` `incline-db-curl` `ez-bar-curl` `french-press` `overhead-triceps-extension` `barbell-squat` `leg-press` `hack-squat` `leg-extension` `treadmill`
 
 The illustration string is also read by the muscle-group classifier (`lateral-raise`, `bench-press`, …).
 
@@ -195,7 +201,7 @@ A custom upload needs only a valid JSON. A program shipped in the app also needs
 2. `ProgramId` in `src/types/index.ts`
 3. Loader in `src/utils/programLoader.ts` (only this file may import program JSONs)
 4. Row in `programOptions` (`src/utils/getProgram.ts`)
-5. Gym card: add the id to `PT_PROGRAMS` in `src/store/useSettingsStore.ts`
+5. Gym card: add the id to `PT_PROGRAMS` in `src/store/useSettingsStore.ts`. Written for one person: also to `PERSONAL_PROGRAMS` (only the accounts it is assigned to see it), with a name and logo in `src/components/pt/brand.ts`. The file still ships in the public bundle and repo: no personal data in it
 6. Tests that list every program: `validateProgram.test.ts`, `dayStatus.test.ts`, `sessionDuration.test.ts`, `liftWarmup.test.ts`, `climbingSetLog.test.ts` (climbing), or a dedicated file like `chiurazziProgram.test.ts` (gym)
 7. README Programs table
 

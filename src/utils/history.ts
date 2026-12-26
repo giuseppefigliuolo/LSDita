@@ -1,4 +1,4 @@
-import type { CompletedWorkout, TrainingProgram } from '../types'
+import type { CompletedWorkout, TrainingDay, TrainingProgram } from '../types'
 import { formatDayMonthIT, parseLocalDate } from './dateUtils'
 import { isRunOfDay } from './dayStatus'
 import { findProgramWeek, getWeekDateRange } from './programUtils'
@@ -44,14 +44,16 @@ export function groupHistoryByWeek(
 
   return [...byWeek.entries()].map(([weekNumber, list]) => {
     const week = program ? findProgramWeek(program, weekNumber) : undefined
-    const plannedDays = week?.days.filter((d) => !d.daily) ?? []
     const finished = list.filter((w) => !w.partial)
+    const isDone = (d: TrainingDay) => finished.some((w) => isRunOfDay(w, weekNumber, d))
+    // An optional session counts only once done: without it the week is still complete
+    const plannedDays = week?.days.filter((d) => !d.daily && (!d.optional || isDone(d))) ?? []
     return {
       weekNumber,
       theme: week?.theme ?? null,
       dateRange: week && program ? getWeekDateRange(program, weekNumber) : null,
       planned: week ? plannedDays.length : null,
-      done: plannedDays.filter((d) => finished.some((w) => isRunOfDay(w, weekNumber, d))).length,
+      done: plannedDays.filter(isDone).length,
       workouts: list,
     }
   })

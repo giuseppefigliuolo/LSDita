@@ -2,9 +2,9 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ptModeProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useAssignedProgramsStore } from '../store/useAssignedProgramsStore'
-import { canSwitchMode, programAccess } from '../utils/programAccess'
+import { allowedProgram, canSwitchMode, programAccess } from '../utils/programAccess'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
-import { getProgram, prepareProgram } from '../utils/getProgram'
+import { getProgram, prepareProgram, programOptions } from '../utils/getProgram'
 import { getActiveWeekNumber, startDateForWeek } from '../utils/programUtils'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
@@ -25,7 +25,7 @@ import VersionCard from '../components/settings/VersionCard'
 import { registerTap } from '../utils/picasass'
 import { useSetLogStore } from '../store/useSetLogStore'
 import { useSessionProgressStore } from '../store/useSessionProgressStore'
-import { PT_NAME } from '../components/pt/brand'
+import { ptBrand } from '../components/pt/brand'
 import PageTitle from '../components/ui/PageTitle'
 
 // Loaded (with its photo) only when someone finds it
@@ -53,12 +53,20 @@ export default function SettingsPage() {
   const taps = useRef<number[]>([])
   const [tourOpen, setTourOpen] = useState(false)
 
+  const programForMode = (s: typeof settings, on: boolean) =>
+    allowedProgram(access, ptModeProgram({ ...s, hasCustom: s.customProgram != null }, on), on, programOptions.map((o) => o.id))
+  // Whose app the PT mode is: the card in use, or the one the switch would open
+  const brand = ptBrand(settings.ptMode ? settings.selectedProgram : programForMode(settings, true))
+
   /** Loads the program the switch selects first, so Impostazioni stays on screen */
   const togglePtMode = async () => {
     const state = useSettingsStore.getState()
     const on = !state.ptMode
-    await prepareProgram(ptModeProgram({ ...state, hasCustom: state.customProgram != null }, on)).catch(() => {})
+    const program = programForMode(state, on)
+    await prepareProgram(program).catch(() => {})
     useSettingsStore.getState().setPtMode(on)
+    // The mode's default may be a card this account hasn't
+    if (useSettingsStore.getState().selectedProgram !== program) useSettingsStore.getState().setSelectedProgram(program)
   }
 
   const tapPicasass = () => {
@@ -83,7 +91,7 @@ export default function SettingsPage() {
         {canSwitchMode(access) && (
           <SettingsSection title="Modalità">
             <ToggleRow
-              label={`${PT_NAME} PT`}
+              label={brand.title}
               description={
                 settings.ptMode
                   ? 'App da sala pesi: schede del PT, log di kg e ripetizioni. Spegni per tornare all\'arrampicata.'
@@ -204,7 +212,7 @@ export default function SettingsPage() {
         <div className="text-center pt-4">
           <p className="text-xs text-ink-muted">
             {settings.ptMode
-              ? `${PT_NAME} · Personal Trainer — powered by LSDita`
+              ? `${brand.name} · ${brand.role} — powered by LSDita`
               : "LSDita — Fatto con ❤️ per l'arrampicata"}
           </p>
           <p className="text-xs text-ink-muted mt-2">

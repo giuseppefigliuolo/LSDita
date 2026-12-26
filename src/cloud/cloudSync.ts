@@ -335,6 +335,8 @@ export async function startCloudSync(): Promise<void> {
     if (!user) {
       started = false
       useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false })
+      // The assignments known stay (an expired session, offline): a personal card goes only without them
+      if (safeNow()) await enforceProgramAccess()
       return
     }
     userId = user.id
@@ -348,6 +350,8 @@ export async function startCloudSync(): Promise<void> {
         useAssignedProgramsStore.getState().clear()
         stop()
         useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false, question: null })
+        // Never under a session: then it's done at the next launch
+        if (safeNow()) void enforceProgramAccess()
       }
     })
     stops.push(() => listener.subscription.unsubscribe())
@@ -366,10 +370,11 @@ export async function signOut(): Promise<void> {
   await client.auth.signOut({ scope: 'local' })
   // Who signed out chose to: the login screen doesn't come back at launch
   markLoginSkipped()
-  // Without an account every program is there again
+  // Without an account every program is there again, but the personal ones
   useAssignedProgramsStore.getState().clear()
   stop()
   useCloudStore.setState({ status: 'signedOut', email: null, userId: null, isAdmin: false, question: null, lastSyncedAt: null })
+  await enforceProgramAccess()
 }
 
 /** Test hook: forget the module's state between unit tests */

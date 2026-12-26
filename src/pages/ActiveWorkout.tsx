@@ -21,6 +21,7 @@ import { toLocalISODate } from '../utils/dateUtils'
 import MuteButton from '../components/ui/MuteButton'
 import ShareWeekButton from '../components/pt/ShareWeekButton'
 import { getDayStatus } from '../utils/dayStatus'
+import { isWeekDone } from '../utils/ptWeek'
 import { bestHangTotals } from '../utils/hangLoad'
 import { reachedMilestone } from '../utils/milestones'
 import MilestoneCelebration from '../components/MilestoneCelebration'
@@ -135,14 +136,11 @@ export default function ActiveWorkout() {
     )
   }
 
-  // PT mode: this run closed the week (every session of it done, this one
+  // PT mode: this run closed the week (every session of it done but the optional ones, this one
   // included: the final screen has already saved it as finished)
   const weekDays = findProgramWeek(program, week)?.days ?? []
   const today = toLocalISODate()
-  const weekComplete =
-    ptMode &&
-    weekDays.length > 0 &&
-    weekDays.every((d) => getDayStatus(completedWorkouts, week, d, today) === 'done')
+  const weekComplete = ptMode && isWeekDone(weekDays, (d) => getDayStatus(completedWorkouts, week, d, today))
 
   function buildRecord(data: WorkoutProgress, finished: boolean): CompletedWorkout {
     const now = new Date()
@@ -265,7 +263,7 @@ export default function ActiveWorkout() {
               data-testid="week-complete"
             >
               <p className="font-poster text-[20px] leading-tight">
-                {week !== program.durationWeeks
+                {week !== program.durationWeeks || program.steady
                   ? 'Settimana completata!'
                   : program.openEnded
                     ? 'Progressione completata!'

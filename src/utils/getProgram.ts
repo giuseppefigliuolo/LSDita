@@ -104,6 +104,7 @@ export const programOptions: { id: ProgramId; label: string; description: string
   { id: 'lead_autumn_2026', label: 'Lead Ott–Dic 2026', description: 'Test + 10 settimane: volo, resistenza su via, forza dita (CR)' },
   { id: 'margherita', label: 'Margherita · 4 settimane', description: 'Forza e boulder, resistenza, tecnica + falesia nel weekend' },
   { id: 'chiurazzi_ottobre', label: 'Scheda Ottobre', description: 'Sala pesi A/B/C con jumpset: 6 settimane di progressione, poi si ripete l\'ultima' },
+  { id: 'salvatore_ipertrofia', label: 'Salvatore · Ipertrofia', description: 'Sala pesi, priorità petto: 4 sedute + sabato facoltativo' },
 ]
 
 /** The programs offered in Impostazioni: the coach's ones in PT mode, the climbing ones otherwise */

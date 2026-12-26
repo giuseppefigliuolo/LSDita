@@ -1,6 +1,6 @@
 import Sunburst from '../ui/Sunburst'
 import { COLOR } from '../../styles/tokens'
-import { PT_NAME } from './brand'
+import { brandLogoUrl, usePtBrand } from './brand'
 
 interface PtCoachHeaderProps {
   /** The week under way; absent, the pill just says "La tua scheda" */
@@ -8,11 +8,12 @@ interface PtCoachHeaderProps {
 }
 
 /**
- * Top of the coach's Home: the coach's logo in a round frame, "Il programma
- * di" and the coach's name, the week in a dark pill. The rays turn around the
+ * Top of the gym's Home: the card's logo (the coach's, or the athlete's on a
+ * personal card) in a round frame, "Il programma di" and the name, the week in a dark pill. The rays turn around the
  * logo.
  */
 export default function PtCoachHeader({ week }: PtCoachHeaderProps) {
+  const brand = usePtBrand()
   return (
     <header className="relative flex items-center gap-3.5 narrow:gap-3" data-testid="pt-wordmark">
       {/* The rays run up to the screen's top edge (the page pads 60px over
@@ -35,8 +36,8 @@ export default function PtCoachHeader({ week }: PtCoachHeaderProps) {
               the middle, and its ring comes in to 170 units from the centre:
               ×1.31, then moved back by those units. */}
           <img
-            src={`${import.meta.env.BASE_URL}icons/gc-logo.svg`}
-            alt={`Logo ${PT_NAME}`}
+            src={brandLogoUrl(brand)}
+            alt={`Logo ${brand.name}`}
             className="size-full scale-[1.31] translate-x-[2.1%] translate-y-[3%] object-cover"
             draggable={false}
           />
@@ -49,7 +50,7 @@ export default function PtCoachHeader({ week }: PtCoachHeaderProps) {
             Il programma di
           </span>
           <span className="font-poster text-[23px] leading-[1.1] text-balance text-ink narrow:text-[20px]">
-            {PT_NAME}
+            {brand.name}
           </span>
         </h1>
         {/* One line: at 320px a point smaller ("Settimana 10 ✦ Oltre la

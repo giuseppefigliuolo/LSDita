@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { DEFAULT_PROGRAM, PT_DEFAULT_PROGRAM, useSettingsStore } from '../../store/useSettingsStore'
-import { getProgramOptions, prepareProgram } from '../../utils/getProgram'
-import { isProgramAllowed, programAccess } from '../../utils/programAccess'
+import { getProgramOptions, prepareProgram, programOptions } from '../../utils/getProgram'
+import { allowedProgram, isProgramAllowed, programAccess } from '../../utils/programAccess'
 import { useAssignedProgramsStore } from '../../store/useAssignedProgramsStore'
 import { validateProgramJson } from '../../utils/validateProgram'
 import { readFileAsText } from '../../utils/readFile'
@@ -138,7 +138,10 @@ export default function ProgramSection() {
   async function handleRemove() {
     // Without the upload the selection falls back to the default program: load it first
     if (selectedProgram === 'custom') {
-      await prepareProgram(ptMode ? PT_DEFAULT_PROGRAM : DEFAULT_PROGRAM).catch(() => {})
+      const wanted = ptMode ? PT_DEFAULT_PROGRAM : DEFAULT_PROGRAM
+      const fallback = allowedProgram(access, wanted, ptMode, programOptions.map((o) => o.id))
+      await prepareProgram(fallback).catch(() => {})
+      setSelectedProgram(fallback)
     }
     setCustomProgram(null)
     setFeedback(null)
