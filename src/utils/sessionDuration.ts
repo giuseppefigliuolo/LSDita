@@ -21,6 +21,7 @@ type Timed = Pick<
   | 'name'
   | 'illustration'
   | 'kgStep'
+  | 'approachSets'
   | 'targetKg'
   | 'sets'
   | 'repsPerSet'

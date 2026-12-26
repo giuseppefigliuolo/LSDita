@@ -12,6 +12,7 @@ export type Equipment =
   | 'machine'
   | 'cable'
   | 'smith_machine'
+  | 'ez_bar'
 
 export type ExerciseType = 'timed_hang' | 'timed_hold' | 'repeaters' | 'reps' | 'timed_stretch'
 
@@ -80,6 +81,12 @@ export interface Exercise {
    * after the second.
    */
   jumpset?: string
+  /**
+   * Warm-up sets the card asks for before this lift (3), whatever kind of
+   * lift it is and even with its muscles already warm; without it the app
+   * decides (see liftWarmup)
+   */
+  approachSets?: 3
   /** "Oppure": an exercise that can be done in place of this one */
   alternative?: Exercise
   /** After the set (the last one, unless `everySet`): drops at a lower weight, no real rest */
@@ -156,6 +163,8 @@ export interface TrainingDay {
   anytime?: boolean
   /** Repeated on most days: "done" means done today, not this week */
   daily?: boolean
+  /** Extra session ("facoltativa"): the week is complete without it */
+  optional?: boolean
   type: DayType
   title: string
   icon: string
@@ -200,6 +209,13 @@ export interface TrainingProgram {
    * Without it the last week is the program's last, however long you stay.
    */
   openEnded?: boolean
+  /**
+   * Every week from the last one on is the same, with no progression to
+   * finish (a run-in week, then the card as it is): the last week isn't
+   * "Progressione completata!" and the next ones aren't past the card.
+   * Goes with `openEnded`.
+   */
+  steady?: boolean
   /** The day the coach wrote the card (YYYY-MM-DD): it can't have started before */
   issuedDate?: string
   warmup?: WarmupProtocol
@@ -338,6 +354,7 @@ export type ProgramId =
   | 'lead_autumn_2026'
   | 'margherita'
   | 'chiurazzi_ottobre'
+  | 'salvatore_ipertrofia'
   | 'custom'
 
 export type ClimbStyle = 'boulder' | 'sport' | 'multipitch' | 'trad' | 'gym'
@@ -374,7 +391,7 @@ export interface AppSettings {
   customProgram: TrainingProgram | null
   dayOverrides: Record<string, TrainingDay>
   lastBackupAt: string | null
-  /** "Giovanni Chiurazzi PT": gym branding, the coach's programs, no climbing pages */
+  /** The gym app: the card's own branding (see components/pt/brand), the gym cards, no climbing pages */
   ptMode: boolean
   /** Program to go back to when PT mode is turned off */
   programBeforePt: ProgramId | null

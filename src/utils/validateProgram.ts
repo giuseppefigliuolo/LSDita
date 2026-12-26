@@ -26,6 +26,7 @@ const EQUIPMENT_VALUES: Equipment[] = [
   'machine',
   'cable',
   'smith_machine',
+  'ez_bar',
 ]
 
 const EXERCISE_TYPE_VALUES: ExerciseType[] = [
@@ -96,6 +97,9 @@ export function validateProgram(data: unknown): ValidationResult {
   if (data.openEnded !== undefined && typeof data.openEnded !== 'boolean') {
     return fail('Campo "openEnded" deve essere true o false.')
   }
+  if (data.steady !== undefined && typeof data.steady !== 'boolean') {
+    return fail('Campo "steady" deve essere true o false.')
+  }
 
   if (!Array.isArray(data.weeks) || data.weeks.length === 0) {
     return fail('Campo "weeks" deve essere un array non vuoto.')
@@ -151,6 +155,10 @@ export function validateDay(day: unknown, ctx = 'day'): string | null {
 
   if (!isOneOf(day.type, DAY_TYPE_VALUES)) {
     return `${ctx}.type "${String(day.type)}" non valido. Valori ammessi: ${DAY_TYPE_VALUES.join(', ')}.`
+  }
+
+  if (day.optional !== undefined && typeof day.optional !== 'boolean') {
+    return `${ctx}.optional deve essere true o false.`
   }
 
   if (!Array.isArray(day.exercises)) {
@@ -227,6 +235,9 @@ function validateExercise(ex: unknown, ctx: string): string | null {
   }
   if (ex.kgStep !== undefined && !isKgStep(ex.kgStep)) {
     return `${ctx}.kgStep deve essere maggiore di zero e al massimo ${MAX_KG_STEP}.`
+  }
+  if (ex.approachSets !== undefined && ex.approachSets !== 3) {
+    return `${ctx}.approachSets può essere solo 3.`
   }
   const extrasError = validateExtras(ex, ctx)
   if (extrasError) return extrasError

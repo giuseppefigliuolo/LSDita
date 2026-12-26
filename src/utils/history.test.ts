@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CompletedWorkout, DayType, TrainingProgram } from '../types'
 import leadProgram from '../data/training-program-lead-autumn-2026.json'
+import salvatoreProgram from '../data/training-program-salvatore-ipertrofia.json'
 import { groupHistoryByWeek, historyDayLabel, progressTotals } from './history'
 
 const lead = leadProgram as unknown as TrainingProgram
@@ -66,6 +67,15 @@ describe('groupHistoryByWeek', () => {
     )
     expect(week.workouts).toHaveLength(4)
     expect(week.done).toBe(1)
+  })
+
+  it('counts an optional day in the plan only once it is done', () => {
+    const card = salvatoreProgram as unknown as TrainingProgram
+    const required = ['monday', 'tuesday', 'thursday', 'friday'].map((day, i) => run(1, day, 'weights', `2026-12-2${i}`))
+    const saturday = run(1, 'saturday', 'weights', '2026-12-26')
+    expect(groupHistoryByWeek(required, card)[0]).toMatchObject({ done: 4, planned: 4 })
+    expect(groupHistoryByWeek([...required, { ...saturday, partial: true }], card)[0]).toMatchObject({ done: 4, planned: 4 })
+    expect(groupHistoryByWeek([...required, saturday], card)[0]).toMatchObject({ done: 5, planned: 5 })
   })
 
   it('keeps weeks the active program does not have, without theme or plan', () => {

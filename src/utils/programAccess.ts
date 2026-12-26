@@ -1,15 +1,15 @@
 /**
  * Which programs an account may use (assigned in Supabase `user_programs`).
- * No assignment (or no account) is no limit: every program, as before. The
- * uploaded "custom" program is always allowed. Only the coach's programs →
+ * No assignment (or no account) is no limit: every program but the personal
+ * ones, which only an account they are assigned to sees. The uploaded "custom" program is always allowed. Only the coach's programs →
  * the app is in PT mode for good; only climbing ones → never in PT mode.
  */
-import { isPtProgram } from '../store/useSettingsStore'
+import { isPersonalProgram, isPtProgram } from '../store/useSettingsStore'
 import { isBuiltInProgram, type BuiltInProgramId } from './programLoader'
 import type { ProgramId } from '../types'
 
 export interface ProgramAccess {
-  /** null: no limit */
+  /** null: no limit (every program but the personal ones) */
   allowed: BuiltInProgramId[] | null
   /** The climbing programs may be used (PT mode off) */
   climbing: boolean
@@ -29,7 +29,23 @@ export function programAccess(assigned: readonly string[]): ProgramAccess {
 }
 
 export function isProgramAllowed(access: ProgramAccess, id: ProgramId): boolean {
-  return id === 'custom' || access.allowed == null || (access.allowed as ProgramId[]).includes(id)
+  if (id === 'custom') return true
+  return access.allowed == null ? !isPersonalProgram(id) : (access.allowed as ProgramId[]).includes(id)
+}
+
+/**
+ * `wanted` if the account may use it, else the first program of the list it
+ * may use in that mode (what the PT switch and removing the uploaded program
+ * land on: their defaults may be someone else's card)
+ */
+export function allowedProgram(
+  access: ProgramAccess,
+  wanted: ProgramId,
+  ptMode: boolean,
+  order: readonly ProgramId[]
+): ProgramId {
+  if (isProgramAllowed(access, wanted)) return wanted
+  return order.find((id) => id !== 'custom' && isPtProgram(id) === ptMode && isProgramAllowed(access, id)) ?? wanted
 }
 
 /** Both modes allowed: Impostazioni keeps the PT switch */
@@ -55,7 +71,8 @@ export function programFix(
   s: CurrentSettings,
   order: readonly ProgramId[]
 ): { ptMode: boolean; program: ProgramId } | null {
-  if (access.allowed == null) return null
+  // No limit: only a personal card left selected (after "Esci", or from a backup) has to go
+  if (access.allowed == null && isProgramAllowed(access, s.selectedProgram)) return null
   const ptMode = access.pt && !access.climbing ? true : access.climbing && !access.pt ? false : s.ptMode
   const fits = (id: ProgramId) =>
     id === 'custom' ? s.hasCustom : isProgramAllowed(access, id) && isPtProgram(id) === ptMode

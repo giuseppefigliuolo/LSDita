@@ -12,7 +12,7 @@ import { inviteMessage, isBanned, modeSummary } from '../cloud/adminText'
 import { syncedLabel } from '../cloud/syncedLabel'
 import { shortDateLabel } from '../utils/dateUtils'
 import { programOptions } from '../utils/getProgram'
-import { isPtProgram } from '../store/useSettingsStore'
+import { isPersonalProgram, isPtProgram } from '../store/useSettingsStore'
 import { COLOR } from '../styles/tokens'
 
 function day(iso: string): string {
@@ -136,6 +136,7 @@ function Detail({ user, me }: { user: BetaUser; me: boolean }) {
                 onChange={() => toggle(opt.id)}
               />
               <span className="min-w-0 flex-1 text-sm text-ink">{opt.label}</span>
+              {isPersonalProgram(opt.id) && <Chip tone="primary">Personale</Chip>}
               {isPtProgram(opt.id) && <Chip tone="violet">PT</Chip>}
             </label>
           ))}

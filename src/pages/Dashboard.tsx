@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import DoneStamp from '../components/ui/DoneStamp'
 import Button from '../components/ui/Button'
 import { useProgramStartDate, useWorkoutStore } from '../store/useWorkoutStore'
-import { useSettingsStore } from '../store/useSettingsStore'
+import { isPtProgram, useSettingsStore } from '../store/useSettingsStore'
 import { useBenchmarkStore } from '../store/useBenchmarkStore'
 import { getProgram } from '../utils/getProgram'
 import { getDayRuns, getDayStatus, type DayStatus } from '../utils/dayStatus'
@@ -152,8 +152,9 @@ export default function Dashboard() {
   const weekDays = viewedWeekData?.days ?? []
   // A plan made only of "quando vuoi" sessions (A/B/C in the gym) shows them as the week's tiles
   const allAnytime = weekDays.length > 0 && weekDays.every((d) => d.anytime)
-  // The gym app: the next card big, the week as one row (see PtHomePlan)
-  const ptPlan = ptMode && allAnytime
+  // The gym app: the next card big, the week as one row (see PtHomePlan), for
+  // the gym's own cards by weekday too
+  const ptPlan = ptMode && weekDays.length > 0 && (allAnytime || isPtProgram(selectedProgram))
   const weeklyDays = allAnytime ? weekDays : weekDays.filter((d) => !d.anytime)
   const anytimeDays = allAnytime ? [] : weekDays.filter((d) => d.anytime)
 
@@ -480,9 +481,11 @@ export default function Dashboard() {
         <motion.div variants={fadeUp}>
           <PtHomePlan
             days={weekDays}
-            closing={!browsing && weekNumber === program.durationWeeks ? (program.openEnded ? 'steps' : 'card') : undefined}
+            closing={!browsing && !program.steady && weekNumber === program.durationWeeks ? (program.openEnded ? 'steps' : 'card') : undefined}
             steps={program.durationWeeks}
             statusOf={statusOf}
+            today={today}
+            startDate={program.startDate ?? programStartDate}
             onOpenDay={openDay}
             warmupSummary={program.warmup?.summary}
             onOpenWarmup={() => navigate('/warmup')}
@@ -570,7 +573,7 @@ export default function Dashboard() {
         </motion.section>
       )}
 
-      {anytimeDays.length > 0 && (
+      {!ptPlan && anytimeDays.length > 0 && (
         <motion.section variants={fadeUp} className="mt-7">
           <h2 className={SECTION_TITLE}>Da casa · quando vuoi</h2>
           <div className="space-y-2.5">

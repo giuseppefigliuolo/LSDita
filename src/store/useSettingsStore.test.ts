@@ -139,8 +139,8 @@ describe('PT mode', () => {
     expect(useSettingsStore.getState().selectedProgram).toBe('lead_autumn_2026')
   })
 
-  it('offers only the coach\'s programs in PT mode, and none of them otherwise', () => {
-    expect(getProgramOptions(true).map((o) => o.id)).toEqual(['chiurazzi_ottobre'])
+  it('offers only the gym cards in PT mode, and none of them otherwise', () => {
+    expect(getProgramOptions(true).map((o) => o.id)).toEqual(['chiurazzi_ottobre', 'salvatore_ipertrofia'])
     expect(getProgramOptions(false).map((o) => o.id)).not.toContain('chiurazzi_ottobre')
   })
 })

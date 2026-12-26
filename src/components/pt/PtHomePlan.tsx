@@ -7,11 +7,13 @@ import { getJumpsetPartner } from '../../utils/jumpset'
 import Button from '../ui/Button'
 import DoneStamp from '../ui/DoneStamp'
 import { ArrowLeftRightIcon, FlameIcon, PlayIcon } from '../ui/LucideIcons'
-import { PT_NAME } from './brand'
+import { nextPtSession, type NextWhen } from '../../utils/ptWeek'
+import { getDayNameIT } from '../../utils/dateUtils'
+import { usePtBrand } from './brand'
 import { dayPastel } from './dayPastel'
 
 interface PtHomePlanProps {
-  /** The week's sessions (A, B, C…), all "quando vuoi" */
+  /** The week's sessions: A, B, C… "quando vuoi", or a card by weekday */
   days: TrainingDay[]
   /**
    * The card's last week, once it's all done: `card` the card is over (not
@@ -22,6 +24,10 @@ interface PtHomePlanProps {
   /** Weeks of progression in the card, for `closing: 'steps'` */
   steps?: number
   statusOf: (day: TrainingDay) => DayStatus
+  /** YYYY-MM-DD */
+  today: string
+  /** Day week 1 began: where a weekday falls in the week under way */
+  startDate: string | null
   onOpenDay: (day: TrainingDay) => void
   /** e.g. "5'"; absent, no warm-up link */
   warmupSummary?: string
@@ -49,6 +55,8 @@ export default function PtHomePlan({
   closing,
   steps,
   statusOf,
+  today,
+  startDate,
   onOpenDay,
   warmupSummary,
   onOpenWarmup,
@@ -57,15 +65,18 @@ export default function PtHomePlan({
   weekNav,
   subtitle,
 }: PtHomePlanProps) {
-  const nextIndex = past ? -1 : days.findIndex((d) => statusOf(d) !== 'done')
-  const next = nextIndex >= 0 ? days[nextIndex] : null
+  const brand = usePtBrand()
+  const upcoming = past ? null : nextPtSession(days, statusOf, today, startDate)
+  const next = upcoming && days[upcoming.index]
+  const doneCount = days.filter((d) => statusOf(d) === 'done').length
 
   return (
     <div className="flex flex-col gap-6">
-      {past ? null : next ? (
+      {past ? null : upcoming && next ? (
         <NextSession
           day={next}
-          index={nextIndex}
+          index={upcoming.index}
+          when={upcoming.when}
           resume={statusOf(next) === 'partial'}
           onOpen={() => onOpenDay(next)}
           warmupSummary={warmupSummary}
@@ -78,7 +89,7 @@ export default function PtHomePlan({
               <p className={EYEBROW}>Ultima settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Scheda finita!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
-                Hai chiuso l&apos;ultima settimana. Chiedi a {PT_NAME} la prossima scheda: intanto puoi rifare
+                Hai chiuso l&apos;ultima settimana. Chiedi {brand.asks} la prossima scheda: intanto puoi rifare
                 le sessioni che vuoi.
               </p>
             </>
@@ -88,7 +99,7 @@ export default function PtHomePlan({
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Progressione completata!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
                 Hai fatto {steps ? `tutte e ${steps} le settimane` : 'tutte le settimane'} della scheda. Dalla
-                prossima si ripete l&apos;ultima, finché {PT_NAME} non ti dà la scheda nuova.
+                prossima si ripete l&apos;ultima, finché {brand.giver} non ti dà la scheda nuova.
               </p>
             </>
           ) : (
@@ -96,7 +107,7 @@ export default function PtHomePlan({
               <p className={EYEBROW}>Questa settimana</p>
               <h2 className="mt-1 font-poster text-[30px] leading-tight">Tutto fatto!</h2>
               <p className="mt-1 text-[14px] font-semibold leading-snug text-ink-soft">
-                {days.length === 1 ? 'La scheda è fatta' : `Tutte e ${days.length} le schede sono fatte`}. Ci vediamo
+                {doneCount === 1 ? 'La scheda è fatta' : `Tutte e ${doneCount} le schede sono fatte`}. Ci vediamo
                 la settimana prossima.
               </p>
             </>
@@ -111,14 +122,19 @@ export default function PtHomePlan({
           {weekNav}
         </div>
         {subtitle}
-        <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5">
+        <div
+          className={`grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2.5 ${
+            // "Lun", "Mar" and the stamp don't fit three to a row on a tiny screen
+            days.some((d, i) => dayLetter(d, i).length > 1) ? 'narrow:grid-cols-[repeat(2,minmax(0,1fr))]' : ''
+          }`}
+        >
           {days.map((day, i) => (
             <DayTile
               key={day.dayOfWeek}
               day={day}
               index={i}
               status={statusOf(day)}
-              isNext={i === nextIndex}
+              next={i === upcoming?.index ? upcoming.when : undefined}
               past={past}
               onOpen={() => onOpenDay(day)}
             />
@@ -138,6 +154,13 @@ const FOCUS = 'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visi
 
 function dayLetter(day: TrainingDay, index: number): string {
   return day.label ?? String.fromCharCode(65 + index)
+}
+
+/** Over the next session: "Oggi tocca a", or the day a card by weekday gives it */
+function nextEyebrow(day: TrainingDay, when: NextWhen): string {
+  if (when === 'today') return 'Oggi tocca a'
+  const name = getDayNameIT(day.dayOfWeek)
+  return when === 'ahead' ? `Prossima · ${name}` : `Da recuperare · ${name}`
 }
 
 type Step =
@@ -167,6 +190,7 @@ function scaletta(day: TrainingDay): Step[] {
 function NextSession({
   day,
   index,
+  when,
   resume,
   onOpen,
   warmupSummary,
@@ -174,6 +198,7 @@ function NextSession({
 }: {
   day: TrainingDay
   index: number
+  when: NextWhen
   resume: boolean
   onOpen: () => void
   warmupSummary?: string
@@ -181,23 +206,24 @@ function NextSession({
 }) {
   const steps = scaletta(day)
   const letter = dayLetter(day, index)
+  const eyebrow = resume ? 'Da finire' : nextEyebrow(day, when)
   const lifts = useLiftsAsDone()
 
   return (
     <section
       data-testid="pt-next"
-      aria-label={`${resume ? 'Da finire' : 'Oggi tocca a'} ${letter}: ${day.title}`}
+      aria-label={`${eyebrow} ${letter}: ${day.title}`}
       className={`flex flex-col gap-4 p-[18px] narrow:p-3.5 ${TODAY_CARD}`}
     >
       <div className="flex items-center gap-3.5 narrow:gap-3">
         <span
           aria-hidden
-          className={`flex h-20 w-[72px] shrink-0 -rotate-4 items-center justify-center rounded-[18px] border-2 border-line font-poster text-[52px] leading-none shadow-[3px_3px_0_var(--color-shadow)] ${dayPastel(index)}`}
+          className={`flex h-20 w-[72px] shrink-0 -rotate-4 items-center justify-center rounded-[18px] border-2 border-line font-poster ${letter.length > 1 ? 'text-[30px]' : 'text-[52px]'} leading-none shadow-[3px_3px_0_var(--color-shadow)] ${dayPastel(index)}`}
         >
           {letter}
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className={EYEBROW}>{resume ? 'Da finire' : 'Oggi tocca a'}</p>
+          <p className={EYEBROW}>{eyebrow}</p>
           <h2 className="font-poster text-[23px] leading-[1.1] text-balance narrow:text-[20px]">{day.title}</h2>
           <p className="font-mono text-[11px] uppercase tracking-[0.08em]">
             {day.exercises.length} esercizi · <span className="whitespace-nowrap">{getDayDurationLabel(day, lifts)}</span>
@@ -266,35 +292,37 @@ function DayTile({
   day,
   index,
   status,
-  isNext,
+  next,
   past,
   onOpen,
 }: {
   day: TrainingDay
   index: number
   status: DayStatus
-  isNext: boolean
+  /** The session "Allenati" opens, and when it comes */
+  next?: NextWhen
   /** A week gone by: a session not done asks to be written down */
   past: boolean
   onOpen: () => void
 }) {
   const done = status === 'done'
   const letter = dayLetter(day, index)
+  const isToday = next === 'today'
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${letter}: ${day.title}${isNext ? ', oggi' : ''}${done ? ', fatta' : status === 'partial' ? ', interrotta' : ''}`}
+      aria-label={`${letter}: ${day.title}${isToday ? ', oggi' : ''}${done ? ', fatta' : status === 'partial' ? ', interrotta' : ''}`}
       className={`relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[18px] border-2 border-line px-2.5 pt-2.5 pb-3 text-left text-ink ${FOCUS} ${dayPastel(index)} ${
-        isNext
+        next
           ? 'shadow-[3px_3px_0_var(--color-shadow)] transition-[translate,box-shadow] duration-120 ease-out active:translate-[3px] active:shadow-none motion-reduce:transition-none'
           : ''
       }`}
     >
       {done && <span aria-hidden className="poster-hatch pointer-events-none absolute inset-0 rounded-[16px]" />}
-      <span className="relative flex items-center gap-1.5">
-        <span className="font-poster text-[28px] leading-none">{letter}</span>
-        {isNext && (
+      <span className="relative flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span className={`font-poster leading-none ${letter.length > 1 ? 'text-[20px]' : 'text-[28px]'}`}>{letter}</span>
+        {isToday && (
           <span className="rounded-full bg-plum px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none text-cream">
             Oggi
           </span>
@@ -302,6 +330,11 @@ function DayTile({
       </span>
       <span className="relative text-[12px] font-bold leading-[1.3]">
         {day.title}
+        {day.optional && status === 'todo' && !past && (
+          <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.04em] text-ink-muted">
+            Facoltativa
+          </span>
+        )}
         {status === 'partial' && (
           <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-poster-red-ink">
             Interrotta
@@ -313,7 +346,8 @@ function DayTile({
           </span>
         )}
       </span>
-      {done && <DoneStamp className="-right-2 -top-3" />}
+      {/* Beside "Mar" the stamp hangs out a bit more, short of the next tile */}
+      {done && <DoneStamp className={letter.length > 1 ? '-right-2.5 -top-4' : '-right-2 -top-3'} />}
     </button>
   )
 }

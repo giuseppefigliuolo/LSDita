@@ -106,8 +106,8 @@ function StartKgCard({ rows, onChange }: { rows: StartKgRow[]; onChange: (row: S
     >
       <p className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em]">Con che peso parti?</p>
       <p className="text-[13px] text-ink-soft">
-        Prima volta{pair ? '' : ' e niente chili sulla scheda'}: scegli quelli della prima serie, il riscaldamento
-        parte da lì.
+        Prima volta{pair ? '' : ' e niente chili sulla scheda'}: scegli quelli della prima serie
+        {rows.some((row) => row.warmsUp) && ', il riscaldamento parte da lì'}.
       </p>
       <ul className={pair ? 'mt-3 space-y-4' : 'mt-3'}>
         {rows.map((row) => (

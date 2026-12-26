@@ -90,7 +90,7 @@ const MUSCLE_GROUPS: [MuscleGroup, RegExp][] = [
   ],
   ['bicipiti', /curl|bicip/i],
   ['tricipiti', /push.?down|tricip|tricep|kickback|french|bench.?dip/i],
-  ['spalle', /\balzat|raise|delt|shoulder|military|lento avanti|arnold|face.?pull/i],
+  ['spalle', /\balzat|raise|delt|shoulder|military|lento avanti|arnold|face.?pull|al mento|upright/i],
   ['dorso', /trazion|pull.?up|chin.?up|lat.?machine|pulldown|rematore|row|pulley|pullover/i],
   ['petto', /panca|bench|spint|press|push.?up|piegament|dip|croci|fly|chest/i],
 ]
@@ -112,9 +112,11 @@ const KIND_RANK: Record<WarmupKind, number> = { light: 1, standard: 2, ballast: 
  * Core and forearms don't count.
  */
 export function warmedUpBy<T extends Pick<Exercise, 'type' | 'equipment' | 'name' | 'illustration'>>(
-  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration'>,
+  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration' | 'approachSets'>,
   done: readonly T[],
 ): T | null {
+  // The card asks for this lift's warm-up, whatever came before
+  if (exercise.approachSets) return null
   const kind = warmupKind(exercise)
   const group = muscleGroup(exercise)
   if (!kind || !group || group === 'core' || group === 'avambracci') return null
@@ -128,6 +130,18 @@ export function warmedUpBy<T extends Pick<Exercise, 'type' | 'equipment' | 'name
 }
 
 type Ramp = { percent: number; reps: number }[]
+
+/** The three warm-up sets a card asks for (`approachSets`): lighter ones before a one-joint lift */
+const ASKED_RAMP: Ramp = [
+  { percent: 0.5, reps: 8 },
+  { percent: 0.7, reps: 4 },
+  { percent: 0.85, reps: 2 },
+]
+const ASKED_LIGHT_RAMP: Ramp = [
+  { percent: 0.4, reps: 10 },
+  { percent: 0.55, reps: 8 },
+  { percent: 0.7, reps: 6 },
+]
 
 /** The ramps, as a share of the first set's kilos */
 function rampFor(kind: Exclude<WarmupKind, 'ballast'>, workKg: number, workReps: number, dumbbells: boolean): Ramp {
@@ -176,7 +190,7 @@ function roundTo(kg: number, step: number): number {
  * kilos, or so few that a lighter set rounds to them).
  */
 export function warmupSets(
-  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration' | 'kgStep'>,
+  exercise: Pick<Exercise, 'type' | 'track' | 'equipment' | 'name' | 'illustration' | 'kgStep' | 'approachSets'>,
   workKg: number,
   workReps: number,
   barKg: number = DEFAULT_BAR_KG,
@@ -200,7 +214,12 @@ export function warmupSets(
   const step = warmupStep(exercise, workKg)
   const floor = exercise.equipment === 'barbell' ? barKg : 0
   const sets: LoggedSet[] = []
-  for (const { percent, reps } of rampFor(kind, workKg, workReps, exercise.equipment === 'dumbbells')) {
+  const ramp = !exercise.approachSets
+    ? rampFor(kind, workKg, workReps, exercise.equipment === 'dumbbells')
+    : kind === 'light'
+      ? ASKED_LIGHT_RAMP
+      : ASKED_RAMP
+  for (const { percent, reps } of ramp) {
     const kg = Math.max(floor, roundTo(workKg * percent, step))
     const previous = sets[sets.length - 1]
     // Never as heavy as the real set, never twice the same

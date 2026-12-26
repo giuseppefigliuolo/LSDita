@@ -11,7 +11,7 @@ import WhatsNew from './components/ui/WhatsNew'
 import AnniversaryParty from './components/AnniversaryParty'
 import { ConfettiLayer } from './components/ui/Confetti'
 import { useSettingsStore } from './store/useSettingsStore'
-import { PT_TITLE } from './components/pt/brand'
+import { usePtBrand } from './components/pt/brand'
 import ProgramGate from './components/layout/ProgramGate'
 import { useCloudStore } from './cloud/useCloudStore'
 
@@ -29,10 +29,11 @@ const pageRoute = ({ path, page: Page, program }: PageRoute) => (
 
 export default function App() {
   const ptMode = useSettingsStore((s) => s.ptMode)
+  const ptTitle = usePtBrand().title
   const syncQuestion = useCloudStore((s) => s.question)
   useEffect(() => {
-    document.title = ptMode ? PT_TITLE : DEFAULT_TITLE
-  }, [ptMode])
+    document.title = ptMode ? ptTitle : DEFAULT_TITLE
+  }, [ptMode, ptTitle])
 
   return (
     <>

@@ -3,7 +3,7 @@ import { formatKgChange } from '../../utils/weekReport'
 import { formatWeekRange } from '../../utils/dateUtils'
 import { formatKg } from '../../utils/benchmarks'
 import { kgText } from '../../utils/plates'
-import { PT_NAME } from './brand'
+import { brandLogoUrl, type PtBrand } from './brand'
 import { FONTS, fit, loadFonts, palette, posterBox, posterText, roundRect, sunburst, type Palette } from '../ui/posterCanvas'
 
 /** Instagram portrait (4:5): what a phone shows whole in a chat or a story */
@@ -12,11 +12,11 @@ export const REPORT_HEIGHT = 1350
 
 const M = 72
 
-/** The coach's logo (public/icons, precached for the gym offline), or null if it can't load */
-async function loadLogo(): Promise<HTMLImageElement | null> {
+/** The card's logo (public/icons, precached for the gym offline), or null if it can't load */
+async function loadLogo(brand: PtBrand): Promise<HTMLImageElement | null> {
   try {
     const img = new Image(444, 444)
-    img.src = `${import.meta.env.BASE_URL}icons/gc-logo.svg`
+    img.src = brandLogoUrl(brand)
     await img.decode()
     return img
   } catch {
@@ -36,7 +36,7 @@ const CHANGE_FILL: Record<WeekChange['tone'], keyof Palette> = {
  * bodyweight change and records in three tiles, then each lift's best set
  * and its change from last week.
  */
-export async function renderWeekReport(report: WeekReport): Promise<Blob> {
+export async function renderWeekReport(report: WeekReport, brand: PtBrand): Promise<Blob> {
   await loadFonts()
   const c = palette()
   const canvas = document.createElement('canvas')
@@ -47,7 +47,7 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
 
   ctx.fillStyle = c.cream
   ctx.fillRect(0, 0, REPORT_WIDTH, REPORT_HEIGHT)
-  const logo = await loadLogo()
+  const logo = await loadLogo(brand)
   // The rays turn around the logo, as on the Home
   sunburst(ctx, c, REPORT_WIDTH / 2, logo ? 150 : 230)
 
@@ -57,15 +57,15 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
     ctx.drawImage(logo, (REPORT_WIDTH - 240) / 2, 30, 240, 240)
   } else {
     // No logo (it didn't load): the name as a wordmark, as before
-    const [first, ...rest] = PT_NAME.split(' ')
+    const [first, ...rest] = brand.name.split(' ')
     ctx.font = `104px ${FONTS.poster}`
     posterText(ctx, c, first, REPORT_WIDTH / 2, 160, c.red)
     posterText(ctx, c, rest.join(' '), REPORT_WIDTH / 2, 270, c.red)
   }
 
-  // The name (with the logo) or "Personal trainer" pill, and the week
+  // The name (with the logo) or the role in a pill, and the week
   ctx.font = `bold 28px ${FONTS.mono}`
-  const pill = logo ? PT_NAME.toUpperCase() : 'PERSONAL TRAINER'
+  const pill = logo ? brand.name.toUpperCase() : brand.role.toUpperCase()
   const pw = ctx.measureText(pill).width + 56
   posterBox(ctx, c, (REPORT_WIDTH - pw) / 2, 300, pw, 56, 28, c.mustard, 5)
   ctx.fillStyle = c.plum
@@ -180,7 +180,7 @@ export async function renderWeekReport(report: WeekReport): Promise<Blob> {
   ctx.fillStyle = c.plum
   ctx.font = `30px ${FONTS.display}`
   const bw = report.bodyweight
-  const foot = bw ? `${PT_NAME} PT · peso ${formatKg(bw.kg)} kg` : `${PT_NAME} PT`
+  const foot = bw ? `${brand.title} · peso ${formatKg(bw.kg)} kg` : brand.title
   ctx.fillText(foot, REPORT_WIDTH / 2, REPORT_HEIGHT - 48)
 
   return new Promise((resolve, reject) =>

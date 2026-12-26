@@ -12,8 +12,15 @@ import type {
 import { DEFAULT_BAR_KG, DEFAULT_PLATES } from '../utils/plates'
 import { DEFAULT_REST_CLOCK } from '../utils/restClock'
 
-/** The coach's programs, offered (and only them) in PT mode */
-export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre']
+/** The gym cards, offered (and only them) in PT mode */
+export const PT_PROGRAMS: ProgramId[] = ['chiurazzi_ottobre', 'salvatore_ipertrofia']
+
+/**
+ * Cards written for one person: only the accounts they are assigned to see
+ * them, never "every program" of who has no account or no assignment
+ * (see utils/programAccess)
+ */
+export const PERSONAL_PROGRAMS: ProgramId[] = ['salvatore_ipertrofia']
 
 /** Program PT mode starts from */
 export const PT_DEFAULT_PROGRAM: ProgramId = 'chiurazzi_ottobre'
@@ -23,6 +30,10 @@ export const DEFAULT_PROGRAM: ProgramId = 'lead_autumn_2026'
 
 /** Longest "Preparati!" countdown Impostazioni offers, in seconds */
 export const MAX_COUNTDOWN_SECONDS = 10
+
+export function isPersonalProgram(id: ProgramId): boolean {
+  return PERSONAL_PROGRAMS.includes(id)
+}
 
 export function isPtProgram(id: ProgramId): boolean {
   return PT_PROGRAMS.includes(id)

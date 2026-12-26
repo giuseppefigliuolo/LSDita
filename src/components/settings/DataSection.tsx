@@ -18,6 +18,7 @@ import Button from '../ui/Button'
 import FeedbackBanner, { type Feedback } from './FeedbackBanner'
 import { COLOR } from '../../styles/tokens'
 import { useCloudStore } from '../../cloud/useCloudStore'
+import { enforceProgramAccess } from '../../cloud/programAssignments'
 
 function BackupStatus({ lastBackupAt }: { lastBackupAt: string | null }) {
   const inCloud = useCloudStore((s) => s.email != null && s.status === 'synced')
@@ -140,7 +141,11 @@ export default function DataSection() {
       const program = backupProgramToLoad(json)
       if (program) await loadProgram(program).catch(() => {})
       result = restoreBackup(json)
-      if (result.ok) await restorePhotos(json)
+      if (result.ok) {
+        await restorePhotos(json)
+        // The file may select a card this account hasn't
+        await enforceProgramAccess()
+      }
     } catch {
       result = { ok: false as const, error: 'Impossibile leggere il file selezionato.' }
     }

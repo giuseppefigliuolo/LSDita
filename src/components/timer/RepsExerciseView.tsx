@@ -82,7 +82,8 @@ export default function RepsExerciseView({
   const loadTag = log ? null : getLoadTag(exercise)
   // The coach's range, said once: with the log the big number is the reps done
   const range = parseRepsRange(exercise.repsTarget)
-  const goal = log && range ? `Obiettivo ${repsGoal(exercise, currentSet)}` : undefined
+  // A mini-set or a drop goes to failure: the set's range isn't its goal
+  const goal = log && range && !setLabel ? `Obiettivo ${repsGoal(exercise, currentSet)}` : undefined
   const after = [goal, captionExtra].filter(Boolean).join(' · ')
 
   return (

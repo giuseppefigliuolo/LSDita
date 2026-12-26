@@ -67,6 +67,8 @@ export interface StartKgPlan {
   kg: number
   /** Kilos per −/+ tap */
   step: number
+  /** Its warm-up starts from these kilos (none for a lift whose muscles are already warm) */
+  warmsUp: boolean
 }
 
 /** The preview's warm-up row of one lift */
@@ -195,9 +197,9 @@ export function liftPlan(input: LiftPlanInput) {
 
   /** "Con che peso parti?": the lifts starting with this preview that have nothing to start from */
   const startKgAt = (at: PreviewAt): StartKgPlan[] =>
-    startingAt(at).flatMap(({ exercise: ex }) => {
+    startingAt(at).flatMap(({ index, exercise: ex }) => {
       if (!ex.track || !needsStartKg(ex)) return []
-      return [{ track: ex.track, exercise: ex, kg: startKg[ex.track] ?? 0, step: stepOf(ex) }]
+      return [{ track: ex.track, exercise: ex, kg: startKg[ex.track] ?? 0, step: stepOf(ex), warmsUp: !pairWarmed.has(index) && warmupOn(ex) }]
     })
 
   /** The warm-up rows of the lifts starting with this preview (none for one already warmed up with its partner) */
