@@ -60,7 +60,7 @@ Optional:
 | `benchmarks` | Test page. `bodyweightKg`, `phases[]` (`id`, `label`, `dates`, `weekNumber`), `tests[]` (`id`, `label`, `howTo`, optional `unit`). |
 | `next` | End-of-program “Bilancio”: one string per point. |
 
-`weekNumber` runs `1 … durationWeeks`. A coach’s “week 0” is still `weekNumber: 1` with a theme like `Settimana 0 · Test`. A deload week’s `theme` contains `Scarico`: the stall card stays off that week.
+`weekNumber` runs `1 … durationWeeks`. A coach’s “week 0” is still `weekNumber: 1` with a theme like `Settimana 0 · Test`. A deload week’s `theme` contains `Scarico`: the stall card (*Consigli sui carichi* in Settings, on by default) stays off that week.
 
 ## Day
 

@@ -409,6 +409,8 @@ export interface AppSettings {
   hangSteps: Record<string, number>
   /** Rest countdowns as "2:30" (minutes, the default) or "150" (seconds) */
   restClock: RestClock
+  /** The preview's hints on the kilos ("Pronto a salire", "Fermo da 3 volte"); on by default */
+  loadAdvice: boolean
 }
 
 export interface TimerConfig {

@@ -110,6 +110,25 @@ describe('useLiftPlan', () => {
     expect(run([panca]).warmupFor(panca)).not.toEqual(warmupSets(panca, 80, 6, 20))
   })
 
+  it('gives the hints on the kilos unless turned off in Impostazioni', () => {
+    const ranged = { ...panca, targetKg: undefined, sets: 2, repsTarget: '10–12' }
+    const show = () => run([ranged]).preview({ index: 0, exercise: ranged, set: 1 })
+    const twice = (reps: number) => [{ kg: 80, reps }, { kg: 80, reps }]
+
+    useSetLogStore.setState({ entries: [entry('gc-panca', '1', '2026-12-08', twice(12))], kgSteps: { 'gc-panca': 5 } })
+    expect(useSettingsStore.getState().loadAdvice).toBe(true)
+    expect(show().goUp).toEqual({ from: 80, to: 85 })
+    useSettingsStore.setState({ loadAdvice: false })
+    expect(show().goUp).toBeNull()
+    useSettingsStore.setState({ loadAdvice: true })
+
+    useSetLogStore.setState({ entries: ['1', '2', '3'].map((id) => entry('gc-panca', id, `2026-12-0${id}`, twice(10))) })
+    expect(show().stall).toMatchObject({ kg: 80, sessions: 3 })
+    useSettingsStore.setState({ loadAdvice: false })
+    expect(show().stall).toBeNull()
+    expect(show().lastTime).toBeDefined()
+  })
+
   it('starts from the set log and the step picked for the lift; nothing with no set log', () => {
     useSetLogStore.setState({ entries: [entry('gc-panca', '1', '2026-12-08', [{ kg: 85, reps: 6 }])], kgSteps: { fresh: 5 } })
     const plan = run([fresh, panca])

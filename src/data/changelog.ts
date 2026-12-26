@@ -20,7 +20,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '1.53.0',
+    version: '1.55.0',
     date: '2026-12-26',
     title: 'Schede personali, solo per chi le ha',
     items: [
@@ -28,6 +28,15 @@ export const CHANGELOG: ChangelogEntry[] = [
       'In sala pesi una scheda può avere i giorni fissi: Home ti dice qual è quella di oggi, la prossima o quella da recuperare. Una seduta facoltativa non blocca la settimana.',
       'Arrivano i disegni di altre macchine ed esercizi: pressa, hack squat, leg curl, pectoral, chest press, plank…',
       'I recuperi brevi partono dal numero giusto (1:00, non 1:01) e la mini-serie del rest-pause non chiede più le ripetizioni della serie intera.',
+    ],
+  },
+  {
+    version: '1.54.0',
+    date: '2026-12-26',
+    title: 'I consigli sui carichi si possono spegnere',
+    items: [
+      'Se non vuoi leggere "Pronto a salire" e "Fermo da 3 volte" prima di un esercizio, spegni "Consigli sui carichi" in Impostazioni, alla voce Carichi.',
+      'Di base restano accesi, e sono solo consigli: i chili li cambi sempre tu.',
     ],
   },
   {

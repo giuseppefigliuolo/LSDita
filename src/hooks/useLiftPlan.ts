@@ -29,6 +29,7 @@ export function useLiftPlan({ setLog, planned, exercises, done, jumpsetPartner, 
   const entries = useSetLogStore((s) => s.entries)
   const kgSteps = useSetLogStore((s) => s.kgSteps)
   const barKg = useSettingsStore((s) => s.barKg)
+  const loadAdvice = useSettingsStore((s) => s.loadAdvice)
   const warmupOff = useLiftWarmupStore((s) => s.off)
   const savedWarmups = useLiftWarmupStore((s) => s.saved)
   const setWarmup = useLiftWarmupStore((s) => s.setWarmup)
@@ -80,7 +81,9 @@ export function useLiftPlan({ setLog, planned, exercises, done, jumpsetPartner, 
   /** What the preview on screen shows about the lift's kilos, with its controls */
   const preview = (at: PreviewAt): PreviewLift => ({
     lastTime: plan.historyOf(at.exercise)[0],
-    stall: plan.stallOf(at.exercise),
+    // Hints on the kilos, unless turned off in Impostazioni
+    goUp: loadAdvice ? plan.goUpOf(at.exercise) : null,
+    stall: loadAdvice ? plan.stallOf(at.exercise) : null,
     startKg: plan.startKgAt(at).map((row) => ({
       ...row,
       onChange: (kg: number) => setStartKg((all) => ({ ...all, [row.track]: kg })),

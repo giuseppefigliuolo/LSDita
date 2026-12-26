@@ -62,7 +62,7 @@ export const PHOTO_BACKUP_BUDGET = 4_000_000
 /**
  * The preferences a backup carries: program, week, countdown, audio, haptics,
  * the free timer's last config and saved presets, PT mode, the hangboard
- * step picked per grip and the rest clock (fields an older app just ignores).
+ * step picked per grip, the rest clock and the hints on the kilos (fields an older app just ignores).
  * Not the custom program and edited sessions (they have their own section),
  * nor `lastBackupAt`, which is about this phone. The voice isn't stored: the
  * app picks the best Italian one the phone has.
@@ -86,6 +86,7 @@ export type BackupSettings = Pick<
   | 'plates'
   | 'hangSteps'
   | 'restClock'
+  | 'loadAdvice'
 >
 
 /** No program is that long: a week beyond it is a broken file */
@@ -367,7 +368,7 @@ export function sanitizeSettings(
   if (countdown !== undefined) out.countdownDuration = Math.round(countdown)
   const volume = inRange(raw.volume, 0, 1)
   if (volume !== undefined) out.volume = volume
-  for (const key of ['soundEnabled', 'voiceEnabled', 'muted', 'vibrationEnabled'] as const) {
+  for (const key of ['soundEnabled', 'voiceEnabled', 'muted', 'vibrationEnabled', 'loadAdvice'] as const) {
     if (typeof raw[key] === 'boolean') out[key] = raw[key]
   }
   const timerConfig = sanitizeTimerConfig(raw.timerConfig)
@@ -454,6 +455,7 @@ export function buildBackup(): string {
     plates,
     hangSteps,
     restClock,
+    loadAdvice,
   } = useSettingsStore.getState()
   const settings: BackupSettings = {
     selectedProgram,
@@ -473,6 +475,7 @@ export function buildBackup(): string {
     plates,
     hangSteps,
     restClock,
+    loadAdvice,
   }
   const { entries, kgSteps } = useSetLogStore.getState()
   const body = useBodyStore.getState().entries
