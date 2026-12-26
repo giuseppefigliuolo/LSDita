@@ -84,6 +84,16 @@ describe('liftPlan: "Con che peso parti?"', () => {
     // The second set's preview (a run picked up again): only the partner still to start
     expect(plan.startKgAt({ index: 1, exercise: other, set: 2 }).map((r) => r.track)).toEqual(['fresh'])
   })
+
+  it('knows whether the warm-up starts from those kilos: not with the muscles already warm', () => {
+    const warms = (over: Partial<LiftPlanInput>) =>
+      liftPlan(input({ exercises: [panca, fresh], ...over })).startKgAt({ index: 1, exercise: fresh, set: 1 })[0].warmsUp
+    expect(warms({})).toBe(true)
+    expect(warms({ warmupOff: ['fresh'] })).toBe(false)
+    expect(warms({ pairWarmed: new Set([1]) })).toBe(false)
+    const done = [{ exerciseId: panca.id, setsDone: 3 }] as LiftPlanInput['done']
+    expect(warms({ done })).toBe(false)
+  })
 })
 
 describe('liftPlan: warm-up', () => {

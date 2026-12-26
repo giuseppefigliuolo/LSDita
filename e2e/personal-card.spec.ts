@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, seedStorage, test } from './fixtures'
 import { mockProject, seedSession } from './cloudMock'
+import cardJson from '../src/data/training-program-salvatore-ipertrofia.json' with { type: 'json' }
 
 /**
  * A card written for one person ("personal"): only the account it is
@@ -9,6 +10,7 @@ import { mockProject, seedSession } from './cloudMock'
  */
 
 const CARD = 'salvatore_ipertrofia'
+const card = cardJson as { weeks: { days: { dayOfWeek: string; exercises: { name: string }[] }[] }[] }
 const SETTINGS = { ptMode: true, selectedProgram: CARD }
 
 const settingsState = (page: Page) =>
@@ -31,11 +33,11 @@ function run(dayOfWeek: string, date: string, weekNumber = 1) {
 }
 
 /** The card's athlete, signed in and assigned, on `time`; the card began on Monday 28 December */
-async function athlete(page: Page, time: string, done: ReturnType<typeof run>[] = []) {
+async function athlete(page: Page, time: string, done: ReturnType<typeof run>[] = [], settings: object = {}) {
   await page.clock.install({ time: new Date(time) })
   await mockProject(page, { programs: [CARD] })
   await seedSession(page)
-  await seedStorage(page, SETTINGS, {
+  await seedStorage(page, { ...SETTINGS, ...settings }, {
     'LSDita-assigned-programs': { state: { programs: [CARD] }, version: 0 },
     'LSDita-workout-store': {
       state: { programStartDates: { [CARD]: '2026-12-28' }, completedWorkouts: done, notes: [], exerciseNotes: [] },
@@ -172,3 +174,69 @@ for (const width of [320, 375, 402]) {
     await expect.poll(problems).toEqual([])
   })
 }
+
+/** The card's day cut down to the exercises named, already picked for the run */
+async function only(page: Page, week: number, dayOfWeek: string, names: string[], time: string) {
+  const day = card.weeks[week - 1].days.find((d) => d.dayOfWeek === dayOfWeek)!
+  const exercises = day.exercises.filter((e) => names.includes(e.name))
+  await athlete(page, time, [], { dayOverrides: { [`${CARD}:${week}:${dayOfWeek}`]: { ...day, exercises } } })
+  await page.goto(`#/workout/${week}/${dayOfWeek}/active`)
+}
+
+for (const [width, height] of [[320, 568], [375, 667]]) {
+  test(`the treadmill's ten minutes fit a ${width}×${height} screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await only(page, 1, 'tuesday', ['Tapis roulant'], '2026-12-29T18:00:00')
+    await page.getByRole('button', { name: /^Inizia/ }).click()
+    const timer = page.getByRole('timer', { name: /^Esecuzione/ })
+    await expect(async () => {
+      await page.clock.runFor(1000)
+      await expect(timer).toHaveText(/^(10:00|9:5\d)$/, { timeout: 500 })
+    }).toPass()
+    const box = (await timer.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(8)
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 8)
+  })
+}
+
+test('the peck deck’s mini-set after failure doesn’t ask for the set’s 12–15', async ({ page }) => {
+  await only(page, 2, 'monday', ['Peck deck fly'], '2027-01-04T18:00:00')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  await expect(page.getByText('Obiettivo 12–15')).toBeVisible()
+  for (let set = 1; set <= 3; set++) {
+    await expect(page.getByTestId('set-bar-label')).toHaveText(`Serie ${set} di 3`)
+    await page.clock.runFor(400)
+    await page.getByRole('button', { name: 'Serie fatta' }).click()
+    await page.getByRole('button', { name: /^(Salta timer|Vai subito)$/ }).click()
+  }
+  await expect(page.getByTestId('set-bar-label')).toHaveText('Mini-serie 1 di 1')
+  await expect(page.getByText('Fino a cedimento · stesso peso')).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Ripetizioni' })).toHaveValue('4')
+  await expect(page.getByText('Obiettivo')).toHaveCount(0)
+})
+
+test.describe('with the warm-ups on', () => {
+  test.use({ liftWarmupOff: null })
+
+  test('"Con che peso parti?" speaks of the warm-up only when there is one', async ({ page }) => {
+    await only(page, 1, 'monday', ['Multipower 45° · top set', 'Multipower 45° · back-off'], '2026-12-28T18:00:00')
+    const ask = page.getByTestId('start-kg')
+    await expect(ask).toContainText('il riscaldamento parte da lì')
+    await page.getByRole('button', { name: /^Inizia/ }).click()
+    await page.clock.runFor(400)
+    await page.getByRole('button', { name: 'Serie fatta' }).click()
+    await page.clock.runFor(3000)
+    await expect(page.getByRole('heading', { name: /back-off/ })).toBeVisible()
+    await expect(ask).toContainText('scegli quelli della prima serie.')
+    await expect(ask).not.toContainText('riscaldamento')
+  })
+})
+
+test('on a 375×667 phone the top set’s goal stays above the bar', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await only(page, 2, 'monday', ['Multipower 45° · top set'], '2027-01-04T18:00:00')
+  await page.getByRole('button', { name: /^Inizia/ }).click()
+  const barTop = async (button: string) => (await page.getByRole('button', { name: button }).boundingBox())!.y
+  const goal = (await page.getByText('Obiettivo 6–8').boundingBox())!
+  expect(goal.y + goal.height).toBeLessThan(await barTop('Serie fatta'))
+})

@@ -373,7 +373,8 @@ export default function LoggedRepsView({
     const next = warmup[step.index]
     const done = warmup[step.index - 1]
     const doneLift = liftOf(done)
-    const remaining = Math.max(0, (step.endsAt - now) / 1000)
+    // `now` ticks: at the start it is a moment behind
+    const remaining = Math.min(done.restAfter, Math.max(0, (step.endsAt - now) / 1000))
     return (
       <>
         <RestScreen
@@ -414,7 +415,7 @@ export default function LoggedRepsView({
 
   if (step.kind === 'rest' && plan) {
     const total = plan.restSeconds
-    const remaining = Math.max(0, (step.endsAt - now) / 1000)
+    const remaining = Math.min(total, Math.max(0, (step.endsAt - now) / 1000))
     const done = step.index === 1 ? `serie ${currentSet}` : extraLabel(plan.kind, step.index - 1, plan.count).toLowerCase()
     return (
       <>

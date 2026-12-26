@@ -63,7 +63,7 @@
           "exercises": [
             {
               "id": "st-w1-mon-multipower-top",
-              "name": "Distensioni multipower 45° · top set",
+              "name": "Multipower 45° · top set",
               "description": "Panca a 45° sotto il Multipower, bilanciere che scende sulla parte alta del petto. Scapole strette e basse, piedi piantati. Scendi controllato, gomiti a circa 45–60° dal busto, poi spingi senza staccare le spalle dalla panca. Petto alto, deltoidi anteriori, tricipiti.",
               "equipment": "smith_machine",
               "type": "reps",
@@ -81,7 +81,7 @@
             },
             {
               "id": "st-w1-mon-multipower-backoff",
-              "name": "Distensioni multipower 45° · back-off",
+              "name": "Multipower 45° · back-off",
               "description": "Stessa panca e stessa esecuzione del top set, con il carico ridotto di circa il 10–15%. Petto alto, deltoidi anteriori, tricipiti.",
               "equipment": "smith_machine",
               "type": "reps",
@@ -879,7 +879,7 @@
           "exercises": [
             {
               "id": "st-w2-mon-multipower-top",
-              "name": "Distensioni multipower 45° · top set",
+              "name": "Multipower 45° · top set",
               "description": "Panca a 45° sotto il Multipower, bilanciere che scende sulla parte alta del petto. Scapole strette e basse, piedi piantati. Scendi controllato, gomiti a circa 45–60° dal busto, poi spingi senza staccare le spalle dalla panca. Petto alto, deltoidi anteriori, tricipiti.",
               "equipment": "smith_machine",
               "type": "reps",
@@ -897,7 +897,7 @@
             },
             {
               "id": "st-w2-mon-multipower-backoff",
-              "name": "Distensioni multipower 45° · back-off",
+              "name": "Multipower 45° · back-off",
               "description": "Stessa panca e stessa esecuzione del top set, con il carico ridotto di circa il 10–15%. Petto alto, deltoidi anteriori, tricipiti.",
               "equipment": "smith_machine",
               "type": "reps",

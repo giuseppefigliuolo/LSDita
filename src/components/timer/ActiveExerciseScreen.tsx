@@ -51,6 +51,8 @@ const CLOCK_SIZE_TINY = {
   short: 'tiny:text-[120px] narrow:text-[72px]',
   wide: 'tiny:text-[96px] narrow:text-[60px]',
   widest: 'tiny:text-[72px] narrow:text-[48px]',
+  /** Long work ("10:00") with no "+30″" beside it: as big as 320px allow */
+  work: 'tiny:text-[88px]',
 } as const
 
 interface ActiveExerciseScreenProps {
@@ -140,7 +142,7 @@ export default function ActiveExerciseScreen({
   const spoken = timer && asClock ? spokenRest(timer.remaining, timer.total, restClock) : `${seconds} secondi`
   // The widest the clock gets in this timer (at its start): it picks the size,
   // so the number doesn't jump as it counts down
-  const widest = timer ? (isRest ? formatRest(timer.total, timer.total, restClock) : String(Math.ceil(timer.total))).length : 0
+  const widest = timer ? (asClock ? formatRest(timer.total, timer.total, restClock) : String(Math.ceil(timer.total))).length : 0
   // The load slot under the hourglass: its height never changes between phases,
   // so the hourglass, the seconds and the side marker stay put
   const timerLoadTag = timer ? loadTag : null
@@ -221,7 +223,7 @@ export default function ActiveExerciseScreen({
                     } ${timerLoadTag ? (widest >= 5 ? 'short:text-[56px]' : 'short:text-[72px]') : ''} ${
                       // No hourglass on tiny screens: the seconds are the timer, big.
                       // Beside the "+30″" at 320 they keep the narrow sizes above
-                      CLOCK_SIZE_TINY[!timer.onExtend ? (widest >= 5 ? 'widest' : 'alone') : widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']
+                      CLOCK_SIZE_TINY[!timer.onExtend ? (widest >= 4 && !isRest ? 'work' : widest >= 5 ? 'widest' : 'alone') : widest >= 5 ? 'widest' : widest >= 3 ? 'wide' : 'short']
                     }`}
                     style={{
                       color: timerLook.color,
