@@ -101,6 +101,7 @@ const DEFAULT_SETTINGS: BackupSettings = {
   plates: [25, 20, 15, 10, 5, 2.5, 1.25],
   hangSteps: {},
   restClock: 'minutes',
+  loadAdvice: true,
 }
 
 /** Everything a user could have changed in Impostazioni */
@@ -122,6 +123,7 @@ const MY_SETTINGS: BackupSettings = {
   plates: [20, 10, 5, 2.5],
   hangSteps: { 'Trave mano aperta 20 mm': 1.25 },
   restClock: 'seconds',
+  loadAdvice: false,
 }
 
 function wipe() {

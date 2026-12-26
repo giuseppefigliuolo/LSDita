@@ -4,6 +4,7 @@ import {
   detectStall,
   getTrackHistory,
   liftSetText,
+  readyToGoUp,
   repsGoal,
   setLogEntryId,
   suggestSet,
@@ -225,6 +226,10 @@ export function liftPlan(input: LiftPlanInput) {
       ? detectStall(ex, historyOf(ex), stepOf(ex), log.plannedKg)
       : null
 
+  /** "Pronto a salire": the kilos to try, when last time closed every set at the top of the range */
+  const goUpOf = (ex: Exercise): { from: number; to: number } | null =>
+    readyToGoUp(ex, historyOf(ex)[0]?.sets, stepOf(ex))
+
   return {
     historyOf,
     thisRunOf,
@@ -238,6 +243,7 @@ export function liftPlan(input: LiftPlanInput) {
     startKgAt,
     warmupsAt,
     stallOf,
+    goUpOf,
   }
 }
 

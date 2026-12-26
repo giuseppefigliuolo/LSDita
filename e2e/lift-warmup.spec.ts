@@ -541,6 +541,15 @@ async function stuckRaises(page: Page) {
   })
 }
 
+/** Impostazioni › "Consigli sui carichi", on until turned off */
+async function turnOffLoadAdvice(page: Page) {
+  await page.goto('#/settings')
+  const advice = page.getByRole('switch', { name: 'Consigli sui carichi' })
+  await expect(advice).toHaveAttribute('aria-checked', 'true')
+  await advice.click()
+  await expect(advice).toHaveAttribute('aria-checked', 'false')
+}
+
 async function toRaises(page: Page, week: number) {
   await page.goto(`#/workout/${week}/casa-a/active`)
   await page.getByRole('button', { name: 'Salta', exact: true }).click()
@@ -560,6 +569,14 @@ test('a lift stuck at the same kilos three times: "Fermo da 3 volte" and a way t
   await page.getByRole('button', { name: 'Riscaldamento 1 fatto' }).click()
   await page.getByRole('button', { name: 'Vai subito' }).click()
   await expect(kg(page)).toHaveValue('8')
+})
+
+test('with "Consigli sui carichi" off the preview only says last time', async ({ page }) => {
+  await stuckRaises(page)
+  await turnOffLoadAdvice(page)
+  await toRaises(page, 1)
+  await expect(page.getByTestId('last-time')).toContainText('8 kg × 12 · 10 · 10')
+  await expect(page.getByTestId('stall')).toHaveCount(0)
 })
 
 test('in a deload week staying at the same kilos is the point: no "Fermo"', async ({ page }) => {

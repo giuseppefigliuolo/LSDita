@@ -103,6 +103,15 @@ export default function SettingsPage() {
           <ProgramSection />
         </SettingsSection>
 
+        <SettingsSection title="Carichi">
+          <ToggleRow
+            label="Consigli sui carichi"
+            description="Prima di un esercizio ti dice quando provare a salire di peso e quando sei fermo agli stessi chili. I chili li cambi sempre tu"
+            enabled={settings.loadAdvice}
+            onToggle={settings.toggleLoadAdvice}
+          />
+        </SettingsSection>
+
         {settings.ptMode && (
           <SettingsSection title="Bilanciere e dischi">
             <PlatesSettings />
