@@ -41,15 +41,32 @@ async function simulateIOSStandalone(page: import('@playwright/test').Page) {
   })
 }
 
+/**
+ * Puts `html` in a #root of its own, once the Home is drawn: main.tsx renders
+ * after the program's chunk arrives, later than the page's load event, and on
+ * a slow machine that first render wiped the fields. React keeps the old
+ * root, off the page.
+ */
+async function replaceRoot(page: import('@playwright/test').Page, html: string) {
+  await expect(page.locator('#root > *').first()).toBeAttached()
+  await page.evaluate((content) => {
+    const old = document.getElementById('root')!
+    const root = old.cloneNode(false) as HTMLElement
+    root.innerHTML = content
+    old.replaceWith(root)
+  }, html)
+}
+
 test('iOS standalone repairs a stuck short viewport after a text field closes', async ({ page }) => {
   await simulateIOSStandalone(page)
   await page.goto('/')
 
+  await replaceRoot(
+    page,
+    `<input id="editor"><input id="next-editor">
+      <div id="scroll" style="height:40px;overflow:auto"><div style="height:300px"></div></div>`,
+  )
   await page.evaluate(() => {
-    document.getElementById('root')!.innerHTML = `
-      <input id="editor"><input id="next-editor">
-      <div id="scroll" style="height:40px;overflow:auto"><div style="height:300px"></div></div>
-    `
     const scroll = document.getElementById('scroll')!
     scroll.scrollTop = 42
     ;(window as Window & { __simulatedHeight?: number }).__simulatedHeight = window.innerHeight - 48
@@ -66,8 +83,8 @@ test('iOS standalone repairs a stuck short viewport after a text field closes', 
 test('iOS standalone waits while focus moves directly between text fields', async ({ page }) => {
   await simulateIOSStandalone(page)
   await page.goto('/')
+  await replaceRoot(page, '<input id="first"><input id="second">')
   await page.evaluate(() => {
-    document.getElementById('root')!.innerHTML = '<input id="first"><input id="second">'
     ;(window as Window & { __simulatedHeight?: number }).__simulatedHeight = window.innerHeight - 48
     ;(document.getElementById('first') as HTMLInputElement).focus()
     ;(document.getElementById('second') as HTMLInputElement).focus()
