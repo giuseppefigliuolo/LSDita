@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.54.0',
+    date: '2026-12-26',
+    title: 'I consigli sui carichi si possono spegnere',
+    items: [
+      'Se non vuoi leggere "Pronto a salire" e "Fermo da 3 volte" prima di un esercizio, spegni "Consigli sui carichi" in Impostazioni, alla voce Carichi.',
+      'Di base restano accesi, e sono solo consigli: i chili li cambi sempre tu.',
+    ],
+  },
+  {
     version: '1.52.2',
     date: '2026-12-23',
     title: 'Il riscaldamento ci sta tutto anche sui telefoni piccoli',

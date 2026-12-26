@@ -60,6 +60,7 @@ interface SettingsStore extends AppSettings {
   setSelectedProgram: (program: ProgramId) => void
   setCountdownDuration: (duration: number) => void
   setRestClock: (mode: RestClock) => void
+  toggleLoadAdvice: () => void
   setCurrentWeek: (week: number | null) => void
   setCustomProgram: (program: TrainingProgram | null) => void
   setDayOverride: (
@@ -110,6 +111,7 @@ export const useSettingsStore = create<SettingsStore>()(
       plates: DEFAULT_PLATES,
       hangSteps: {},
       restClock: DEFAULT_REST_CLOCK,
+      loadAdvice: true,
 
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleVoice: () => set((s) => ({ voiceEnabled: !s.voiceEnabled })),
@@ -120,6 +122,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setSelectedProgram: (program) => set({ selectedProgram: program }),
       setCountdownDuration: (duration) => set({ countdownDuration: duration }),
       setRestClock: (mode) => set({ restClock: mode }),
+      toggleLoadAdvice: () => set((s) => ({ loadAdvice: !s.loadAdvice })),
       setCurrentWeek: (week) => set({ currentWeek: week }),
       setCustomProgram: (program) =>
         set((s) => ({

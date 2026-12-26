@@ -1,10 +1,9 @@
 import type { Exercise, SetLogEntry } from '../../types'
 import type { Stall } from '../../utils/setLog'
 import type { StartKgPlan, WarmupPlan } from '../../utils/liftPlan'
-import { DEFAULT_KG_STEP, formatSets, readyToGoUp, warmupKgText } from '../../utils/setLog'
+import { formatSets, warmupKgText } from '../../utils/setLog'
 import { weightQualifier } from '../../utils/nextUp'
 import { formatDayMonthIT, parseLocalDate } from '../../utils/dateUtils'
-import { useSetLogStore } from '../../store/useSetLogStore'
 import WeightControl from './WeightControl'
 import Switch from '../ui/Switch'
 import InfoCard from './InfoCard'
@@ -21,6 +20,8 @@ export interface WarmupRow extends WarmupPlan {
 export interface PreviewLift {
   /** Last logged session of this lift */
   lastTime?: SetLogEntry
+  /** Double progression: every set at the top of the range last time, one step more to try (a hint, the kilos don't move) */
+  goUp: { from: number; to: number } | null
   /** The lift is stuck at the same kilos (detectStall): a way to get going again */
   stall: Stall | null
   /**
@@ -48,10 +49,7 @@ export default function PreviewLiftCards({
   lift: PreviewLift
   onTouch: () => void
 }) {
-  const { lastTime, stall, startKg, warmups } = lift
-  // Double progression: every set at the top of the range last time → one step more (a hint, the kilos don't move)
-  const pickedStep = useSetLogStore((st) => (exercise.track ? st.kgSteps?.[exercise.track] : undefined))
-  const goUp = lastTime ? readyToGoUp(exercise, lastTime.sets, pickedStep ?? exercise.kgStep ?? DEFAULT_KG_STEP) : null
+  const { lastTime, goUp, stall, startKg, warmups } = lift
   return (
     <>
       {lastTime && (
